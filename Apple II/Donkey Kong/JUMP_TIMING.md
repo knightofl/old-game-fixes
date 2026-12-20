@@ -118,6 +118,42 @@ Key points:
 - Frames 21–26 are only reached if Mario is still airborne after returning to launch height (for example, jumping off a ledge). They move Mario further down.
 - The horizontal table is consumed one *step* at a time; each step is a 2-pixel move implemented by the 7-phase shift counter `$02` (see `$4F6C` and `$4FB1`).
 
+### Why identical code gives a different jump
+
+The jump routine contains no timing or physics constants of its own. Every frame it only does two table look-ups (`LDA $8118,X` and `LDA $8133,X`, where `X` is the frame index) and then moves Mario by the numbers it finds. Changing the numbers in the tables therefore changes the whole motion, while the instructions stay exactly as they were. In the patched disk, the bytes of the routine (`$4EBC–$4F52`) are identical to the original, and in the same address range 10 of the 27 `H` bytes and 14 of the 27 `V` bytes differ.
+
+Worked example for frame index 0 (the first frame after take-off), same instructions, different table values:
+
+```
+                      original            patched
+LDA $8118,X           A = $00 (H[0])      A = $01 (H[0])    ; horizontal steps
+ -> step loop         0 steps             1 step  (2 px forward)
+LDA $8133,X           A = $01 (V[0])      A = $03 (V[0])    ; rows to rise
+ -> DEC $06 loop      Y -= 1              Y -= 3
+```
+
+The same data in assembler form (as it appears in the game image):
+
+```
+; ORIGINAL H_STEPS  ; $8118
+        .BYTE $00,$00,$00,$00,$00,$01,$01,$01,$01
+        .BYTE $02,$01,$02,$01,$01,$01,$01,$00,$00
+        .BYTE $00,$00,$00,$01,$00,$00,$00,$00,$00
+; PATCHED  H_STEPS  ; $8118
+        .BYTE $01,$00,$01,$00,$01,$01,$00,$01,$01
+        .BYTE $00,$01,$00,$01,$01,$00,$01,$01,$00
+        .BYTE $01,$00,$01,$01,$00,$00,$00,$00,$00
+
+; ORIGINAL V_ROWS  ; $8133
+        .BYTE $01,$01,$02,$02,$02,$02,$02,$02,$01
+        .BYTE $01,$00,$01,$01,$02,$02,$02,$02,$02
+        .BYTE $02,$01,$01,$03,$02,$02,$01,$01,$01
+; PATCHED  V_ROWS  ; $8133
+        .BYTE $03,$03,$02,$02,$02,$01,$01,$01,$01
+        .BYTE $00,$00,$00,$01,$01,$02,$02,$02,$03
+        .BYTE $03,$01,$01,$02,$02,$02,$02,$02,$02
+```
+
 ### What the patch changes
 
 Only data. The jump routine is untouched.
@@ -304,6 +340,22 @@ On an original `430b - Donkey Kong.dsk` (SHA-256 `c9c6c773…7350e54`), write th
 - 0~20프레임이 점프 자체입니다. 올라간 합과 내려온 합이 모두 16행이라 인덱스 20에서 출발 높이로 돌아옵니다. 평지의 일반 점프는 여기서 끝납니다. 충돌 루틴(`$4A34`, `$4A0D`)이 바닥 접촉 플래그 `$13`을 세우면 `$4967–$497E`의 착지 코드가 점프 상태(`$11`, `$10`, `$12`, `$B5`)를 0으로 지웁니다. 시뮬레이터에서는 인덱스가 21까지 올라갔다가 0으로 초기화됩니다. (점프 시작 직후에 플래그가 서는 경우를 위한 두 번째 착지 경로가 `$4945–$4964`에 있으며, 인덱스가 4 이상이어야 동작합니다.)
 - 21~26프레임은 출발 높이로 돌아온 뒤에도 공중에 있을 때(예: 발판 끝에서 뛰어내릴 때)만 실행되며, 마리오를 더 아래로 내립니다.
 - 가로 테이블은 한 번에 한 *스텝*씩 소비되며, 한 스텝은 7단계 시프트 위상 카운터 `$02`로 구현된 2픽셀 이동입니다(`$4F6C`, `$4FB1` 참조).
+
+### 코드가 같은데 점프가 달라지는 이유
+
+점프 루틴에는 타이밍이나 물리 상수가 들어 있지 않습니다. 매 프레임 테이블을 두 번 읽기만 합니다(`LDA $8118,X`, `LDA $8133,X`, 여기서 `X`는 프레임 인덱스). 그리고 읽은 숫자만큼 마리오를 움직입니다. 그래서 테이블의 숫자만 바꾸면 명령어는 그대로인데 움직임 전체가 바뀝니다. 수정본 디스크에서 루틴(`$4EBC–$4F52`)의 바이트는 원본과 같고, 같은 범위의 테이블에서는 `H` 27바이트 중 10바이트, `V` 27바이트 중 14바이트가 다릅니다.
+
+프레임 인덱스 0(도약 직후 첫 프레임)의 예입니다. 명령어는 같고 테이블 값만 다릅니다.
+
+```
+                      원본                수정본
+LDA $8118,X           A = $00 (H[0])      A = $01 (H[0])    ; 가로 스텝 수
+ -> 스텝 루프         0 스텝              1 스텝 (앞으로 2px)
+LDA $8133,X           A = $01 (V[0])      A = $03 (V[0])    ; 올라갈 행 수
+ -> DEC $06 루프      Y -= 1              Y -= 3
+```
+
+같은 데이터를 어셈블러 형식으로 쓰면 영어 섹션의 `.BYTE` 목록과 같습니다.
 
 ### 수정 내용
 
