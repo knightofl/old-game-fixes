@@ -10,7 +10,7 @@ This section is dedicated to identifying and correcting issues found in Apple II
 
 | Game | Fixes | Status |
 |---|---|---|
-| [Donkey Kong](./Donkey%20Kong/) | Jump Timing Fix, Music Pitch Fix | In Development |
+| [Donkey Kong](./Donkey%20Kong/) | Jump Timing Fix, Music Pitch Fix, Stage-Clear Pacing, Sound & Title Improvements | v1.0 (Initial Release) |
 
 More Apple II game projects may be added in the future.
 
@@ -48,7 +48,7 @@ Apple II용 고전 게임에서 발견된 버그와 기술적인 문제를 수�
 
 | 게임 | 수정 내용 | 진행 상태 |
 |---|---|---|
-| [동키콩 (Donkey Kong)](./Donkey%20Kong/) | 점프 타이밍 수정, 음악 음정 수정 | 개발 중 |
+| [동키콩 (Donkey Kong)](./Donkey%20Kong/) | 점프 타이밍 수정, 음악 음정 수정, 클리어 연출 속도 조정, 효과음·타이틀 개선 | v1.0 (초기 공개) |
 
 앞으로 더 많은 Apple II 게임 프로젝트를 추가할 예정입니다.
 
