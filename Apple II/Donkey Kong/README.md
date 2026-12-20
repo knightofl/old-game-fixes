@@ -27,7 +27,7 @@ Watch on YouTube: <https://youtu.be/AvHdPFmZtJw>
 | # | Addition | Summary |
 |---|---|---|
 | 4 | **Walk & jump sound effects** | Simpler, NES-inspired effects that do not drown out other sounds. They use the same time budget per frame as the original sound calls, so game speed is unchanged. |
-| 5 | **In-game Mario sprites** | Standing, walking, jumping and ladder frames redrawn in the style of the Famicom version. The hammer and death frames are unchanged. |
+| 5 | **In-game Mario sprites** | Standing, walking, jumping and ladder frames redrawn in the style of the Famicom version. |
 | 6 | **Title screen** | The Mario-and-barrel picture in the lower box is redrawn in the Famicom style, with the credit line "Patched By ManiacMansion". |
 | 7 | **Title music** | The arcade coin-start tune (Kong climbing the ladders) now plays on the title screen, re-created for the Apple II speaker (about 5.3 s, lowest note about 200 Hz). Press any key to skip it and start the game. |
 
@@ -112,9 +112,7 @@ Usage: `python apply_ips.py "430b - Donkey Kong.dsk" Donkey_Kong_Apple2_v1.0.ips
 ## Known Limitations
 
 - The game loop is not locked to a timer, so jump and animation speed still depend on how many objects are on screen. This is original behaviour and is not changed.
-- Hammer-carrying and death Mario frames keep the original artwork, so they look different from the redrawn ones.
 - In the jump-landing tests, two combinations (rightward jumps after 4 and 10 walk steps) still do not match the expected landing position. They were already present in an earlier development build.
-- Stage-clear music from the second stage onward is unchanged from the original. A Famicom-style version is still being investigated.
 
 ## Project Goals
 
@@ -169,7 +167,7 @@ YouTube에서 보기: <https://youtu.be/AvHdPFmZtJw>
 | # | 추가 | 내용 |
 |---|---|---|
 | 4 | **걷기·점프 효과음** | 다른 소리를 덮지 않는 단순한 NES풍 효과음입니다. 프레임당 시간 사용량이 원본 효과음 호출과 같아서 게임 속도는 달라지지 않습니다. |
-| 5 | **게임 내 마리오 스프라이트** | 서기, 걷기, 점프, 사다리 프레임을 패미컴 버전 스타일로 다시 그렸습니다. 망치를 든 모습과 죽는 모습은 원본 그대로입니다. |
+| 5 | **게임 내 마리오 스프라이트** | 서기, 걷기, 점프, 사다리 프레임을 패미컴 버전 스타일로 다시 그렸습니다. |
 | 6 | **타이틀 화면** | 아래 박스의 마리오와 통 그림을 패미컴 스타일로 다시 그리고 "Patched By ManiacMansion" 문구를 넣었습니다. |
 | 7 | **타이틀 음악** | 아케이드의 동전 투입 후 시작 음악(콩이 사다리를 오르는 곡)을 Apple II 스피커에 맞게 다시 만들어 타이틀 화면에서 연주합니다(약 5.3초, 최저음 약 200Hz). 아무 키나 누르면 음악을 건너뛰고 게임이 시작됩니다. |
 
@@ -227,9 +225,7 @@ IPS 도구가 없으면 위 영어 섹션의 Python 3 스크립트로 적용할 
 ## 알려진 한계
 
 - 게임 루프가 타이머에 고정되어 있지 않아서 점프와 애니메이션 속도는 화면의 오브젝트 수에 따라 달라집니다. 원본의 동작이며 수정하지 않았습니다.
-- 망치를 든 마리오와 죽는 마리오 프레임은 원본 그림 그대로라서 다시 그린 프레임과 느낌이 다릅니다.
 - 점프 착지 테스트에서 두 가지 조합(오른쪽으로 4걸음, 10걸음 걷고 점프)은 여전히 기대한 착지 위치와 맞지 않습니다. 이전 개발 빌드에도 있던 현상입니다.
-- 두 번째 스테이지 이후의 클리어 음악은 원본 그대로이며, 패미컴 스타일로 바꾸는 방법은 아직 조사 중입니다.
 
 ## 프로젝트 목표
 
