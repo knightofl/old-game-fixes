@@ -16,7 +16,7 @@ Patches and fixes for classic Apple II games.
 
 | Game | Fixes | Status |
 |---|---|---|
-| [Donkey Kong](./Apple%20II/Donkey%20Kong/) | Jump Timing Fix, Music Pitch Fix | In Development |
+| [Donkey Kong](./Apple%20II/Donkey%20Kong/) | Jump Timing Fix, Music Pitch Fix, Stage-Clear Pacing, Sound & Title Improvements | v1.0 (Initial Release) |
 
 Additional games and platforms may be added over time.
 
