@@ -95,7 +95,6 @@ Usage: `python apply_ips.py "430b - Donkey Kong.dsk" Donkey_Kong_Apple2_v1.0.ips
 ## Known Limitations
 
 - The game loop is not locked to a timer, so jump and animation speed still depend on how many objects are on screen. This is original behaviour and is not changed.
-- In the jump-landing tests, two combinations (rightward jumps after 4 and 10 walk steps) still do not match the expected landing position. They were already present in an earlier development build.
 
 ## Project Goals
 
@@ -192,7 +191,6 @@ IPS 도구가 없으면 위 영어 섹션의 Python 3 스크립트로 적용할 
 ## 알려진 한계
 
 - 게임 루프가 타이머에 고정되어 있지 않아서 점프와 애니메이션 속도는 화면의 오브젝트 수에 따라 달라집니다. 원본의 동작이며 수정하지 않았습니다.
-- 점프 착지 테스트에서 두 가지 조합(오른쪽으로 4걸음, 10걸음 걷고 점프)은 여전히 기대한 착지 위치와 맞지 않습니다. 이전 개발 빌드에도 있던 현상입니다.
 
 ## 프로젝트 목표
 
