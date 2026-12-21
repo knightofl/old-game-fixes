@@ -22,7 +22,7 @@ The fix changes **only two 27-byte data tables**. The jump routine's machine cod
 | Fall profile (rows/frame) | 1, 1, 2, 2, 2, 2, 2, 2, 1, 1 (constant) | 0, 1, 1, 2, 2, 2, 3, 3, 1, 1 (accelerating) | Yes |
 | Forward motion | None for the first 5 frames, then 1–2 steps/frame | Spread evenly from frame 0 | Yes |
 
-So the jump clears the same obstacles and lands in the same place, but the arc is now gravity-like: fast launch, a short hang at the top, accelerating descent, and forward motion from the first frame.
+So the jump clears the same obstacles and, on flat ground, lands in the same place, but the arc is now gravity-like: fast launch, a short hang at the top, accelerating descent, and forward motion from the first frame.
 
 > **Note on "time".** A frame here is one pass through the game's main loop. The Apple II version has no frame-rate lock, so wall-clock jump duration depends on how much work the loop does (for example, many rolling barrels make every frame longer). This is original behaviour and is not changed.
 
@@ -117,6 +117,42 @@ Key points:
 - Frames 0–20 form the jump itself: the up and down totals are both 16 rows, so Mario returns to launch height at index 20. A normal jump on flat ground ends there: the ground-contact flag `$13` is set by the collision routines at `$4A34` / `$4A0D`, and the landing code at `$4967–$497E` clears the jump state (`$11`, `$10`, `$12`, `$B5` = 0). In the simulator the index reaches 21 and is then reset to 0. (A second landing path at `$4945–$4964` is used when the flag is set during the first frames of the jump; it requires index ≥ 4.)
 - Frames 21–26 are only reached if Mario is still airborne after returning to launch height (for example, jumping off a ledge). They move Mario further down.
 - The horizontal table is consumed one *step* at a time; each step is a 2-pixel move implemented by the 7-phase shift counter `$02` (see `$4F6C` and `$4FB1`).
+
+### Why identical code gives a different jump
+
+The jump routine contains no timing or physics constants of its own. Every frame it only does two table look-ups (`LDA $8118,X` and `LDA $8133,X`, where `X` is the frame index) and then moves Mario by the numbers it finds. Changing the numbers in the tables therefore changes the whole motion, while the instructions stay exactly as they were. In the patched disk, the bytes of the routine (`$4EBC–$4F52`) are identical to the original, and in the same address range 10 of the 27 `H` bytes and 14 of the 27 `V` bytes differ.
+
+Worked example for frame index 0 (the first frame after take-off), same instructions, different table values:
+
+```
+                      original            patched
+LDA $8118,X           A = $00 (H[0])      A = $01 (H[0])    ; horizontal steps
+ -> step loop         0 steps             1 step  (2 px forward)
+LDA $8133,X           A = $01 (V[0])      A = $03 (V[0])    ; rows to rise
+ -> DEC $06 loop      Y -= 1              Y -= 3
+```
+
+The same data in assembler form (as it appears in the game image):
+
+```
+; ORIGINAL H_STEPS  ; $8118
+        .BYTE $00,$00,$00,$00,$00,$01,$01,$01,$01
+        .BYTE $02,$01,$02,$01,$01,$01,$01,$00,$00
+        .BYTE $00,$00,$00,$01,$00,$00,$00,$00,$00
+; PATCHED  H_STEPS  ; $8118
+        .BYTE $01,$00,$01,$00,$01,$01,$00,$01,$01
+        .BYTE $00,$01,$00,$01,$01,$00,$01,$01,$00
+        .BYTE $01,$00,$01,$01,$00,$00,$00,$00,$00
+
+; ORIGINAL V_ROWS  ; $8133
+        .BYTE $01,$01,$02,$02,$02,$02,$02,$02,$01
+        .BYTE $01,$00,$01,$01,$02,$02,$02,$02,$02
+        .BYTE $02,$01,$01,$03,$02,$02,$01,$01,$01
+; PATCHED  V_ROWS  ; $8133
+        .BYTE $03,$03,$02,$02,$02,$01,$01,$01,$01
+        .BYTE $00,$00,$00,$01,$01,$02,$02,$02,$03
+        .BYTE $03,$01,$01,$02,$02,$02,$02,$02,$02
+```
 
 ### What the patch changes
 
@@ -221,7 +257,7 @@ Patched
 
 #### Fall-through tail (index 21–26)
 
-The original continues 3, 2, 2, 1, 1, 1 rows (10 total); the patch uses 2 rows for each of the six frames (12 total). This tail is only reached when no ground contact ends the jump earlier, so a normal jump never uses it. It was evened out to a constant 2 rows/frame, matching the typical fall speed of the new arc.
+The original continues 3, 2, 2, 1, 1, 1 rows (10 total); the patch uses 2 rows for each of the six frames (12 total). A jump that lands on the take-off floor ends at index 20 and never reaches this tail, but a jump that drops onto a **lower** platform does (the index keeps counting until ground contact, and the jump ends by itself at index 27). The tail was evened out to a constant 2 rows/frame. Note that the speed sequence on such a drop is 3, 3, 1, 1, 2, 2, ...: the 1, 1 at index 19–20 are needed so that the fall totals 16 rows on a flat landing, but on a longer drop they appear as a short slow-down before the fall continues.
 
 #### Why a 4-frame hang
 
@@ -251,7 +287,7 @@ The helper plays each jump frame with the same total duration (3 units) as the o
 - Arcs were measured by running the patched and original disk images frame by frame in a 6502 simulator and reading `$11` (jump index), `$06` (Y) and `$03` (X). The measured arcs match the table predictions above.
 - Flat-ground jump: 21 frames in both versions.
 - Forward jump (measured X delta in byte columns per frame): original `0 0 0 0 0 1 1 1 1 2 2 3 3 3 4 4 4 4 4 4 4 4`, patched `1 1 1 1 1 1 1 2 2 2 2 2 3 3 3 3 3 3 4 4 4 4`. The final distance is the same (4 byte columns).
-- Landing checks (jumps after different walk distances and directions) gave the same results as the intermediate development build; no new mismatches were observed. Stage start tests (stages 1–4 with random input) behave the same as the original.
+- Landing checks (jumps after different walk distances and directions) on flat floors gave the same landing position and air time as the original. Stage start tests (stages 1–4 with random input) behave the same as the original.
 - Play-tested by the author in the Aiie emulator. Real hardware and other emulators are not yet tested.
 
 ### How to re-create it with a hex editor
@@ -278,7 +314,7 @@ On an original `430b - Donkey Kong.dsk` (SHA-256 `c9c6c773…7350e54`), write th
 | 하강 속도(행/프레임) | 1,1,2,2,2,2,2,2,1,1 (일정) | 0,1,1,2,2,2,3,3,1,1 (가속) | 변경 |
 | 전진 이동 | 처음 5프레임은 0, 이후 프레임당 1~2스텝 | 0프레임부터 고르게 분산 | 변경 |
 
-즉 같은 장애물을 넘고 같은 위치에 착지하지만, 궤적이 중력을 받는 것처럼 바뀝니다. 빠르게 도약하고, 정점에서 잠깐 떠 있다가, 가속하며 내려오고, 첫 프레임부터 앞으로 나아갑니다.
+즉 같은 장애물을 넘고 평지에서는 같은 위치에 착지하지만, 궤적이 중력을 받는 것처럼 바뀝니다. 빠르게 도약하고, 정점에서 잠깐 떠 있다가, 가속하며 내려오고, 첫 프레임부터 앞으로 나아갑니다.
 
 > **"시간"에 대한 참고.** 여기서 프레임은 게임 메인 루프를 한 번 도는 것을 뜻합니다. Apple II 버전에는 프레임 속도 고정 장치가 없어서, 실제 점프 시간은 루프가 처리하는 일의 양에 따라 달라집니다(예: 굴러오는 통이 많으면 프레임마다 느려집니다). 이는 원본의 동작이며 수정하지 않았습니다.
 
@@ -304,6 +340,22 @@ On an original `430b - Donkey Kong.dsk` (SHA-256 `c9c6c773…7350e54`), write th
 - 0~20프레임이 점프 자체입니다. 올라간 합과 내려온 합이 모두 16행이라 인덱스 20에서 출발 높이로 돌아옵니다. 평지의 일반 점프는 여기서 끝납니다. 충돌 루틴(`$4A34`, `$4A0D`)이 바닥 접촉 플래그 `$13`을 세우면 `$4967–$497E`의 착지 코드가 점프 상태(`$11`, `$10`, `$12`, `$B5`)를 0으로 지웁니다. 시뮬레이터에서는 인덱스가 21까지 올라갔다가 0으로 초기화됩니다. (점프 시작 직후에 플래그가 서는 경우를 위한 두 번째 착지 경로가 `$4945–$4964`에 있으며, 인덱스가 4 이상이어야 동작합니다.)
 - 21~26프레임은 출발 높이로 돌아온 뒤에도 공중에 있을 때(예: 발판 끝에서 뛰어내릴 때)만 실행되며, 마리오를 더 아래로 내립니다.
 - 가로 테이블은 한 번에 한 *스텝*씩 소비되며, 한 스텝은 7단계 시프트 위상 카운터 `$02`로 구현된 2픽셀 이동입니다(`$4F6C`, `$4FB1` 참조).
+
+### 코드가 같은데 점프가 달라지는 이유
+
+점프 루틴에는 타이밍이나 물리 상수가 들어 있지 않습니다. 매 프레임 테이블을 두 번 읽기만 합니다(`LDA $8118,X`, `LDA $8133,X`, 여기서 `X`는 프레임 인덱스). 그리고 읽은 숫자만큼 마리오를 움직입니다. 그래서 테이블의 숫자만 바꾸면 명령어는 그대로인데 움직임 전체가 바뀝니다. 수정본 디스크에서 루틴(`$4EBC–$4F52`)의 바이트는 원본과 같고, 같은 범위의 테이블에서는 `H` 27바이트 중 10바이트, `V` 27바이트 중 14바이트가 다릅니다.
+
+프레임 인덱스 0(도약 직후 첫 프레임)의 예입니다. 명령어는 같고 테이블 값만 다릅니다.
+
+```
+                      원본                수정본
+LDA $8118,X           A = $00 (H[0])      A = $01 (H[0])    ; 가로 스텝 수
+ -> 스텝 루프         0 스텝              1 스텝 (앞으로 2px)
+LDA $8133,X           A = $01 (V[0])      A = $03 (V[0])    ; 올라갈 행 수
+ -> DEC $06 루프      Y -= 1              Y -= 3
+```
+
+같은 데이터를 어셈블러 형식으로 쓰면 영어 섹션의 `.BYTE` 목록과 같습니다.
 
 ### 수정 내용
 
@@ -334,7 +386,7 @@ V 테이블  $8133 (27바이트)
 
 #### 낙하 연장 구간 (인덱스 21~26)
 
-원본은 3,2,2,1,1,1행(합 10)이고 수정본은 여섯 프레임 모두 2행(합 12)입니다. 이 구간은 그 전에 바닥 접촉으로 점프가 끝나지 않을 때만 도달하므로 일반 점프에서는 쓰이지 않습니다. 새 궤적의 일반적인 낙하 속도에 맞춰 프레임당 2행으로 고르게 맞췄습니다.
+원본은 3,2,2,1,1,1행(합 10)이고 수정본은 여섯 프레임 모두 2행(합 12)입니다. 출발한 바닥으로 돌아와 착지하는 점프는 인덱스 20에서 끝나므로 이 구간에 닿지 않지만, **더 낮은 발판**으로 떨어지는 점프는 이 구간을 지납니다(바닥에 닿을 때까지 인덱스가 계속 올라가고, 점프는 인덱스 27에서 저절로 끝납니다). 꼬리 구간은 프레임당 2행으로 고르게 맞췄습니다. 이때 낮은 곳으로 떨어지는 속도열은 3, 3, 1, 1, 2, 2, ...가 됩니다. 인덱스 19~20의 1, 1은 평지 착지에서 낙하 합계를 16행으로 맞추기 위해 필요하지만, 더 긴 낙하에서는 낙하 도중 잠깐 느려지는 구간으로 나타납니다.
 
 #### 정점 체공을 4프레임으로 한 이유
 
@@ -349,7 +401,7 @@ V 테이블  $8133 (27바이트)
 - 원본과 수정본 디스크 이미지를 6502 시뮬레이터에서 프레임 단위로 돌려 `$11`(점프 인덱스), `$06`(Y), `$03`(X)를 읽어 궤적을 측정했습니다. 측정값은 위 테이블에서 예측한 궤적과 일치합니다.
 - 평지 점프는 두 버전 모두 21프레임입니다.
 - 전진 점프의 프레임별 X 이동량(바이트 열 단위)은 원본 `0 0 0 0 0 1 1 1 1 2 2 3 3 3 4 4 4 4 4 4 4 4`, 수정본 `1 1 1 1 1 1 1 2 2 2 2 2 3 3 3 3 3 3 4 4 4 4`이며 최종 거리는 같습니다(4바이트 열).
-- 걷는 거리와 방향을 바꿔 가며 한 착지 점검에서 개발 중간 빌드와 같은 결과가 나왔고, 새로 생긴 불일치는 없었습니다. 스테이지 1~4 시작 테스트(무작위 입력)도 원본과 같게 동작합니다.
+- 걷는 거리와 방향을 바꿔 가며 한 평지 착지 점검에서 착지 위치와 체공 시간이 원본과 같았습니다. 스테이지 1~4 시작 테스트(무작위 입력)도 원본과 같게 동작합니다.
 - 제작자가 Aiie 에뮬레이터에서 직접 플레이하며 확인했습니다. 실제 하드웨어와 다른 에뮬레이터는 아직 테스트하지 않았습니다.
 
 ### 헥스 에디터로 직접 재현하기
