@@ -1,0 +1,124 @@
+Modules list:
+-------------
+ddragon.o:
+    BSS               Offs=000000  Size=00047A  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=00002D  Align=00001  Fill=0000
+    BSS2              Offs=000000  Size=0000CA  Align=00001  Fill=0000
+    BSS3              Offs=000000  Size=000080  Align=00001  Fill=0000
+    KERNEL            Offs=000000  Size=001EAB  Align=00001  Fill=0000
+    VECTORS           Offs=000000  Size=00000A  Align=00001  Fill=0000
+    TABLES            Offs=000000  Size=001CD9  Align=00001  Fill=0000
+    NATIVE            Offs=000000  Size=003A37  Align=00100  Fill=0000
+    CODE0             Offs=000000  Size=003E7D  Align=00001  Fill=0000
+    CODE1             Offs=000000  Size=003E0B  Align=00001  Fill=0000
+    CODE2             Offs=000000  Size=003D84  Align=00001  Fill=0000
+    CODE3             Offs=000000  Size=003FB4  Align=00001  Fill=0000
+    CODE4             Offs=000000  Size=003DBA  Align=00001  Fill=0000
+    CODE5             Offs=000000  Size=003A60  Align=00001  Fill=0000
+    ARC0              Offs=000000  Size=004000  Align=00001  Fill=0000
+    ARC1              Offs=000000  Size=004000  Align=00001  Fill=0000
+    ARC2              Offs=000000  Size=004000  Align=00001  Fill=0000
+    ARC3              Offs=000000  Size=004000  Align=00001  Fill=0000
+    ARC4              Offs=000000  Size=004000  Align=00001  Fill=0000
+    ARC5              Offs=000000  Size=004000  Align=00001  Fill=0000
+    BGTAB             Offs=000000  Size=001900  Align=00001  Fill=0000
+    BGIDX             Offs=000000  Size=005900  Align=00001  Fill=0000
+    BGPAT             Offs=000000  Size=035AC0  Align=00001  Fill=0000
+    CELLIX            Offs=000000  Size=001B48  Align=00001  Fill=0000
+    CELLS             Offs=000000  Size=05B3F0  Align=00001  Fill=0000
+    POSES             Offs=000000  Size=00B67E  Align=00001  Fill=0000
+    FONT              Offs=000000  Size=005400  Align=00001  Fill=0000
+    TITLE             Offs=000000  Size=006D80  Align=00001  Fill=0000
+    MUSIC0            Offs=000000  Size=001F05  Align=00001  Fill=0000
+    MUSIC1            Offs=000000  Size=001C8E  Align=00001  Fill=0000
+    SOUND             Offs=000000  Size=00CBF8  Align=00001  Fill=0000
+
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              0000D0  0000FC  00002D  00001
+BSS2                  002F00  002FC9  0000CA  00001
+BSS3                  003180  0031FF  000080  00001
+BSS                   003380  0037F9  00047A  00001
+ARC0                  004000  007FFF  004000  00001
+ARC1                  004000  007FFF  004000  00001
+ARC2                  004000  007FFF  004000  00001
+ARC3                  004000  007FFF  004000  00001
+ARC4                  004000  007FFF  004000  00001
+ARC5                  004000  007FFF  004000  00001
+BGIDX                 004000  0098FF  005900  00001
+BGPAT                 004000  039ABF  035AC0  00001
+BGTAB                 004000  0058FF  001900  00001
+CELLIX                004000  005B47  001B48  00001
+CELLS                 004000  05F3EF  05B3F0  00001
+FONT                  004000  0093FF  005400  00001
+POSES                 004000  00F67D  00B67E  00001
+SOUND                 004000  010BF7  00CBF8  00001
+TITLE                 004000  00AD7F  006D80  00001
+MUSIC0                006000  007F04  001F05  00001
+MUSIC1                006000  007C8D  001C8E  00001
+TABLES                008000  009CD8  001CD9  00001
+CODE0                 00A000  00DE7C  003E7D  00001
+CODE1                 00A000  00DE0A  003E0B  00001
+CODE2                 00A000  00DD83  003D84  00001
+CODE3                 00A000  00DFB3  003FB4  00001
+CODE4                 00A000  00DDB9  003DBA  00001
+CODE5                 00A000  00DA5F  003A60  00001
+NATIVE                00A000  00DA36  003A37  00100
+KERNEL                00E000  00FEAA  001EAB  00001
+VECTORS               00FFF6  00FFFF  00000A  00001
+
+
+Exports list by name:
+---------------------
+ARCBANK                   000010 REA    BGBANK                    000020 REA    
+BGIDX                     00001D REA    BGTAB                     00001C REA    
+CELLBANK                  00003C REA    CELLIX                    00003B REA    
+CODEBANK                  000004 REA    FONTBANK                  000070 REA    
+NATIVEBANK                000002 REA    POSEBANK                  00006A REA    
+SNDBANK                   000077 REA    TABBANK                   000001 REA    
+TITLEBANK                 000073 REA    
+
+
+Exports list by value:
+----------------------
+TABBANK                   000001 REA    NATIVEBANK                000002 REA    
+CODEBANK                  000004 REA    ARCBANK                   000010 REA    
+BGTAB                     00001C REA    BGIDX                     00001D REA    
+BGBANK                    000020 REA    CELLIX                    00003B REA    
+CELLBANK                  00003C REA    POSEBANK                  00006A REA    
+FONTBANK                  000070 REA    TITLEBANK                 000073 REA    
+SNDBANK                   000077 REA    
+
+
+Imports list:
+-------------
+ARCBANK ([linker generated]):
+    ddragon.o                 ddragon.asm(7)
+BGBANK ([linker generated]):
+    ddragon.o                 ddragon.asm(7)
+BGIDX ([linker generated]):
+    ddragon.o                 ddragon.asm(7)
+BGTAB ([linker generated]):
+    ddragon.o                 ddragon.asm(7)
+CELLBANK ([linker generated]):
+    ddragon.o                 ddragon.asm(7)
+CELLIX ([linker generated]):
+    ddragon.o                 ddragon.asm(7)
+CODEBANK ([linker generated]):
+    ddragon.o                 ddragon.asm(7)
+FONTBANK ([linker generated]):
+    ddragon.o                 ddragon.asm(7)
+NATIVEBANK ([linker generated]):
+    ddragon.o                 ddragon.asm(7)
+POSEBANK ([linker generated]):
+    ddragon.o                 ddragon.asm(7)
+SNDBANK ([linker generated]):
+    ddragon.o                 ddragon.asm(7)
+TABBANK ([linker generated]):
+    ddragon.o                 ddragon.asm(7)
+TITLEBANK ([linker generated]):
+    ddragon.o                 ddragon.asm(7)
+
