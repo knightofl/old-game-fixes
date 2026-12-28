@@ -92,7 +92,6 @@ Use hard disk and floppy images that have **never been run**. Running the game w
 - Voice subtitles were timed with the help of speech recognition, so some may appear slightly early or late.
 - A few non-verbal sounds, such as screams and laughter, have no subtitles.
 - Some staff names are written only in kanji, so their Korean readings may be wrong.
-- The translation was made from the Japanese text with AI assistance. Reports of mistakes or untranslated text are welcome.
 
 ## Changelog
 
@@ -102,9 +101,7 @@ Use hard disk and floppy images that have **never been run**. Running the game w
 
 Patch by **ManiacMansion**.
 
-Font: [Galmuri](https://github.com/quiple/galmuri), under the SIL Open Font License 1.1. See [`licenses/`](./licenses/).
-
-See also: [Korean patch for the PlayStation version](../../PS1/Policenauts/).
+Font: [Galmuri](https://github.com/quiple/galmuri), under the SIL Open Font License 1.1.
 
 ## Disclaimer
 
@@ -205,7 +202,6 @@ CD 이미지(`.ccd`, `.img`, `.sub`)는 패치하지 않고 그대로 씁니다.
 - 음성 자막의 시각은 음성 인식의 도움을 받아 맞췄기 때문에 조금 이르거나 늦은 곳이 있을 수 있습니다.
 - 비명이나 웃음처럼 말이 아닌 소리 일부에는 자막이 없습니다.
 - 한자로만 표기된 일부 스태프 이름은 실제 독음과 다를 수 있습니다.
-- 일본어 원문에서 AI의 도움을 받아 번역했습니다. 오역이나 번역되지 않은 부분을 발견하면 제보해 주세요.
 
 ## 변경 기록
 
@@ -215,9 +211,7 @@ CD 이미지(`.ccd`, `.img`, `.sub`)는 패치하지 않고 그대로 씁니다.
 
 패치 제작: **ManiacMansion**
 
-글꼴: [갈무리](https://github.com/quiple/galmuri) (SIL Open Font License 1.1). 전문은 [`licenses/`](./licenses/)에 있습니다.
-
-함께 보기: [플레이스테이션판 한국어 패치](../../PS1/Policenauts/)
+글꼴: [갈무리](https://github.com/quiple/galmuri) (SIL Open Font License 1.1).
 
 ## 저작권 및 면책 안내
 
