@@ -1,0 +1,88 @@
+== life|200|K_AI=1 K_KEEP=1 K_SEED=2 K_MAX=1500 K_HIT=b0:4363,b0:4365 K_POKEAT=300:3EB=99,300:3EC=50,300:3EF=11
+passes	1500	frames	2277
+HIT	b0:4365	85	first pass	604
+HIT	b0:4363	5	first pass	604
+passes	1500	frames	2030
+route 1:000000
+last pass: mission/section/area 000000 cam 005f 0200 energy 53 lives 0x99 phase 0x0
+1500 1500 passes; passes with differences 0 first [] bytes 0
+47 47 commands; used: 09:1 80:16 82:9 86:7 92:11 94:1 95:1 99:1
+differences 0
+== delete|200|K_SEED=2 K_MAX=1500 K_HIT=b3:6D27 K_POKEAT=300:3EA=00,300:3EB=05,300:3EE=A0 K_JOY=360-379/9000:0,380-383/9000:10,384-389/9000:0,390-393/9000:20,394-399/9000:0,400-403/9000:10,404-409/900
+HIT	b3:6D27	2	first pass	390
+route 1:000000
+last pass: mission/section/area 000000 cam 0000 0200 energy 53 lives 0x0 phase 0x0
+521 527 passes; passes with differences 0 first [] bytes 0
+16 16 commands; used: 09:1 80:1 92:11 94:1 95:1 99:1
+differences 0
+== names|200|K_TWO=1 K_SEED=4 K_MAX=1500 K_HIT=8881,888F K_POKEAT=300:3EA=00,300:3EB=05,300:3EE=A0,301:448=00,301:449=06,301:44C=A0
+HIT	8881	170	first pass	371
+HIT	888F	170	first pass	371
+route 1:000000
+last pass: mission/section/area 000000 cam 0000 0200 energy 53 lives 0x0 phase 0x0
+619 626 passes; passes with differences 10 first [532, 533, 534, 535, 536] bytes 10
+1929 fg_vram+129 first 532 arcade 29 pce 30  passes 10
+192B fg_vram+12B first 532 arcade 2E pce 35  passes 10
+192F fg_vram+12F first 532 arcade 25 pce 28  passes 10
+1931 fg_vram+131 first 532 arcade 32 pce 00  passes 10
+1933 fg_vram+133 first 532 arcade 34 pce 12  passes 10
+1935 fg_vram+135 first 532 arcade 00 pce 30  passes 10
+1937 fg_vram+137 first 532 arcade 23 pce 00  passes 10
+1939 fg_vram+139 first 532 arcade 2F pce 00  passes 10
+16 16 commands; used: 09:1 80:1 92:11 94:1 95:1 99:1
+differences 0
+== held|200|K_TWO=1 K_KEEP=1 K_SEED=2 K_MAX=900 K_HIT=A0B6 K_POKEAT=600:45F=03,600:479=8A,600:48D=01,600:48B=04,600:48C=00,600:41B=89,600:42D=04,600:42E=5E,600:3A8=01,600:3A9=26,600:3BD=80,601:45F=03,
+passes	900	frames	1719
+HIT	A0B6	10	first pass	615
+passes	900	frames	1361
+route 1:000000
+last pass: mission/section/area 000000 cam 0065 0200 energy 53 lives 0x99 phase 0x0
+900 900 passes; passes with differences 0 first [] bytes 0
+38 38 commands; used: 09:1 80:11 81:1 82:4 86:7 92:11 94:1 95:1 99:1
+differences 0
+== whip|200|K_TWO=1 K_KEEP=1 K_SEED=2 K_MAX=900 K_HIT=b1:49D0 K_POKEAT=400:75B=80,400:75C=11,400:771=80,400:772=07,401:47F=07,401:49F=07,401:4A0=5B,401:496=0C,402:47F=07,402:49F=07,402:4A0=5B,402:496=
+passes	900	frames	1721
+HIT	b1:49D0	1	first pass	401
+passes	900	frames	1362
+route 1:000000
+last pass: mission/section/area 000000 cam 009b 0200 energy 53 lives 0x99 phase 0x0
+900 900 passes; passes with differences 0 first [] bytes 0
+34 34 commands; used: 09:1 80:5 81:4 82:2 86:8 92:11 94:1 95:1 99:1
+differences 0
+== sunk|200|K_TWO=1 K_KEEP=1 K_SEED=2 K_MAX=900 K_HIT=BEE2 K_POKEAT=400:75B=C0,400:75C=11,400:772=00,400:75F=00,400:760=80,400:761=01,400:762=20,400:763=01,400:764=00,400:E39=01,400:773=00,400:774=00,
+passes	900	frames	1736
+HIT	BEE2	6	first pass	411
+passes	900	frames	1369
+route 1:000000
+last pass: mission/section/area 000000 cam 0072 0200 energy 53 lives 0x99 phase 0x0
+900 900 passes; passes with differences 0 first [] bytes 0
+40 40 commands; used: 09:1 80:9 81:4 82:4 86:8 92:11 94:1 95:1 99:1
+differences 0
+== ladder|200|K_TWO=1 K_KEEP=1 K_SEED=2 K_MAX=900 K_HIT=b1:4ADA,b1:4AE0 K_FORCE=B4A=03/401-404 K_POKEAT=401:03C=0F,401:03D=90,401:3A6=0F,401:3A7=F0,401:404=10,401:405=40,401:45E=C1,401:479=80,401:496=
+passes	900	frames	1695
+HIT	b1:4ADA	2	first pass	401
+HIT	b1:4AE0	1	first pass	401
+passes	900	frames	1357
+route 1:000000
+last pass: mission/section/area 000000 cam 0000 0200 energy 53 lives 0x99 phase 0x0
+900 900 passes; passes with differences 0 first [] bytes 0
+26 26 commands; used: 09:1 80:1 81:2 86:8 92:11 94:1 95:1 99:1
+differences 0
+== hole|200|K_TWO=1 K_KEEP=1 K_SEED=2 K_MAX=900 K_HIT=b1:5DA9 K_FORCE=B4A=04/500-503 K_POKEAT=500:3A4=0C,500:3BD=81,501:3A4=0C,502:3A4=0C,503:3A4=0C
+passes	900	frames	1707
+HIT	b1:5DA9	1	first pass	501
+passes	900	frames	1361
+route 1:000000
+last pass: mission/section/area 000000 cam 0047 0200 energy 53 lives 0x99 phase 0x0
+900 900 passes; passes with differences 0 first [] bytes 0
+39 39 commands; used: 09:1 80:10 81:1 82:2 86:9 92:11 94:1 95:1 97:2 99:1
+differences 0
+== duel|900|K_AI=1 K_KEEP=1 K_KEEPTO=11999 K_WEAK=1 K_TWO=1 K_MISSION=3 K_SEED=2 K_MAX=13500 K_HIT=84B1 K_POKEAT=12000:3EE=80,12000:3EA=00
+passes	13500	frames	16013
+HIT	84B1	1	first pass	12000
+passes	13500	frames	14625
+route 1:030000 8855:030001 10388:030101
+last pass: mission/section/area 030101 cam 1a04 0127 energy 53 lives 0x0 phase 0x2
+13500 13500 passes; passes with differences 0 first [] bytes 0
+262 262 commands; used: 01:1 06:1 09:1 0C:2 0D:1 12:4 80:35 81:31 82:83 86:57 87:2 88:12 8B:20 8E:2 8F:3 93:1 97:2 9A:1 FE:3
+differences 0

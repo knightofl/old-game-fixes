@@ -1,0 +1,1040 @@
+
+; ---- isr_RESERVED
+8000           1A50       ORCC #0x50
+8002           10CE0700   LDS #0x700
+8006           17081D     LBSR 0x8826
+8009           0F74       CLR <0x74
+800b           8D05       BSR 0x8012
+800d           170386     LBSR 0x8396
+8010           20F9       BRA 0x800b
+
+; ---- FUN_8012
+8012           1A10       ORCC #0x10
+8014           960A       LDA <0xa
+8016           9700       STA <0x0
+8018           0F0A       CLR <0xa
+801a           1CEF       ANDCC #0xef
+801c           D600       LDB <0x0
+801e           2765       BEQ 0x8085
+8020           C1FF       CMPB #0xff
+8022           102702F3   LBEQ 0x8319
+8026           C1FE       CMPB #0xfe
+8028           10270321   LBEQ 0x834d
+802c           C1FD       CMPB #0xfd
+802e           102702E2   LBEQ 0x8314
+8032           C4F0       ANDB #0xf0
+8034           C1F0       CMPB #0xf0
+8036           102702FE   LBEQ 0x8338
+803a           D600       LDB <0x0
+803c           C480       ANDB #0x80
+803e           102608A3   LBNE 0x88e5
+8042           D600       LDB <0x0
+8044           C17F       CMPB #0x7f
+8046           250A       BCS 0x8052
+8048           C480       ANDB #0x80
+804a           2739       BEQ 0x8085
+804c           D600       LDB <0x0
+804e           C1BD       CMPB #0xbd
+8050           2433       BCC 0x8085
+8052           C580       BITB #0x80
+8054           2641       BNE 0x8097
+8056           86FF       LDA #0xff
+8058           9774       STA <0x74
+805a           17029A     LBSR 0x82f7
+805d           D600       LDB <0x0
+805f           2724       BEQ 0x8085
+8061           0F4B       CLR <0x4b
+8063           58         LSLB
+8064           8E9000     LDX #0x9000
+8067           10AE85     LDY B,X
+806a           A6A0       LDA ,Y+
+806c           9761       STA <0x61
+806e           8480       ANDA #0x80
+8070           2618       BNE 0x808a
+8072           8E000B     LDX #0xb
+8075           A6A0       LDA ,Y+
+8077           9767       STA <0x67
+8079           170238     LBSR 0x82b4
+807c           170070     LBSR 0x80ef
+807f           0C4B       INC <0x4b
+8081           0A61       DEC <0x61
+8083           26F4       BNE 0x8079
+8085           0F74       CLR <0x74
+8087           0F00       CLR <0x0
+8089           39         RTS
+808a           8601       LDA #0x1
+808c           9761       STA <0x61
+808e           8607       LDA #0x7
+8090           974B       STA <0x4b
+8092           8E0019     LDX #0x19
+8095           20DE       BRA 0x8075
+8097           C47F       ANDB #0x7f
+8099           8E0000     LDX #0x0
+809c           3A         ABX
+809d           3A         ABX
+809e           3A         ABX
+809f           10AE81     LDY ,X++
+80a2           A684       LDA ,X
+80a4           974D       STA <0x4d
+80a6           A6A0       LDA ,Y+
+80a8           9761       STA <0x61
+80aa           1702AB     LBSR 0x8358
+80ad           9600       LDA <0x0
+80af           2707       BEQ 0x80b8
+80b1           170007     LBSR 0x80bb
+80b4           0A61       DEC <0x61
+80b6           26F9       BNE 0x80b1
+80b8           0F00       CLR <0x0
+80ba           39         RTS
+
+; ---- FUN_80bb
+80bb           ECA1       LDD ,Y++
+80bd           3420       PSHS  Y
+80bf           1F02       TFR D,Y
+80c1           E6A4       LDB ,Y
+80c3           C480       ANDB #0x80
+80c5           1F98       TFR B,A
+80c7           E6A0       LDB ,Y+
+80c9           C40F       ANDB #0xf
+80cb           D74B       STB <0x4b
+80cd           8E006C     LDX #0x6c
+80d0           A785       STA B,X
+80d2           A6A0       LDA ,Y+
+80d4           9767       STA <0x67
+80d6           ECA1       LDD ,Y++
+80d8           3420       PSHS  Y
+80da           170018     LBSR 0x80f5
+80dd           3520       PULS  Y
+80df           D64B       LDB <0x4b
+80e1           58         LSLB
+80e2           8E000B     LDX #0xb
+80e5           3A         ABX
+80e6           ECA4       LDD ,Y
+80e8           ED84       STD ,X
+80ea           1701C7     LBSR 0x82b4
+80ed           35A0       PULS  Y PC
+
+; ---- FUN_80ef
+80ef           ECA1       LDD ,Y++
+80f1           ED81       STD ,X++
+80f3           ECA1       LDD ,Y++
+
+; ---- FUN_80f5
+80f5           3430       PSHS  Y X
+80f7           1F02       TFR D,Y
+80f9           A6A0       LDA ,Y+
+80fb           2705       BEQ 0x8102
+80fd           170084     LBSR 0x8184
+8100           2004       BRA 0x8106
+8102           A6A1       LDA ,Y++
+8104           A6A1       LDA ,Y++
+8106           8E0059     LDX #0x59
+8109           D64B       LDB <0x4b
+810b           A6A0       LDA ,Y+
+810d           A785       STA B,X
+810f           A6A4       LDA ,Y
+8111           8407       ANDA #0x7
+8113           8E0050     LDX #0x50
+8116           D64B       LDB <0x4b
+8118           A785       STA B,X
+811a           CB20       ADDB #0x20
+811c           1F98       TFR B,A
+811e           170087     LBSR 0x81a8
+8121           CB10       ADDB #0x10
+8123           1F98       TFR B,A
+8125           8D6B       BSR 0x8192
+8127           CB08       ADDB #0x8
+8129           1F98       TFR B,A
+812b           8D65       BSR 0x8192
+812d           1F21       TFR Y,X
+812f           8640       LDA #0x40
+8131           1700D0     LBSR 0x8204
+8134           108E00EE   LDY #0xee
+8138           1700AF     LBSR 0x81ea
+813b           108E00CE   LDY #0xce
+813f           170089     LBSR 0x81cb
+8142           3430       PSHS  Y X
+8144           8E00CE     LDX #0xce
+8147           D64B       LDB <0x4b
+8149           58         LSLB
+814a           58         LSLB
+814b           3A         ABX
+814c           3410       PSHS  X
+814e           17063C     LBSR 0x878d
+8151           3510       PULS  X
+8153           8682       LDA #0x82
+8155           1705DB     LBSR 0x8733
+8158           3530       PULS  X Y
+815a           8660       LDA #0x60
+815c           3410       PSHS  X
+815e           8E8180     LDX #0x8180
+8161           1700A0     LBSR 0x8204
+8164           3510       PULS  X
+8166           A681       LDA ,X++
+8168           A681       LDA ,X++
+816a           8680       LDA #0x80
+816c           170095     LBSR 0x8204
+816f           86A0       LDA #0xa0
+8171           170090     LBSR 0x8204
+8174           86C0       LDA #0xc0
+8176           17008B     LBSR 0x8204
+8179           86E0       LDA #0xe0
+817b           1700B3     LBSR 0x8231
+817e           35B0       PULS  X Y PC
+
+; ---- FUN_8184
+8184           8618       LDA #0x18
+8186           8D0A       BSR 0x8192
+8188           8619       LDA #0x19
+818a           8D06       BSR 0x8192
+818c           8619       LDA #0x19
+818e           8D02       BSR 0x8192
+8190           861B       LDA #0x1b
+
+; ---- FUN_8192
+8192           1A40       ORCC #0x40
+8194           B72800     STA 0x2800
+8197           8D07       BSR 0x81a0
+8199           A6A0       LDA ,Y+
+819b           B72801     STA 0x2801
+819e           1CBF       ANDCC #0xbf
+
+; ---- FUN_81a0
+81a0           B62801     LDA 0x2801
+81a3           8480       ANDA #0x80
+81a5           26F9       BNE 0x81a0
+81a7           39         RTS
+
+; ---- FUN_81a8
+81a8           1A40       ORCC #0x40
+81aa           B72800     STA 0x2800
+81ad           8DF1       BSR 0x81a0
+81af           A6A0       LDA ,Y+
+81b1           8AC0       ORA #0xc0
+81b3           B72801     STA 0x2801
+81b6           1CBF       ANDCC #0xbf
+81b8           20E6       BRA 0x81a0
+
+; ---- FUN_81cb
+81cb           3410       PSHS  X
+81cd           D64B       LDB <0x4b
+81cf           1E12       EXG X,Y
+81d1           58         LSLB
+81d2           58         LSLB
+81d3           3A         ABX
+81d4           A6A0       LDA ,Y+
+81d6           48         LSLA
+81d7           A780       STA ,X+
+81d9           A6A0       LDA ,Y+
+81db           48         LSLA
+81dc           A780       STA ,X+
+81de           A6A0       LDA ,Y+
+81e0           48         LSLA
+81e1           A780       STA ,X+
+81e3           A6A4       LDA ,Y
+81e5           48         LSLA
+81e6           A784       STA ,X
+81e8           3590       PULS  X PC
+
+; ---- FUN_81ea
+81ea           D64B       LDB <0x4b
+81ec           58         LSLB
+81ed           58         LSLB
+81ee           1E12       EXG X,Y
+81f0           3A         ABX
+81f1           A6A0       LDA ,Y+
+81f3           A780       STA ,X+
+81f5           A6A0       LDA ,Y+
+81f7           A780       STA ,X+
+81f9           A6A0       LDA ,Y+
+81fb           A780       STA ,X+
+81fd           A6A0       LDA ,Y+
+81ff           A780       STA ,X+
+8201           1E12       EXG X,Y
+8203           39         RTS
+
+; ---- FUN_8204
+8204           108E829A   LDY #0x829a
+8208           3426       PSHS  Y B A
+820a           8D08       BSR 0x8214
+820c           8D06       BSR 0x8214
+820e           8D04       BSR 0x8214
+8210           8D02       BSR 0x8214
+8212           35A6       PULS  A B Y PC
+
+; ---- FUN_8214
+8214           3402       PSHS  A
+8216           ABA0       ADDA ,Y+
+8218           9B4B       ADDA <0x4b
+821a           1A40       ORCC #0x40
+821c           B72800     STA 0x2800
+821f           17FF7E     LBSR 0x81a0
+8222           E680       LDB ,X+
+8224           F72801     STB 0x2801
+8227           1CBF       ANDCC #0xbf
+8229           17FF74     LBSR 0x81a0
+822c           12         NOP
+822d           12         NOP
+822e           3502       PULS  A
+8230           39         RTS
+
+; ---- FUN_8231
+8231           108E829A   LDY #0x829a
+8235           3426       PSHS  Y B A
+8237           8D08       BSR 0x8241
+8239           8D06       BSR 0x8241
+823b           8D04       BSR 0x8241
+823d           8D02       BSR 0x8241
+823f           35A6       PULS  A B Y PC
+
+; ---- FUN_8241
+8241           3402       PSHS  A
+8243           ABA0       ADDA ,Y+
+8245           9B4B       ADDA <0x4b
+8247           1A40       ORCC #0x40
+8249           B72800     STA 0x2800
+824c           17FF51     LBSR 0x81a0
+824f           E680       LDB ,X+
+8251           53         COMB
+8252           C4F0       ANDB #0xf0
+8254           D763       STB <0x63
+8256           E61F       LDB -0x1,X
+8258           C40F       ANDB #0xf
+825a           DA63       ORB <0x63
+825c           F72801     STB 0x2801
+825f           1CBF       ANDCC #0xbf
+8261           17FF3C     LBSR 0x81a0
+8264           12         NOP
+8265           12         NOP
+8266           3502       PULS  A
+8268           39         RTS
+
+; ---- FUN_829e
+829e           964B       LDA <0x4b
+82a0           8B28       ADDA #0x28
+82a2           1A40       ORCC #0x40
+82a4           B72800     STA 0x2800
+82a7           17FEF6     LBSR 0x81a0
+82aa           E680       LDB ,X+
+82ac           F72801     STB 0x2801
+82af           1CBF       ANDCC #0xbf
+82b1           16FEEC     LBRA 0x81a0
+
+; ---- FUN_82b4
+82b4           3430       PSHS  Y X
+82b6           8E00AE     LDX #0xae
+82b9           D64B       LDB <0x4b
+82bb           6F85       CLR B,X
+82bd           8E00BE     LDX #0xbe
+82c0           6F85       CLR B,X
+82c2           8E001B     LDX #0x1b
+82c5           58         LSLB
+82c6           3A         ABX
+82c7           6F80       CLR ,X+
+82c9           6F84       CLR ,X
+82cb           8E002B     LDX #0x2b
+82ce           58         LSLB
+82cf           3A         ABX
+82d0           86FF       LDA #0xff
+82d2           A780       STA ,X+
+82d4           9667       LDA <0x67
+82d6           A780       STA ,X+
+82d8           8601       LDA #0x1
+82da           A780       STA ,X+
+82dc           6F84       CLR ,X
+82de           9600       LDA <0x0
+82e0           8E0002     LDX #0x2
+82e3           D64B       LDB <0x4b
+82e5           A785       STA B,X
+82e7           8E0076     LDX #0x76
+82ea           58         LSLB
+82eb           DB4B       ADDB <0x4b
+82ed           3A         ABX
+82ee           9667       LDA <0x67
+82f0           4C         INCA
+82f1           A780       STA ,X+
+82f3           A780       STA ,X+
+82f5           35B0       PULS  X Y PC
+
+; ---- FUN_82f7
+82f7           D600       LDB <0x0
+82f9           58         LSLB
+82fa           8E9000     LDX #0x9000
+82fd           10AE85     LDY B,X
+8300           A6A4       LDA ,Y
+8302           8480       ANDA #0x80
+8304           2649       BNE 0x834f
+8306           9602       LDA <0x2
+8308           2706       BEQ 0x8310
+830a           9100       CMPA <0x0
+830c           2703       BEQ 0x8311
+830e           8D0B       BSR 0x831b
+8310           39         RTS
+8311           0F00       CLR <0x0
+8313           39         RTS
+8314           8D03       BSR 0x8319
+8316           8D35       BSR 0x834d
+8318           39         RTS
+
+; ---- FUN_8319
+8319           0F00       CLR <0x0
+
+; ---- FUN_831b
+831b           3430       PSHS  Y X
+831d           0F4B       CLR <0x4b
+831f           8E0002     LDX #0x2
+8322           8D0A       BSR 0x832e
+8324           0C4B       INC <0x4b
+8326           964B       LDA <0x4b
+8328           8107       CMPA #0x7
+832a           26F6       BNE 0x8322
+832c           35B0       PULS  X Y PC
+
+; ---- FUN_832e
+832e           A680       LDA ,X+
+8330           2705       BEQ 0x8337
+8332           6F1F       CLR -0x1,X
+8334           1704C1     LBSR 0x87f8
+8337           39         RTS
+8338           3430       PSHS  Y X
+833a           9600       LDA <0x0
+833c           0F00       CLR <0x0
+833e           840F       ANDA #0xf
+8340           974B       STA <0x4b
+8342           8E0002     LDX #0x2
+8345           6F86       CLR A,X
+8347           1704AE     LBSR 0x87f8
+834a           3530       PULS  X Y
+834c           39         RTS
+
+; ---- FUN_834d
+834d           0F00       CLR <0x0
+834f           8E0009     LDX #0x9
+8352           8607       LDA #0x7
+8354           974B       STA <0x4b
+8356           20DA       BRA 0x8332
+
+; ---- FUN_8358
+8358           3430       PSHS  Y X
+835a           A6B4       LDA [,Y]
+835c           840F       ANDA #0xf
+835e           974B       STA <0x4b
+8360           964B       LDA <0x4b
+8362           8E0002     LDX #0x2
+8365           E686       LDB A,X
+8367           271E       BEQ 0x8387
+8369           D100       CMPB <0x0
+836b           271F       BEQ 0x838c
+836d           C47F       ANDB #0x7f
+836f           8E0002     LDX #0x2
+8372           3A         ABX
+8373           3A         ABX
+8374           3A         ABX
+8375           A684       LDA ,X
+8377           847F       ANDA #0x7f
+8379           D64D       LDB <0x4d
+837b           C47F       ANDB #0x7f
+837d           D74D       STB <0x4d
+837f           914D       CMPA <0x4d
+8381           2404       BCC 0x8387
+8383           0F00       CLR <0x0
+8385           35B0       PULS  X Y PC
+8387           17046E     LBSR 0x87f8
+838a           35B0       PULS  X Y PC
+838c           964D       LDA <0x4d
+838e           8480       ANDA #0x80
+8390           27F5       BEQ 0x8387
+8392           0F00       CLR <0x0
+8394           35B0       PULS  X Y PC
+
+; ---- FUN_8396
+8396           0F4B       CLR <0x4b
+8398           8E0002     LDX #0x2
+839b           108E002E   LDY #0x2e
+839f           E680       LDB ,X+
+83a1           2706       BEQ 0x83a9
+83a3           A6A4       LDA ,Y
+83a5           2702       BEQ 0x83a9
+83a7           8D0D       BSR 0x83b6
+83a9           A6A1       LDA ,Y++
+83ab           A6A1       LDA ,Y++
+83ad           0C4B       INC <0x4b
+83af           964B       LDA <0x4b
+83b1           8108       CMPA #0x8
+83b3           26EA       BNE 0x839f
+83b5           39         RTS
+
+; ---- FUN_83b6
+83b6           C580       BITB #0x80
+83b8           10260204   LBNE 0x85c0
+83bc           8580       BITA #0x80
+83be           270E       BEQ 0x83ce
+83c0           3402       PSHS  A
+83c2           170433     LBSR 0x87f8
+83c5           3502       PULS  A
+83c7           847F       ANDA #0x7f
+83c9           2603       BNE 0x83ce
+83cb           A7A4       STA ,Y
+83cd           39         RTS
+83ce           3430       PSHS  Y X
+83d0           8E0050     LDX #0x50
+83d3           D64B       LDB <0x4b
+83d5           3A         ABX
+83d6           A684       LDA ,X
+83d8           8407       ANDA #0x7
+83da           9758       STA <0x58
+83dc           8E000B     LDX #0xb
+83df           58         LSLB
+83e0           3A         ABX
+83e1           1F12       TFR X,Y
+83e3           8E001B     LDX #0x1b
+83e6           3A         ABX
+83e7           3410       PSHS  X
+83e9           ECA4       LDD ,Y
+83eb           E384       ADDD ,X
+83ed           1F01       TFR D,X
+83ef           A684       LDA ,X
+83f1           8580       BITA #0x80
+83f3           2728       BEQ 0x841d
+83f5           840F       ANDA #0xf
+83f7           48         LSLA
+83f8           108E8409   LDY #0x8409
+83fc           E6A6       LDB A,Y
+83fe           D74E       STB <0x4e
+8400           4C         INCA
+8401           E6A6       LDB A,Y
+8403           D74F       STB <0x4f
+8405           6E9F004E   JMP [0x4e]
+841d           A684       LDA ,X
+841f           3402       PSHS  A
+8421           A601       LDA 0x1,X
+8423           8E0076     LDX #0x76
+8426           D64B       LDB <0x4b
+8428           3A         ABX
+8429           3A         ABX
+842a           3A         ABX
+842b           A702       STA 0x2,X
+842d           2606       BNE 0x8435
+842f           8620       LDA #0x20
+8431           A702       STA 0x2,X
+8433           8608       LDA #0x8
+8435           E601       LDB 0x1,X
+8437           E784       STB ,X
+8439           8E002D     LDX #0x2d
+843c           D64B       LDB <0x4b
+843e           58         LSLB
+843f           58         LSLB
+8440           3A         ABX
+8441           6D84       TST ,X
+8443           270A       BEQ 0x844f
+8445           AB84       ADDA ,X
+8447           2702       BEQ 0x844b
+8449           2504       BCS 0x844f
+844b           A784       STA ,X
+844d           2004       BRA 0x8453
+844f           A784       STA ,X
+8451           6F01       CLR 0x1,X
+8453           3502       PULS  A
+8455           4D         TSTA
+8456           2723       BEQ 0x847b
+8458           D64B       LDB <0x4b
+845a           8E0059     LDX #0x59
+845d           AB85       ADDA B,X
+845f           2408       BCC 0x8469
+8461           815F       CMPA #0x5f
+8463           250A       BCS 0x846f
+8465           8601       LDA #0x1
+8467           2006       BRA 0x846f
+8469           815F       CMPA #0x5f
+846b           2502       BCS 0x846f
+846d           865F       LDA #0x5f
+846f           8E89B7     LDX #0x89b7
+8472           1F89       TFR A,B
+8474           3A         ABX
+8475           17FE26     LBSR 0x829e
+8478           170369     LBSR 0x87e4
+847b           3520       PULS  Y
+847d           ECA4       LDD ,Y
+847f           C30002     ADDD #0x2
+8482           EDA4       STD ,Y
+8484           35B0       PULS  X Y PC
+85ac           D64B       LDB <0x4b
+85ae           8E0002     LDX #0x2
+85b1           6F85       CLR B,X
+85b3           8E0076     LDX #0x76
+85b6           58         LSLB
+85b7           6F85       CLR B,X
+85b9           5C         INCB
+85ba           6F85       CLR B,X
+85bc           3520       PULS  Y
+85be           35B0       PULS  X Y PC
+85c0           3430       PSHS  Y X
+85c2           8E0050     LDX #0x50
+85c5           D64B       LDB <0x4b
+85c7           3A         ABX
+85c8           A684       LDA ,X
+85ca           8407       ANDA #0x7
+85cc           9758       STA <0x58
+85ce           8E000B     LDX #0xb
+85d1           58         LSLB
+85d2           3A         ABX
+85d3           1F12       TFR X,Y
+85d5           8E001B     LDX #0x1b
+85d8           3A         ABX
+85d9           3410       PSHS  X
+85db           ECA4       LDD ,Y
+85dd           E384       ADDD ,X
+85df           1F01       TFR D,X
+85e1           A684       LDA ,X
+85e3           8580       BITA #0x80
+85e5           2728       BEQ 0x860f
+85e7           8180       CMPA #0x80
+85e9           102700A5   LBEQ 0x8692
+85ed           8181       CMPA #0x81
+85ef           1027009A   LBEQ 0x868d
+85f3           8182       CMPA #0x82
+85f5           102700BB   LBEQ 0x86b4
+85f9           8183       CMPA #0x83
+85fb           102700AA   LBEQ 0x86a9
+85ff           8186       CMPA #0x86
+8601           102700EE   LBEQ 0x86f3
+8605           818A       CMPA #0x8a
+8607           27A3       BEQ 0x85ac
+8609           1701EC     LBSR 0x87f8
+860c           16FF9D     LBRA 0x85ac
+860f           1701E6     LBSR 0x87f8
+8612           108E006C   LDY #0x6c
+8616           964B       LDA <0x4b
+8618           E6A6       LDB A,Y
+861a           D76B       STB <0x6b
+861c           E602       LDB 0x2,X
+861e           108E002D   LDY #0x2d
+8622           48         LSLA
+8623           48         LSLA
+8624           6DA6       TST A,Y
+8626           270A       BEQ 0x8632
+8628           EBA6       ADDB A,Y
+862a           2702       BEQ 0x862e
+862c           2504       BCS 0x8632
+862e           E7A6       STB A,Y
+8630           2005       BRA 0x8637
+8632           E7A6       STB A,Y
+8634           4C         INCA
+8635           6FA6       CLR A,Y
+8637           966B       LDA <0x6b
+8639           2715       BEQ 0x8650
+863b           A680       LDA ,X+
+863d           3410       PSHS  X
+863f           D64B       LDB <0x4b
+8641           8E0059     LDX #0x59
+8644           AB85       ADDA B,X
+8646           8E89B7     LDX #0x89b7
+8649           1F89       TFR A,B
+864b           3A         ABX
+864c           A684       LDA ,X
+864e           200C       BRA 0x865c
+8650           A680       LDA ,X+
+8652           3410       PSHS  X
+8654           108E0059   LDY #0x59
+8658           D64B       LDB <0x4b
+865a           ABA5       ADDA B,Y
+865c           8E0067     LDX #0x67
+865f           D64B       LDB <0x4b
+8661           3A         ABX
+8662           A784       STA ,X
+8664           17FC37     LBSR 0x829e
+8667           3510       PULS  X
+8669           A684       LDA ,X
+866b           D64B       LDB <0x4b
+866d           58         LSLB
+866e           58         LSLB
+866f           8E00CE     LDX #0xce
+8672           3A         ABX
+8673           3410       PSHS  X
+8675           170094     LBSR 0x870c
+8678           3510       PULS  X
+867a           8660       LDA #0x60
+867c           17FB85     LBSR 0x8204
+867f           170162     LBSR 0x87e4
+8682           3520       PULS  Y
+8684           ECA4       LDD ,Y
+8686           C30003     ADDD #0x3
+8689           EDA4       STD ,Y
+868b           35B0       PULS  X Y PC
+868d           8E009E     LDX #0x9e
+8690           2003       BRA 0x8695
+8692           8E008E     LDX #0x8e
+8695           D64B       LDB <0x4b
+8697           58         LSLB
+8698           3A         ABX
+8699           3520       PULS  Y
+869b           ECA4       LDD ,Y
+869d           C30001     ADDD #0x1
+86a0           EDA4       STD ,Y
+86a2           ED84       STD ,X
+86a4           3530       PULS  X Y
+86a6           16FF17     LBRA 0x85c0
+86a9           E601       LDB 0x1,X
+86ab           108E009E   LDY #0x9e
+86af           8E00BE     LDX #0xbe
+86b2           2009       BRA 0x86bd
+86b4           E601       LDB 0x1,X
+86b6           108E008E   LDY #0x8e
+86ba           8E00AE     LDX #0xae
+86bd           3404       PSHS  B
+86bf           D64B       LDB <0x4b
+86c1           3A         ABX
+86c2           3504       PULS  B
+86c4           A684       LDA ,X
+86c6           2713       BEQ 0x86db
+86c8           4A         DECA
+86c9           2615       BNE 0x86e0
+86cb           6F84       CLR ,X
+86cd           3520       PULS  Y
+86cf           ECA4       LDD ,Y
+86d1           C30002     ADDD #0x2
+86d4           EDA4       STD ,Y
+86d6           3530       PULS  X Y
+86d8           16FEE5     LBRA 0x85c0
+86db           5A         DECB
+86dc           27ED       BEQ 0x86cb
+86de           1F98       TFR B,A
+86e0           A784       STA ,X
+86e2           D64B       LDB <0x4b
+86e4           58         LSLB
+86e5           1F21       TFR Y,X
+86e7           3A         ABX
+86e8           EC84       LDD ,X
+86ea           3520       PULS  Y
+86ec           EDA4       STD ,Y
+86ee           3530       PULS  X Y
+86f0           16FECD     LBRA 0x85c0
+86f3           A680       LDA ,X+
+86f5           A684       LDA ,X
+86f7           8E0059     LDX #0x59
+86fa           D64B       LDB <0x4b
+86fc           A785       STA B,X
+86fe           3520       PULS  Y
+8700           ECA4       LDD ,Y
+8702           C30002     ADDD #0x2
+8705           EDA4       STD ,Y
+8707           3530       PULS  X Y
+8709           16FEB4     LBRA 0x85c0
+
+; ---- FUN_870c
+870c           D658       LDB <0x58
+870e           C107       CMPB #0x7
+8710           2718       BEQ 0x872a
+8712           C104       CMPB #0x4
+8714           270E       BEQ 0x8724
+8716           2408       BCC 0x8720
+8718           E680       LDB ,X+
+871a           E680       LDB ,X+
+871c           E680       LDB ,X+
+871e           2010       BRA 0x8730
+8720           E680       LDB ,X+
+8722           2008       BRA 0x872c
+8724           E680       LDB ,X+
+8726           E680       LDB ,X+
+8728           2004       BRA 0x872e
+872a           A780       STA ,X+
+872c           A780       STA ,X+
+872e           A780       STA ,X+
+8730           A784       STA ,X
+8732           39         RTS
+
+; ---- FUN_8733
+8733           44         LSRA
+8734           44         LSRA
+8735           44         LSRA
+8736           841F       ANDA #0x1f
+8738           1F12       TFR X,Y
+873a           8E00EE     LDX #0xee
+873d           D64B       LDB <0x4b
+873f           58         LSLB
+8740           58         LSLB
+8741           3A         ABX
+8742           E680       LDB ,X+
+8744           8D0A       BSR 0x8750
+8746           E680       LDB ,X+
+8748           8D06       BSR 0x8750
+874a           E680       LDB ,X+
+874c           8D02       BSR 0x8750
+874e           E680       LDB ,X+
+
+; ---- FUN_8750
+8750           3410       PSHS  X
+8752           C407       ANDB #0x7
+8754           2733       BEQ 0x8789
+8756           8E8A18     LDX #0x8a18
+8759           5A         DECB
+875a           2721       BEQ 0x877d
+875c           8E8A38     LDX #0x8a38
+875f           5A         DECB
+8760           271B       BEQ 0x877d
+8762           8E8A58     LDX #0x8a58
+8765           5A         DECB
+8766           2715       BEQ 0x877d
+8768           8E8A78     LDX #0x8a78
+876b           5A         DECB
+876c           270F       BEQ 0x877d
+876e           8E8A98     LDX #0x8a98
+8771           5A         DECB
+8772           2709       BEQ 0x877d
+8774           8E8AB8     LDX #0x8ab8
+8777           5A         DECB
+8778           2703       BEQ 0x877d
+877a           8E8AD8     LDX #0x8ad8
+877d           E686       LDB A,X
+877f           EBA4       ADDB ,Y
+8781           2402       BCC 0x8785
+8783           C6FF       LDB #0xff
+8785           E7A0       STB ,Y+
+8787           3590       PULS  X PC
+8789           E6A0       LDB ,Y+
+878b           3590       PULS  X PC
+
+; ---- FUN_878d
+878d           861F       LDA #0x1f
+878f           1F12       TFR X,Y
+8791           8E00EE     LDX #0xee
+8794           D64B       LDB <0x4b
+8796           58         LSLB
+8797           58         LSLB
+8798           3A         ABX
+8799           E680       LDB ,X+
+879b           8D0A       BSR 0x87a7
+879d           E680       LDB ,X+
+879f           8D06       BSR 0x87a7
+87a1           E680       LDB ,X+
+87a3           8D02       BSR 0x87a7
+87a5           E680       LDB ,X+
+
+; ---- FUN_87a7
+87a7           3410       PSHS  X
+87a9           C407       ANDB #0x7
+87ab           2733       BEQ 0x87e0
+87ad           8E8A18     LDX #0x8a18
+87b0           5A         DECB
+87b1           2721       BEQ 0x87d4
+87b3           8E8A38     LDX #0x8a38
+87b6           5A         DECB
+87b7           271B       BEQ 0x87d4
+87b9           8E8A58     LDX #0x8a58
+87bc           5A         DECB
+87bd           2715       BEQ 0x87d4
+87bf           8E8A78     LDX #0x8a78
+87c2           5A         DECB
+87c3           270F       BEQ 0x87d4
+87c5           8E8A98     LDX #0x8a98
+87c8           5A         DECB
+87c9           2709       BEQ 0x87d4
+87cb           8E8AB8     LDX #0x8ab8
+87ce           5A         DECB
+87cf           2703       BEQ 0x87d4
+87d1           8E8AD8     LDX #0x8ad8
+87d4           E6A4       LDB ,Y
+87d6           E086       SUBB A,X
+87d8           2402       BCC 0x87dc
+87da           C600       LDB #0x0
+87dc           E7A0       STB ,Y+
+87de           3590       PULS  X PC
+87e0           E6A0       LDB ,Y+
+87e2           3590       PULS  X PC
+
+; ---- FUN_87e4
+87e4           C608       LDB #0x8
+87e6           1A40       ORCC #0x40
+87e8           F72800     STB 0x2800
+87eb           17F9B2     LBSR 0x81a0
+87ee           964B       LDA <0x4b
+87f0           8AF0       ORA #0xf0
+87f2           B72801     STA 0x2801
+87f5           1CBF       ANDCC #0xbf
+87f7           39         RTS
+
+; ---- FUN_87f8
+87f8           C608       LDB #0x8
+87fa           1A40       ORCC #0x40
+87fc           F72800     STB 0x2800
+87ff           17F99E     LBSR 0x81a0
+8802           964B       LDA <0x4b
+8804           B72801     STA 0x2801
+8807           1CBF       ANDCC #0xbf
+8809           17F994     LBSR 0x81a0
+880c           39         RTS
+
+; ---- isr_IRQ
+880d           B61000     LDA 0x1000
+8810           9102       CMPA <0x2
+8812           2706       BEQ 0x881a
+8814           D600       LDB <0x0
+8816           2603       BNE 0x881b
+8818           970A       STA <0xa
+881a           3B         RTI
+881b           960A       LDA <0xa
+881d           27F9       BEQ 0x8818
+881f           1F89       TFR A,B
+8821           C480       ANDB #0x80
+8823           27F3       BEQ 0x8818
+8825           3B         RTI
+
+; ---- FUN_8826
+8826           8D2E       BSR 0x8856
+8828           8E8837     LDX #0x8837
+882b           A680       LDA ,X+
+882d           9761       STA <0x61
+882f           BD883E     JSR 0x883e
+8832           8D32       BSR 0x8866
+8834           1CAF       ANDCC #0xaf
+8836           39         RTS
+883e           BD81A0     JSR 0x81a0
+8841           A680       LDA ,X+
+8843           B72800     STA 0x2800
+8846           BD81A0     JSR 0x81a0
+8849           A680       LDA ,X+
+884b           B72801     STA 0x2801
+884e           BD81A0     JSR 0x81a0
+8851           0A61       DEC <0x61
+8853           26E9       BNE 0x883e
+8855           39         RTS
+
+; ---- FUN_8856
+8856           1A50       ORCC #0x50
+8858           4F         CLRA
+8859           1F8B       TFR A,DP
+885b           8E0000     LDX #0x0
+885e           6F80       CLR ,X+
+8860           8C010E     CMPX #0x10e
+8863           25F9       BCS 0x885e
+8865           39         RTS
+
+; ---- FUN_8866
+8866           0F4B       CLR <0x4b
+8868           8D09       BSR 0x8873
+886a           0C4B       INC <0x4b
+886c           964B       LDA <0x4b
+886e           8108       CMPA #0x8
+8870           26F6       BNE 0x8868
+8872           39         RTS
+
+; ---- FUN_8873
+8873           8608       LDA #0x8
+8875           B72800     STA 0x2800
+8878           17F925     LBSR 0x81a0
+887b           B6004B     LDA 0x004b
+887e           B72801     STA 0x2801
+8881           17F91C     LBSR 0x81a0
+8884           39         RTS
+
+; ---- isr_FIRQ
+8885           3436       PSHS  Y X B A
+8887           17F916     LBSR 0x81a0
+888a           8614       LDA #0x14
+888c           B72800     STA 0x2800
+888f           17F90E     LBSR 0x81a0
+8892           8615       LDA #0x15
+8894           B72801     STA 0x2801
+8897           9674       LDA <0x74
+8899           2647       BNE 0x88e2
+889b           8E002B     LDX #0x2b
+889e           C608       LDB #0x8
+88a0           6C80       INC ,X+
+88a2           260C       BNE 0x88b0
+88a4           A680       LDA ,X+
+88a6           A71E       STA -0x2,X
+88a8           6A80       DEC ,X+
+88aa           2606       BNE 0x88b2
+88ac           6C84       INC ,X
+88ae           2002       BRA 0x88b2
+88b0           A681       LDA ,X++
+88b2           A680       LDA ,X+
+88b4           5A         DECB
+88b5           26E9       BNE 0x88a0
+88b7           8608       LDA #0x8
+88b9           8E002E     LDX #0x2e
+88bc           108E0076   LDY #0x76
+88c0           6DA4       TST ,Y
+88c2           2714       BEQ 0x88d8
+88c4           6CA4       INC ,Y
+88c6           2610       BNE 0x88d8
+88c8           6A22       DEC 0x2,Y
+88ca           2706       BEQ 0x88d2
+88cc           E621       LDB 0x1,Y
+88ce           E7A4       STB ,Y
+88d0           2006       BRA 0x88d8
+88d2           E684       LDB ,X
+88d4           CA80       ORB #0x80
+88d6           E784       STB ,X
+88d8           E6A1       LDB ,Y++
+88da           E6A0       LDB ,Y+
+88dc           C604       LDB #0x4
+88de           3A         ABX
+88df           4A         DECA
+88e0           26DE       BNE 0x88c0
+88e2           3536       PULS  A B X Y
+88e4           3B         RTI
+88e5           86FF       LDA #0xff
+88e7           9774       STA <0x74
+88e9           D600       LDB <0x0
+88eb           C47F       ANDB #0x7f
+88ed           D700       STB <0x0
+88ef           58         LSLB
+88f0           DB00       ADDB <0x0
+88f2           8E8966     LDX #0x8966
+88f5           3A         ABX
+88f6           A684       LDA ,X
+88f8           B41800     ANDA 0x1800
+88fb           8403       ANDA #0x3
+88fd           262A       BNE 0x8929
+88ff           D664       LDB <0x64
+8901           8401       ANDA #0x1
+8903           2602       BNE 0x8907
+8905           D665       LDB <0x65
+8907           A684       LDA ,X
+8909           84F0       ANDA #0xf0
+890b           9766       STA <0x66
+890d           D166       CMPB <0x66
+890f           254E       BCS 0x895f
+8911           A684       LDA ,X
+8913           8401       ANDA #0x1
+8915           270A       BEQ 0x8921
+8917           B73806     STA 0x3806
+891a           8646       LDA #0x46
+891c           4A         DECA
+891d           26FD       BNE 0x891c
+891f           2008       BRA 0x8929
+8921           B73807     STA 0x3807
+8924           8646       LDA #0x46
+8926           4A         DECA
+8927           26FD       BNE 0x8926
+8929           A684       LDA ,X
+892b           8401       ANDA #0x1
+892d           2719       BEQ 0x8948
+892f           A684       LDA ,X
+8931           84F0       ANDA #0xf0
+8933           9764       STA <0x64
+8935           A601       LDA 0x1,X
+8937           44         LSRA
+8938           B73804     STA 0x3804
+893b           A602       LDA 0x2,X
+893d           44         LSRA
+893e           B73802     STA 0x3802
+8941           8601       LDA #0x1
+8943           B73800     STA 0x3800
+8946           2017       BRA 0x895f
+8948           A684       LDA ,X
+894a           84F0       ANDA #0xf0
+894c           9765       STA <0x65
+894e           A601       LDA 0x1,X
+8950           44         LSRA
+8951           B73805     STA 0x3805
+8954           A602       LDA 0x2,X
+8956           44         LSRA
+8957           B73803     STA 0x3803
+895a           8601       LDA #0x1
+895c           B73801     STA 0x3801
+895f           0F74       CLR <0x74
+8961           8600       LDA #0x0
+8963           9700       STA <0x0
+8965           39         RTS

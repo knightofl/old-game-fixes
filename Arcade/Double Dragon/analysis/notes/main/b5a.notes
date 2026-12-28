@@ -1,0 +1,1673 @@
+# main bank 5, b5:4000-5FFF
+R 0E13 wall_break_req 2 slots: b7 = request, b6 = running, low bits = wall number
+R 0E14 wall_break_req2
+R 0E15 wall_broken one bit per wall that has been broken
+R 0E16 lift_door_ctl b4 = open, b3 = close, b5 = moving, b7 = fully open
+R 0E19 wall_slot loop index into wall_break_req
+R 0E1A lift_flags b7 = lift exists, b0/b1 = player 1/2 ready, b2 = arrived
+R 0E1B lift_item pointer to the item record of the lift
+R 0E1D loop_anim_spawned b7 = the animated item of mission 1 exists
+R 0E1E trap_slot loop index into trap_req
+R 0E1F trap_req one byte per player: b7 = request, b6 = running, low 5 bits = trap number
+R 0E21 trap_best 3 bytes per player: trap number and distance of the nearest trap
+R 0E32 ambusher_spawned b0-b2, one bit per item of b5:5B6D
+R 0E33 item_spawned b7/b6 = b5:5BCB, b4 = b5:5C94, b3 = b5:5A85
+R 0E36 item12_spawned b0/b1, one bit per item of b5:5C55
+S b5:4000 b5_vectors
+L b5:4000 v_enemy_attack_set
+H b5:4000 Bank 5 entry points, called from the stubs in the fixed ROM after bank 5 was selected. Entries whose comment says "no caller"
+H b5:4000 are left over: nothing in the program jumps to them.
+C b5:4000 no caller: b5:51BB calls the routine directly
+L b5:4003 v_enemy_attack_choose
+C b5:4003 no caller: b5:51BE calls the routine directly
+L b5:4006 v_enemy_attack_execute
+L b5:4009 v_enemy_attack_plan
+L b5:400C v_chance_roll
+L b5:400F v_walk_animate
+L b5:4012 v_players_place_start
+C b5:4012 only the stub at $FCA0, which has no caller itself
+L b5:4015 v_player_leave_screen
+L b5:4018 v_player_respawn_place
+L b5:401B v_stage_items_update
+L b5:401E v_item_lift
+L b5:4021 v_item_loop_anim
+L b5:4024 v_item_static
+C b5:4024 no caller
+L b5:4027 v_item_static_4027
+C b5:4027 item kind $0F, the bullet of enemy type 2: executed, but only a plain RTS (b5:5DDC); the bullet is moved elsewhere
+L b5:402A v_item_wall_break
+L b5:402D v_item_trap
+L b5:4030 v_item_door
+L b5:4033 v_item_lift_door
+L b5:4036 v_item_ambusher
+L b5:4039 v_b5_nop_55a8
+L b5:403C v_player_grab_from_behind
+L b5:403F v_item_static_403f
+C b5:403F entry for item kind $10 at $BC27; the table at $BBEC stops kinds $10-$13 before
+L b5:4042 v_item_static_4042
+C b5:4042 item kind $11, same reason
+L b5:4045 v_text_print
+L b5:4048 v_hud_draw
+C b5:4048 prints text 0, clears the border columns and rows, prints the numbers (b5:6084)
+L b5:404B v_text_put_char
+C b5:404B no caller: writes one tile to the text layer (b5:606B)
+L b5:404E v_hud_draw_marks
+C b5:404E no caller: 8 fixed tiles at $1F04 (b5:6094)
+L b5:4051 v_clock_init
+C b5:4051 (b5:651B)
+L b5:4054 v_clock_update
+C b5:4054 (b5:6568)
+L b5:4057 v_print_number
+C b5:4057 number A of the table at b5:64C7 (b5:6447)
+L b5:405A v_hud_draw_lives
+C b5:405A (b5:6608)
+L b5:405D v_hud_draw_energy
+C b5:405D both energy bars (b5:6664)
+L b5:4060 v_player_item_contact
+C b5:4060 player touches an item: pick up, kick or get hurt (b5:6730)
+L b5:4063 v_enemy_item_contact
+C b5:4063 item flying or lying at an enemy (b5:66F1)
+L b5:4066 v_trap_choose
+L b5:4069 v_enemy_remove_far
+C b5:4069 (b5:68D0)
+L b5:406C v_enemy_try_ladder
+C b5:406C enemy on another level than its target starts state $12 (b5:6C1A)
+L b5:406F v_enemy_throw_item
+C b5:406F enemy with item code 1 or 4 in the hand starts its attack move (b5:6945)
+L b5:4072 v_item_static_4072
+C b5:4072 item kind $12, same reason as b5:403F
+L b5:4075 v_item_static_4075
+C b5:4075 no caller
+L b5:4078 v_player_finish_stunned
+L b5:407B v_rank_assign_both
+C b5:407B (b5:7103)
+L b5:407E v_rank_assign_both_407e
+C b5:407E same target; its two stubs $F950 and $FD30 have no caller
+L b5:4081 v_item_remove_offscreen
+C b5:4081 (b5:6A1B)
+L b5:4084 v_rank_assign_p1
+C b5:4084 (b5:7011)
+L b5:4087 v_rank_assign_p2
+C b5:4087 only when player 2 plays alone (b1:584F); not in the test runs (b5:708A)
+L b5:408A v_type2_try_shot
+C b5:408A last boss (type 2) on his feet, target at least $39 away across, within 8 in depth and also standing: starts attack 4, the machine gun (b5:6ABD)
+L b5:408D v_enemies_leave
+C b5:408D removes the enemies that are out of play once ram_09F2 b7 is set (b5:6B2B)
+L b5:4090 v_enemy_face_target
+C b5:4090 (b5:6BE1)
+L b5:4093 v_sign_draw
+C b5:4093 4x4 tiles at $1AAC, A = 0 erases (b5:725A)
+L b5:4096 v_rank_add_p1
+C b5:4096 adds squared distance + enemy index to the list of player 1 (b5:6ED3)
+L b5:4099 v_rank_add_p2
+C b5:4099 only when player 2 plays alone (b1:5738); not in the test runs (b5:6F1A)
+L b5:409C v_rank_add_nearer
+C b5:409C picks the nearer player, then one of the two routines above (b5:6F61)
+L b5:409F v_rank_sort_all
+C b5:409F sorts the four distance lists (b5:6F7F)
+L b5:40A2 v_enemy_mode_f_check
+C b5:40A2 mission 2, section 1 only: +$38 = $0F (b5:6D17)
+L b5:40A5 v_sign_update
+C b5:40A5 shows the 4x4 sign four times with sound $12 (b5:7203)
+L b5:40A8 v_b5_unused_rts
+C b5:40A8 no caller
+L b5:40AB v_object_bullet_contact
+C b5:40AB (b5:68A2)
+L b5:40AE v_item_static_40ae
+C b5:40AE item kind $13, same reason as b5:403F
+L b5:40B1 v_b5_unused_rts_40b1
+C b5:40B1 no caller
+L b5:40B4 v_items_remove_behind
+C b5:40B4 by mission, for all 16 items (b5:729B)
+L b5:40B7 v_enemy_remove_mission1
+C b5:40B7 (b5:6D61)
+L b5:40BA v_player_time_over
+C b5:40BA kills the player when the timer has run out (b5:6DD0)
+L b5:40BD v_enemy_remove_mission2
+C b5:40BD (b5:6E57)
+L b5:40C0 v_enemy_type2_counter
+L b5:40C3 v_attack_prepare
+C b5:40C3 +$3F = delay by type, mission and move (b5:735C)
+L b5:40C6 v_attack_wait
+C b5:40C6 carry set when the delay is over (b5:7537)
+L b5:40C9 v_spawn_item8
+C b5:40C9 no caller; bank 5 calls the routine directly: creates an item of kind 8 at the object (b5:755D)
+L b5:40CC v_item8_update
+C b5:40CC 4 frames, then free (b5:759A)
+L b5:40CF v_damage_partner
+C b5:40CF A = energy taken from the partner +$2D (b5:66CA)
+L b5:40D2 v_type2_attack_shoot
+C b5:40D2 poses $1F,$20, sound $96, creates a shot at x +/-$20 (b5:7755)
+L b5:40D5 v_type2_attack_3
+C b5:40D5 attack 3 of the last boss: only started by the counter b5:43C3, not reached in play; poses $25, $26 (b5:7672)
+L b5:40D8 v_type2_attack_2
+C b5:40D8 turns round, poses $27,$28 (b5:762D)
+L b5:40DB v_type2_attack_0
+C b5:40DB attack 0 of the last boss, not reached in the test runs: he was shot down or shot first; poses $21-$24 (b5:75A7)
+L b5:40DE v_type2_attack_1
+C b5:40DE attack 1 of the last boss, as attack 0; poses $24-$21 (b5:75EA)
+L b5:40E1 v_enemy_attack_2c
+C b5:40E1 poses $2C-$2E, not with item code 2 (b5:76B0)
+L b5:40E4 v_enemy_attack_43
+C b5:40E4 poses $43-$46, speed by mission (b5:76FC)
+C b5:40E7 unused
+S b5:4100 enemy_attack
+L b5:4100 enemy_attack_set
+H b5:4100 Column of the move tables for enemy X. In: X = enemy, RAM mission 0-3. Out: A = table set 0-2 for b5:4257; B kept, Y lost.
+H b5:4100 The tables hold eight equal bytes per mission, so the result is simply the mission number, limited to 2: missions 2 and 3 share a set.
+C b5:4100 enemy type, 2-$0A and $22, $23
+C b5:4102 types $22 and $23 are variants of 8 and 9
+C b5:4104 below $22: number as it is
+C b5:4106 $22 -> $0B, $23 -> $0C
+C b5:4108 the first enemy type is 2
+C b5:410A pointers are 2 bytes
+C b5:410F table of the type
+C b5:4112 8 bytes per mission
+C b5:4117 row of the mission
+C b5:4119 random number 0-7 ...
+C b5:411C ... = column; without effect, all 8 are equal
+C b5:411E set 0-2
+L b5:4121 attack_set_tbl
+H b5:4121 By enemy type - 2 ($22 = 9, $23 = 10): 4 missions x 8 random columns -> table set. Types $22 and $23 use the tables of 8 and 9.
+D b5:4121 16 ptr 1
+C b5:4121 type 2
+C b5:4123 type 3
+C b5:4125 type 4
+C b5:4127 type 5
+C b5:4129 type 6
+C b5:412B type 7
+C b5:412D type 8
+C b5:412F type 9
+C b5:4131 type $0A
+C b5:4133 type $22
+C b5:4135 type $23
+L b5:4137 attack_set_type2
+H b5:4137 4 missions x 8 random columns
+D b5:4137 20 fcb 8
+L b5:4157 attack_set_type3
+D b5:4157 20 fcb 8
+L b5:4177 attack_set_type4
+D b5:4177 20 fcb 8
+L b5:4197 attack_set_type5
+D b5:4197 20 fcb 8
+L b5:41B7 attack_set_type6
+D b5:41B7 20 fcb 8
+L b5:41D7 attack_set_type7
+D b5:41D7 20 fcb 8
+L b5:41F7 attack_set_type8
+D b5:41F7 20 fcb 8
+L b5:4217 attack_set_type9
+D b5:4217 20 fcb 8
+L b5:4237 attack_set_type10
+D b5:4237 20 fcb 8
+L b5:4257 enemy_attack_choose
+H b5:4257 Choose the next move of an enemy; b5:4DD9 starts it once the target is in reach.
+H b5:4257 In: X = enemy, A = table set (b5:4100), target_* loaded. Out: +$1C = planned move, b5 of +$13 = plan exists. U kept.
+C b5:4259 ,S+1 = offset of the table row
+C b5:425B type to index: 2-$0A, then $22 and $23
+C b5:4263 first enemy type is 2
+C b5:4265 tables by type
+C b5:4269 pointers are 2 bytes
+C b5:426D one pointer per set
+C b5:426E 5 rows of 16 bytes
+C b5:4271 kept in tmp0 over the calls below
+C b5:4274 the player this enemy is after
+C b5:4278 what the target is doing picks the row
+C b5:427B state without b7 (started) and b6
+C b5:427D row offset by state
+C b5:4280 $20 holds, $30 held or holding from behind, $40 stunned
+C b5:4282 one of these: row is fixed
+C b5:4284 any other state: Z set = the target looks at this enemy
+C b5:4287 yes: row 0
+C b5:4289 no: row 1, moves against a turned back
+C b5:428D random number 0-7 ...
+C b5:4290 ... = column, only 8 of the 16 are used
+C b5:4292 row + column
+C b5:4297 the move
+C b5:4299 planned move; $1C is not the running move, that is +$1E
+C b5:429C types 4-7: grabs only a target that can be grabbed
+C b5:429F a weapon in the hand changes the move
+C b5:42A2 no effect on the plan: a type 2 enemy may strike back at once
+C b5:42A8 b5 = a move is planned
+L b5:42B1 attack_adapt_to_weapon
+H b5:42B1 Replace the planned move +$1C by one that suits the item in the hand of enemy X.
+H b5:42B1 +$21 = item code: 0 nothing, 1 knife, 2 bat (kind 7), 3 barrel (kind 0), 4 dynamite, 5 crate, 6 boulder (kind 3), 7 whip (kind $0E).
+C b5:42B1 item code
+C b5:42B4 empty hands: keep the move
+C b5:42B6 routine by code - 1
+C b5:42BC the routine returns to the caller
+L b5:42BF attack_weapon_tbl
+H b5:42BF by item code 1-7. Codes come from the item kind through the table at $9E78
+C b5:42BF 1 knife
+C b5:42C1 2 bat
+C b5:42C3 3 barrel
+C b5:42C5 4 dynamite
+C b5:42C7 5 crate
+C b5:42C9 6 boulder
+C b5:42CB 7 whip
+L b5:42CD attack_weapon_keep
+H b5:42CD Knife and dynamite: the move stays. Throwing them is decided by b5:6945.
+L b5:42CE attack_weapon_light
+H b5:42CE Bat and whip: swing them. Two tables run one after the other: b5:4351 first turns the kick from behind or the grab into move 0,
+H b5:42CE then b5:432D turns moves 0 and 4 into the swing of the type. So a planned grab ends up as a swing too.
+C b5:42CE pairs move, replacement, two bytes for each type from 0 on
+C b5:42D2 type to index, here without the - 2
+C b5:42D8 $22 -> $0B, $23 -> $0C
+C b5:42DB move to replace, $FF = none
+C b5:42DD compare with the planned move
+C b5:42E0 no: keep
+C b5:42E2 replacement behind it
+C b5:42E5 new planned move
+C b5:42E8 one more rule for type 3 alone
+C b5:42EE never reached: type 3 cannot carry anything (its list at b1:5282 is empty and no spawn record gives it an item)
+C b5:42F1 the grab from the front ...
+C b5:42F5 ... becomes the jump kick
+C b5:42FA second table, rows of 6 bytes
+C b5:42FE high byte of the product below comes from MUL, this CLRB has no effect
+C b5:42FF type to index once more
+C b5:4307 types 2 and 4-7 have no row
+C b5:430B type 3 = row 0
+C b5:430F 4-7: done
+C b5:4313 types 8, 9, $0A, $22, $23 = rows 1-5
+C b5:4317 row length
+C b5:431C look for the planned move among the first entries
+C b5:431E end of the list: keep it
+C b5:4327 Y is one past the key: the replacement stands 3 bytes behind the key
+C b5:4329 new planned move
+L b5:432D attack_replace_rows
+H b5:432D One row per type 3, 8, 9, $0A, $22, $23: up to two moves and $FF, then their replacements and $FF. The new move is the swing of the type (table $A908).
+D b5:432D 24 fcb 6
+C b5:432D type 3: moves 0, $0F -> 4
+C b5:4333 type 8: 0, 4 -> 2 (swing)
+C b5:4339 type 9: 0 -> 1 (swing)
+C b5:433F type $0A: 0 -> 1 (whip)
+C b5:4345 type $22: 0 -> 2
+C b5:434B type $23: 0 -> 1
+L b5:4351 attack_replace_one
+H b5:4351 By enemy type 0-$0C: move, replacement. $FF = no rule for this type.
+D b5:4351 1A fcb 2
+C b5:4357 type 3: $0B (grab from behind) -> 0
+C b5:4361 type 8: 5 (grab from behind) -> 0
+C b5:4363 type 9: 4 (grab from behind) -> 0
+C b5:4367 type $22: as 8
+C b5:4369 type $23: as 9
+L b5:436B attack_weapon_heavy
+H b5:436B Barrel, crate and boulder: one fixed move per type, the throw of the heavy item.
+C b5:436B type to index 0-$0A
+C b5:4371 $22 -> $0B
+C b5:4375 one byte per type
+C b5:4379 move for this type
+C b5:437B $FF: this type does not lift heavy things, keep
+L b5:4383 attack_heavy_move
+H b5:4383 By enemy type - 2: move $0C of type 3, 3 of types 4, 5, 9 and $23, 4 of types 6 and 7 are all attack_hurl_item in the table $A908.
+D b5:4383 B fcb 11
+L b5:438E attack_drop_if_unreachable
+H b5:438E Types 4-7 (the big men) with empty hands: only a target on the same floor that stands, reels or is stunned can be seized, else move 0 (punch).
+H b5:438E In: X = enemy. Changes +$1C.
+C b5:438E carries something: keep the move
+C b5:4393 types 4-7 only
+C b5:4399 8 and up: not these
+C b5:439D the player he is after
+C b5:43A1 height of both
+C b5:43A6 not on the same floor: punch
+C b5:43A8 state of the target
+C b5:43AD states from 4 on: punch
+C b5:43B1 0 stands, 2 hit, 3 stunned = 0
+C b5:43B5 0 = can be seized
+C b5:43B9 move 0
+L b5:43BF attack_reach_state
+H b5:43BF by state of the target 0-3; $FF = fall back to move 0
+C b5:43BF state 1 = falls: $FF, so move 0
+L b5:43C3 enemy_type2_counter
+H b5:43C3 Counter-attack of the last boss (type 2): when his target uses attack 8 (blow with a half turn) near him he answers with attack 3 at once, chance 3 in 4.
+H b5:43C3 In: X = enemy, target_*. Called for every plan and once per update in mission 3. The attack state is set without the usual plan.
+C b5:43C3 type 2 only
+C b5:43C9 b6 = airborne
+C b5:43CE not while he jumps
+C b5:43D0 only from state 0
+C b5:43D9 from here on only with an idle boss near his target
+C b5:43E0 the target attacks (7) ...
+C b5:43E6 number of the attack
+C b5:43E9 ... with attack 8
+C b5:43ED tested before, still on the ground. From here to the end not reached in play: it needs attack 8 of the player in the few frames the boss is idle
+C b5:43F4 1 of 4: let it pass
+C b5:43FB his state is 0 here, so the next test never applies
+C b5:4404 already running attack 3
+C b5:440B state 7 = attack
+C b5:440D starts anew, b7 clear
+C b5:4410 attack 3: poses $25, $26
+C b5:4415 Z set = the target looks at him
+C b5:441A turned away: only sets the bit "looks left", so he may strike with his own back to a target on the right
+L b5:4421 enemy_kick_behind_unused
+H b5:4421 No caller: enemies of type 3 or $0A strike backwards (attack 4) when a player stands close behind them. Decided every 16 frames.
+C b5:4421 state 0 only
+C b5:442A not while airborne
+C b5:4431 type 3 ...
+C b5:4437 ... or $0A
+C b5:443B 0 = reach 32 pixels
+C b5:4442 frame_count b1-b3 = 0: 2 frames of 16
+C b5:4448 attack 4
+C b5:444D attacks in a row start again
+C b5:4452 state 7 = attack
+H b5:4458 No caller: the same for type 3 with attack $13 (jump that turns round) and a reach of 20 pixels.
+C b5:445B state 0 only
+C b5:4461 not while airborne
+C b5:4468 type 3
+C b5:446E 1 = reach 20 pixels
+C b5:4475 every 16 frames
+C b5:447B attack $13
+C b5:4485 state 7 = attack
+L b5:448B player_close_behind
+H b5:448B Carry set when a player stands close behind enemy X, at most 3 off in depth. In: A = 0 reach $20, A = 1 reach $14.
+H b5:448B Only used by the two routines above that have no caller.
+C b5:448B ,S = player index, ,S+1 = reach selector
+C b5:4493 player 1 first
+C b5:4495 b7 = player 1 active
+C b5:449A +$13 b0 = player 1 is on the left
+C b5:44A1 facing that turns the back on that side
+C b5:44A3 yes: measure the distance
+C b5:44A5 now player 2
+C b5:44A7 the same for player 2 with +$14
+C b5:44AC +$14 b0 = player 2 is on the left
+C b5:44B5 nobody behind
+C b5:44B7 +$3A, +$3B = distance in x and y to player 1, +$3C, +$3D = to player 2
+C b5:44BA pair of the player found
+C b5:44BF depth
+C b5:44C1 4 or more: not in line
+C b5:44C5 0 = reach $20, 1 = reach $14
+C b5:44C9 32 pixels
+C b5:44D1 20 pixels
+C b5:44D7 carry set = yes
+C b5:44DB carry clear = no
+L b5:44E0 behind_facing_tbl
+H b5:44E0 Facing that turns the back to a player: index 0 = player on the right, 1 = on the left
+L b5:44E2 attack_row_by_state
+H b5:44E2 By state of the target (0-$14): offset of the row in the move tables. $00 = row 0 or 1 by the way it looks, $20 = holds somebody (6, 8),
+H b5:44E2 $30 = holds from behind (9) or is held ($0A), $40 = stunned (3).
+D b5:44E2 15 fcb 8
+L b5:44F7 attack_move_tbl
+H b5:44F7 Move tables by enemy type - 2 -> three sets (mission 0, 1, 2 and 3) -> 5 rows of 16 bytes -> move number. The column is random, 0-7; the other 8 bytes
+H b5:44F7 of a row are never read. Rows: 0 target looks at the enemy, 1 looks away, 2 holds somebody, 3 holds from behind or is held, 4 stunned.
+H b5:44F7 The numbers are the attacks of the table at $A908.
+D b5:44F7 16 ptr 1
+C b5:44F7 type 2
+C b5:44F9 type 3
+C b5:44FB type 4
+C b5:44FD type 5
+C b5:44FF type 6
+C b5:4501 type 7
+C b5:4503 type 8
+C b5:4505 type 9
+C b5:4507 type $0A
+C b5:4509 type $22
+C b5:450B type $23
+L b5:450D attack_moves_type2
+H b5:450D Type 2: 0 pictures $21-$24, 1 the same backwards, 2 turns round and strikes. (3 is the counter b5:43C3, 4 the shot b5:6ABD.)
+D b5:450D 6 ptr 3
+L b5:4513 attack_moves_t2_s0
+H b5:4513 rows: target idle, idle and turned away, state 6 or 8, state 9 or 10, state 3 (see b5:44E2)
+D b5:4513 50 fcb 16
+C b5:4513 target idle, looks at the enemy; mission 0
+C b5:4523 target idle, looks away
+C b5:4533 target holds somebody in front of it
+C b5:4543 target holds from behind or is held
+C b5:4553 target stunned
+L b5:4563 attack_moves_t2_s1
+D b5:4563 50 fcb 16
+C b5:4563 target idle, looks at the enemy; mission 1
+C b5:4573 target idle, looks away
+C b5:4583 target holds somebody in front of it
+C b5:4593 target holds from behind or is held
+C b5:45A3 target stunned
+L b5:45B3 attack_moves_t2_s2
+D b5:45B3 50 fcb 16
+C b5:45B3 target idle, looks at the enemy; missions 2 and 3
+C b5:45C3 target idle, looks away
+C b5:45D3 target holds somebody in front of it
+C b5:45E3 target holds from behind or is held
+C b5:45F3 target stunned
+L b5:4603 attack_moves_type3
+H b5:4603 Type 3: 0 punch, 1 blow, 2 jump, 3 jump kick, 4 kick, 8 low kick, $A grab from the front, $B grab from behind, $F finishing blow, $13 jump that turns.
+D b5:4603 6 ptr 3
+L b5:4609 attack_moves_t3_s0
+D b5:4609 50 fcb 16
+C b5:4609 target idle, looks at the enemy; mission 0
+C b5:4619 target idle, looks away
+C b5:4629 target holds somebody in front of it
+C b5:4639 target holds from behind or is held
+C b5:4649 target stunned
+L b5:4659 attack_moves_t3_s1
+D b5:4659 50 fcb 16
+C b5:4659 target idle, looks at the enemy; mission 1
+C b5:4669 target idle, looks away
+C b5:4679 target holds somebody in front of it
+C b5:4689 target holds from behind or is held
+C b5:4699 target stunned
+L b5:46A9 attack_moves_t3_s2
+D b5:46A9 50 fcb 16
+C b5:46A9 target idle, looks at the enemy; missions 2 and 3
+C b5:46B9 target idle, looks away
+C b5:46C9 target holds somebody in front of it
+C b5:46D9 target holds from behind or is held
+C b5:46E9 target stunned
+L b5:46F9 attack_moves_type4
+H b5:46F9 Type 4: 0 punch, 2 the blow of b5:76FC.
+D b5:46F9 6 ptr 3
+L b5:46FF attack_moves_t4_s0
+D b5:46FF 50 fcb 16
+C b5:46FF target idle, looks at the enemy; mission 0
+C b5:470F target idle, looks away
+C b5:471F target holds somebody in front of it
+C b5:472F target holds from behind or is held
+C b5:473F target stunned
+L b5:474F attack_moves_t4_s1
+D b5:474F 50 fcb 16
+C b5:474F target idle, looks at the enemy; mission 1
+C b5:475F target idle, looks away
+C b5:476F target holds somebody in front of it
+C b5:477F target holds from behind or is held
+C b5:478F target stunned
+L b5:479F attack_moves_t4_s2
+D b5:479F 50 fcb 16
+C b5:479F target idle, looks at the enemy; missions 2 and 3
+C b5:47AF target idle, looks away
+C b5:47BF target holds somebody in front of it
+C b5:47CF target holds from behind or is held
+C b5:47DF target stunned
+L b5:47EF attack_moves_type5
+H b5:47EF Type 5: 0 punch, 1 seize and throw, 2 the blow of b5:76FC.
+D b5:47EF 6 ptr 3
+L b5:47F5 attack_moves_t5_s0
+D b5:47F5 50 fcb 16
+C b5:47F5 target idle, looks at the enemy; mission 0
+C b5:4805 target idle, looks away
+C b5:4815 target holds somebody in front of it
+C b5:4825 target holds from behind or is held
+C b5:4835 target stunned
+L b5:4845 attack_moves_t5_s1
+D b5:4845 50 fcb 16
+C b5:4845 target idle, looks at the enemy; mission 1
+C b5:4855 target idle, looks away
+C b5:4865 target holds somebody in front of it
+C b5:4875 target holds from behind or is held
+C b5:4885 target stunned
+L b5:4895 attack_moves_t5_s2
+D b5:4895 50 fcb 16
+C b5:4895 target idle, looks at the enemy; missions 2 and 3
+C b5:48A5 target idle, looks away
+C b5:48B5 target holds somebody in front of it
+C b5:48C5 target holds from behind or is held
+C b5:48D5 target stunned
+L b5:48E5 attack_moves_type6
+H b5:48E5 Type 6: 0 punch, 1 seize and throw, 2 the blow of b5:76FC, 3 kick.
+D b5:48E5 6 ptr 3
+L b5:48EB attack_moves_t6_s0
+D b5:48EB 50 fcb 16
+C b5:48EB target idle, looks at the enemy; mission 0
+C b5:48FB target idle, looks away
+C b5:490B target holds somebody in front of it
+C b5:491B target holds from behind or is held
+C b5:492B target stunned
+L b5:493B attack_moves_t6_s1
+D b5:493B 50 fcb 16
+C b5:493B target idle, looks at the enemy; mission 1
+C b5:494B target idle, looks away
+C b5:495B target holds somebody in front of it
+C b5:496B target holds from behind or is held
+C b5:497B target stunned
+L b5:498B attack_moves_t6_s2
+D b5:498B 50 fcb 16
+C b5:498B target idle, looks at the enemy; missions 2 and 3
+C b5:499B target idle, looks away
+C b5:49AB target holds somebody in front of it
+C b5:49BB target holds from behind or is held
+C b5:49CB target stunned
+L b5:49DB attack_moves_type7
+H b5:49DB Type 7: as type 6.
+D b5:49DB 6 ptr 3
+L b5:49E1 attack_moves_t7_s0
+D b5:49E1 50 fcb 16
+C b5:49E1 target idle, looks at the enemy; mission 0
+C b5:49F1 target idle, looks away
+C b5:4A01 target holds somebody in front of it
+C b5:4A11 target holds from behind or is held
+C b5:4A21 target stunned
+L b5:4A31 attack_moves_t7_s1
+D b5:4A31 50 fcb 16
+C b5:4A31 target idle, looks at the enemy; mission 1
+C b5:4A41 target idle, looks away
+C b5:4A51 target holds somebody in front of it
+C b5:4A61 target holds from behind or is held
+C b5:4A71 target stunned
+L b5:4A81 attack_moves_t7_s2
+D b5:4A81 50 fcb 16
+C b5:4A81 target idle, looks at the enemy; missions 2 and 3
+C b5:4A91 target idle, looks away
+C b5:4AA1 target holds somebody in front of it
+C b5:4AB1 target holds from behind or is held
+C b5:4AC1 target stunned
+L b5:4AD1 attack_moves_type8
+H b5:4AD1 Types 8 and $22: 0 punch, 1 jump kick, 4 the kick of b5:76B0, 5 grab from behind.
+D b5:4AD1 6 ptr 3
+L b5:4AD7 attack_moves_t8_s0
+D b5:4AD7 50 fcb 16
+C b5:4AD7 target idle, looks at the enemy; mission 0
+C b5:4AE7 target idle, looks away
+C b5:4AF7 target holds somebody in front of it
+C b5:4B07 target holds from behind or is held
+C b5:4B17 target stunned
+L b5:4B27 attack_moves_t8_s1
+D b5:4B27 50 fcb 16
+C b5:4B27 target idle, looks at the enemy; mission 1
+C b5:4B37 target idle, looks away
+C b5:4B47 target holds somebody in front of it
+C b5:4B57 target holds from behind or is held
+C b5:4B67 target stunned
+L b5:4B77 attack_moves_t8_s2
+D b5:4B77 50 fcb 16
+C b5:4B77 target idle, looks at the enemy; missions 2 and 3
+C b5:4B87 target idle, looks away
+C b5:4B97 target holds somebody in front of it
+C b5:4BA7 target holds from behind or is held
+C b5:4BB7 target stunned
+L b5:4BC7 attack_moves_type9
+H b5:4BC7 Types 9 and $23: 0 punch, 4 grab from behind, 5 jump kick.
+D b5:4BC7 6 ptr 3
+L b5:4BCD attack_moves_t9_s0
+D b5:4BCD 50 fcb 16
+C b5:4BCD target idle, looks at the enemy; mission 0
+C b5:4BDD target idle, looks away
+C b5:4BED target holds somebody in front of it
+C b5:4BFD target holds from behind or is held
+C b5:4C0D target stunned
+L b5:4C1D attack_moves_t9_s1
+D b5:4C1D 50 fcb 16
+C b5:4C1D target idle, looks at the enemy; mission 1
+C b5:4C2D target idle, looks away
+C b5:4C3D target holds somebody in front of it
+C b5:4C4D target holds from behind or is held
+C b5:4C5D target stunned
+L b5:4C6D attack_moves_t9_s2
+D b5:4C6D 50 fcb 16
+C b5:4C6D target idle, looks at the enemy; missions 2 and 3
+C b5:4C7D target idle, looks away
+C b5:4C8D target holds somebody in front of it
+C b5:4C9D target holds from behind or is held
+C b5:4CAD target stunned
+L b5:4CBD attack_moves_type10
+H b5:4CBD Type $0A: always 0, which becomes the whip (b5:432D) while it has one.
+D b5:4CBD 6 ptr 3
+L b5:4CC3 attack_moves_t10_s0
+D b5:4CC3 50 fcb 16
+C b5:4CC3 target idle, looks at the enemy; mission 0
+C b5:4CD3 target idle, looks away
+C b5:4CE3 target holds somebody in front of it
+C b5:4CF3 target holds from behind or is held
+C b5:4D03 target stunned
+L b5:4D13 attack_moves_t10_s1
+D b5:4D13 50 fcb 16
+C b5:4D13 target idle, looks at the enemy; mission 1
+C b5:4D23 target idle, looks away
+C b5:4D33 target holds somebody in front of it
+C b5:4D43 target holds from behind or is held
+C b5:4D53 target stunned
+L b5:4D63 attack_moves_t10_s2
+D b5:4D63 50 fcb 16
+C b5:4D63 target idle, looks at the enemy; missions 2 and 3
+C b5:4D73 target idle, looks away
+C b5:4D83 target holds somebody in front of it
+C b5:4D93 target holds from behind or is held
+C b5:4DA3 target stunned
+L b5:4DB3 random_b5
+H b5:4DB3 Random byte. Out: A, flags of the last addition; B kept. The same code as b0:45B1 with the same seed bytes rng_0-rng_3.
+C b5:4DB6 direct page 0
+C b5:4DB8 4 rounds
+C b5:4DBA two bytes count up with each call
+C b5:4DBE shift register over rng_1, rng_2, rng_3; the carry enters at the top
+C b5:4DC4 a 1 came out: only shift
+C b5:4DC6 a 0: mix rng_0 into rng_2
+C b5:4DCF sum of the three as result
+C b5:4DD1 with the carries of both additions
+C b5:4DD5 result, rng_3 keeps the sum so far
+L b5:4DD9 enemy_attack_execute
+H b5:4DD9 Start the planned move of enemy X when the target is in reach.
+H b5:4DD9 In: X = enemy, target_*, +$1C and b5 of +$13. Out: carry set = started (state 7, +$1E = move), carry clear = not. U kept.
+H b5:4DD9 The plan stays when the target is only too far, too near or at another depth; it is dropped when its state or a ladder makes the move impossible.
+C b5:4DD9 locals: ,S row, ,S+2 height difference, ,S+4 1 = target much higher
+C b5:4DDD b5 = a move is planned
+C b5:4DE2 none
+C b5:4DE6 one forbidden place, without a test of the mission:
+C b5:4DE8 y $60 and deeper ...
+C b5:4DEE ... and x $1760-$18EF, beside the statue walk of mission 3: the enemy is still outside the walk
+L b5:4DFE attack_exec_check_depth
+C b5:4DFE U = target player from here on
+C b5:4E01 distance in depth
+C b5:4E04 3 or less: in line
+C b5:4E08 +$31 b3, b4 = on a ladder
+C b5:4E0B a climbing target may be 7 off, the ladder is not quite in line
+C b5:4E17 distance across
+C b5:4E1A nearer than 16 pixels: the blow would go past it
+C b5:4E20 state of the target
+C b5:4E25 row of the reach table, or $FF
+C b5:4E2B cannot be hit in this state (falls, lies, gets up ...): drop the plan
+C b5:4E31 height of the target above the enemy
+C b5:4E35 target is lower: wait
+C b5:4E3B enemy on a ladder itself: drop the plan
+C b5:4E44 b3, b4 = target on a ladder
+C b5:4E49 no: the planned move is good
+C b5:4E4B yes: choose another move by the height of the target
+C b5:4E4F $70 and higher: out of reach
+C b5:4E57 below $10: feet of the target at hand
+C b5:4E5D 1 = target $10 or more higher
+C b5:4E5F 12 bytes per type, 6 per height
+C b5:4E63 type to index
+C b5:4E67 below $22: number as it is
+C b5:4E69 $22 -> $0B
+C b5:4E72 half of the row by height
+C b5:4E79 column = item code. Only columns 0-5 exist: codes 6 and 7 read the next half row or the next type, see analysis/bugs/b5a.md
+C b5:4E7E new planned move
+C b5:4E81 now the reach of the move
+C b5:4E84 type to index
+C b5:4E93 6 row pointers
+C b5:4E96 row 0 = target is free
+C b5:4E9A Z set = it looks at the enemy
+C b5:4E9F turned away: row 1
+C b5:4EA1 row pointer
+C b5:4EA7 distance across to player 1 ...
+C b5:4EAA b6 of +$14 = the target is player 2
+C b5:4EAD target is player 1
+C b5:4EB1 ... or player 2
+C b5:4EB4 the move is the column
+C b5:4EB7 all reaches are $20: start at a distance of $10-$1F
+C b5:4EB9 too far: wait
+C b5:4EBB +$1E = move that runs
+C b5:4EBE types 4-7: move 1 seizes the target
+C b5:4EC2 move 1 of types 4-7 grabs the target
+C b5:4EC8 other types: 1 is a normal attack
+C b5:4ECC target: state $0C = held, invisible, drawn together with the holder
+C b5:4ED1 +$2D = partner, both ways
+C b5:4ED7 state 7 = attack
+C b5:4EDF plan carried out
+C b5:4EE6 carry set = started
+L b5:4EEA attack_exec_drop_plan
+C b5:4EEA drop the plan
+L b5:4EF2 attack_exec_no
+C b5:4EF4 carry clear = nothing started
+L b5:4EF8 attack_state_row
+H b5:4EF8 By state of the target 0-$14: row of the reach tables, $FF = leave it alone.
+H b5:4EF8 0 = free (0, 2, 7, $0D), 2 = stunned, 3 = holds somebody (6, 8, 9), 4 = held ($0A), 5 = states $13, $14, which only enemies have.
+D b5:4EF8 15 fcb 8
+L b5:4F0D attack_climber_move
+H b5:4F0D Move against a target on a ladder. 11 enemy types x (height difference below $10, $10 and more) x item code 0-5 -> move.
+D b5:4F0D 84 fcb 6
+C b5:4F0D type 2: less than $10 higher
+C b5:4F13 $10 and more higher
+C b5:4F19 type 3: less than $10 higher
+C b5:4F1F $10 and more higher
+C b5:4F25 type 4: less than $10 higher
+C b5:4F2B $10 and more higher
+C b5:4F31 type 5: less than $10 higher
+C b5:4F37 $10 and more higher
+C b5:4F3D type 6: less than $10 higher
+C b5:4F43 $10 and more higher
+C b5:4F49 type 7: less than $10 higher
+C b5:4F4F $10 and more higher
+C b5:4F55 type 8: less than $10 higher
+C b5:4F5B $10 and more higher
+C b5:4F61 type 9: less than $10 higher
+C b5:4F67 $10 and more higher
+C b5:4F6D type $0A: less than $10 higher
+C b5:4F73 $10 and more higher
+C b5:4F79 type $22: less than $10 higher
+C b5:4F7F $10 and more higher
+C b5:4F85 type $23: less than $10 higher
+C b5:4F8B $10 and more higher
+L b5:4F91 enemy_attack_reach_tbl
+H b5:4F91 By enemy type - 2 -> 6 rows (b5:4EF8, row 1 = target turned away) -> reach across by move number. Every reach is $20.
+H b5:4F91 Some moves lie behind the end of their row and read the next row, which is $20 as well. In the last two rows of some types they would read pointer
+H b5:4F91 bytes ($4F-$FD), but row 5 never occurs and row 4 only with a heavy item (types 6 and 7, move 4: reach $50 instead of $20).
+D b5:4F91 16 ptr 1
+C b5:4F91 type 2
+C b5:4F93 type 3
+C b5:4F95 type 4
+C b5:4F97 type 5
+C b5:4F99 type 6
+C b5:4F9B type 7
+C b5:4F9D type 8
+C b5:4F9F type 9
+C b5:4FA1 type $0A
+C b5:4FA3 type $22
+C b5:4FA5 type $23
+L b5:4FA7 attack_reach_type2
+D b5:4FA7 C ptr 6
+L b5:4FB3 attack_reach_t2_r0
+D b5:4FB3 18 fcb 4
+L b5:4FB7 attack_reach_t2_r1
+L b5:4FBB attack_reach_t2_r2
+L b5:4FBF attack_reach_t2_r3
+L b5:4FC3 attack_reach_t2_r4
+L b5:4FC7 attack_reach_t2_r5
+L b5:4FCB attack_reach_type3
+D b5:4FCB C ptr 6
+L b5:4FD7 attack_reach_t3_r0
+D b5:4FD7 6C fcb 18
+L b5:4FE9 attack_reach_t3_r1
+L b5:4FFB attack_reach_t3_r2
+L b5:500D attack_reach_t3_r3
+L b5:501F attack_reach_t3_r4
+L b5:5031 attack_reach_t3_r5
+L b5:5043 attack_reach_type4
+D b5:5043 C ptr 6
+L b5:504F attack_reach_t4_r0
+D b5:504F C fcb 2
+L b5:5051 attack_reach_t4_r1
+L b5:5053 attack_reach_t4_r2
+L b5:5055 attack_reach_t4_r3
+L b5:5057 attack_reach_t4_r4
+L b5:5059 attack_reach_t4_r5
+L b5:505B attack_reach_type5
+D b5:505B C ptr 6
+L b5:5067 attack_reach_t5_r0
+D b5:5067 C fcb 2
+L b5:5069 attack_reach_t5_r1
+L b5:506B attack_reach_t5_r2
+L b5:506D attack_reach_t5_r3
+L b5:506F attack_reach_t5_r4
+L b5:5071 attack_reach_t5_r5
+L b5:5073 attack_reach_type6
+D b5:5073 C ptr 6
+L b5:507F attack_reach_t6_r0
+D b5:507F C fcb 2
+L b5:5081 attack_reach_t6_r1
+L b5:5083 attack_reach_t6_r2
+L b5:5085 attack_reach_t6_r3
+L b5:5087 attack_reach_t6_r4
+L b5:5089 attack_reach_t6_r5
+L b5:508B attack_reach_type7
+D b5:508B C ptr 6
+L b5:5097 attack_reach_t7_r0
+D b5:5097 C fcb 2
+L b5:5099 attack_reach_t7_r1
+L b5:509B attack_reach_t7_r2
+L b5:509D attack_reach_t7_r3
+L b5:509F attack_reach_t7_r4
+L b5:50A1 attack_reach_t7_r5
+L b5:50A3 attack_reach_type8
+D b5:50A3 C ptr 6
+L b5:50AF attack_reach_t8_r0
+D b5:50AF 1E fcb 5
+L b5:50B4 attack_reach_t8_r1
+L b5:50B9 attack_reach_t8_r2
+L b5:50BE attack_reach_t8_r3
+L b5:50C3 attack_reach_t8_r4
+L b5:50C8 attack_reach_t8_r5
+L b5:50CD attack_reach_type9
+D b5:50CD C ptr 6
+L b5:50D9 attack_reach_t9_r0
+D b5:50D9 18 fcb 4
+L b5:50DD attack_reach_t9_r1
+L b5:50E1 attack_reach_t9_r2
+L b5:50E5 attack_reach_t9_r3
+L b5:50E9 attack_reach_t9_r4
+L b5:50ED attack_reach_t9_r5
+L b5:50F1 attack_reach_type10
+D b5:50F1 C ptr 6
+L b5:50FD attack_reach_t10_r0
+D b5:50FD 12 fcb 3
+L b5:5100 attack_reach_t10_r1
+L b5:5103 attack_reach_t10_r2
+L b5:5106 attack_reach_t10_r3
+L b5:5109 attack_reach_t10_r4
+L b5:510C attack_reach_t10_r5
+L b5:510F enemy_attack_plan
+H b5:510F Decide by chance whether enemy X plans an attack now. Called in every update of AI mode 0. All registers kept.
+H b5:510F In: target_*, +$13, +$38. Out: plan in +$1C and b5 of +$13, or b6 of +$38 = refused, no new throw of the dice before frame_count passes a multiple of 16.
+C b5:5111 ,S = column of the chance table
+C b5:5117 b5 = move already planned
+C b5:5120 b6 = refused a moment ago
+C b5:5129 depth
+C b5:512C $1C and more: too far to think of it
+C b5:5132 across
+C b5:5135 $3C and more: too far
+C b5:513B type to index
+C b5:5141 $22 -> $0B
+C b5:5147 6 columns per type: * 4 + * 2
+C b5:514F state of the target
+C b5:5154 9 = it holds somebody from behind
+C b5:5158 Z set = it looks here
+C b5:515B yes: do not attack
+C b5:515D column 2
+C b5:515F column 2: $04 or $05
+C b5:5165 $0A = it is held from behind
+C b5:5169 only a target that looks here, its front is open
+C b5:516E column 3
+C b5:5176 6 and 8 = it holds somebody in front of it
+C b5:517E only from behind
+C b5:5183 column 4
+C b5:518B 3 = stunned
+C b5:518F column 5, the greatest chance
+C b5:5197 all other states: Z set = it looks here
+C b5:519A yes: column 0
+C b5:519C no: column 1
+L b5:519E attack_plan_roll
+C b5:519E upper limit of the level: 7 = always
+C b5:51A4 row by type, column by situation
+C b5:51A8 level of this situation
+C b5:51AC $FF with a chance of (level + difficulty + 1) / 8
+C b5:51AF yes
+C b5:51B1 +$38 = AI mode, b6 = pause
+C b5:51B4 refused: b6 = wait
+C b5:51BB table set by mission
+C b5:51BE choose the move
+L b5:51C3 attack_plan_pause
+C b5:51C3 wait until frame_count b1-b3 are 0, at most 14 frames
+C b5:51C9 the next call throws again
+L b5:51D1 attack_plan_exit
+L b5:51D5 attack_chance_tbl
+H b5:51D5 11 enemy types x 6 situations: level 0-7 for chance_roll, the difficulty 0-3 is added.
+H b5:51D5 Columns: target looks here, looks away, holds from behind (9), is held ($0A), holds in front (6, 8), stunned (3). With 5 and more it is certain on the highest difficulty.
+D b5:51D5 42 fcb 6
+C b5:51D5 type 2
+C b5:51DB type 3
+C b5:51E1 type 4
+C b5:51E7 type 5
+C b5:51ED type 6
+C b5:51F3 type 7
+C b5:51F9 type 8
+C b5:51FF type 9
+C b5:5205 type $0A
+C b5:520B type $22
+C b5:5211 type $23
+L b5:5217 chance_roll
+H b5:5217 Random decision that gets more likely with the difficulty. In: tmp1 = level, tmp0 = upper limit of the level (0-7).
+H b5:5217 Out: A = $FF and Z clear with a chance of (n + 1) / 8, else A = 0 and Z set; n = min(level + difficulty, limit). tmp0 is changed.
+C b5:5219 level ...
+C b5:521B ... + 0 easy to 3 hardest
+C b5:521D not above the limit
+C b5:5223 8 columns per level
+C b5:5228 random number 0-7 ...
+C b5:522B ... = column
+C b5:5233 sets Z for the caller; PULS leaves the flags alone
+L b5:5237 chance_tbl
+H b5:5237 Level 0-7 x random column: $FF = yes. Level n has n + 1 of them.
+D b5:5237 40 fcb 8
+C b5:5237 level 0: 1 of 8
+C b5:523F level 1: 2 of 8
+C b5:5247 level 2: 3 of 8
+C b5:524F level 3: 4 of 8
+C b5:5257 level 4: 5 of 8
+C b5:525F level 5: 6 of 8
+C b5:5267 level 6: 7 of 8
+C b5:526F level 7: 8 of 8
+L b5:5277 walk_animate
+H b5:5277 Walking and climbing pictures of object X (players and enemies), one call per update of the object.
+H b5:5277 +$37 = sequence: 0 and 1 walk, 2-7 climb (2, 4 up; 3, 5 down; 6 right, 7 left), 8 step off at the top, 9 at the bottom. +$18 = step, +$19 = calls left. Sets pose +$2 with the facing in b7.
+C b5:5277 pose without the facing
+C b5:527B $7F = invisible: leave it
+C b5:5282 list of the sequences
+C b5:5287 Y = sequence: count, then pairs of pose and time
+C b5:528A picture is still on
+C b5:528D not used up
+C b5:5292 b3, b4 = climbing: always goes on
+C b5:5299 on the floor only while it has a speed
+C b5:529B stands: same picture again
+C b5:529D next step
+C b5:529E past the last step: start again
+C b5:52A2 start again
+C b5:52A3 +$18 = step
+C b5:52A6 pair = 1 + 2 * step
+C b5:52A8 pose
+C b5:52AA with the facing
+C b5:52AE sequences 0 and 1 have a second set of poses
+C b5:52B1 sequences 0 and 1 have a second set of poses
+C b5:52B5 item code in the hand
+C b5:52B8 3 barrel
+C b5:52BC 5 crate
+C b5:52C0 6 boulder
+C b5:52C4 arms up with a heavy item: 4-7 become $4E-$51, 0-3 become $4A-$4D
+C b5:52C6 poses with a carried item
+C b5:52CA time of the picture
+C b5:52CD in updates of the object
+L b5:52D1 walk_seq_tbl
+H b5:52D1 By +$37: count of pictures, then pairs pose, time - 1
+L b5:52E5 walk_seq_0
+D b5:52E5 1 fcb 1
+C b5:52E5 0: walks towards the viewer or level with its target
+D b5:52E6 8 fcb 2
+L b5:52EE walk_seq_1
+D b5:52EE 1 fcb 1
+C b5:52EE 1: walks away from the viewer
+D b5:52EF 8 fcb 2
+L b5:52F7 walk_seq_2
+D b5:52F7 1 fcb 1
+C b5:52F7 2, 4: up a ladder
+D b5:52F8 8 fcb 2
+L b5:5300 walk_seq_3
+D b5:5300 1 fcb 1
+C b5:5300 3, 5: down a ladder, slower
+D b5:5301 8 fcb 2
+L b5:5309 walk_seq_6
+D b5:5309 1 fcb 1
+C b5:5309 6: along a fence to the right
+D b5:530A 6 fcb 2
+L b5:5310 walk_seq_7
+D b5:5310 1 fcb 1
+C b5:5310 7: along a fence to the left
+D b5:5311 6 fcb 2
+L b5:5317 walk_seq_8
+D b5:5317 1 fcb 1
+C b5:5317 8, 9: steps off, one picture
+D b5:5318 4 fcb 2
+L b5:531C walk_seq_9
+D b5:531C 1 fcb 1
+D b5:531D 4 fcb 2
+S b5:5321 player_place
+L b5:5321 players_place_start
+H b5:5321 No caller (the stub at $FCA0 is not used): puts the joined players on fixed start positions in missions 0 and 3.
+H b5:5321 The program uses b1:407B and the intro walks instead.
+C b5:5323 missions 0 and 3 only
+C b5:532B b0, b1 = joined
+C b5:532D b0 = player 1 joined
+C b5:5337 b1 = player 2 joined
+C b5:533D wrong when player 1 is not in: X was not set then
+L b5:5345 player_place_start_pos
+H b5:5345 X = player, B = mission
+C b5:5345 In: X = player, B = mission 0 or 3
+C b5:5349 mission 3 -> second half of the table
+C b5:534B 12 bytes per mission
+C b5:534E 6 words per mission: two players
+C b5:5350 player1
+C b5:5355 second three words for player 2
+C b5:5357 x
+C b5:535B y = depth
+C b5:535F z = height
+C b5:5363 b7 active, b6 in play
+C b5:5365 active, in play
+C b5:5369 $35 = full energy
+C b5:536E state 0
+C b5:5373 walking pictures seen from behind
+L b5:5379 player_start_pos
+H b5:5379 (mission 0, mission 3) x (player 1, player 2) x (x, y, z)
+D b5:5379 18 fdb 3
+L b5:5391 player_leave_screen
+H b5:5391 Takes player X out of the game when he is more than 32 pixels beside the picture or more than 40 below it (in play: falls from the containers
+H b5:5391 and from the platform of mission 1). Also keeps his feet below the upper edge. Out: b7 of +$4C = lost, record switched off.
+C b5:5391 ,S = height on the screen
+C b5:5393 height on the screen = y + z
+C b5:5399 upper edge: cam_y counts upwards from the lower edge
+C b5:53A1 below the upper edge: fine
+C b5:53A3 z = upper edge - y
+C b5:53A5 feet lowered to the upper edge
+C b5:53A7 32 pixels left of the picture
+C b5:53A9 32 pixels left of the screen
+C b5:53AC camera still at the very left (x below 32): no further tests at all
+C b5:53B1 player is left of it: lost
+C b5:53B3 $120 = 32 pixels right of the picture
+C b5:53B9 player is right of it: lost
+C b5:53BF 40 pixels of tolerance
+C b5:53C2 carry set = below the lower edge
+L b5:53C7 leave_screen_exit
+L b5:53CA leave_screen_lost
+C b5:53CA record free
+C b5:53CC status of the player
+C b5:53CF b7 = life lost, $849C takes one life and calls b5:53D6
+L b5:53D6 player_respawn_place
+H b5:53D6 Bring player X back into the picture after a lost life or when he joins. In: X = player, camera. He blinks for 64 frames and cannot be hit.
+C b5:53D6 one life less was counted before: draw the numbers
+C b5:53D9 active, movement by direction and speed; b6 still clear = cannot be hit
+C b5:53DF state 4 = gets up
+C b5:53E4 +$2C counts down once per frame at $8B12, then b6 is set
+C b5:53E9 $35 = full energy
+C b5:53EE side bits, hit flags, airborne, hold bits: all off
+C b5:53FA 0 = empty hands, the normal case
+C b5:53FF not reached in play: falls, hits and holds drop the item before the life is lost. Only b5:53CA or the clock could leave it in the hand
+C b5:5403 free the item; its counter (item0_n, item3_n, item4_n) is not reduced as b1:60B2 does
+C b5:5408 owner of the item
+C b5:540B hold bits, item code and pointer of the player
+C b5:5414 b7 = active
+C b5:5416 player1
+C b5:541B marker "2P" above the head (b3:752B)
+C b5:541E type = player number
+C b5:5424 marker "1P"
+C b5:542B routine by mission
+C b5:5434 unreached RTS
+L b5:5435 player_respawn_tbl
+D b5:5435 8 ptr 1
+L b5:543D player_respawn_m0
+H b5:543D mission 0: middle of the screen, not past x $440
+C b5:543D Mission 0: middle of the picture, but not past x $440: the street ends there. In: X = player
+C b5:543F middle of the picture is cam_x + $80
+C b5:5442 limit: from $400 on ...
+C b5:5448 ... always $440
+C b5:544D ground
+C b5:5452 middle of the street
+L b5:5458 player_respawn_m1
+H b5:5458 Mission 1: depth and height by the position of the camera (the way leads up over containers and stairs). Two places without safe floor are avoided.
+C b5:5458 ,S = index
+C b5:545C sections of the way by cam_x
+C b5:5466 the containers rise in steps
+C b5:5474 stairs of the factory
+C b5:547C last step
+C b5:5486 above that the level goes upwards: decide by height
+C b5:548E not reached in play: deaths at the platform happen with cam_y about $25B-$267, below the limit of $2F0
+C b5:5490 4 bytes per entry
+C b5:549A middle of the picture
+C b5:549F x of the player
+C b5:54A1 $705-$725: gap ...
+C b5:54AD ... stand right of it
+C b5:54B4 $795 and up: ...
+C b5:54BA ... stand on the platform at the lift
+C b5:54BF depth
+C b5:54C3 height
+L b5:54CA respawn_m1_yz
+H b5:54CA Depth y, height z by index: cam_x below $540, $5AC, $609, $658, $684; then cam_y below $2F0; the rest
+D b5:54CA 1C fdb 2
+L b5:54E6 player_respawn_m2
+H b5:54E6 Mission 2: as mission 1. Two gaps (broken bridges) are avoided and x is limited to $1430, the end of the way.
+C b5:54E6 ,S = index
+C b5:54EA sections of the way by cam_x
+C b5:54F2 index 1: forest, second part
+C b5:54FA index 2: path between the rocks
+C b5:5502 index 3: foot of the rock face
+C b5:550A $1202-$12D1: below and on the rock face
+C b5:5510 camera still low: same entry
+C b5:5518 not reached: needs a lost life on top of the rock face
+C b5:5524 middle of the picture
+C b5:5529 x of the player
+C b5:552B first gap is only reached from cam_x $C30 on
+C b5:5533 camera $C30-$C7F ...
+C b5:5539 ... x $CB0, left of the gap
+C b5:5540 camera $C80-$CB3 ...
+C b5:5546 ... x $D34, right of it
+C b5:554D not past $1430
+C b5:5555 not reached: needs a lost life at the very end of the way, cam_x above $13B0
+C b5:5557 depth
+C b5:555B height
+L b5:5562 respawn_m2_yz
+H b5:5562 Depth y, height z by index: cam_x below $DB6, $1010, $10C5, $1202 (up to $12D1 while cam_y is below $160); the rest
+D b5:5562 14 fdb 2
+L b5:5576 player_respawn_m3
+H b5:5576 Mission 3: the walk of statues, then the hall from cam_x $1870 on.
+C b5:5576 ,S = index
+C b5:5580 camera still at the statues
+C b5:5582 1 = hall with the walls
+C b5:558E middle of the picture
+C b5:5593 x of the player
+L b5:55A0 respawn_m3_yz
+H b5:55A0 Depth y, height z: camera left of $1870, the rest
+D b5:55A0 8 fdb 2
+L b5:55A8 b5_nop_55a8
+H b5:55A8 Empty; called through $FD70 at the start of the player attacks ($942A, $98E2, $99B1).
+S b5:55A9 player_grab
+L b5:55A9 player_grab_from_behind
+H b5:55A9 Two player game only: the walking player X takes hold of an enemy from behind, so that the other player can hit it.
+H b5:55A9 In: X = player, cur_player. Called in every frame of state 0 ($8C82). The second try, on the other player, can never succeed.
+C b5:55AB both players must be joined
+C b5:55B3 +$3C of a player = pointer to the nearest enemy (rank 0)
+C b5:55B6 enemies; below = none
+C b5:55BF done
+C b5:55C1 now the other player: record = player1 + $5E * (1 - cur_player)
+C b5:55CD record of the other player
+C b5:55CF never succeeds: b5:55FD refuses the types 0 and 1
+L b5:55D4 grab_try
+H b5:55D4 X takes hold of U from behind if everything fits. In: X = holder, U = object to hold.
+H b5:55D4 Out: carry set = done: X in state 9, U in state $0A, +$2D of both = partner. Carry clear = no.
+C b5:55D6 ,S = scratch, ,S+2 = side of U
+C b5:55D8 own state
+C b5:55DD states 0-7 have an entry
+C b5:55E3 own state must be free for it
+C b5:55ED victim must be active and in play
+C b5:55F1 b7 active, b6 in play
+C b5:55FB type to index
+C b5:55FD players: refused
+C b5:5607 $22 -> $0B
+C b5:560B 0 = this type can be held
+C b5:560F state of U
+C b5:5618 only states 0-9 have an entry
+C b5:5620 height
+C b5:5622 same floor
+C b5:5627 depth
+C b5:562B absolute value
+C b5:5634 less than 6 pixels
+C b5:563A ,S+2 = $80 when U is on the left
+C b5:563C across
+C b5:5640 absolute value
+C b5:564D less than 16 pixels
+C b5:5653 both must look the same way ...
+C b5:5659 ... and U must be on the side X looks to: X stands behind its back
+C b5:565F state of the victim
+C b5:5664 U itself holds somebody (the other player) from behind:
+C b5:5668 not reached in play, needs a grab in the back of an enemy who holds the other player: free that one
+C b5:566C state 0
+C b5:5671 its hold bits b1, b2 off
+L b5:5679 grab_try_link
+C b5:5679 X: state 9 = holds from behind
+C b5:567E U: state $0A = held
+C b5:5683 partners point to each other
+C b5:5689 carry set = got it
+L b5:568D grab_try_no
+C b5:568D carry clear
+L b5:5693 grab_own_state
+H b5:5693 By own state 0-7: 0 = may grab. Standing (0) and attacking (7).
+L b5:569B grab_target_state
+H b5:569B By state of the victim 0-9: 0 = can be grabbed. Idle, hit, stunned, holding from behind (0, 2, 3, 9).
+L b5:56A5 player_finish_stunned
+H b5:56A5 Player X hits a stunned enemy right in front of him: attack 0 becomes attack 7, the finishing blow (poses $2C-$2E).
+H b5:56A5 In: X = player, cur_player. Called at the start of the attacks at $9427, $98DF and $99AE.
+C b5:56A7 player must be active and in play
+C b5:56AF +$3C = nearest enemy
+C b5:56B3 enemies; below = none
+C b5:56B9 state of the enemy
+C b5:56BE state 3 = stunned
+C b5:56C2 distance pair of this player: +$3A or +$3C of the enemy
+C b5:56C7 x distance to this player
+C b5:56CA distance across; depth is not tested
+C b5:56CC 32: made useless by the next test
+C b5:56D0 less than 8 pixels
+C b5:56D4 only from attack 0
+C b5:56DB state 7 without b7: starts anew
+C b5:56E0 attack 7, planned and running
+C b5:56E8 attacks in a row start again
+L b5:56EF grab_type_tbl
+H b5:56EF By enemy type - 2: 0 = can be held from behind (3, 8, 9, $22, $23), $FF = cannot (2, 4-7, $0A). The table stands here twice, the second copy is never read.
+D b5:56EF 16 fcb 11
+S b5:5705 stage_items
+L b5:5705 trap_choose_exit
+H b5:5705 Common end of b5:5709
+C b5:5705 exit of the routine below
+L b5:5709 trap_choose
+H b5:5709 Mission 3, corridor x $15DE-$1757: requests one of the stone blocks that shoot out of the wall. Called once per frame; each player has a throw
+H b5:5709 of the dice every 32 frames, the nearest block on his left is taken. In: cur_player (= frame_count b0). Out: trap_req.
+H b5:5709 The sense of the dice is reversed: a "yes" of chance_roll means no block. So the chance is 3, 2, 1, 0 in 8 for difficulty 0-3
+H b5:5709 (measured: 62 of 175 throws at 0, none of 175 at 3); on the hardest setting no block ever comes. See analysis/bugs/b5a.md.
+C b5:570B ,S number, ,S+2 distance, ,S+7 count, ,S+8 group, ,S+$A pointer to trap_best
+C b5:570D mission 3 only
+C b5:5715 two frames in 32, one for each player
+C b5:5719 limit 7
+C b5:571D level 4, the difficulty is added
+C b5:5725 A = $FF: leave. b5:51AF reads the same answer the other way round
+C b5:5727 3 bytes per player
+C b5:5735 filled downwards by PSHU
+C b5:5737 best number and distance = $FF, none
+N b5:5739
+C b5:573E record of the player
+C b5:574A active and in play
+C b5:5750 x of the player
+C b5:5752 only for x $15DE-$1757
+C b5:575E group 0, 1 or 2 by the x of the player
+C b5:5760 three groups of traps
+C b5:5770 number of the first block of the group = group * 6
+C b5:5772 number of the first trap in the group = group * 6
+C b5:577A records of the group
+C b5:5782 6 blocks per group
+L b5:5786 trap_choose_loop
+C b5:5786 x of the block
+C b5:5788 x block - x player
+C b5:578A block is right of the player: it moves to the right and would miss him
+C b5:578C distance = the negative of it
+C b5:5795 $E0 and more: too far
+C b5:579B no effect
+C b5:579C best so far
+C b5:57A5 not nearer
+C b5:57A7 remember number and distance
+L b5:57AF trap_choose_next
+C b5:57AF next record
+C b5:57B7 requests of both players
+C b5:57BB what this player found
+C b5:57C5 the block found
+C b5:57C7 none
+C b5:57CD player 1 has one requested or running ...
+C b5:57D9 ... and it is this one: not twice
+C b5:57DD the same for player 2
+C b5:57E1 player 2 has none
+C b5:57ED B = number of the block
+C b5:57F1 state of this player's slot
+C b5:57F3 this player's slot still busy
+C b5:57F7 b7 = request, served by b5:5900
+L b5:57FD trap_choose_exit_2
+L b5:5801 trap_group_tbl
+D b5:5801 6 ptr 1
+L b5:5807 item_find_free
+H b5:5807 Look for a free item record. Out: carry set: X = record; carry clear: all 16 in use. A, B, Y, U kept.
+C b5:5812 b7 = in use
+C b5:5814 carry set = found
+C b5:5818 next record, $21 bytes
+C b5:5823 not reached in play: 16 items at the same time do not occur
+L b5:5829 stage_items_update
+H b5:5829 Create the scenery items of the mission when they are asked for or the camera comes near. Called once per frame from $838E.
+L b5:5832 stage_items_tbl
+D b5:5832 8 ptr 1
+L b5:583A stage_items_m0
+H b5:583A Mission 0: two breaking walls, the garage door
+C b5:583A slot 0 is never requested in mission 0
+C b5:5840 slot 1: wall 1
+L b5:584A stage_items_m1
+H b5:584A Mission 1: lift door for enemies, the lift with the boss, animated figure
+L b5:5854 stage_items_m2
+H b5:5854 Mission 2: door, two planks at the bridge
+L b5:585B stage_items_m3
+H b5:585B Mission 3: walls, door, stone blocks, statues, two pillars, the boss on his seat
+C b5:586A block of player 1
+C b5:5870 block of player 2
+L b5:5880 wall_break_spawn
+H b5:5880 Serve wall_break_req[wall_slot]: b7 set (by b0:5935 or b0:59DD) = create item kind $0A, the breaking wall. The enemy behind it is created by bank 0.
+C b5:5882 missions 0 and 3 only
+C b5:588D no free record: try again in the next frame
+C b5:5896 request of this slot
+C b5:5898 b7 = request
+C b5:58A1 b7 off, b6 on: running. The low bits are the wall number
+C b5:58A7 record by wall number
+C b5:58AB wall number ...
+C b5:58AD ... +$1E of the item, for the end of the animation
+C b5:58B0 8 bytes per record
+C b5:58B5 position, type, kind
+C b5:58B8 step 0
+C b5:58BB first picture
+C b5:58C3 4 updates per picture = 8 frames
+C b5:58C8 sound $87: wall breaks
+L b5:58D0 wall_break_items
+H b5:58D0 Item records: x, y, z, type (+1, picture set), kind (+$17). Walls 0 and 1 belong to mission 0, 2-5 to mission 3.
+D b5:58D0 6 fdb 3
+C b5:58D0 wall 0, never requested
+D b5:58D6 2 fcb 2
+D b5:58D8 6 fdb 3
+C b5:58D8 wall 1
+D b5:58DE 2 fcb 2
+D b5:58E0 6 fdb 3
+C b5:58E0 walls 2-5: the row of brick walls in mission 3
+D b5:58E6 2 fcb 2
+D b5:58E8 6 fdb 3
+D b5:58EE 2 fcb 2
+D b5:58F0 6 fdb 3
+D b5:58F6 2 fcb 2
+D b5:58F8 6 fdb 3
+D b5:58FE 2 fcb 2
+L b5:5900 trap_spawn
+H b5:5900 Mission 3: serve trap_req[trap_slot]: b7 set = create item kind $0B, a stone block that shoots out of the wall.
+C b5:5906 slot = player
+C b5:5909 request of this slot
+C b5:590F b7 = request
+C b5:5919 no free record: next frame
+C b5:591D number of the block
+C b5:591F b6 = running
+C b5:5925 +$1E of the item: number, needed to free the slot
+C b5:5928 record by number
+C b5:592C 8 bytes per record
+C b5:5935 pose 2 = just showing
+C b5:5939 2 updates
+C b5:593E step 0, not mirrored
+C b5:5943 sound $8B
+L b5:594B trap_items
+H b5:594B 18 stone blocks in three groups of 6: x, y, z, type, kind. High and low ones in turn (z about $140 and $128).
+D b5:594B 6 fdb 3
+C b5:594B group 0, player x $15DE-$164B
+D b5:5951 2 fcb 2
+D b5:5953 6 fdb 3
+D b5:5959 2 fcb 2
+D b5:595B 6 fdb 3
+D b5:5961 2 fcb 2
+D b5:5963 6 fdb 3
+D b5:5969 2 fcb 2
+D b5:596B 6 fdb 3
+D b5:5971 2 fcb 2
+D b5:5973 6 fdb 3
+D b5:5979 2 fcb 2
+L b5:597B trap_items_g1
+D b5:597B 6 fdb 3
+C b5:597B group 1, player x $164C-$16C7
+D b5:5981 2 fcb 2
+D b5:5983 6 fdb 3
+D b5:5989 2 fcb 2
+D b5:598B 6 fdb 3
+D b5:5991 2 fcb 2
+D b5:5993 6 fdb 3
+D b5:5999 2 fcb 2
+D b5:599B 6 fdb 3
+D b5:59A1 2 fcb 2
+D b5:59A3 6 fdb 3
+D b5:59A9 2 fcb 2
+L b5:59AB trap_items_g2
+D b5:59AB 6 fdb 3
+C b5:59AB group 2, player x $16C8-$1757
+D b5:59B1 2 fcb 2
+D b5:59B3 6 fdb 3
+D b5:59B9 2 fcb 2
+D b5:59BB 6 fdb 3
+D b5:59C1 2 fcb 2
+D b5:59C3 6 fdb 3
+D b5:59C9 2 fcb 2
+D b5:59CB 6 fdb 3
+D b5:59D1 2 fcb 2
+D b5:59D3 6 fdb 3
+D b5:59D9 2 fcb 2
+L b5:59DB door_spawn
+H b5:59DB Serve door_request, set at b0:5249 (b7 = open) and b0:5388 (b6 = close), low bits 0 = garage of mission 0, 1 = door of mission 2.
+H b5:59DB Creates item kind $0C for the movement. b5 = accepted.
+C b5:59E5 open: steps count up from 0
+C b5:59E8 no free record: next frame
+C b5:59EA +$16 b7 clear = opening
+C b5:59F2 steps count up from 0
+C b5:59F7 close: +$16 b7, steps count down from 1
+C b5:59FC +$16 b7 set = closing; for this kind the bit does not mean "carried"
+C b5:5A04 steps count down from 1
+L b5:5A09 door_spawn_create
+C b5:5A09 first picture and time
+C b5:5A1E number of the door
+C b5:5A22 b5 = accepted, the request bits are gone
+C b5:5A2B 8 bytes per record
+C b5:5A2E record of this door
+L b5:5A34 door_items
+D b5:5A34 6 fdb 3
+C b5:5A34 garage door of mission 0
+D b5:5A3A 2 fcb 2
+D b5:5A3C 6 fdb 3
+C b5:5A3C door of the hut in mission 2
+D b5:5A42 2 fcb 2
+L b5:5A44 lift_door_spawn
+H b5:5A44 Mission 1, second part (area_no not 0), camera x $680 and up: create the door of the enemy lift once (kind $0D).
+C b5:5A4A 0 = first part of the way: not yet
+C b5:5A56 b3 = exists
+C b5:5A62 step 0 = closed
+C b5:5A6C this pointer is not used, pose 0 is set directly
+C b5:5A73 pose 0
+C b5:5A77 4 updates
+C b5:5A7C b3 = exists
+L b5:5A85 lift_door_item
+D b5:5A85 6 fdb 3
+D b5:5A8B 2 fcb 2
+L b5:5A8D lift_spawn
+H b5:5A8D Mission 1, second part: create the lift that brings the boss and later takes the players down (kind 1). Once, until b5:5D90 clears lift_flags.
+C b5:5A97 b7 = exists
+C b5:5AAA pointer for the walk-out script
+C b5:5AAD position, type, kind
+C b5:5AB4 pose 0
+C b5:5AB8 state 0: waits below
+L b5:5ABC lift_item_init
+D b5:5ABC 6 fdb 3
+D b5:5AC2 2 fcb 2
+L b5:5AC4 loop_anim_spawn
+H b5:5AC4 Mission 1, second part, camera x $580 and up: create the moving picture at the belts once (kind 2).
+C b5:5ACE b7 = exists
+C b5:5AD5 belts not yet near
+C b5:5AE4 b7 = exists
+C b5:5AED position, type and kind
+C b5:5AF0 pose 0
+C b5:5AF4 step, counter, state
+L b5:5AFE loop_anim_item
+H b5:5AFE Roller of the conveyor belt: x, y, z, type, kind
+D b5:5AFE 6 fdb 3
+D b5:5B04 2 fcb 2
+L b5:5B06 ambusher_spawn
+H b5:5B06 Mission 3, camera past $1610: three stone statues with spears (kind 9) are created one after the other when the camera passes their first word.
+C b5:5B06 ,S = number of the statue
+L b5:5B16 ambusher_spawn_exit
+C b5:5B19 b0-b2 = statues created
+C b5:5B1C all three done
+C b5:5B20 all three done
+C b5:5B22 count the 1 bits from b0 up
+C b5:5B2B number of the next one, 0-2
+C b5:5B31 10 bytes per record: * 8 + * 2
+C b5:5B3C camera x must be past the first word
+C b5:5B44 no free record: next frame
+C b5:5B49 state 0
+C b5:5B52 looks right or left
+C b5:5B58 pose 0; the ORA #0 before it has no effect
+C b5:5B5F its bit, second row of the table
+L b5:5B67 ambusher_facing
+H b5:5B67 facing of the three items, then their bits in ambusher_spawned
+D b5:5B67 6 fcb 3
+L b5:5B6D ambusher_items
+H b5:5B6D camera x, then the item init record
+D b5:5B6D 8 fdb 4
+C b5:5B6D camera x $1661: statue at $1768, looks right
+D b5:5B75 2 fcb 2
+D b5:5B77 8 fdb 4
+C b5:5B77 camera x $1701: statue at $1808, looks left
+D b5:5B7F 2 fcb 2
+D b5:5B81 8 fdb 4
+C b5:5B81 camera x $1781: statue at $18A8, looks right
+D b5:5B89 2 fcb 2
+L b5:5B8B item11_spawn
+H b5:5B8B Mission 2: two wooden planks at the bridge (x $C51 and $D67), created at the camera positions $B31 and $C47. Items of kind $11 without code of their own.
+C b5:5B8D bit of the first item
+C b5:5B97 b7, b6 = items created
+C b5:5B9E both done
+C b5:5BA4 b7 into the carry: first one done, take the second record
+C b5:5BAF camera not there yet
+C b5:5BB7 no free record: next frame
+C b5:5BBC pose 3
+C b5:5BC0 remember it
+L b5:5BCB item11_items
+H b5:5BCB camera x, then the item init record
+D b5:5BCB 8 fdb 4
+D b5:5BD3 2 fcb 2
+D b5:5BD5 8 fdb 4
+D b5:5BDD 2 fcb 2
+L b5:5BDF item_init
+H b5:5BDF Fill item X from the 8 byte record at Y: x, y, z, type (+1, picture set), kind (+$17); active, state 0. b6 (can be hit) stays clear.
+C b5:5BEF kind selects the handler at $BBEC and BC27
+C b5:5BF4 b7 = active
+L b5:5BFE item12_spawn_exit
+C b5:5BFE exit of b5:5C01
+L b5:5C01 item12_spawn
+H b5:5C01 Mission 3: the two stone pillars beside the niche of the boss (x $1B00 and $1B50), drawn as sprites over the same picture in the background, both
+H b5:5C01 created from camera x $1A01 on. Items of kind $12 without code of their own.
+C b5:5C01 ,S = number of the item
+C b5:5C09 b0, b1 = items created
+C b5:5C10 both done
+C b5:5C13 first one done: number 1
+C b5:5C1D 10 bytes per record
+C b5:5C28 camera must be past the first word
+C b5:5C30 no free record: next frame
+C b5:5C35 pose table, then the bits
+C b5:5C3B left pillar 1, right pillar 0
+C b5:5C44 its bit, 2 bytes behind the pose
+L b5:5C4C item12_pose
+H b5:5C4C poses of the two items, then bit masks for item12_spawned (only the first two are used)
+D b5:5C4C 2 fcb 2
+L b5:5C55 item12_items
+H b5:5C55 camera x, then the item init record
+D b5:5C55 8 fdb 4
+D b5:5C5D 2 fcb 2
+D b5:5C5F 8 fdb 4
+D b5:5C67 2 fcb 2
+L b5:5C69 boss_stand_in_spawn
+H b5:5C69 Camera x $1A70 and up, once: the last boss on his seat, a picture only (kind $13). The entry walk of the boss (b1:5591) removes it and the real enemy gets up.
+C b5:5C69 b4 = done
+C b5:5C7B no free record: next frame
+C b5:5C7D b4 = done
+C b5:5C8C pose $5C of picture set 2 = the boss sitting
+C b5:5C90 pointer for b1:5591
+L b5:5C94 boss_stand_in_item
+D b5:5C94 6 fdb 3
+D b5:5C9A 2 fcb 2
+S b5:5C9C stage_item_code
+L b5:5C9C item_lift
+H b5:5C9C Item kind 1, the lift of mission 1. In: X = item, called on every second frame, as all item handlers here ($BB91). +$1B = state, b7 = started.
+C b5:5C9C handler by state
+L b5:5CA8 item_lift_tbl
+D b5:5CA8 A ptr 1
+L b5:5CB2 lift_wait_call
+H b5:5CB2 State 0: down at z $100. Goes up when the waves of enemies from the other lift are over (gate_flags b2).
+C b5:5CB9 state 1
+L b5:5CBF lift_go_up
+H b5:5CBF State 1: up by 2 pixels per call to z $1C0. The boss (ninth enemy record) stands on it, in pose 3 turned to the left; at the top he comes into play.
+C b5:5CC1 address of enemy record 8
+C b5:5CCB pose 3, mirrored
+C b5:5CCF looks to the left
+C b5:5CD3 b7 clear = first call
+C b5:5CDD sound $10: lift moves, sent past the attract mode test
+C b5:5CE2 2 pixels up
+C b5:5CED not yet at the top
+C b5:5CEF height of the platform in the hall
+C b5:5CF4 state 2: wait for the players
+C b5:5CF9 b6 = in play: the boss may act and be hit
+C b5:5CFF active, movement by direction and speed; b6 stays off on the way
+C b5:5D05 stands in the middle of the lift ...
+C b5:5D0A x of the boss
+C b5:5D0C ... 4 pixels nearer to the viewer
+C b5:5D13 same height
+C b5:5D1A state 2 = arrived in this call
+C b5:5D21 short pause, so that the sound CPU has read the last command
+C b5:5D26 sound $FE: effect off
+L b5:5D2D lift_wait_players
+H b5:5D2D State 2: the lift waits at the top until both players have walked onto it at the end of the mission ($AFC6; a missing player counts as ready).
+C b5:5D2D b7 clear = first call
+C b5:5D37 short pause for the sound CPU
+C b5:5D3C sound $03
+C b5:5D41 b0, b1 = players ready
+C b5:5D4A state 3
+L b5:5D50 lift_go_down
+H b5:5D50 State 3: down by 2 pixels per call to z $100. The players are not updated meanwhile ($AFD0); their height is copied from the lift.
+C b5:5D50 b7 clear = first call
+C b5:5D5A sound $10: lift moves
+C b5:5D5F 2 pixels down
+C b5:5D6A not yet at the bottom
+C b5:5D6C ground
+C b5:5D71 state 4
+C b5:5D79 b2 = arrived, the walk-out script goes on
+C b5:5D7E sound $FE: effect off
+C b5:5D83 sprite palette set 2, for the next mission
+L b5:5D87 lift_carry_players
+C b5:5D87 carry both players
+C b5:5D89 z of player 1
+C b5:5D8C z of player 2, also when he does not play
+L b5:5D90 lift_free
+H b5:5D90 State 4: free the item when it is more than 64 pixels left of the camera.
+C b5:5D9A record free, lift_flags and pointer cleared
+L b5:5DA6 item_loop_anim
+H b5:5DA6 Item kind 2: roller at the end of the conveyor belt, poses 0-2 for ever. The timer is never cleared, so after the first 8 calls the picture
+H b5:5DA6 changes in every call (2 frames); each time the timer wraps the roller stands still for 8 calls. See analysis/bugs/b5a.md.
+H b5:5DA6 The kinds 3-7 of the table BC27 also point here, but $BBEC handles them elsewhere.
+C b5:5DAA first call: timers to 0
+C b5:5DB2 step
+C b5:5DB9 free running, 0-255: no CLR when the picture changes
+C b5:5DBC meant as 8 calls per picture, but true for all values 8-255
+C b5:5DC9 3 pictures
+C b5:5DD0 only in mission 1
+C b5:5DD6 not reached: the item leaves the keeping range (b5:6A1B) before the mission number changes
+L b5:5DD9 loop_anim_pose
+L b5:5DDC item_static
+H b5:5DDC Item kinds without code of their own: a plain RTS.
+L b5:5DDD item_wall_break
+H b5:5DDD Item kind $0A: a wall breaks open, 4 pictures of 8 frames; then the item goes and a bit is set in wall_broken.
+H b5:5DDD For a wall of slot 1 slot 0 is read by mistake: slot 1 keeps b6 for ever and the bit of the wall in slot 0 is set again. The two faults cancel out:
+H b5:5DDD b6 keeps bank 0 from starting the wall again and lets it redraw the hole. See analysis/bugs/b5a.md.
+C b5:5DDD time of the picture
+C b5:5DE6 next picture
+C b5:5DEE more pictures
+C b5:5DF0 free the request slot of this wall
+C b5:5DF6 number without b7 and b6
+C b5:5DFB slot 0: right
+C b5:5DFD slot 1 is meant (LDA 1,Y, compare b5:5E45), but this reads slot 0 again
+C b5:5E01 b7, b6 of slot 0 off; A = number of the wall in slot 0, also when this is the wall of slot 1
+C b5:5E07 b0-b3 = wall 2-5 broken (mission 3), b0, b1 = wall 0, 1 (mission 0)
+C b5:5E0C hole stays open (b0:5B1F)
+C b5:5E0F item free
+C b5:5E17 4 updates
+L b5:5E1D wall_broken_bit
+H b5:5E1D by wall number
+D b5:5E1D 6 fcb 6
+C b5:5E1D walls 0, 1 of mission 0 and 2-5 of mission 3
+L b5:5E23 wall_break_pose
+H b5:5E23 Pictures of the breaking wall
+L b5:5E27 item_trap
+H b5:5E27 Item kind $0B: stone block that shoots out of the wall and goes back, 11 steps in 56 frames; hits with damage $14 (b0:7BEF). Then its slot in trap_req is freed.
+C b5:5E27 time of the picture
+C b5:5E2C next step
+C b5:5E36 item free
+C b5:5E3C find the slot that holds this block
+C b5:5E40 number only: an empty slot 0 looks like block 0, then slot 0 is cleared instead of slot 1. See analysis/bugs/b5a.md
+C b5:5E45 slot 1. Never executed in the test runs: the first block of player 2 was block 0 there, its slot stayed busy after that
+C b5:5E47 slot free
+C b5:5E4F pair of pose and time
+L b5:5E5B trap_steps
+H b5:5E5B Pose, time in updates (2 frames). Pose 6 = fully out, $7F = invisible
+D b5:5E5B 16 fcb 2
+L b5:5E71 item_door
+H b5:5E71 Item kind $0C: movement of the door in missions 0 and 2, two pictures; afterwards the item goes and door_is_open holds the result, bank 0 draws the tiles.
+C b5:5E71 time of the picture
+C b5:5E76 +$16 b7 = closing
+C b5:5E7B opening: step 0, 1
+C b5:5E85 always
+C b5:5E87 closing: step 1, 0
+C b5:5E8C item free
+C b5:5E93 bank 0 waits for 0 = closed
+C b5:5E97 1 = open: the enemies behind it come out (b0:5340)
+L b5:5E9D door_show_step
+C b5:5E9D show the step
+L b5:5EB0 door_steps
+H b5:5EB0 Pose, time in updates
+D b5:5EB0 4 fcb 2
+L b5:5EB4 item_lift_door
+H b5:5EB4 Item kind $0D: door of the lift that brings enemies in mission 1. Steps 0-4 (closed - open), 8 frames each.
+H b5:5EB4 In: lift_door_ctl from b0:5E05 (b4 = open) and b0:5E98 (b3 = close). Out: b7 = fully open, b5 = moving; b2-b0 are the floor lamps and stay.
+C b5:5EB9 b5 = already moving
+C b5:5EBD b4, b3 = a request
+C b5:5EBF nothing to do
+C b5:5EC1 b4 = open, else close
+C b5:5EC4 b4: open
+C b5:5EC8 +$16 b7 clear = opening
+C b5:5ED2 +$16 b7 set = closing
+C b5:5ED7 closing
+C b5:5EDD b5-b3 off, lamps and b7 kept
+C b5:5EDF moving
+C b5:5EE4 sound $11: door
+L b5:5EEC lift_door_step
+C b5:5EEC time of the picture
+C b5:5EF6 opening
+C b5:5EF9 fully open already
+C b5:5F03 not yet fully open
+C b5:5F0C b7 = open, no longer moving: the enemies come out (b0:5E47)
+C b5:5F13 closing
+C b5:5F16 closed already
+C b5:5F20 b7 and b5 off = closed
+C b5:5F22 report: closed
+L b5:5F25 lift_door_show_step
+C b5:5F25 show the step
+C b5:5F30 4 updates = 8 frames
+L b5:5F36 lift_door_pose
+H b5:5F36 Pose by step 0-4; $7F = invisible, the open door shows the background
+L b5:5F3B item_ambusher
+H b5:5F3B Item kind 9: stone statue that strikes with its spear when a player comes near. Damage $20, knocked down (b0:7BD9).
+C b5:5F3B state 0 waits, state 1 strikes
+C b5:5F47 unreached RTS
+L b5:5F48 item_ambusher_tbl
+D b5:5F48 4 ptr 1
+L b5:5F4C ambusher_wait
+H b5:5F4C State 0: wait for a player closer than 128 pixels on the side the statue looks to, then strike with a chance of 1 in 16 per call. Depth is not tested.
+C b5:5F4C ,S distance, ,S+2 side of player 1; ,S+3, ,S+5 the same for player 2
+C b5:5F4E side $00 = player is to the left, $80 = to the right
+C b5:5F54 only while the camera is at $163E-$1871
+C b5:5F62 x of player 1
+C b5:5F69 absolute value
+C b5:5F70 player 1 is to the right
+C b5:5F76 x of player 2
+C b5:5F84 player 2 is to the right
+C b5:5F88 b7 = player 1 active
+C b5:5F8D facing equal to the side: he is in front of it
+C b5:5F93 distance across
+C b5:5F99 128 pixels and more: now player 2
+C b5:5F9D b7 = player 2 active
+C b5:5FAE too far
+L b5:5FB0 ambusher_roll
+C b5:5FB3 four bits must be 0
+C b5:5FB7 state 1
+L b5:5FBC ambusher_wait_exit
+L b5:5FBF ambusher_strike
+H b5:5FBF State 1: four pictures of 8 frames, then back to state 0.
+C b5:5FC8 first call: timers to 0
+C b5:5FCB first picture with the facing
+C b5:5FD6 time of the picture
+C b5:5FDB next step
+C b5:5FE3 all four pictures shown
+C b5:5FE8 with the facing
+C b5:5FEF time in updates
+C b5:5FF3 waits again
+L b5:5FF7 ambusher_steps
+H b5:5FF7 Pose, time in updates. Pose 1 and 2 = spear out
+D b5:5FF7 8 fcb 2
+S b5:5FFF text
+L b5:5FFF text_print
+H b5:5FFF Prints text A (b0-b5) of the table at b5:6104 to the text layer; b7 of A prints spaces instead, which erases it
+H b5:5FFF Text: colour, address word, characters. Codes: 0 end, 1 new address, 2 + word move, 3 new colour (address goes on), 4 + n delay per character, 5 delay off, 6 + word tile offset

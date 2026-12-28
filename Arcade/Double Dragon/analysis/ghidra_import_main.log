@@ -1,0 +1,114 @@
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+INFO  Using log config file: jar:file:/Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /Users/knightofl/Library/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /Users/knightofl/Library/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (1462 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+WARN  OS Truststore load failed: X509 trusted CA certificates not found (DefaultTrustManagerFactory)  
+INFO  Loaded 117 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (4360 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 96 extension points (47 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/Swift/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /Users/knightofl/rea-work/ddragon/tools/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Creating project: /Users/knightofl/rea-work/ddragon/ghidra/ddragon (HeadlessAnalyzer)  
+INFO  Creating project: /Users/knightofl/rea-work/ddragon/ghidra/ddragon (DefaultProject)  
+INFO  REPORT: Processing input files:  (HeadlessAnalyzer)  
+INFO       project: /Users/knightofl/rea-work/ddragon/ghidra/ddragon (HeadlessAnalyzer)  
+INFO  IMPORTING: file:///Users/knightofl/rea-work/ddragon/regions/main_fixed_8000.bin (HeadlessAnalyzer)  
+INFO  Successfully applied "-loader-baseAddr" to "Base Address" (old: "null", new: "0x8000") (ProgramLoader)  
+INFO  Using Loader: Raw Binary (ProgramLoader)  
+INFO  Using Language/Compiler: H6309:BE:16:default:default (ProgramLoader)  
+INFO  Using Library Search Path: [., /System/Library/dyld/dyld_shared_cache_arm64e, /System/Library/dyld/dyld_shared_cache_x86_64, /System/Library/dyld/dyld_shared_cache_x86_64h, /System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e, /System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64, /System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64h, /Users/knightofl/Library/Java/Extensions, /Library/Java/Extensions, /Network/Library/Java/Extensions, /System/Library/Java/Extensions, /usr/lib/java] (ProgramLoader)  
+INFO  IMPORTING: Loaded 0 additional files (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: SetupDD.java 'main' '/Users/knightofl/rea-work/ddragon/regions'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/knightofl/rea-work/ddragon/tools/ghidra_scripts/SetupDD.java (HeadlessAnalyzer)  
+INFO  SetupDD.java> DD vector RESERVED -> ffff skipped (GhidraScript)  
+INFO  SetupDD.java> DD vector SWI3 -> 80b9 (GhidraScript)  
+INFO  SetupDD.java> DD vector SWI2 -> 80b9 (GhidraScript)  
+INFO  SetupDD.java> DD vector FIRQ -> 8092 (GhidraScript)  
+INFO  SetupDD.java> DD vector IRQ -> 80b0 (GhidraScript)  
+INFO  SetupDD.java> DD vector SWI -> 80b9 (GhidraScript)  
+INFO  SetupDD.java> DD vector NMI -> 8056 (GhidraScript)  
+INFO  SetupDD.java> DD vector RESET -> 8000 (GhidraScript)  
+INFO  ANALYZING all memory and code: file:///Users/knightofl/rea-work/ddragon/regions/main_fixed_8000.bin (HeadlessAnalyzer)  
+WARN  Decompiling aee4, pcode error at 486e: Could not follow disassembly flow into non-existing memory at 486e (DecompileCallback)  
+WARN  Decompiling aee4, pcode error at aef7: Unable to resolve constructor at aef7 (DecompileCallback)  
+WARN  Decompiling aee4, pcode error at 108e: Disassembly not permitted within uninitialized memory block (DecompileCallback)  
+WARN  Decompiling aee4, pcode error at 39bd: Could not follow disassembly flow into non-existing memory at 39bd (DecompileCallback)  
+WARN  Decompiling aee4, pcode error at d315: Unable to resolve constructor at d315 (DecompileCallback)  
+WARN  Decompiling b9b0, pcode error at 6eb6: Could not follow disassembly flow into non-existing memory at 6eb6 (DecompileCallback)  
+WARN  Decompiling b9b0, pcode error at 3648: Disassembly not permitted within uninitialized memory block (DecompileCallback)  
+WARN  Decompiling b9b0, pcode error at 1d96: Disassembly not permitted within uninitialized memory block (DecompileCallback)  
+WARN  Decompiling b9b0, pcode error at 2310: Could not follow disassembly flow into non-existing memory at 2310 (DecompileCallback)  
+WARN  Decompiling b9b0, pcode error at 03a7: Disassembly not permitted within uninitialized memory block (DecompileCallback)  
+INFO  Packed database cache: /var/tmp/knightofl-ghidra/packed-db-cache (PackedDatabaseCache)  
+INFO  Applied data type archive: generic_clib (ApplyDataArchiveAnalyzer)  
+INFO  No functions detected that make variadic function calls with format strings containing format specifiers (FormatStringAnalyzer)  
+INFO  -----------------------------------------------------
+    ASCII Strings                              0.327 secs
+    Apply Data Archives                        0.943 secs
+    Basic Constant Reference Analyzer          0.819 secs
+    Call Convention ID                         0.002 secs
+    Call-Fixup Installer                       0.004 secs
+    Create Function                            0.136 secs
+    Decompiler Switch Analysis                 9.809 secs
+    Demangler GNU                              0.037 secs
+    Disassemble Entry Points                   0.004 secs
+    Embedded Media                             0.020 secs
+    External Entry References                  0.000 secs
+    Function ID                                0.058 secs
+    Non-Returning Functions - Discovered       0.016 secs
+    Shared Return Calls                        0.041 secs
+    Source Language Support                    0.002 secs
+    Stack                                      0.084 secs
+    Subroutine References                      0.014 secs
+    Variadic Function Signature Override       0.016 secs
+-----------------------------------------------------
+     Total Time   12 secs
+-----------------------------------------------------
+ (AutoAnalysisManager)  
+INFO  REPORT: Analysis succeeded for file: file:///Users/knightofl/rea-work/ddragon/regions/main_fixed_8000.bin (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: ReportDD.java '/Users/knightofl/rea-work/ddragon/analysis/ghidra_export'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/knightofl/rea-work/ddragon/tools/ghidra_scripts/ReportDD.java (HeadlessAnalyzer)  
+INFO  ReportDD.java> DD language H6309:BE:16:default (GhidraScript)  
+INFO  ReportDD.java> DD block rom_fixed  size 32768 code  7563 data    65 undefined 25140 functions 96 (GhidraScript)  
+INFO  ReportDD.java> DD block bank0      size 16384 code     0 data     0 undefined 16384 functions 0 (GhidraScript)  
+INFO  ReportDD.java> DD block bank1      size 16384 code     0 data     0 undefined 16384 functions 0 (GhidraScript)  
+INFO  ReportDD.java> DD block bank2      size 16384 code     0 data     0 undefined 16384 functions 0 (GhidraScript)  
+INFO  ReportDD.java> DD block bank3      size 16384 code     0 data     0 undefined 16384 functions 0 (GhidraScript)  
+INFO  ReportDD.java> DD block bank4      size 16384 code     0 data     0 undefined 16384 functions 0 (GhidraScript)  
+INFO  ReportDD.java> DD block bank5      size 16384 code     0 data   451 undefined 15933 functions 0 (GhidraScript)  
+INFO  ReportDD.java> DD errors 0 bank_window_flows 71 indirect_flows 493 (GhidraScript)  
+INFO  ANALYZING changes made by post scripts: file:///Users/knightofl/rea-work/ddragon/regions/main_fixed_8000.bin (HeadlessAnalyzer)  
+INFO  REPORT: Post-analysis succeeded for file: file:///Users/knightofl/rea-work/ddragon/regions/main_fixed_8000.bin (HeadlessAnalyzer)  
+INFO  /main_fixed_8000.bin: file created (knightofl) (LocalFileSystem)  
+INFO  REPORT: Save succeeded for: /main_fixed_8000.bin (ddragon:/main_fixed_8000.bin) (HeadlessAnalyzer)  
+INFO  REPORT: Import succeeded (HeadlessAnalyzer)  

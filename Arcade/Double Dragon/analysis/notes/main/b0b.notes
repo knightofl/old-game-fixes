@@ -1,0 +1,2654 @@
+# main bank 0, $5800-$7FFF: wall and lift events, enemy spawning, energy, items, hit detection
+# --- RAM
+R 0706 enemy9 ninth enemy record, used for the boss
+R 0A6B hit_idx_a number of object A: 0/1 = player, 2 and up = enemy_index+2; the two bytes are indexed as a table
+R 0A6C hit_idx_b number of object B
+R 0A6D hit_set_a hit set of object A (see b0:6FEA)
+R 0A6F hit_set_b hit set of object B
+R 0A71 hit_obj_a record of object A
+R 0A73 hit_obj_b record of object B
+R 0A75 atk_idx attacker of the current test, chosen from A and B
+R 0A76 atk_obj
+R 0A78 atk_set
+R 0A7A box1_x left edge of box 1, the attack box or the box of the item
+R 0A7C box1_pos position of box 1 on the axis being tested (depth or height)
+R 0A7E atk_box pointer to the attack box
+R 0A82 def_idx defender of the current test
+R 0A83 def_obj
+R 0A85 def_set
+R 0A87 box2_x left edge of box 2, the body box
+R 0A89 box2_pos position of box 2 on the axis being tested
+R 0A8D def_box pointer to the body box
+R 0A8F atk_react reaction list of the attacker, written at b0:6BCC and never read
+R 0A92 hole_index wall number for wall_hole_draw, 0-5
+R 0A93 hole_mask bit of wall_broken tested by the loop of wall_holes_draw
+R 0A94 hole_visible b6 and b5 set = the hole is inside the picture
+R 0A95 wall_pick_done b7 = the two walls of mission 3 are chosen
+R 0A96 wall_delay1 passes until the enemy of the first wall appears; always 0
+R 0A97 wall_delay2 the same for the second wall; starts at $80
+R 0A98 wall_rec1 only b7 is used: enemy of wall 0 created already; wall 0 is never started
+R 0A9E wall_rec2 b7 = enemy of wall 1 created; +2 wall number data, +4 pointer to the start position, only written
+R 0AAE spawn_flags of the section: b7 script worked off, b6 items placed, b5 no free record (never read), b4 group running, b3-0 rest of the group
+R 0AAF spawn_x_base added to the high byte of +$48; nothing writes it, so always 0
+R 0AB0 spawn_resume where the script stopped for want of a free record; written, never read
+R 0AB3 spawn_group_pos position in the group, times 8 passes the extra delay of the enemy; no group in the ROM
+R 0AB4 spawn_limit nothing writes it; only read in code that is not reached
+R 0AB6 zone_flags b7 list of the zone looked at, b6 list not finished, b5 stopped before its end (never read)
+R 0AB7 zone_resume list entry to go on with in the next pass
+R 0AB9 zone_limit greatest number of camera relative enemies alive at the same time
+R 0ABA zone_entry current entry of zone_spawn_tbl
+R 0AF3 lift_enemy_n enemies of the wave, 0-3
+R 0AF4 lift_released_n enemies of the wave put into play so far
+R 0AF5 lift_enemies pointers to the 3 enemies of the wave; the routine at b0:49A0 uses the bytes as flags
+R 0B04 spawn_mission mission and section whose enemies are used; one ahead during the stage end sequence
+R 0B05 spawn_section
+R 0B19 wall_enemies_counted b7 = the enemies behind the walls were added to enemy_count
+# --- walls
+H b0:5835 Background tiles of gate_b (b0:5707), 3 frames of 15 tiles.
+L b0:5835 gate_b_frame0
+D b0:5835 1E fdb 3
+L b0:5853 gate_b_frame1
+D b0:5853 1E fdb 3
+L b0:5871 gate_b_frame2
+D b0:5871 1E fdb 3
+L b0:588F wall_event
+H b0:588F Enemies that break through a wall: mission 0 area 1 (one enemy) and mission 3 area 0 (two). Called once per pass by mission0_events and mission3_events.
+H b0:588F Adds them to enemy_count once in advance, so that the area cannot count as cleared before they have come.
+C b0:588F b7 = counted already
+C b0:5894 A:B = mission and area
+C b0:5898 mission 0, area 1
+C b0:589E mission 3, area 0
+C b0:58A4 anywhere else no enemy hides behind a wall
+C b0:58A9 one enemy
+C b0:58AB far less than 9 enemies are alive here
+C b0:58B3 two enemies
+C b0:58BB count only once per game mission
+C b0:58C0 from here on: start the walls
+C b0:58C4 not mission 0
+C b0:58C9 b1 = wall 1 is broken: done
+C b0:58CB nothing left to do in this area
+C b0:58D0 slot 1 of the requests belongs to wall 1
+C b0:58D2 b6 and wall 1: the break is running
+C b0:58D4 the wall is falling: wait
+C b0:58D6 wall 1; wall 0 is never requested although its data exist
+C b0:58DF mission 3
+C b0:58E1 missions 1 and 2 have no such walls
+C b0:58E3 choose the walls once
+C b0:58E6 then run them
+L b0:58EA wall_event_m0
+H b0:58EA Mission 0: break wall 1 as soon as a player stands within 40 pixels of it in x. In: tmp0 = wall number.
+C b0:58EA x of the wall enemy: $02E8
+C b0:58EE player 1 first
+C b0:58F4 player 1 is not there, or no free enemy record
+C b0:58F9 one player is enough
+C b0:5901 player 2 neither
+L b0:5907 wall_player_near
+H b0:5907 In: X player, Y position (x, y, z). Out: carry set = closer than 40 pixels in x and an enemy record is free, tmp1 = that record. X, Y kept.
+H b0:5907 Neither the depth nor the state of the player is looked at.
+C b0:590B distance in x
+C b0:590F absolute value
+C b0:5914 40 pixels
+C b0:5918 too far away
+C b0:591A look for a record for the enemy
+C b0:591D b7 = record in use
+C b0:5924 records 0-7, the ninth is kept for the boss
+C b0:5927 try the next one
+C b0:5929 all 8 records in use: no break in this pass. Not reached in play, mission 0 never has 8 enemies
+C b0:592B result: the free record
+C b0:592F X is restored, so the record is passed in tmp1
+C b0:5931 carry clear: do not start
+L b0:5935 wall_break_start
+H b0:5935 Request the break of wall tmp0 (0 or 1) and create the enemy behind it in the record tmp1. In: Y is replaced. X, Y kept.
+C b0:5937 tmp0 also selects the slot
+C b0:593C request slot = wall number
+C b0:593E the number goes into the low bits
+C b0:5940 b7 = request; b5:5880 creates the breaking wall from it
+C b0:594D wall 0
+C b0:594F wall 1
+C b0:5956 b7 = the enemy exists already
+C b0:5958 do not create it twice
+C b0:595C start position from the ROM record
+C b0:5964 mark the enemy as created
+C b0:596C the other fields are only written, nobody reads them
+C b0:5974 always taken, the count is 1 in both records
+C b0:5978 more than one enemy: b5. Not reached with the data of the ROM
+C b0:597C position for a further enemy
+L b0:5984 wall_rec_init1
+H b0:5984 For wall_rec: 0, count, pointer to the start position of the enemy (x, y, z).
+D b0:5984 2 fcb
+D b0:5986 2 ptr
+C b0:5986 wall 0 is never requested, so this enemy never appears
+L b0:5988 wall_rec_init2
+D b0:5988 2 fcb
+D b0:598A 2 ptr
+L b0:598C wall0_enemy_pos
+D b0:598C 6 fdb
+C b0:598C x, y, z of the enemy
+D b0:5992 3 fcb
+C b0:5992 not used
+L b0:5995 wall1_enemy_pos
+D b0:5995 6 fdb
+C b0:5995 x also serves as the place where the player starts the break
+D b0:599B 3 fcb
+C b0:599B not used
+L b0:599E wall_enemy_create
+H b0:599E Create the enemy that comes through a wall. In: Y start position (x, y, z), tmp1 enemy record. Out: X = record. enemy_count is not changed (b0:588F did it).
+C b0:599E X = the free record
+C b0:59A0 active, in play, motion mode 1
+C b0:59A4 mission 0: type 4
+C b0:59AA mission 3: type 7
+C b0:59AE +$17 = type index
+C b0:59B0 +$17 = index of the type, here type - 2
+C b0:59B3 state $17: poses $20/$21 in turn for 32 calls, then idle (b1:5061)
+C b0:59B8 looks to the right
+C b0:59BC x
+C b0:59C0 depth
+C b0:59C4 height
+C b0:59C8 fractions of the position
+C b0:59D0 B = energy for this type and mission
+C b0:59D3 energy
+C b0:59D9 not camera relative
+L b0:59DD walls_pick_m3
+H b0:59DD Mission 3: once cam_x reaches $18C0 choose two different walls of 2-5 at random and put them into the request slots, without b7.
+C b0:59DD b7 = chosen already
+C b0:59E0 nothing left to choose
+C b0:59E4 the walls stand at x $1920-$19E0, right of the picture
+C b0:59E8 walls are not near yet
+C b0:59ED 32 entries give the 8 pairs different weights
+C b0:59F2 A = number of the pair, 0-7
+C b0:59F7 2 bytes per pair
+C b0:59FA first wall
+C b0:59FF the first enemy comes at once
+C b0:5A04 second wall
+C b0:5A09 the second one 128 passes later
+C b0:5A11 only once
+L b0:5A17 wall_pairs
+D b0:5A17 10 fcb 2
+H b0:5A17 Pairs of walls: first to break, second to break.
+C b0:5A17 pair 0, chosen in 5 of 32 cases
+C b0:5A19 pair 1, 7 of 32
+C b0:5A1B pair 2, 5 of 32
+C b0:5A1D pair 3, 1 of 32
+C b0:5A1F pair 4, 4 of 32
+C b0:5A21 pair 5, 3 of 32
+C b0:5A23 pair 6, 2 of 32
+C b0:5A25 pair 7, 5 of 32
+L b0:5A27 wall_pair_weights
+D b0:5A27 20 fcb 16
+H b0:5A27 Pair number by random value 0-31.
+L b0:5A47 walls_run_m3
+H b0:5A47 Mission 3: run the delay and the start of each chosen wall that is neither broken nor requested. Called every pass.
+C b0:5A47 not chosen yet
+C b0:5A4A cam_x has not reached the walls
+C b0:5A4F wall number 2-5
+C b0:5A54 its bit in wall_broken
+C b0:5A5B broken already: done
+C b0:5A5D go on with the second wall
+C b0:5A62 b7 requested, b6 running
+C b0:5A66 slot number; the routine does not use it
+C b0:5A6B the same for the second wall
+C b0:5A7A broken already
+C b0:5A81 requested or running
+C b0:5A85 slot number, not used
+L b0:5A8B wall_bits
+H b0:5A8B Bit in wall_broken by wall number 0-5. Walls 0 and 1 are not looked up here; bank 5 has its own table at b5:5E1D.
+L b0:5A91 wall_start_1
+H b0:5A91 First chosen wall: count its delay down, then create the enemy behind it and request the break.
+C b0:5A94 still waiting
+C b0:5A99 no free record: try again in the next pass
+C b0:5AA4 wall number
+C b0:5AA7 Y = position of the enemy behind this wall
+C b0:5AB0 b7 = request, served by b5:5880 in the same pass or the next
+C b0:5AB7 never executed: the delay of the first wall is always 0
+L b0:5ABB wall_start_2
+H b0:5ABB The same for the second chosen wall. Its enemy starts 128 passes after the first one.
+C b0:5ABE still waiting
+C b0:5AC3 no free record: try again in the next pass
+C b0:5ACE wall number
+C b0:5AD1 Y = position of the enemy
+C b0:5ADA b7 = request
+C b0:5AE1 one pass less
+L b0:5AE5 enemy_find_free
+H b0:5AE5 Out: carry set and X = first free record of the enemies 0-7; carry clear = all in use. The ninth record is kept for the boss.
+C b0:5AE8 b7 = in use
+C b0:5AEF record 9 = boss
+C b0:5AF4 all 8 in use. Not reached in play: few enemies are alive when the walls break
+L b0:5AFB wall_enemy_pos_tbl
+H b0:5AFB Start position (x, y, z) by wall number. 0-2 share one entry.
+L b0:5B07 wall2_enemy_pos
+D b0:5B07 6 fdb
+L b0:5B0D wall3_enemy_pos
+D b0:5B0D 6 fdb
+L b0:5B13 wall4_enemy_pos
+D b0:5B13 6 fdb
+L b0:5B19 wall5_enemy_pos
+D b0:5B19 6 fdb
+L b0:5B1F wall_holes_draw
+H b0:5B1F Draw the holes of the broken walls of mission 3 and of the walls that are breaking right now. Called every pass in missions 0 and 3.
+H b0:5B1F Bug: hole_index is raised by 2 for a broken wall and not put back. With walls 4 and 5 the end value 4 is jumped over: 258 turns per pass,
+H b0:5B1F measured 1.44 instead of 1.08 frames per pass. The picture stays right only because b5:5DFD never sets a second bit of wall_broken.
+C b0:5B22 bit 0 = wall 2 in mission 3
+C b0:5B2A bit of this wall
+C b0:5B2D no: nothing to draw
+C b0:5B2F mission 0 draws only while the wall breaks
+C b0:5B31 mission 0 draws only while the wall breaks
+C b0:5B36 bits 0-3 are the walls 2-5; the 2 is never taken off again
+C b0:5B38 the counter of the loop itself is changed
+C b0:5B3E next wall
+C b0:5B49 end value for the mission
+C b0:5B4B only equality ends the loop
+C b0:5B4E also after the end value was jumped over
+C b0:5B53 first slot: b6 = the wall is breaking
+C b0:5B55 first wall is not breaking now
+C b0:5B57 wall number
+C b0:5B62 second slot; its b6 is never cleared (b5:5DFD), so this wall is drawn for the rest of the area
+C b0:5B64 second wall was never started
+C b0:5B66 wall number
+L b0:5B6F wall_count_tbl
+H b0:5B6F End value of the loop by mission; the routine is not called in missions 1 and 2.
+L b0:5B73 wall_hole_draw
+H b0:5B73 In every 8th pass write the 3 x 5 background tiles of hole hole_index if its range is in the picture. In: hole_index. X, Y, U changed.
+C b0:5B73 locals: 0 x, 2 y, 4 address in bg_vram
+C b0:5B77 every 8th pass is enough; also after a scroll redrew the wall
+C b0:5B82 X = record of the hole
+C b0:5B87 right edge of the picture
+C b0:5B8C against the left end of the range
+C b0:5B8F the hole is further right
+C b0:5B94 b6: left end is seen
+C b0:5B99 right end of the range
+C b0:5B9B left edge of the picture
+C b0:5B9E the picture is past it
+C b0:5BA3 b5: right end is seen
+C b0:5BAB both must be set
+C b0:5BAD hole is outside of the picture
+C b0:5BAF last tile number, $0E
+C b0:5BB3 loop over the tiles, last one first
+C b0:5BB8 2 bytes per offset pair
+C b0:5BBE x of the tile
+C b0:5BC5 y of the tile, counted upwards
+C b0:5BC9 keep the pointers on the user stack
+C b0:5BD0 out: D = address in bg_vram
+C b0:5BD7 list of the tile words
+C b0:5BDD attribute and tile number
+C b0:5BE2 straight into the background map
+C b0:5BE6 all 15 tiles
+L b0:5BEB wall_hole_tbl
+H b0:5BEB By wall number 0-5.
+D b0:5C39 1E fcb 6
+L b0:5C39 hole_offsets
+H b0:5C39 x and y offset of 15 tiles of 16 x 16 pixels, 3 per row, top row first.
+L b0:5C57 hole_tiles_m0
+D b0:5C57 1E fdb 3
+H b0:5C57 Tile words of the hole in mission 0; 0 = black tile.
+L b0:5C75 hole_tiles_m3
+D b0:5C75 1E fdb 3
+H b0:5C75 Tile words of the hole in mission 3.
+# --- lift
+L b0:5C93 lift_event
+H b0:5C93 Mission 1, from cam_x $0750 on: enemies come up with the lift, 2 waves for one player and 3 for two. Called every pass by mission1_events.
+H b0:5C93 gate_flags: b7 initialised, b6 no enemies left, b4 step initialised, b2 all waves done, b1-0 wave.
+H b0:5C93 gate_frame = step 0-6, gate_boss_flags = floor lamp that is lit, 0-2, gate_timer = passes in the step.
+C b0:5C96 all waves are done
+C b0:5C98 nobody comes any more
+C b0:5C9D initialised already
+L b0:5CA6 lift_event_init
+H b0:5CA6 Step 0, lamp 0, wave 0.
+C b0:5CA6 step 0
+C b0:5CA9 lamp of the lowest floor
+C b0:5CAF b7 = initialised, wave 0
+L b0:5CB5 lift_event_run
+H b0:5CB5 Refresh the lamps and, with the camera at the lift, run the current step.
+C b0:5CBB camera is not there yet
+C b0:5CC4 one step per pass
+L b0:5CC7 lift_steps
+C b0:5CC7 0: create the wave
+C b0:5CC9 1: lamps run up
+C b0:5CCB 2: open the door
+C b0:5CCD 3: let the enemies out
+C b0:5CCF 4: close the door
+C b0:5CD1 5: lamps run down
+C b0:5CD3 6: next wave
+L b0:5CD5 lift_lamps
+H b0:5CD5 Put the lit floor lamp into b2-0 of lift_door_ctl (no reader found) and queue the lamp colours. Every pass.
+C b0:5CD8 keep the door bits
+C b0:5CE0 one bit per floor
+L b0:5CE9 lift_lamp_bits
+H b0:5CE9 Bit by lamp number.
+L b0:5CEC lift_in_view
+H b0:5CEC Carry set = cam_x is $0750 or more.
+C b0:5CEE lift is at x $07E0
+C b0:5CF2 not at the lift yet
+L b0:5CFB lift_step0_create
+H b0:5CFB Step 0: with 2 or fewer enemies alive create the next wave behind the closed door, active but not yet in play.
+C b0:5CFB local 0: size of the wave
+C b0:5D00 wait until most of the others are beaten
+C b0:5D02 not yet: same step again in the next pass
+C b0:5D09 no more waves
+C b0:5D0B the groups of the doors are used here too (b0:5304)
+C b0:5D12 one of 8 groups of three enemy types
+C b0:5D14 three bytes per group
+C b0:5D19 tmp0 = list of the types
+C b0:5D1C three x positions
+C b0:5D20 tmp2 = list of the x positions
+C b0:5D26 forget the enemies of the last wave
+C b0:5D2F Y = next entry of the list
+C b0:5D39 b7 = record in use
+C b0:5D3B yes: next one
+C b0:5D3D remember the enemy for step 3
+C b0:5D48 wave complete
+C b0:5D4F the ninth record is kept for the boss
+C b0:5D52 next record
+C b0:5D54 fewer records free than needed. Not reached: with 2 enemies alive at least 6 are free
+C b0:5D59 wave complete: step 1
+C b0:5D5F wave 2 with one player: only if the other one drops out between two waves; happens nowhere else
+C b0:5D62 b6 = no enemies left
+C b0:5D67 b2 is not set, so this runs again in every pass, without effect
+L b0:5D6F lift_wave_size
+H b0:5D6F Out: A = number of enemies of the wave gate_flags b1-0; 0 = no such wave. X kept.
+C b0:5D75 0 = both players take part
+C b0:5D77 both players joined
+C b0:5D84 number of the wave
+L b0:5D8A lift_wave_sizes_1p
+H b0:5D8A Enemies of wave 0, 1, 2 with one player.
+L b0:5D8D lift_wave_sizes_2p
+H b0:5D8D The same with two players.
+L b0:5D90 lift_enemy_create
+H b0:5D90 Create enemy lift_enemy_n of the wave. In: tmp0 = type list, tmp2 = x position list, both are advanced. A, B, X, Y kept.
+C b0:5D95 2 bytes per pointer
+C b0:5D99 X = record chosen by the caller
+C b0:5D9B active, not in play
+C b0:5DA7 next type of the group
+C b0:5DB0 types $22 and up count on from $0B
+C b0:5DB3 +$17 = type index, 0 = type 2
+C b0:5DB8 state $17 with b6: skips the walk, idle as soon as it is in play
+C b0:5DC2 next x position
+C b0:5DCB depth inside the lift
+C b0:5DD0 height of the upper floor
+C b0:5DDA energy
+C b0:5DE0 not camera relative
+C b0:5DE3 only the first enemy of the wave can carry something
+C b0:5DED waves 0 and 1 only
+C b0:5DEF the third wave brings none
+C b0:5DF4 +$17 = 8 is type $0A
+C b0:5DF8 item code 7: the whip
+L b0:5DFF lift_enemy_x
+D b0:5DFF 6 fdb
+H b0:5DFF x of the three enemies in the lift.
+L b0:5E05 lift_step2_open
+H b0:5E05 Step 2: request the opening of the door. The RTS is missing: runs on into step 1 with gate_frame at 3 already. That sets b4 of
+H b0:5E05 gate_flags and gate_timer = 1, so step 3 skips its set-up and lets the first enemy out 47 passes after the door is open instead of at once.
+C b0:5E08 no closing, not moving
+C b0:5E0A b4 = open; served by b5:5EB4
+C b0:5E0F step 3
+L b0:5E12 lift_step1_up
+H b0:5E12 Step 1: light the next lamp every 24 passes; when lamp 2 is lit the lift has arrived: step 2.
+C b0:5E15 b4 = step is set up
+C b0:5E1F set-up done
+C b0:5E2A 24 passes per floor
+C b0:5E2C lamp stays
+C b0:5E31 next floor
+C b0:5E37 the third lamp is the last
+C b0:5E39 not there yet
+C b0:5E3B step 2
+C b0:5E41 the next step has to set itself up
+L b0:5E47 lift_step3_release
+H b0:5E47 Step 3: with the door fully open put the enemies of the wave into play, one every 48 passes; after the last one step 4.
+C b0:5E4A no enemy was created
+C b0:5E4F b7 = door fully open
+C b0:5E54 always set here, see b0:5E05
+C b0:5E58 the set-up is never executed for that reason; lift_released_n was cleared by step 6
+C b0:5E61 set-up done
+C b0:5E69 not yet time for the next one
+C b0:5E72 X = enemy
+C b0:5E76 b6 = in play; its state $17 with b6 turns idle at once
+C b0:5E83 that was the last one
+C b0:5E8B 48 passes between two enemies
+C b0:5E8D not yet
+C b0:5E94 step 4
+L b0:5E98 lift_step4_close
+H b0:5E98 Step 4: request the closing of the door, then step 5.
+C b0:5E9B no opening, not moving
+C b0:5E9D b3 = close
+C b0:5EA2 step 5
+L b0:5EAE lift_step5_down
+H b0:5EAE Step 5: when the door is closed move the lamp back every 24 passes; past lamp 0 step 6.
+C b0:5EB1 b7 = still open
+C b0:5EB6 b4 = step is set up
+C b0:5EC0 no reader in mission 1
+C b0:5EC6 set-up done
+C b0:5ED1 24 passes per floor
+C b0:5ED3 lamp stays
+C b0:5ED8 one floor down
+C b0:5EDB below the lowest floor: done
+C b0:5EDD step 6
+C b0:5EE0 lamp 0 stays lit
+P b0:5EBD
+L b0:5EEC lift_step6_next
+H b0:5EEC Step 6: count the wave; back to step 0, or b2 of gate_flags = all waves done.
+C b0:5EEE b1-0 = wave
+C b0:5EF6 3 waves are the limit in any case
+C b0:5F04 waves for this number of players
+C b0:5F06 not all done
+C b0:5F0B b2 = lift_event does nothing from now on
+C b0:5F10 step 0
+L b0:5F19 lift_wave_count
+H b0:5F19 Out: A = number of waves: 2 for one player, 3 for two. X kept.
+C b0:5F1F 0 = both players take part
+L b0:5F2B lift_lamp_colors
+H b0:5F2B Queue the colours of the three lamps, every pass: background palette row 1, colours $0D-$0F.
+C b0:5F2D local 0: lamp 2, 1, 0
+C b0:5F31 one colour per call
+C b0:5F3A 2 bytes per entry
+C b0:5F3F palette row
+C b0:5F43 first colour
+C b0:5F45 three words per lit lamp
+C b0:5F48 which lamp is lit
+C b0:5F4E colour of this lamp
+C b0:5F53 tmp0 = pointer to the colour word
+C b0:5F55 out to the palette at the next blanking
+L b0:5F5F lift_lamp_color_tbl
+H b0:5F5F Colour words by lit lamp: $0FF0 lit, $0777 dark.
+L b0:5F65 lift_lamp_lit0
+D b0:5F65 6 fdb
+L b0:5F6B lift_lamp_lit1
+D b0:5F6B 6 fdb
+L b0:5F71 lift_lamp_lit2
+D b0:5F71 6 fdb
+L b0:5F77 lift_lamp_entries
+H b0:5F77 Palette row and colour number of lamp 0-2.
+D b0:5F77 6 fcb 2
+L b0:5F7D lift_rec
+H b0:5F7D Stored in gate_rec at b0:5EC0; the mission 1 code does not read it.
+D b0:5F7D 8 fdb
+# --- spawning
+S b0:5F85 spawn
+L b0:5F85 enemies_spawn
+H b0:5F85 Called once per pass by the main loop: work off the enemy scripts and item lists of the section, then start the waiting enemies whose
+H b0:5F85 trigger is reached. During the stage end sequence the lists of the next mission are loaded already. U kept.
+C b0:5F87 0 = no stage end sequence, $FF = sequence over
+C b0:5F90 A:B = mission and area
+C b0:5F94 mission 2 area 4 has no walk to the next mission
+C b0:5F9A during the stage end sequence use the lists of the next mission; after mission 3 that is 4, which has no lists
+C b0:5F9E loaded already
+C b0:5FA2 lists are loaded: go on
+C b0:5FA7 run the script again
+C b0:5FAC normal play: compare with the area whose lists are loaded
+C b0:5FB4 only forward, an area is filled once
+C b0:5FBD all flags off: script and items run again
+C b0:5FC0 not 0 during the stage end sequence: go on in spite of a dead boss
+C b0:5FC5 b7 = the boss is gone
+C b0:5FC8 no more enemies
+C b0:5FCA enemies at fixed places
+C b0:5FCD enemies that come in at the edges of the picture
+C b0:5FD0 items that lie around
+C b0:5FD3 boss of missions 1 and 3
+C b0:5FD6 boss of mission 0
+C b0:5FDC b7 = in use, b4 = waiting for its trigger
+C b0:5FDE record in use
+C b0:5FE2 waits for its trigger
+C b0:5FE4 it moves on its own already
+C b0:5FEC all 9 records, the boss included
+D b0:5FF3 4 fcb
+H b0:5FF3 Not referenced by any code or table; meaning unknown.
+L b0:5FF7 zone_spawn
+H b0:5FF7 Enemies that appear just outside the picture, by zone of cam_x. Each list is worked off once: at most zone_limit of them live at the
+H b0:5FF7 same time, the rest waits in zone_resume. Going back does not start an old zone again. U kept.
+C b0:5FFC b7 = table pointer is set
+C b0:5FFE first zone
+C b0:600C find the zone that holds cam_x
+C b0:6011 one zone back. Never executed: in no mission the camera returns into an earlier zone
+C b0:6015 start of the next zone
+C b0:6018 cam_x is inside this zone
+C b0:601A one zone on
+C b0:601E Y = zone of the camera
+C b0:6022 no new zone
+C b0:6024 a new zone begins
+C b0:6028 its list
+C b0:602E forget the rest of the old list
+C b0:6035 list from the start
+C b0:603B very first pass
+C b0:6042 the list is finished
+C b0:6046 go on where the limit stopped it. Never executed: no list of the ROM is longer than its limit
+C b0:604A X = enemy record to try
+C b0:604F $FF: end of the list
+C b0:6051 finished
+C b0:6055 $FC n: camera relative enemies, at most n alive
+C b0:605C b6 = list not finished
+C b0:6065 n
+C b0:606C $FB pointer: go on there
+C b0:6070 never executed, the command is not used
+C b0:607A list without $FC: ignored
+C b0:607C limit reached: go on here later
+C b0:607F as many as allowed are alive: go on later
+C b0:6082 wait until one of them is gone
+C b0:6086 b7 = record in use
+C b0:6088 try the next record
+C b0:608A +$43 = pointer to the spawn record
+C b0:6090 active, waiting for its trigger; not in play
+C b0:6094 counts as alive from now on
+C b0:6097 no group delay
+C b0:609A no delay
+C b0:609D spawn record not unpacked
+C b0:60A8 always set here
+C b0:60AA +$45 not 0 = x is relative to the camera
+C b0:60AD counted separately, see zone_limit
+C b0:60B2 b6 of byte 4: $100 further right
+C b0:60B6 b6 to bit 0 of A
+C b0:60BA together with the +$30 a little inside the left edge
+C b0:60BF +$48/+$49 = cam_x + $30 (+$100); nobody reads them of an enemy
+C b0:60C2 next record of the list
+C b0:60CC records 0-7
+C b0:60CE no room: remember the place. Never executed, see b0:6046
+C b0:60D5 b5 is never read
+C b0:60DF end of the list: b6 and b5 off
+C b0:60E7 b7 = zone has been looked at
+L b0:60EE section_spawn
+H b0:60EE Once per section: create an enemy, waiting for its trigger, for every record of the script of spawn_mission and spawn_section. U kept.
+H b0:60EE Spawn record, 10 bytes: 0 x low, 1 y low, 2 delay (b7-4, in 16 passes) and y high (b3-0), 3 trigger distance / 8,
+H b0:60EE 4 type index (b4-0), b5 trigger side, b6 for +$48, 5 first state, 6 b7-6 for +$3E, b5-3 entrance number +$4B, b1-0 z high,
+H b0:60EE 7 z low, 8 b7-6 for +$17 (b7 boss), b5 pose $67, b3-0 item code, 9 x high.
+H b0:60EE Commands: $FF end, $FE n group of n, $FD and $FC skipped here, $FB pointer = go on there. The ROM uses only $FF.
+C b0:60F3 b7 = done for this section
+C b0:60F7 by mission. For 4 (stage end after the last boss) the table is too short: Y becomes $2030, see the bugs file
+C b0:60FF list of the sections
+C b0:6102 by section
+C b0:6106 Y = script
+C b0:610C next entry; Y may be $2030, the RAM of the sprite CPU, which reads as $FF while that CPU runs
+C b0:610E $FF: end
+C b0:6114 $FE n: the next n enemies follow each other
+C b0:6118 not used by any script: never executed
+C b0:611D b3-0 = members
+C b0:611F b4 = group running
+C b0:6129 $FD: ignored
+C b0:612D never executed
+C b0:6131 $FC: skipped, here without its argument
+C b0:6135 never executed
+C b0:6139 $FB: jump
+C b0:613B jump
+C b0:613D never executed
+C b0:6145 b6 as limit switch; always 0 here, items_place sets it after this routine
+C b0:6149 never executed for that reason
+C b0:614C always 0
+C b0:6151 b7 = record in use
+C b0:6157 +$43 = pointer to the spawn record
+C b0:615D active, waiting for its trigger; not in play
+C b0:6161 pose 7 = standing
+C b0:6165 counts as alive from now on
+C b0:616A no group delay
+C b0:616D no delay
+C b0:6170 spawn record not unpacked
+C b0:6173 fixed position
+C b0:617B always 0, see b0:6145
+C b0:617D never executed
+C b0:6185 b6 of byte 4 to bit 0 of A
+C b0:618C always 0
+C b0:618F +$48/+$49: nobody reads them of an enemy
+C b0:619A not in a group
+C b0:619C never executed, no groups
+C b0:619F +$47 = position in the group, 8 passes each
+C b0:61A8 one member less to come
+C b0:61B0 more members
+C b0:61B5 group complete
+C b0:61BD next record of the script
+C b0:61C5 record 9 = boss
+C b0:61C8 try the next of the 8 records
+C b0:61CC no free record: the rest of the script is lost, spawn_resume is never read. Never executed, enough records are free at each new section
+C b0:61D3 b5 = stopped; never read
+C b0:61DD end: b6 and b5 off
+C b0:61E5 b7 = done for this section
+L b0:61EC spawn_trigger
+H b0:61EC Enemy X waits (b4 of +0). Unpack its spawn record once, then watch trigger and delay; at the end put it into play (b6).
+H b0:61EC +$4A: b4 = record unpacked, b7 = started. +$46 = delay in passes, +$47 = position in the group. X, U kept.
+C b0:61EE locals: 0-1 distance, 2 side
+C b0:61F0 Y = spawn record
+C b0:61F7 b7 and b4 at once: N = started, not zero = unpacked
+C b0:61F9 b7: started already
+C b0:61FD b4: unpacked already
+C b0:6202 camera relative ones get x and y when they start; object_reset is skipped as well, so old fields of the record stay
+C b0:6207 x = byte 9 : byte 0
+C b0:620F y = b3-0 of byte 2 : byte 1
+C b0:6219 z = b1-0 of byte 6 : byte 7
+C b0:6225 delay in passes, multiple of 16; 0 in all records of the ROM
+C b0:622A type index
+C b0:622C +$17 = type index, 0 = type 2
+C b0:6234 +1 = type
+C b0:6236 looks to the left
+C b0:623C b7 = boss, b6 without a reader
+C b0:623E on top of the type index
+C b0:6246 b7-6 of byte 6 to bits 1-0
+C b0:624D 0 in all records of the ROM
+C b0:6253 b5-3 = number of the entrance
+C b0:6255 +$4B: used by the states $10 and $13-$15
+C b0:6258 carried item
+C b0:625A item in the hand
+C b0:625C code 0 = nothing
+C b0:625F first state
+C b0:6264 b7: random state from a list. No record of the ROM uses it, and the table read is that of the zones: never executed
+C b0:626F first byte of the list = mask
+C b0:6279 b4 = unpacked
+C b0:6281 camera relative: no trigger, it starts at once
+C b0:6283 side 0 = enemy is right of cam_x
+C b0:6287 distance from the left edge of the picture
+C b0:628B enemy is left of the picture. Never executed: the enemies start before the camera reaches them
+C b0:628D side $20 = enemy is left of cam_x
+C b0:6291 absolute value
+C b0:629C b5 of byte 4 = the enemy waits on the left side
+C b0:629E wrong side: keep waiting
+C b0:62A5 distance / 8; $24 = 288 pixels in all records, that is 32 pixels outside of the right edge
+C b0:62AB carry is kept by the next two instructions
+C b0:62B2 b5 selects the side of the test
+C b0:62B4 too far away: keep waiting
+C b0:62BA enemy on the left side: starts when it is further away than the distance. Not used in the ROM
+C b0:62BE skips the test in depth
+H b0:62C0 Not reached: a second trigger, start only when |y - (cam_y + $60)| is below $A0.
+C b0:62C0 middle of the playing field
+C b0:62C7 absolute value
+C b0:62D0 160 pixels
+C b0:62DB delay over
+C b0:62DD never executed: no record has a delay
+C b0:62E2 not during the stage end sequence
+C b0:62E5 not during the stage end sequence
+C b0:62EA not in a group
+C b0:62EC never executed: no groups
+C b0:62EF 8 passes per position in the group
+C b0:62F9 fixed position: x and y are set already
+C b0:62FB camera relative: x = cam_x + $100 + byte 0 (signed)
+C b0:62FD camera relative: x = cam_x + $100 + byte 0, or cam_x + byte 0 from the left side
+C b0:6304 b5 of byte 4: from the left side
+C b0:6308 x = cam_x + byte 0
+C b0:630B low byte 8 = 8 pixels outside of the right edge, -8 = outside of the left edge
+C b0:630F y
+C b0:6319 B = energy by type, mission and difficulty
+C b0:6321 the boss of mission 1 is not put into play here: he comes up with the lift (b5:5CBF)
+C b0:6328 b7 of +$17 = boss
+C b0:632C b6 = in play; b4 stays set, but b7 of +$4A ends this routine from now on
+C b0:6333 b4 off
+C b0:6335 b7 = started
+H b0:633E Not reached: remove the enemy.
+L b0:6345 enemy_type_tbl
+H b0:6345 Object type by type index +$17.
+C b0:6345 0-8: types 2-$0A, 9-$0A: types $22 and $23 (variants of types $0B and $0C in all tables)
+L b0:6350 object_reset
+H b0:6350 Clear the working fields of enemy X, then runs into object_clear_bits. In: Y spawn record, used only if b4 of +0 is set. Changes A, B.
+C b0:6350 no entrance
+C b0:6353 no item: code 0
+C b0:6356 no item: pointer 0
+C b0:635C +$29 hit number 0, +$2A/+$2B attacker $FF00 = nobody
+C b0:6366 no hits in a row
+C b0:636C +$2F step of a hold
+C b0:636F +$31 not on a ladder
+C b0:6374 only an enemy with a spawn record
+C b0:637A b5 of byte 8: first pose $67 instead of 7
+C b0:637E pose 7 = standing
+C b0:6382 pose $67: figure in an entrance
+L b0:6386 object_clear_bits
+H b0:6386 Clear +$13 to +$16 of record X: attack plan, hit flags, condition, hold bits. Also used for items.
+L b0:6394 give_item
+H b0:6394 Create an item in the hand of X. In: A item code 1-7, 0 = none. Without a free item record nothing happens. All registers kept.
+C b0:639B nothing to give
+C b0:63A3 b7 clear: free record
+C b0:63A8 16 item records
+C b0:63AC next record
+C b0:63AE all 16 in use: the enemy comes without the item. Not reached in play
+C b0:63B0 +$41 = item carried
+C b0:63B6 +$21 = item code
+C b0:63BD b7 = carried
+C b0:63C2 active
+C b0:63C4 +$1F of the item = owner
+C b0:63CA far outside until the first update places it in the hand
+C b0:63D5 looks the same way as the owner
+C b0:63DC item code to kind and type
+C b0:63E4 kind
+C b0:63E9 type = sprite set
+C b0:63EB state 0 = held
+C b0:63F5 kinds 5 (dynamite) and 6 (knife) are thrown: b5 of +$17 of the owner = he takes out a new one (item_refill)
+C b0:63F9 knife
+C b0:6400 b5 = has more of them
+L b0:6409 item_code_tbl
+H b0:6409 By item code +$21: item kind (+$17) and item type (+1).
+D b0:6409 10 fcb 2
+C b0:6409 code 0: none
+C b0:640B 1: knife, kind 6
+C b0:640D 2: baseball bat, kind 7
+C b0:640F 3: kind 0, heavy, never given to an enemy
+C b0:6411 4: dynamite, kind 5
+C b0:6413 5: kind 4, heavy
+C b0:6415 6: kind 3, heavy
+C b0:6417 7: whip, kind $0E
+L b0:6419 enemy_energy
+H b0:6419 In: A type. Out: B = energy by type and spawn_mission plus the bonus for the difficulty. A, X, Y kept.
+C b0:641E 0 = type 2
+C b0:6420 types 0 and 1 = players
+C b0:6425 2 bytes per pointer
+C b0:6428 mission of the lists in use
+C b0:6432 0, 4, 8 or 12 more
+C b0:6436 player types get 10. Never executed: no caller asks for a player
+L b0:643A enemy_energy_tbl
+H b0:643A By type - 2 (types $22 and $23 follow type $0A): pointer to the energy in the missions 0-3.
+L b0:647C energy_bonus
+H b0:647C Added energy by difficulty 0-3.
+L b0:6480 type_to_index
+H b0:6480 Type in A to table index: types $22 and $23 become $0B and $0C, all others stay.
+C b0:6482 below $22: nothing to do
+C b0:6484 $22 becomes $0B
+L b0:6487 boss_spawn_m0
+H b0:6487 Mission 0 section 2: when 2 or fewer enemies are left create the boss, type 7, at the right side of the picture. Every pass until then.
+C b0:648A b0 of stage_flags = boss created
+C b0:648C he is here already
+C b0:648E only this section
+C b0:649C too many others left
+C b0:649E ninth enemy record
+C b0:64A3 active and in play at once, no trigger
+C b0:64A8 type index 5, b7 of +$17 = boss
+C b0:64AD type 7, the big enemy
+C b0:64B9 state 0
+C b0:64C0 8 pixels outside of the right edge
+C b0:64C5 depth
+C b0:64CA height of the ground
+C b0:64D2 only once per section
+C b0:64DA sound 3 = music of the boss
+L b0:64E0 boss_spawn
+H b0:64E0 In the last section of the mission put its boss into the ninth record, waiting for its trigger. In missions 1 and 3 only.
+C b0:64E3 b0 = boss exists
+C b0:64EF section of the boss
+C b0:64F2 not his section
+C b0:64F4 record 9 is kept for him
+C b0:64FB script by mission, section by spawn_mission: they differ during the stage end sequence, but section 0 is no boss section
+C b0:6503 missions 0 and 2 create their boss elsewhere (b0:6487, b0:55C1)
+C b0:6507 +$43 = spawn record, unpacked by spawn_trigger
+C b0:650D active, waiting for its trigger
+C b0:6516 high byte of x; no reader
+C b0:651B no group delay
+C b0:651E no delay
+C b0:6521 record not unpacked
+C b0:6524 fixed position
+C b0:652A only once
+L b0:6530 boss_section_tbl
+H b0:6530 Section of the boss by mission.
+L b0:6534 boss_script_tbl
+H b0:6534 Spawn record of the boss by mission; first byte $FF = created elsewhere.
+L b0:653C boss_m0
+D b0:653C 1 fcb
+L b0:653D boss_m1
+C b0:653D type $03, x $084C, y $00F5, z $0100, boss
+D b0:653D A fcb
+L b0:6547 boss_m2
+D b0:6547 1 fcb
+L b0:6548 boss_m3
+C b0:6548 type $02, x $1B8C, y $0095, z $0160, state $19, boss
+D b0:6548 A fcb
+H b0:6552 Spawn scripts by mission and section. Format: see section_spawn.
+H b0:66D2 Zones: first cam_x, pointer to a list of camera relative spawn records. The last entry stops the search. Format: see section_spawn.
+# --- energy
+S b0:675D hit
+L b0:675D damage_apply
+H b0:675D Object X (player or enemy), once per update: carry out a pending hit (b0 of +$15): reaction state from +$23, damage +$20 off the energy +$1F.
+H b0:675D Without one: count down the memory for hits in a row. In: X. Changes A, B, Y, tmp0.
+C b0:6760 b0 = hit pending
+C b0:6762 no hit
+C b0:6767 b7 of +$23 = forced, no test of the pose
+C b0:6769 type, $22 and up folded to $0B and up
+C b0:676F $22 becomes $0B
+C b0:6776 Y = list of the poses in which this type cannot be hit
+C b0:677B pose without the facing bit
+C b0:677F pose $7F: not drawn itself, use the pose of the partner
+C b0:6781 never executed: a hidden partner (state $0C) is not hit through its own record
+C b0:678C next pose of the list
+C b0:678E end of the list: the hit takes effect
+C b0:6792 pose that cannot be hit: the hit stays pending until the pose is over
+C b0:679A tmp0 = state before the hit
+C b0:67A0 state $0A (held): no new state, no damage here; the hold code looks at +$22
+C b0:67A7 +$23 without b7 = new state, to be initialised
+C b0:67AA a holder lets go instead
+C b0:67B0 hit is done
+C b0:67B8 no energy left: nothing to subtract
+C b0:67BA damage of the hit
+C b0:67BD not below 0
+C b0:67C7 +$24 = updates until the hits in +$25 are forgotten
+C b0:67CE time over: no hits in a row
+C b0:67D6 state 2 = reeling, 3 = dazed, $0A = held
+C b0:67D8 reeling: he can be hit by the same attack only once
+C b0:67DC dazed: the same
+C b0:67E0 held: the same
+C b0:67E2 any other state: forget the last attacker, so that the same attack can hit again
+L b0:67EC hit_release_partner
+H b0:67EC X was in state 6, 8, 9 or $0A (tmp0) and its partner is in state $0C (hidden): X goes to state 0 instead of the reaction and so
+H b0:67EC lets go. The damage is still subtracted. In: X, tmp0 = old state. Changes A, Y.
+C b0:67EF now held itself: nothing to release
+C b0:67F3 Y = partner
+C b0:67FB 9 = holds from behind
+C b0:67FF $0A = held
+C b0:6803 6 = holds from the front
+C b0:6807 8 = attack out of the hold
+C b0:680B X held nobody
+C b0:6811 $0C = hidden, drawn by X
+C b0:6813 partner is free already
+C b0:6815 state 0
+L b0:681B hits_check
+H b0:681B Once per pass, before anybody moves: players against enemies, player against player, items against everybody. U kept.
+C b0:681F object A = player 1, then player 2
+C b0:682E next player record
+C b0:683A two players
+L b0:6846 hits_player_enemies
+H b0:6846 Player hit_obj_a against all enemies.
+C b0:684F not active or not in play (still blinking after a new life)
+C b0:6856 state not initialised yet: wait for the next pass
+C b0:685E pose $7F: the partner shows both, use its record
+C b0:6860 not hidden
+C b0:6862 record of the holder instead
+L b0:6865 hits_a_enemies
+H b0:6865 Object X (hit_obj_a, number hit_idx_a) against all nine enemies, in both directions. Entry for a thrown enemy: b0:6D8C, never used.
+C b0:6868 the set of A stays the same for the loop
+C b0:686C enemies are the numbers 2-10
+C b0:6877 X = enemy
+C b0:687D state 0: may be just set
+C b0:687F state 7 = attack
+C b0:6883 only states that have been initialised, and 0 or 7
+C b0:6885 state just set: not hit in this pass
+C b0:688B state 5 = lying: cannot be hit and does not hit
+C b0:6893 record not in use
+C b0:6897 not in play yet
+C b0:689D Y = player
+C b0:68A1 +$31 b3/b4: one of the two is on a ladder
+C b0:68A7 on a ladder: both ways use the same limit of 8, so the test has no effect
+C b0:68AE distance fields of player 1 or 2
+C b0:68B1 distance in depth
+C b0:68B5 8 pixels or more: no contact
+C b0:68B9 the same without a ladder
+C b0:68BD +$3B = distance to player 1, +$3D = to player 2, limited to $FF
+C b0:68C1 +$3B/+$3D = distance in y to player 1/2
+C b0:68C3 more than 7 pixels apart in depth: no contact
+C b0:68C9 +$3A and +$3C
+C b0:68CD +$3A/+$3C = distance in x to player 1/2
+C b0:68CF 48 pixels or more apart in x: no contact
+C b0:68D1 Y = hit set of the enemy
+C b0:68DB A is a player
+C b0:68DD a thrown enemy is not hit by the others
+C b0:68DF enemy attacks
+C b0:68E3 the enemy attacks first
+C b0:68EC object A attacks
+C b0:68F0 then the player, even if he has been hit just now
+C b0:68FC next enemy
+C b0:6908 9 enemies
+L b0:690F hits_player_player
+H b0:690F Player 1 against player 2, in both directions: friendly fire is on.
+C b0:6916 player 1 not in play
+C b0:6921 player 2 not in play
+C b0:6933 state not initialised yet
+C b0:6939 state 6 = holds somebody
+C b0:6941 not while player 1 holds player 2
+C b0:6945 the held one cannot be hit by his holder here
+C b0:694D pose $7F: hidden, drawn by the partner
+C b0:6951 holder of player 1
+C b0:6954 player 2 himself holds him: go on with his record
+C b0:6957 player 1 is shown by an enemy: no test at all
+C b0:695E set of player 1
+C b0:6970 state not initialised yet
+C b0:6974 state 6 = holds somebody
+C b0:697C not while player 2 holds player 1
+C b0:6980 the same the other way round
+C b0:698A player 2 is hidden
+C b0:698C unlike for player 1 the record of the holding enemy is used: player 1 can hit player 2 through the box of that enemy
+C b0:6992 set of player 2 or of his holder
+C b0:699F distance in depth
+C b0:69A3 absolute value
+C b0:69AC on a ladder: the same limit both ways
+C b0:69B0 only the low byte is compared: 256 pixels count as 0. The picture is too small for that
+C b0:69B2 too far in depth
+C b0:69B8 8 pixels or more apart in depth
+C b0:69BC distance in x
+C b0:69C3 48 pixels
+C b0:69C5 too far in x
+C b0:69CB player 2 attacks
+C b0:69D8 player 1 attacks
+L b0:69E2 hit_roles
+H b0:69E2 Choose attacker and defender for hit_test. In: A = 0, B = 0: object A attacks; A = 1, B = 2: object B attacks. Out: atk_ and def_ variables.
+C b0:69E5 A is a byte index, B a word index into the pairs _a, _b
+C b0:69EA the record
+C b0:69F4 the number
+C b0:69FE the other one is the defender
+C b0:6A02 its set
+C b0:6A0A its record
+C b0:6A14 its number
+L b0:6A1F hit_set_get
+H b0:6A1F In: X = object. Out: Y = hit set for its pose and type class. X kept.
+H b0:6A1F Pose $7F has no entry in hit_pose_tbl: the list is then taken from b0:6FEA, and types 8 and up get the address $FFFF.
+C b0:6A1F locals: 0 type, 1 pose
+C b0:6A24 +$16 b1 = type and pose of the partner count, b2 = own pose with the type of the partner (holder)
+C b0:6A28 b1: partner as a whole
+C b0:6A2C b2: type of the partner
+C b0:6A2E no hold: own type and own pose
+C b0:6A38 type and pose of the partner. Never executed: no code sets b1 of +$16
+C b0:6A46 holder: own pose
+C b0:6A4A the held one
+C b0:6A4E type of the held one
+C b0:6A54 without the facing bit
+C b0:6A57 D = pose * 2
+C b0:6A5E list of the pose; $7F reads the word behind the table and takes b0:6FEA as list, see the header
+C b0:6A69 types up to $3F, the table ends at $23
+C b0:6A6B class 0-4
+C b0:6A70 hit set of this class
+L b0:6A76 hit_class_tbl
+H b0:6A76 Class by type 0-$23: 0 = players, 1 = type 2 (last boss), 2 = type 3, 3 = types 4-7, 4 = types 8-$0B, $22, $23.
+L b0:6A9A hit_test
+H b0:6A9A Hit test between the attacker and the defender. In: the variables of hit_roles. Out: carry set = hit; new state +$23, reaction +$22, damage
+H b0:6A9A +$20 and attacker +$2A are stored in the defender, the hit is carried out later by damage_apply. Changes all registers but U.
+C b0:6A9D nobody hits himself
+C b0:6AA0 only possible with a thrown enemy
+C b0:6AAE both states initialised
+C b0:6AB1 b7 set in both
+C b0:6AB6 or one of the two is in state 0
+C b0:6AB8 or 7, just set and not initialised yet
+C b0:6AC1 defender attacks as well
+C b0:6AC5 otherwise no hit in this pass
+C b0:6ACD the defender is an enemy
+C b0:6AD2 b7 of +$14: this attack of the enemy has hit already; cleared by the next state_begin
+C b0:6ADD priority of the attack, 0 or 1 in the ROM. X or Y can be $FFFF here (pose $7F): reads the low byte of the reset vector, 0
+C b0:6ADF compared with the priority of the defender: the higher one wins, equal ones both hit
+C b0:6AE1 defender is stronger; with 0 and 1 only this means: no attack
+C b0:6AE5 attacker is stronger
+C b0:6AE7 both 0: no attack
+C b0:6AF7 same attacker as the last time
+C b0:6AFB somebody else: no further question
+C b0:6AFD X = the attacker again
+C b0:6B05 attacker is in state 0 (grabs by walking into him): allowed
+C b0:6B09 not in the attack state
+C b0:6B10 attacks 7 and 8 of a player (on a dazed opponent) may hit repeatedly
+C b0:6B12 attack 7
+C b0:6B16 attack 8
+C b0:6B1F number of the attack that hit him last
+C b0:6B22 the same swing: each one hits only once
+C b0:6B25 no second hit by the same swing
+C b0:6B2C pointer to the attack box
+C b0:6B34 pointer to the body box
+C b0:6B39 empty body box: cannot be hit
+C b0:6B3D no body, no hit
+C b0:6B44 x offset
+C b0:6B46 width
+C b0:6B4B left edge of the attack box
+C b0:6B5B left edge of the body box
+C b0:6B61 find the box that is further left
+C b0:6B6A body box is on the left: its width counts
+C b0:6B70 how far the attack box is to the right
+C b0:6B75 attack box is on the left
+C b0:6B7B how far the body box is to the right
+C b0:6B7E distance of the edges against the width of the left box; low byte only
+C b0:6B80 no overlap in x
+C b0:6B8C height of the box above the feet
+C b0:6B8E bottom of the attack box
+C b0:6B9D bottom of the body box
+C b0:6BA5 find the lower box
+C b0:6BAB body box is lower: its height counts
+C b0:6BB1 how far the attack box is higher
+C b0:6BB6 attack box is lower
+C b0:6BBC how far the body box is higher
+C b0:6BBF low byte only
+C b0:6BC1 no overlap in height
+C b0:6BC5 the boxes touch
+C b0:6BC9 now find the reaction for type and pose of the defender
+C b0:6BD3 next entry; the first one that fits decides
+C b0:6BD5 end of the list: no hit
+C b0:6BD7 nothing fits
+C b0:6BDB $FC: every type but this one; such entries are 7 bytes, but one is skipped as 6. Not used in the ROM
+C b0:6BDF $FE: every type, the pose decides
+C b0:6BE3 $FF: always
+C b0:6BE7 type of the entry
+C b0:6BE9 type 1 counts as 0
+C b0:6BF3 same type: now the pose
+C b0:6BF5 right type
+C b0:6BF7 skip type and pose
+C b0:6BFB never executed: no list contains $FC in the first byte
+C b0:6C0D wrong by one if used: the pose byte is not skipped
+C b0:6C15 pose of the defender
+C b0:6C19 entry fits
+C b0:6C1F skip the two pairs state, reaction
+C b0:6C23 found; Y = first pair
+C b0:6C28 tmp4 = b3 for +$15 of the defender: inverted b2 of the attacker
+C b0:6C2B b2 of the attacker = left or right hand
+C b0:6C2F b2 to b3
+C b0:6C37 different facing = the defender looks at the attacker
+C b0:6C3B looking in opposite directions = hit from the front, else second pair (from behind)
+C b0:6C3D same facing: second pair, hit from behind
+C b0:6C3F new state
+C b0:6C41 $FF: no hit
+C b0:6C43 not from this side
+C b0:6C47 $FC: hold is broken, both partners are hit
+C b0:6C4B never true, the states of the lists are below $10
+C b0:6C51 +$23 = new state, +$22 = kind of reaction
+C b0:6C5B the holder of the other player is hit by a jump kick or by the attack in pose $45: both fall
+C b0:6C62 holder: knocked down
+C b0:6C68 no hold any more
+C b0:6C6D 16 hits in a row: he cannot stay on his feet
+C b0:6C74 Y = the player he holds
+C b0:6C7B partner falls with the other one of the reactions 0 and 1
+C b0:6C82 at once, without damage
+C b0:6C99 the two grab states need more
+C b0:6C9C $0C = grabbed (holder gets state 6)
+C b0:6CA0 9 = held in the second way (holder gets state 9, defender $0A)
+C b0:6CA4 never true, tested at b0:6C41 already
+C b0:6CB3 neither may carry an item
+C b0:6CB6 both have empty hands
+C b0:6CB8 no grab, and no other hit either
+C b0:6CC0 type $0A cannot be grabbed
+C b0:6CC2 the woman with the whip
+C b0:6CC6 victim: state $0C, hidden
+C b0:6CC9 +$23 for damage_apply
+C b0:6CCB b7: no test of the pose in damage_apply
+C b0:6CD0 hits in a row start anew
+C b0:6CD6 +$2D links holder and victim
+C b0:6CD9 the holder
+C b0:6CDD attacker: state 6, holds
+C b0:6CEA hold from behind. Never executed: no reaction list contains state 9, this hold is started by b5:55D4
+C b0:6CF0 side of the attacker
+C b0:6CFB the attacker must look at the defender
+C b0:6CFD looks away
+C b0:6D03 type $0A cannot be held
+C b0:6D07 victim: state $0A
+C b0:6D20 attacker: state 9
+C b0:6D2B common end of all hits
+C b0:6D31 +$20 = damage, byte 1 of the hit set
+C b0:6D37 b3 = which picture of the reaction
+C b0:6D39 picture of the reaction
+C b0:6D3B b0 = hit pending, see damage_apply
+C b0:6D44 number of this attack
+C b0:6D47 +$29 = number of the attack, +$2A = attacker
+C b0:6D4A attacker, see b0:6AF4
+C b0:6D51 players
+C b0:6D53 only for enemies
+C b0:6D55 this attack of the enemy hits only once
+C b0:6D57 b7 of +$14 = has hit
+C b0:6D5D hit
+C b0:6D61 no hit
+L b0:6D64 hits_thrown_enemy
+H b0:6D64 Enemy X flying after a throw (state 1, reaction 6, moving in x) knocks over other enemies. Never executed: nobody calls the entry
+H b0:6D64 far_hits_thrown_enemy at $FEC8, so thrown enemies fly through the others.
+C b0:6D6B state 1 = knocked down
+C b0:6D74 reaction 6 = thrown
+C b0:6D78 Z speed
+C b0:6D7B no effect
+C b0:6D7D X speed, high byte only
+C b0:6D7F falls straight down
+C b0:6D84 its number among the hit objects
+C b0:6D8C runs with hit_idx_a of 2 and more: the others do not hit back
+L b0:6D91 hit_effects
+H b0:6D91 After hit_test: with carry set play the sound, give the player his score and count the hits in +$25 of the defender.
+C b0:6D91 no hit
+C b0:6D9B only state 7 (attack) has a number for sound and score
+C b0:6D9D grab: only a sound
+C b0:6DA5 now count the hits
+C b0:6DAE held defender: reaction instead of the attack number
+C b0:6DB0 not held
+C b0:6DB2 0 or 1
+C b0:6DB5 held defender: reaction instead of the attack number
+C b0:6DBC attacks 0 and 1 always count
+C b0:6DBE players count attacks 0 and 1 only
+C b0:6DC3 of an enemy every attack counts
+D b0:6DC9 2 fcb
+H b0:6DC9 Not reached: LDA #1.
+C b0:6DCB second index of the table
+C b0:6DD4 types $22 and up follow after $0A
+C b0:6DD8 $22 becomes $0B
+C b0:6DDB two entries per type; an attack above 1 runs into the entries of the next types, which are all 2 as well
+C b0:6DE3 0 = does not count, not in the ROM
+C b0:6DE5 +$25 = hits in a row, forgotten after $40 frames
+C b0:6DEB forgotten after $40 updates without a hit
+C b0:6DF1 grab or attack out of a hold: sound $80
+L b0:6DF7 hit_sound
+H b0:6DF7 Sound of attack +$1E of the attacker. Changes A, X, Y.
+C b0:6E01 b7: no sound
+C b0:6E07 0 = silent
+C b0:6E09 silent attack
+L b0:6E0F hit_score
+H b0:6E0F Score of attack +$1E, if the attacker is a player.
+C b0:6E12 number 0 or 1 = player
+C b0:6E14 enemies get no score
+C b0:6E1F index into the score table
+C b0:6E21 X = the player
+L b0:6E25 hit_score_codes
+H b0:6E25 By attack 0-$17: index into the score table of b0:42D3.
+L b0:6E3D hit_count_tbl
+H b0:6E3D Hits to add to +$25, by type and attack (0/1). All are 2, and 5 hits or more in a row knock down (obj_hit_stays_up).
+D b0:6E3D 1A fcb 2
+L b0:6E57 hit_sounds
+H b0:6E57 By attack 0-$17: sound, 0 = none.
+L b0:6E6F box_left_edge
+H b0:6E6F Out: D = left edge of a box of object X in the world. In: A signed offset from x, B width. Mirrored if X looks to the left. X, Y kept.
+C b0:6E6F locals: 0-1 offset, 2-3 width, 4-5 result
+C b0:6E75 offset as 16 bit value
+C b0:6E7A width as 16 bit value
+C b0:6E84 looks to the right
+C b0:6E88 mirrored: x - offset - width
+C b0:6E96 x + offset
+L b0:6E9D hit_negate_d
+H b0:6E9D D = -D. Changes only D.
+L b0:6EA3 type_same_player
+H b0:6EA3 In and out: A = type. Player 2 counts as player 1, b7 and b6 are removed.
+H b0:6EAB Not referenced: D = word B of the hit pose list A. Never executed.
+C b0:6EB1 A is a signed index here: wrong for poses of $40 and more
+L b0:6EBA immune_pose_tbl
+H b0:6EBA By type 0-$0C (types $22, $23 folded): poses that cannot be hit. All types share one list.
+D b0:6EBA 1A ptr
+L b0:6ED4 immune_poses
+H b0:6ED4 Poses in which a hit has to wait: end poses of attacks, a pose of getting up and of the holds. Ends with $FF.
+L b0:6EE0 hit_pose_tbl
+H b0:6EE0 By pose: list of 6 hit sets, one per type class (hit_class_tbl); class 5 is never selected.
+H b0:6EE0 Hit set: priority of the attack (0 = no attack), damage, body box, attack box, reaction list.
+H b0:6EE0 Box: signed x offset, z offset, width, height.
+H b0:6FEA Reaction list: entry = type, pose, then state +$23 and reaction +$22 for a hit from the front and from behind.
+H b0:6FEA $FE, pose = every type; $FF without pose = always; $FD = end, no hit. State $FF = no hit, $FC = hold is broken.
+H b0:7704 Not referenced.
+D b0:7704 2 fcb
+D b0:7706 6 ptr
+H b0:7796 Body boxes: signed x offset (mirrored with the facing), z offset, width, height in pixels.
+H b0:784A Attack boxes, same format; x is in front of the object, negative = behind it.
+# --- items
+S b0:78A2 items
+L b0:78A2 items_place
+H b0:78A2 Once per section, after section_spawn: create the items that lie there. Record: kind, x, y, z; $FF ends the list.
+H b0:78A2 item_place_tbl has no entry for mission 3: its lists are read through words of the data behind, at $FFFF (section 0) and $0004 (section 1),
+H b0:78A2 that is from the zero page, until a byte $FF turns up. Up to 5 items at senseless places, see the bugs file.
+C b0:78A5 b6 = done for this section
+C b0:78A7 done for this section
+C b0:78B2 2 bytes per pointer
+C b0:78B3 missions 0-2; 3 gives $7999, the first list itself; 4 gives $799A
+C b0:78BA Y = list
+C b0:78BD X = item record to try
+C b0:78C2 end of the list
+C b0:78C8 b7 = record in use
+C b0:78CA try the next record
+C b0:78CE tmp0 = kind
+C b0:78D0 limit for this kind
+C b0:78D3 enough of this kind exist: leave it out
+C b0:78D8 active
+C b0:78DC overwritten below
+C b0:78E8 +$17 = kind
+C b0:78F5 +1 = type, the sprite set
+C b0:78F9 pose 0
+C b0:78FB x
+C b0:7901 y
+C b0:7907 z
+C b0:790D state 5 = lying
+C b0:7912 not carried
+C b0:7915 no owner
+C b0:791B 7 bytes per entry; written with a 16 bit offset
+C b0:7924 16 item records; a full table ends the list
+C b0:792C b6 = done
+L b0:7932 item_place_types
+H b0:7932 Item type (+1) by kind 0-$0F; 0 = kind that no list contains.
+L b0:7942 item_limit
+H b0:7942 In: A item kind. Out: carry set = another one may be created, and it is counted. Kinds 0 (oil drum), 3 (rock) and 4 (box) only, 2 of each.
+H b0:7942 The counters go down when the item is freed (b5:6AA5, b5:732A). Changes A.
+C b0:7944 0 = oil drum
+C b0:7948 4 = box
+C b0:794C 3 = rock
+C b0:794E all others are never placed
+C b0:7953 two at most
+C b0:7955 both exist already
+C b0:795F two at most
+C b0:796B two at most; mission 2 section 4 lists three rocks, so at least one of them is missing
+H b0:797B By mission 0-2, then by section. No entry for mission 3.
+L b0:79EB items_check
+H b0:79EB Once per pass: all items in the picture against both players and the nine enemies. All registers kept.
+C b0:79F3 b7 clear: record not in use
+C b0:79FD kind without the flags
+C b0:7A01 kind that takes no part
+C b0:7A03 kind takes no part
+C b0:7A09 $7F = invisible
+C b0:7A0B not drawn
+C b0:7A14 state 3 = burning dynamite on the ground
+C b0:7A18 left edge of the picture against x of the item
+C b0:7A1B left of the picture
+C b0:7A1D right edge
+C b0:7A23 right of the picture
+C b0:7A28 with b5: a kind $0E that has it is not cleared
+C b0:7A2A the whip
+C b0:7A2C kind $0E = whip: outside of pose $13 (the lash) the marks of the last lash are cleared
+C b0:7A32 lash
+C b0:7A39 b7 = owner got his score
+C b0:7A3E 1 = the object is a player
+C b0:7A4B player 1 is not in play
+C b0:7A5D player 2 is not in play
+C b0:7A62 2 = the object is an enemy
+C b0:7A6F nine enemies
+C b0:7A77 16 items
+L b0:7A81 item_check
+H b0:7A81 Item Y against object X. In: tmp0 = 1 player, 2 enemy. X and Y kept.
+C b0:7A83 object not active
+C b0:7A8B not in play
+C b0:7A9E kind takes no part; tested by the caller already
+C b0:7AA5 object is left of the picture
+C b0:7AA7 up to 48 pixels outside of the right edge
+C b0:7AAD object is too far right
+C b0:7AB1 0 would mean: test the state. Never taken, both callers give 1 or 2
+C b0:7AB3 compares energy and damage of X with the address of the item; the owner +$1F of the item was meant (CMPX $1F,Y), so the owner is not left out
+C b0:7AB7 practically never equal, see above
+C b0:7ABB never executed: state 3 (dazed) would be left out
+C b0:7AC7 one of the two has no box in this pose
+C b0:7ACC they touch
+C b0:7ACE no contact: the player may have hit the item in flight
+C b0:7AD3 effect by kind
+C b0:7AD9 nothing noted: only the kinds that can be picked up or knock down go on
+C b0:7ADE +$34 b1 = the item moves
+C b0:7AE3 +$34 of an item lies in the record behind it (its +$13), items are $21 long
+C b0:7AF0 state 2 = thrown, flies
+C b0:7AF2 not thrown
+C b0:7AF7 b0 = the item flies, bank 5 lets it hit players then
+C b0:7B02 b1 = the item moves, see b5:66F1 and b5:6730
+C b0:7B05 the table has 12 entries: the states $11 (knife that has hit) and $13 (kicked drum) read code, $A6 and $1B, with b1 set by chance
+L b0:7B0D item_skip_tbl
+H b0:7B0D By item kind 0-$13: not 0 = takes no part (lift 1, roller 2, effect 8, wall $0A, door panels $0C and $0D, pictures $10 up).
+L b0:7B21 item_moving_tbl
+H b0:7B21 By item state 0-$0B: b1 for +$34 of the object = the item moves (1 ejected, 2 thrown, 6 rolling, 7 rebound).
+L b0:7B2D item_contact
+H b0:7B2D Item Y touches X: effect by kind. An item at rest (state 5) is only noted. X, Y kept.
+C b0:7B2F for the routines, Y is needed for the table
+C b0:7B37 state 5 = at rest
+C b0:7B39 not at rest
+C b0:7B3B can be picked up
+C b0:7B45 2 bytes per entry
+L b0:7B4E item_contact_tbl
+H b0:7B4E By item kind 0-$0F. no_event = kinds that never come here.
+C b0:7B4E 0 oil drum
+C b0:7B50 1 lift
+C b0:7B52 2 roller
+C b0:7B54 3 rock
+C b0:7B56 4 box
+C b0:7B58 5 dynamite
+C b0:7B5A 6 knife
+C b0:7B5C 7 bat, hits through the pose of its owner
+C b0:7B5E 8 short effect
+C b0:7B60 9 statue with spear
+C b0:7B62 $0A breaking wall
+C b0:7B64 $0B stone block out of the wall
+C b0:7B66 $0C door panel
+C b0:7B68 $0D lift door
+C b0:7B6A $0E whip
+C b0:7B6C $0F bullet
+L b0:7B6E item_contact_0
+H b0:7B6E Oil drum (kind 0): damage 6; whether it hits is decided in bank 5 by b1 of +$34 (item_hit).
+L b0:7B77 item_contact_3
+H b0:7B77 Rock (kind 3): damage 6. A rock that moves; at rest it does not come here.
+L b0:7B80 item_contact_4
+H b0:7B80 Box (kind 4): damage 5.
+L b0:7B89 item_contact_5
+H b0:7B89 Dynamite (kind 5): in state 4 (explosion) damage $20 and knocked down, friend and foe; no contact in state 1 (ejected).
+C b0:7B91 state 1 = just knocked out of the hand
+C b0:7B95 state 4 = explosion
+C b0:7B97 not exploding: only noted
+C b0:7B99 half of the full energy of a player ($40)
+C b0:7B9E state 1 = knocked down
+C b0:7BA3 reaction 1
+C b0:7BA8 16 hits in a row: nobody stays on his feet
+C b0:7BAD carried out by damage_apply
+L b0:7BB4 item_contact_6
+H b0:7BB4 Knife (kind 6): damage $10, except in state 1 (ejected).
+C b0:7BBC just knocked out of the hand
+C b0:7BC0 bank 5 decides whether it hits
+L b0:7BC9 item_contact_7
+H b0:7BC9 Bat (kind 7): only noted when it is lying (state 5); item_contact handles that state itself.
+C b0:7BD5 never executed, see the header
+L b0:7BD9 item_contact_9
+H b0:7BD9 Statue with spear (kind 9, mission 3): damage $20, reaction 7, at once.
+C b0:7BDE reaction 7
+C b0:7BE3 state 1 = knocked down
+C b0:7BE8 without asking bank 5
+L b0:7BEF item_contact_B
+H b0:7BEF Stone block out of the wall (kind $0B, mission 3): damage $14, reaction 7, at once.
+C b0:7BF4 reaction 7
+C b0:7BF9 state 1 = knocked down
+L b0:7C05 item_contact_E
+H b0:7C05 Whip (kind $0E): held by its owner (state 0) it hits in pose $13 with damage 3. A player who swings it gets the score once per lash.
+C b0:7C0D lying: only noted; item_contact has done that already
+C b0:7C0F lies on the floor
+C b0:7C11 only while it is held
+C b0:7C19 $13 = the lash is stretched out
+C b0:7C1B not the lash
+C b0:7C21 players and types below 8 become dazed (state 3), the others are hit (state 1)
+C b0:7C23 type 8 and up
+C b0:7C2A one more hit in a row
+C b0:7C3B reaction 0
+C b0:7C40 X = owner
+C b0:7C45 only players
+C b0:7C47 enemy as owner: no score
+C b0:7C4C b7 of +$1D of the item = score given
+C b0:7C4E score entry $0B
+C b0:7C5D also repeated in the following passes of the same lash
+C b0:7C60 always
+C b0:7C62 never executed, see above
+L b0:7C66 item_contact_F
+H b0:7C66 Bullet (kind $0F) of the last boss, players only: the damage is the whole energy, so one bullet kills.
+C b0:7C6F enemies are not hit
+C b0:7C75 pose 0 = flying bullet
+C b0:7C79 damage = energy
+C b0:7C7F state 1, reaction 1
+C b0:7C8C bank 5 takes the bullet away (b5:68A2)
+L b0:7C90 set_hit_pending
+H b0:7C90 b0 of +$15 of X = hit pending, see damage_apply. Changes A.
+L b0:7C99 no_event
+H b0:7C99 Empty entry, also in the tables at $508A-$50CC.
+L b0:7C9A set_item_touched
+H b0:7C9A +$34 b7 = touches an item, +$35 = the item. In: X, ptr_0e = item. Used by bank 5 for picking up and being hit. Changes A, Y.
+L b0:7CAA item_hit_in_flight
+H b0:7CAA No contact with the body: a player can knock a flying knife (kind 6, state 2) out of the air with the attack box of his kick or blow.
+H b0:7CAA In: X, Y, the item box in tmp1-tmp6. Out: carry set = done. The poses are the hitting ones of a jump kick ($19) and the attacks 1, 3, 6 and 8.
+C b0:7CAC players only
+C b0:7CAE enemies cannot do that
+C b0:7CB5 knives only
+C b0:7CBE state 2 = thrown
+C b0:7CC6 jump kick
+C b0:7CCA attack 1
+C b0:7CCE attacks 3 and 6
+C b0:7CD2 attack 8, turning blow on a dazed opponent
+C b0:7CDA pose * 2
+C b0:7CE0 hit sets of the pose
+C b0:7CE3 set of class 0 = player
+C b0:7CE6 attack box: x and z offset, width, height
+C b0:7CEB replaces the body box in $07-$0C
+C b0:7CEF offset 0 and size 6 in depth
+C b0:7CFE attack box against the item box
+C b0:7D01 missed
+C b0:7D03 state 1 = ejected: it falls down harmless
+C b0:7D05 state 1
+C b0:7D08 clash
+L b0:7D14 item_boxes
+H b0:7D14 Item box of Y to tmp1-tmp6, body box of X to tmp7-tmp12: offsets x, y, z, then sizes x, y, z. Out: carry clear = one of them has none.
+H b0:7D14 X, Y, U kept.
+C b0:7D19 list of the kind
+C b0:7D28 pose $7F: not drawn
+C b0:7D2C box of the pose
+C b0:7D2E offset x
+C b0:7D32 offset y (depth)
+C b0:7D36 offset z (height)
+C b0:7D3A size x
+C b0:7D3E size y
+C b0:7D42 size z
+C b0:7D4A the object is not drawn: the partner shows both
+C b0:7D4C no box
+C b0:7D55 pose without a body
+C b0:7D63 class of the type; b1/b2 of +$16 are not looked at here
+C b0:7D6A no body for this class
+C b0:7D70 body box
+C b0:7D74 offset x
+C b0:7D76 offset 0 in depth
+C b0:7D7C offset z
+C b0:7D80 size x
+C b0:7D82 a body is 4 deep
+C b0:7D88 size z
+C b0:7D8E no test possible
+L b0:7D92 item_overlap
+H b0:7D92 Overlap test of the box of item Y (tmp1-tmp6) and the box of object X (tmp7-tmp12) in x, y and z. Out: carry set = overlap. X, Y kept.
+H b0:7D92 On each axis the distance of the lower edges must not exceed the size of the lower box. Only the low byte is compared: 256 pixels apart count as 0.
+C b0:7D98 X = item for the subroutine
+C b0:7D9A left edge of the item, mirrored with its facing
+C b0:7DA6 left edge of the body
+C b0:7DAF find the box that is further left
+C b0:7DB8 how far the item is to the right
+C b0:7DBB the body: against its width
+C b0:7DBD apart in x
+C b0:7DC4 how far the body is to the right
+C b0:7DC7 the item: against its width
+C b0:7DCB depth
+C b0:7DD0 front edge of the item
+C b0:7DD8 front edge of the body
+C b0:7DE7 how far the item is behind
+C b0:7DEA against the depth of the body
+C b0:7DEC apart in depth
+C b0:7DF3 how far the body is behind
+C b0:7DF6 against the depth of the item
+C b0:7DFA height
+C b0:7DFF bottom of the item
+C b0:7E07 bottom of the body
+C b0:7E16 how far the item is higher
+C b0:7E19 against the height of the body
+C b0:7E1B apart in height
+C b0:7E22 how far the body is higher
+C b0:7E25 against the height of the item
+C b0:7E29 contact
+C b0:7E2D no contact
+H b0:7E30 Item boxes by kind and pose. Box: signed offsets x, y, z, sizes x, y, z. All sizes 0 = no contact in this pose.
+D b0:7FDC 1 fcb
+H b0:7FDC End of the data of the bank; no code reads this byte.
+# --- data layout
+D b0:6EE0 FE ptr
+C b0:6EE0 pose $00: standing and walking
+C b0:6EFE pose $0F: dazed
+C b0:6F02 pose $11: attack 0, last pose
+C b0:6F04 pose $12: attack 0, draws back
+C b0:6F06 pose $13: attack 0, hits
+C b0:6F08 pose $14: attack 0, end of the first blow
+C b0:6F0A pose $15: attack 0, other hand draws back
+C b0:6F0C pose $16: attack 0, other hand hits
+C b0:6F12 pose $19: jump kick
+C b0:6F14 pose $1A: attack $0A/$0B
+C b0:6F16 pose $1B: attack $0A/$0B: hits
+C b0:6F18 pose $1C: attack 5
+C b0:6F1A pose $1D: attack 5: hits
+C b0:6F1C pose $1E: attack 1
+C b0:6F1E pose $1F: attack 1: hits
+C b0:6F38 pose $2C: attack 7
+C b0:6F3A pose $2D: attack 7: hits
+C b0:6F3C pose $2E: attack 7: last pose
+C b0:6F4C pose $36: attacks 3 and 6
+C b0:6F4E pose $37: attacks 3 and 6, hits
+C b0:6F54 pose $3A: attack 8, turning blow, hits
+C b0:6F68 pose $44: a weapon is swung, or attack 2 of types 4-7
+C b0:6F6A pose $45: the same, the weapon hits
+C b0:6F6C pose $46: the same, the fist of types 4-7 hits
+C b0:6F92 pose $59: pair of holder and victim
+L b0:6FDE hit_pose_none
+D b0:6FDE C ptr
+H b0:6FDE Pose without any boxes; code also tests for this address.
+L b0:6FF8 hit_pose_00
+D b0:6FF8 C ptr
+H b0:6FF8 Poses $00-$07.
+L b0:704F hit_pose_0F
+D b0:704F C ptr
+L b0:7079 hit_pose_11
+D b0:7079 C ptr
+L b0:7095 hit_pose_12
+D b0:7095 C ptr
+L b0:70A1 hit_pose_13
+D b0:70A1 C ptr
+L b0:7123 hit_pose_14
+D b0:7123 C ptr
+L b0:712F hit_pose_15
+D b0:712F C ptr
+L b0:713B hit_pose_16
+D b0:713B C ptr
+L b0:7147 hit_pose_17
+D b0:7147 C ptr
+L b0:7163 hit_pose_18
+D b0:7163 C ptr
+L b0:717F hit_pose_19
+D b0:717F C ptr
+L b0:71E3 hit_pose_1A
+D b0:71E3 C ptr
+L b0:71F7 hit_pose_1B
+D b0:71F7 C ptr
+L b0:720B hit_pose_1C
+D b0:720B C ptr
+L b0:721F hit_pose_1D
+D b0:721F C ptr
+L b0:7241 hit_pose_1E
+D b0:7241 C ptr
+L b0:7255 hit_pose_1F
+D b0:7255 C ptr
+L b0:727B hit_pose_20
+D b0:727B C ptr
+L b0:7297 hit_pose_21
+D b0:7297 C ptr
+L b0:72B1 hit_pose_22
+D b0:72B1 C ptr
+L b0:72C5 hit_pose_23
+D b0:72C5 C ptr
+L b0:72DF hit_pose_24
+D b0:72DF C ptr
+L b0:72EB hit_pose_25
+D b0:72EB C ptr
+L b0:72FF hit_pose_26
+D b0:72FF C ptr
+L b0:7328 hit_pose_27
+D b0:7328 C ptr
+L b0:7344 hit_pose_28
+D b0:7344 C ptr
+L b0:7366 hit_pose_29
+D b0:7366 C ptr
+L b0:737A hit_pose_2C
+D b0:737A C ptr
+L b0:739E hit_pose_2D
+D b0:739E C ptr
+L b0:73B8 hit_pose_2E
+D b0:73B8 C ptr
+L b0:73E8 hit_pose_2F
+D b0:73E8 C ptr
+L b0:740A hit_pose_30
+D b0:740A C ptr
+L b0:741E hit_pose_31
+D b0:741E C ptr
+L b0:7432 hit_pose_32
+D b0:7432 C ptr
+L b0:7446 hit_pose_33
+D b0:7446 C ptr
+L b0:745A hit_pose_34
+D b0:745A C ptr
+L b0:746E hit_pose_35
+D b0:746E C ptr
+L b0:7482 hit_pose_36
+D b0:7482 C ptr
+L b0:749E hit_pose_37
+D b0:749E C ptr
+L b0:74C0 hit_pose_38
+D b0:74C0 C ptr
+L b0:74D4 hit_pose_39
+D b0:74D4 C ptr
+L b0:74E8 hit_pose_3A
+D b0:74E8 C ptr
+L b0:7510 hit_pose_3B
+D b0:7510 C ptr
+L b0:7524 hit_pose_41
+D b0:7524 C ptr
+L b0:7538 hit_pose_43
+D b0:7538 C ptr
+L b0:7554 hit_pose_44
+D b0:7554 C ptr
+L b0:7570 hit_pose_45
+D b0:7570 C ptr
+L b0:75C6 hit_pose_46
+D b0:75C6 C ptr
+L b0:75E8 hit_pose_47
+D b0:75E8 C ptr
+L b0:7604 hit_pose_48
+D b0:7604 C ptr
+L b0:7620 hit_pose_49
+D b0:7620 C ptr
+L b0:763C hit_pose_4A
+D b0:763C C ptr
+L b0:7658 hit_pose_4B
+D b0:7658 C ptr
+L b0:766C hit_pose_4C
+D b0:766C C ptr
+L b0:7680 hit_pose_4D
+D b0:7680 C ptr
+L b0:7694 hit_pose_4E
+D b0:7694 C ptr
+L b0:76A8 hit_pose_4F
+D b0:76A8 C ptr
+L b0:76BC hit_pose_50
+D b0:76BC C ptr
+L b0:76D0 hit_pose_51
+D b0:76D0 C ptr
+L b0:76E4 hit_pose_52
+D b0:76E4 C ptr
+L b0:76F8 hit_pose_53
+D b0:76F8 C ptr
+H b0:76F8 Poses $53-$56.
+L b0:770C hit_pose_x770C
+D b0:770C C ptr
+H b0:770C Pose list that hit_pose_tbl does not refer to.
+L b0:7718 hit_pose_x7718
+D b0:7718 C ptr
+H b0:7718 Pose list that hit_pose_tbl does not refer to.
+L b0:7724 hit_pose_x7724
+D b0:7724 C ptr
+H b0:7724 Pose list that hit_pose_tbl does not refer to.
+L b0:7730 hit_pose_59
+D b0:7730 C ptr
+H b0:7730 Poses $59, $5F-$62.
+L b0:7744 hit_pose_5A
+D b0:7744 C ptr
+L b0:7750 hit_pose_5B
+D b0:7750 C ptr
+L b0:775C hit_pose_5C
+D b0:775C C ptr
+L b0:7768 hit_pose_x7768
+D b0:7768 C ptr
+H b0:7768 Pose list that hit_pose_tbl does not refer to.
+L b0:777C hit_pose_63
+D b0:777C C ptr
+L b0:6FEA hit_set_none
+D b0:6FEA 2 fcb
+D b0:6FEC 6 ptr
+L b0:7004 hit_set_7004
+D b0:7004 2 fcb
+D b0:7006 6 ptr
+C b0:7006 body box, attack box, reactions
+C b0:7004 attack, damage 0; pose 0-7 (walking into somebody) of players
+L b0:700C hit_set_700C
+D b0:700C 2 fcb
+D b0:700E 6 ptr
+L b0:7014 hit_set_7014
+D b0:7014 2 fcb
+D b0:7016 6 ptr
+L b0:701C hit_set_701C
+D b0:701C 2 fcb
+D b0:701E 6 ptr
+L b0:705B hit_set_705B
+D b0:705B 2 fcb
+D b0:705D 6 ptr
+L b0:7063 hit_set_7063
+D b0:7063 2 fcb
+D b0:7065 6 ptr
+L b0:706B hit_set_706B
+D b0:706B 2 fcb
+D b0:706D 6 ptr
+L b0:7085 hit_set_7085
+D b0:7085 2 fcb
+D b0:7087 6 ptr
+L b0:708D hit_set_708D
+D b0:708D 2 fcb
+D b0:708F 6 ptr
+L b0:70AD hit_set_70AD
+D b0:70AD 2 fcb
+D b0:70AF 6 ptr
+C b0:70AF body box, attack box, reactions
+C b0:70AD attack, damage 2; pose $13, $16 of players, type 3, types 8 and up
+L b0:70B5 hit_set_70B5
+D b0:70B5 2 fcb
+D b0:70B7 6 ptr
+C b0:70B7 body box, attack box, reactions
+C b0:70B5 attack, damage 2; pose $13, $16 of types 4-7
+L b0:7153 hit_set_7153
+D b0:7153 2 fcb
+D b0:7155 6 ptr
+L b0:715B hit_set_715B
+D b0:715B 2 fcb
+D b0:715D 6 ptr
+L b0:716F hit_set_716F
+D b0:716F 2 fcb
+D b0:7171 6 ptr
+L b0:7177 hit_set_7177
+D b0:7177 2 fcb
+D b0:7179 6 ptr
+L b0:718B hit_set_718B
+D b0:718B 2 fcb
+D b0:718D 6 ptr
+C b0:718D body box, attack box, reactions
+C b0:718B attack, damage 3; pose $19 of players
+L b0:7193 hit_set_7193
+D b0:7193 2 fcb
+D b0:7195 6 ptr
+C b0:7195 body box, attack box, reactions
+C b0:7193 attack, damage 3; pose $19 of type 3, types 8 and up
+L b0:71EF hit_set_71EF
+D b0:71EF 2 fcb
+D b0:71F1 6 ptr
+C b0:71F1 body box, attack box, reactions
+C b0:71EF attack, damage 0; pose $1A of players, type 3
+L b0:7203 hit_set_7203
+D b0:7203 2 fcb
+D b0:7205 6 ptr
+C b0:7205 body box, attack box, reactions
+C b0:7203 attack, damage 3; pose $1B of players, type 3
+L b0:7217 hit_set_7217
+D b0:7217 2 fcb
+D b0:7219 6 ptr
+L b0:722B hit_set_722B
+D b0:722B 2 fcb
+D b0:722D 6 ptr
+C b0:722D body box, attack box, reactions
+C b0:722B attack, damage 5; pose $1D of players, type 3
+L b0:7233 hit_set_7233
+D b0:7233 2 fcb
+D b0:7235 6 ptr
+L b0:724D hit_set_724D
+D b0:724D 2 fcb
+D b0:724F 6 ptr
+L b0:7261 hit_set_7261
+D b0:7261 2 fcb
+D b0:7263 6 ptr
+C b0:7263 body box, attack box, reactions
+C b0:7261 attack, damage 3; pose $1F of players, type 3
+L b0:7287 hit_set_7287
+D b0:7287 2 fcb
+D b0:7289 6 ptr
+L b0:728F hit_set_728F
+D b0:728F 2 fcb
+D b0:7291 6 ptr
+L b0:72A3 hit_set_72A3
+D b0:72A3 2 fcb
+D b0:72A5 6 ptr
+C b0:72A5 body box, attack box, reactions
+C b0:72A3 attack, damage 1; pose $21 of players, type 3
+L b0:72BD hit_set_72BD
+D b0:72BD 2 fcb
+D b0:72BF 6 ptr
+L b0:72D1 hit_set_72D1
+D b0:72D1 2 fcb
+D b0:72D3 6 ptr
+C b0:72D3 body box, attack box, reactions
+C b0:72D1 attack, damage 1; pose $23 of type 2
+L b0:72F7 hit_set_72F7
+D b0:72F7 2 fcb
+D b0:72F9 6 ptr
+L b0:730B hit_set_730B
+D b0:730B 2 fcb
+D b0:730D 6 ptr
+L b0:7313 hit_set_7313
+D b0:7313 2 fcb
+D b0:7315 6 ptr
+C b0:7315 body box, attack box, reactions
+C b0:7313 attack, damage 0; pose $26 of type 2
+L b0:7334 hit_set_7334
+D b0:7334 2 fcb
+D b0:7336 6 ptr
+L b0:733C hit_set_733C
+D b0:733C 2 fcb
+D b0:733E 6 ptr
+L b0:7350 hit_set_7350
+D b0:7350 2 fcb
+D b0:7352 6 ptr
+L b0:7358 hit_set_7358
+D b0:7358 2 fcb
+D b0:735A 6 ptr
+C b0:735A body box, attack box, reactions
+C b0:7358 attack, damage 4; pose $28 of type 2
+L b0:7372 hit_set_7372
+D b0:7372 2 fcb
+D b0:7374 6 ptr
+L b0:7386 hit_set_7386
+D b0:7386 2 fcb
+D b0:7388 6 ptr
+L b0:738E hit_set_738E
+D b0:738E 2 fcb
+D b0:7390 6 ptr
+L b0:7396 hit_set_7396
+D b0:7396 2 fcb
+D b0:7398 6 ptr
+L b0:73AA hit_set_73AA
+D b0:73AA 2 fcb
+D b0:73AC 6 ptr
+C b0:73AC body box, attack box, reactions
+C b0:73AA attack, damage 6; pose $2D of players, type 3
+L b0:73C4 hit_set_73C4
+D b0:73C4 2 fcb
+D b0:73C6 6 ptr
+L b0:73CC hit_set_73CC
+D b0:73CC 2 fcb
+D b0:73CE 6 ptr
+C b0:73CE body box, attack box, reactions
+C b0:73CC attack, damage 1; pose $2E of types 4-7
+L b0:73D4 hit_set_73D4
+D b0:73D4 2 fcb
+D b0:73D6 6 ptr
+C b0:73D6 body box, attack box, reactions
+C b0:73D4 attack, damage 1; pose $2E of types 8 and up
+L b0:73F4 hit_set_73F4
+D b0:73F4 2 fcb
+D b0:73F6 6 ptr
+C b0:73F6 body box, attack box, reactions
+C b0:73F4 attack, damage 1; pose $2F of players, type 3
+L b0:73FC hit_set_73FC
+D b0:73FC 2 fcb
+D b0:73FE 6 ptr
+L b0:7416 hit_set_7416
+D b0:7416 2 fcb
+D b0:7418 6 ptr
+L b0:742A hit_set_742A
+D b0:742A 2 fcb
+D b0:742C 6 ptr
+L b0:743E hit_set_743E
+D b0:743E 2 fcb
+D b0:7440 6 ptr
+L b0:7452 hit_set_7452
+D b0:7452 2 fcb
+D b0:7454 6 ptr
+L b0:7466 hit_set_7466
+D b0:7466 2 fcb
+D b0:7468 6 ptr
+L b0:747A hit_set_747A
+D b0:747A 2 fcb
+D b0:747C 6 ptr
+L b0:748E hit_set_748E
+D b0:748E 2 fcb
+D b0:7490 6 ptr
+L b0:7496 hit_set_7496
+D b0:7496 2 fcb
+D b0:7498 6 ptr
+L b0:74AA hit_set_74AA
+D b0:74AA 2 fcb
+D b0:74AC 6 ptr
+C b0:74AC body box, attack box, reactions
+C b0:74AA attack, damage 3; pose $37 of players, type 3
+L b0:74B2 hit_set_74B2
+D b0:74B2 2 fcb
+D b0:74B4 6 ptr
+L b0:74CC hit_set_74CC
+D b0:74CC 2 fcb
+D b0:74CE 6 ptr
+L b0:74E0 hit_set_74E0
+D b0:74E0 2 fcb
+D b0:74E2 6 ptr
+L b0:74F4 hit_set_74F4
+D b0:74F4 2 fcb
+D b0:74F6 6 ptr
+C b0:74F6 body box, attack box, reactions
+C b0:74F4 attack, damage 4; pose $3A of players
+L b0:74FC hit_set_74FC
+D b0:74FC 2 fcb
+D b0:74FE 6 ptr
+C b0:74FE body box, attack box, reactions
+C b0:74FC attack, damage 4; pose $3A of type 3
+L b0:751C hit_set_751C
+D b0:751C 2 fcb
+D b0:751E 6 ptr
+L b0:7530 hit_set_7530
+D b0:7530 2 fcb
+D b0:7532 6 ptr
+L b0:7544 hit_set_7544
+D b0:7544 2 fcb
+D b0:7546 6 ptr
+L b0:754C hit_set_754C
+D b0:754C 2 fcb
+D b0:754E 6 ptr
+L b0:7560 hit_set_7560
+D b0:7560 2 fcb
+D b0:7562 6 ptr
+L b0:7568 hit_set_7568
+D b0:7568 2 fcb
+D b0:756A 6 ptr
+L b0:757C hit_set_757C
+D b0:757C 2 fcb
+D b0:757E 6 ptr
+C b0:757E body box, attack box, reactions
+C b0:757C attack, damage 5; pose $45 of players, type 3, types 8 and up
+L b0:75D2 hit_set_75D2
+D b0:75D2 2 fcb
+D b0:75D4 6 ptr
+L b0:75DA hit_set_75DA
+D b0:75DA 2 fcb
+D b0:75DC 6 ptr
+C b0:75DC body box, attack box, reactions
+C b0:75DA attack, damage 1; pose $46 of types 4-7
+L b0:75F4 hit_set_75F4
+D b0:75F4 2 fcb
+D b0:75F6 6 ptr
+L b0:75FC hit_set_75FC
+D b0:75FC 2 fcb
+D b0:75FE 6 ptr
+L b0:7610 hit_set_7610
+D b0:7610 2 fcb
+D b0:7612 6 ptr
+L b0:7618 hit_set_7618
+D b0:7618 2 fcb
+D b0:761A 6 ptr
+L b0:762C hit_set_762C
+D b0:762C 2 fcb
+D b0:762E 6 ptr
+L b0:7634 hit_set_7634
+D b0:7634 2 fcb
+D b0:7636 6 ptr
+L b0:7648 hit_set_7648
+D b0:7648 2 fcb
+D b0:764A 6 ptr
+L b0:7650 hit_set_7650
+D b0:7650 2 fcb
+D b0:7652 6 ptr
+L b0:7664 hit_set_7664
+D b0:7664 2 fcb
+D b0:7666 6 ptr
+L b0:7678 hit_set_7678
+D b0:7678 2 fcb
+D b0:767A 6 ptr
+L b0:768C hit_set_768C
+D b0:768C 2 fcb
+D b0:768E 6 ptr
+L b0:76A0 hit_set_76A0
+D b0:76A0 2 fcb
+D b0:76A2 6 ptr
+L b0:76B4 hit_set_76B4
+D b0:76B4 2 fcb
+D b0:76B6 6 ptr
+L b0:76C8 hit_set_76C8
+D b0:76C8 2 fcb
+D b0:76CA 6 ptr
+L b0:76DC hit_set_76DC
+D b0:76DC 2 fcb
+D b0:76DE 6 ptr
+L b0:76F0 hit_set_76F0
+D b0:76F0 2 fcb
+D b0:76F2 6 ptr
+L b0:773C hit_set_773C
+D b0:773C 2 fcb
+D b0:773E 6 ptr
+L b0:7774 hit_set_7774
+D b0:7774 2 fcb
+D b0:7776 6 ptr
+C b0:7774 priority 1, damage 4
+L b0:7788 hit_set_7788
+D b0:7788 2 fcb
+D b0:778A 6 ptr
+C b0:778A body box, attack box, reactions
+C b0:7788 attack, damage 4; pose $63 of type 3, types 8 and up
+L b0:6FF2 react_none
+D b0:6FF2 5 fcb
+C b0:6FF2 anybody: no hit
+D b0:6FF7 1 fcb
+C b0:6FF7 end of the list
+L b0:7024 react_7024
+D b0:7024 6 fcb
+C b0:7024 player in pose $0F: from the front grabbed (state $0C); from behind no hit
+D b0:702A 6 fcb
+C b0:702A type $02 in pose $0F: from the front grabbed (state $0C); from behind no hit
+D b0:7030 6 fcb
+C b0:7030 type $03 in pose $0F: from the front grabbed (state $0C); from behind no hit
+D b0:7036 6 fcb
+C b0:7036 type $08 in pose $0F: from the front grabbed (state $0C); from behind no hit
+D b0:703C 6 fcb
+C b0:703C type $09 in pose $0F: from the front grabbed (state $0C); from behind no hit
+D b0:7042 6 fcb
+C b0:7042 type $22 in pose $0F: from the front grabbed (state $0C); from behind no hit
+D b0:7048 6 fcb
+C b0:7048 type $23 in pose $0F: from the front grabbed (state $0C); from behind no hit
+D b0:704E 1 fcb
+C b0:704E end of the list
+L b0:7073 react_7073
+D b0:7073 5 fcb
+C b0:7073 anybody: from the front grabbed (state $0C); from behind no hit
+D b0:7078 1 fcb
+C b0:7078 end of the list
+L b0:70BD react_70BD
+D b0:70BD 6 fcb
+C b0:70BD anybody in pose $22: state 1 (knocked down), reaction 0
+D b0:70C3 6 fcb
+C b0:70C3 anybody in pose $23: state 1 (knocked down), reaction 0
+D b0:70C9 6 fcb
+C b0:70C9 anybody in pose $24: state 1 (knocked down), reaction 0
+D b0:70CF 6 fcb
+C b0:70CF anybody in pose $25: state 1 (knocked down), reaction 0
+D b0:70D5 6 fcb
+C b0:70D5 anybody in pose $26: state 1 (knocked down), reaction 0
+D b0:70DB 6 fcb
+C b0:70DB player in pose $5B: state 1 (knocked down), reaction 0
+D b0:70E1 6 fcb
+C b0:70E1 type $03 in pose $5B: state 1 (knocked down), reaction 0
+D b0:70E7 6 fcb
+C b0:70E7 type $08 in pose $5B: state 1 (knocked down), reaction 0
+D b0:70ED 6 fcb
+C b0:70ED type $09 in pose $5B: state 1 (knocked down), reaction 0
+D b0:70F3 6 fcb
+C b0:70F3 type $22 in pose $5B: state 1 (knocked down), reaction 0
+D b0:70F9 6 fcb
+C b0:70F9 type $23 in pose $5B: state 1 (knocked down), reaction 0
+D b0:70FF 6 fcb
+C b0:70FF type $03 in pose $59: state 1 (knocked down), reaction 0
+D b0:7105 6 fcb
+C b0:7105 type $08 in pose $59: state 1 (knocked down), reaction 0
+D b0:710B 6 fcb
+C b0:710B type $09 in pose $59: state 1 (knocked down), reaction 0
+D b0:7111 6 fcb
+C b0:7111 type $22 in pose $59: state 1 (knocked down), reaction 0
+D b0:7117 6 fcb
+C b0:7117 type $23 in pose $59: state 1 (knocked down), reaction 0
+D b0:711D 5 fcb
+C b0:711D anybody else: from the front state 2 (reels), reaction 0; from behind state 3 (dazed), reaction 1
+D b0:7122 1 fcb
+C b0:7122 end of the list
+L b0:719B react_719B
+D b0:719B 5 fcb
+C b0:719B anybody: from the front state 1 (knocked down), reaction 0; from behind state 1 (knocked down), reaction 1
+D b0:71A0 1 fcb
+C b0:71A0 end of the list
+L b0:71A1 react_71A1
+D b0:71A1 6 fcb
+C b0:71A1 type $03 in pose $59: from the front the hold breaks, both fall, reaction 0; from behind the hold breaks, both fall, reaction 1
+D b0:71A7 6 fcb
+C b0:71A7 type $08 in pose $59: from the front the hold breaks, both fall, reaction 0; from behind the hold breaks, both fall, reaction 1
+D b0:71AD 6 fcb
+C b0:71AD type $09 in pose $59: from the front the hold breaks, both fall, reaction 0; from behind the hold breaks, both fall, reaction 1
+D b0:71B3 6 fcb
+C b0:71B3 type $22 in pose $59: from the front the hold breaks, both fall, reaction 0; from behind the hold breaks, both fall, reaction 1
+D b0:71B9 6 fcb
+C b0:71B9 type $23 in pose $59: from the front the hold breaks, both fall, reaction 0; from behind the hold breaks, both fall, reaction 1
+D b0:71BF 6 fcb
+C b0:71BF type $03 in pose $5B: from the front the hold breaks, both fall, reaction 0; from behind the hold breaks, both fall, reaction 1
+D b0:71C5 6 fcb
+C b0:71C5 type $08 in pose $5B: from the front the hold breaks, both fall, reaction 0; from behind the hold breaks, both fall, reaction 1
+D b0:71CB 6 fcb
+C b0:71CB type $09 in pose $5B: from the front the hold breaks, both fall, reaction 0; from behind the hold breaks, both fall, reaction 1
+D b0:71D1 6 fcb
+C b0:71D1 type $22 in pose $5B: from the front the hold breaks, both fall, reaction 0; from behind the hold breaks, both fall, reaction 1
+D b0:71D7 6 fcb
+C b0:71D7 type $23 in pose $5B: from the front the hold breaks, both fall, reaction 0; from behind the hold breaks, both fall, reaction 1
+D b0:71DD 5 fcb
+C b0:71DD anybody else: from the front state 1 (knocked down), reaction 0; from behind state 1 (knocked down), reaction 1
+D b0:71E2 1 fcb
+C b0:71E2 end of the list
+L b0:723B react_723B
+D b0:723B 5 fcb
+C b0:723B anybody: state 1 (knocked down), reaction 1
+D b0:7240 1 fcb
+C b0:7240 end of the list
+L b0:7269 react_7269
+D b0:7269 6 fcb
+C b0:7269 anybody in pose $59: from the front state 1 (knocked down), reaction 1; from behind no hit
+D b0:726F 6 fcb
+C b0:726F anybody in pose $5B: from the front state 1 (knocked down), reaction 1; from behind no hit
+D b0:7275 5 fcb
+C b0:7275 anybody else: from the front state 3 (dazed), reaction 0; from behind state 3 (dazed), reaction 1
+D b0:727A 1 fcb
+C b0:727A end of the list
+L b0:72AB react_72AB
+D b0:72AB 5 fcb
+C b0:72AB anybody: from the front state 3 (dazed), reaction 0; from behind state 3 (dazed), reaction 1
+D b0:72B0 1 fcb
+C b0:72B0 end of the list
+L b0:72D9 react_72D9
+D b0:72D9 5 fcb
+C b0:72D9 anybody: from the front state 1 (knocked down), reaction 0; from behind state 1 (knocked down), reaction 1
+D b0:72DE 1 fcb
+C b0:72DE end of the list
+L b0:731B react_731B
+D b0:731B 6 fcb
+C b0:731B player in pose $1F: from the front state 1 (knocked down), reaction 9; from behind no hit
+D b0:7321 6 fcb
+C b0:7321 player in pose $3A: from the front state 1 (knocked down), reaction 9; from behind no hit
+D b0:7327 1 fcb
+C b0:7327 end of the list
+L b0:7360 react_7360
+D b0:7360 5 fcb
+C b0:7360 anybody: from the front state 1 (knocked down), reaction 0; from behind state 1 (knocked down), reaction 1
+D b0:7365 1 fcb
+C b0:7365 end of the list
+L b0:73B2 react_73B2
+D b0:73B2 5 fcb
+C b0:73B2 anybody: from the front state 1 (knocked down), reaction 0; from behind state 1 (knocked down), reaction 1
+D b0:73B7 1 fcb
+C b0:73B7 end of the list
+L b0:73DC react_73DC
+D b0:73DC 5 fcb
+C b0:73DC anybody: from the front state 1 (knocked down), reaction 0; from behind state 1 (knocked down), reaction 1
+D b0:73E1 1 fcb
+C b0:73E1 end of the list
+L b0:73E2 react_73E2
+D b0:73E2 5 fcb
+C b0:73E2 anybody: from the front state 3 (dazed), reaction 0; from behind state 1 (knocked down), reaction 1
+D b0:73E7 1 fcb
+C b0:73E7 end of the list
+L b0:7404 react_7404
+D b0:7404 5 fcb
+C b0:7404 anybody: from the front state 3 (dazed), reaction 0; from behind state 1 (knocked down), reaction 1
+D b0:7409 1 fcb
+C b0:7409 end of the list
+L b0:74BA react_74BA
+D b0:74BA 5 fcb
+C b0:74BA anybody: from the front state 1 (knocked down), reaction 0; from behind state 1 (knocked down), reaction 1
+D b0:74BF 1 fcb
+C b0:74BF end of the list
+L b0:7504 react_7504
+D b0:7504 5 fcb
+C b0:7504 anybody: from the front state 1 (knocked down), reaction 0; from behind state 1 (knocked down), reaction 1
+D b0:7509 1 fcb
+C b0:7509 end of the list
+L b0:750A react_750A
+D b0:750A 5 fcb
+C b0:750A anybody: from the front state 1 (knocked down), reaction 0; from behind state 1 (knocked down), reaction 1
+D b0:750F 1 fcb
+C b0:750F end of the list
+L b0:7584 react_7584
+D b0:7584 6 fcb
+C b0:7584 type $03 in pose $59: from the front state 1 (knocked down), reaction 1; from behind the hold breaks, both fall, reaction 0
+D b0:758A 6 fcb
+C b0:758A type $08 in pose $59: from the front state 1 (knocked down), reaction 1; from behind the hold breaks, both fall, reaction 0
+D b0:7590 6 fcb
+C b0:7590 type $09 in pose $59: from the front state 1 (knocked down), reaction 1; from behind the hold breaks, both fall, reaction 0
+D b0:7596 6 fcb
+C b0:7596 type $22 in pose $59: from the front state 1 (knocked down), reaction 1; from behind the hold breaks, both fall, reaction 0
+D b0:759C 6 fcb
+C b0:759C type $23 in pose $59: from the front state 1 (knocked down), reaction 1; from behind the hold breaks, both fall, reaction 0
+D b0:75A2 6 fcb
+C b0:75A2 type $03 in pose $5B: from the front state 1 (knocked down), reaction 1; from behind the hold breaks, both fall, reaction 0
+D b0:75A8 6 fcb
+C b0:75A8 type $08 in pose $5B: from the front state 1 (knocked down), reaction 1; from behind the hold breaks, both fall, reaction 0
+D b0:75AE 6 fcb
+C b0:75AE type $09 in pose $5B: from the front state 1 (knocked down), reaction 1; from behind the hold breaks, both fall, reaction 0
+D b0:75B4 6 fcb
+C b0:75B4 type $22 in pose $5B: from the front state 1 (knocked down), reaction 1; from behind the hold breaks, both fall, reaction 0
+D b0:75BA 6 fcb
+C b0:75BA type $23 in pose $5B: from the front state 1 (knocked down), reaction 1; from behind the hold breaks, both fall, reaction 0
+D b0:75C0 5 fcb
+C b0:75C0 anybody else: from the front state 1 (knocked down), reaction 0; from behind state 1 (knocked down), reaction 1
+D b0:75C5 1 fcb
+C b0:75C5 end of the list
+L b0:75E2 react_75E2
+D b0:75E2 5 fcb
+C b0:75E2 anybody: from the front state 1 (knocked down), reaction 0; from behind state 1 (knocked down), reaction 1
+D b0:75E7 1 fcb
+C b0:75E7 end of the list
+L b0:7790 react_7790
+D b0:7790 5 fcb
+C b0:7790 anybody: from the front state 3 (dazed), reaction 0; from behind state 3 (dazed), reaction 1
+D b0:7795 1 fcb
+C b0:7795 end of the list
+L b0:7796 body_box_none
+D b0:7796 4 fcb
+C b0:7796 no body: cannot be hit
+L b0:779A body_box_01
+D b0:779A 4 fcb
+C b0:779A x +8, z 0, 32 wide, 12 high; not used by any set
+L b0:779E body_box_02
+D b0:779E 4 fcb
+C b0:779E x +0, z 16, 12 wide, 56 high
+L b0:77A2 body_box_03
+D b0:77A2 4 fcb
+C b0:77A2 x +0, z 0, 12 wide, 56 high
+L b0:77A6 body_box_04
+D b0:77A6 4 fcb
+C b0:77A6 x +0, z 0, 8 wide, 56 high
+L b0:77AA body_box_05
+D b0:77AA 4 fcb
+C b0:77AA x +0, z 16, 12 wide, 40 high
+L b0:77AE body_box_06
+D b0:77AE 4 fcb
+C b0:77AE x +0, z 16, 16 wide, 40 high; not used by any set
+L b0:77B2 body_box_07
+D b0:77B2 4 fcb
+C b0:77B2 x +0, z 0, 8 wide, 56 high
+L b0:77B6 body_box_08
+D b0:77B6 4 fcb
+C b0:77B6 x +0, z 32, 16 wide, 16 high
+L b0:77BA body_box_09
+D b0:77BA 4 fcb
+C b0:77BA x +0, z 16, 16 wide, 32 high
+L b0:77BE body_box_10
+D b0:77BE 4 fcb
+C b0:77BE x +0, z 0, 8 wide, 56 high
+L b0:77C2 body_box_11
+D b0:77C2 4 fcb
+C b0:77C2 x -4, z 0, 12 wide, 56 high
+L b0:77C6 body_box_12
+D b0:77C6 4 fcb
+C b0:77C6 x -4, z 0, 8 wide, 56 high
+L b0:77CA body_box_13
+D b0:77CA 4 fcb
+C b0:77CA x -8, z 0, 40 wide, 56 high
+L b0:77CE body_box_14
+D b0:77CE 4 fcb
+C b0:77CE x -8, z 16, 16 wide, 24 high
+L b0:77D2 body_box_15
+D b0:77D2 4 fcb
+C b0:77D2 x -8, z 0, 8 wide, 56 high
+L b0:77D6 body_box_16
+D b0:77D6 4 fcb
+C b0:77D6 x -8, z 0, 16 wide, 56 high
+L b0:77DA body_box_17
+D b0:77DA 4 fcb
+C b0:77DA x -6, z 8, 10 wide, 42 high
+L b0:77DE body_box_18
+D b0:77DE 4 fcb
+C b0:77DE x -8, z 24, 12 wide, 32 high
+L b0:77E2 body_box_19
+D b0:77E2 4 fcb
+C b0:77E2 x -8, z 0, 16 wide, 32 high
+L b0:77E6 body_box_20
+D b0:77E6 4 fcb
+C b0:77E6 x -8, z 0, 16 wide, 48 high
+L b0:77EA body_box_21
+D b0:77EA 4 fcb
+C b0:77EA x -8, z 8, 16 wide, 24 high
+L b0:77EE body_box_22
+D b0:77EE 4 fcb
+C b0:77EE x -16, z 16, 16 wide, 24 high
+L b0:77F2 body_box_23
+D b0:77F2 4 fcb
+C b0:77F2 x -16, z 0, 16 wide, 56 high
+L b0:77F6 body_box_24
+D b0:77F6 4 fcb
+C b0:77F6 x -16, z 24, 16 wide, 32 high
+L b0:77FA body_box_25
+D b0:77FA 4 fcb
+C b0:77FA x +4, z 16, 16 wide, 48 high
+L b0:77FE body_box_26
+D b0:77FE 4 fcb
+C b0:77FE x +0, z 0, 16 wide, 64 high
+L b0:7802 body_box_27
+D b0:7802 4 fcb
+C b0:7802 x +0, z 16, 16 wide, 56 high
+L b0:7806 body_box_28
+D b0:7806 4 fcb
+C b0:7806 x -4, z 24, 12 wide, 48 high
+L b0:780A body_box_29
+D b0:780A 4 fcb
+C b0:780A x -4, z 16, 16 wide, 48 high
+L b0:780E body_box_30
+D b0:780E 4 fcb
+C b0:780E x -4, z 16, 16 wide, 56 high; not used by any set
+L b0:7812 body_box_31
+D b0:7812 4 fcb
+C b0:7812 x -8, z 0, 16 wide, 72 high
+L b0:7816 body_box_32
+D b0:7816 4 fcb
+C b0:7816 x -8, z 0, 24 wide, 40 high
+L b0:781A body_box_33
+D b0:781A 4 fcb
+C b0:781A x -8, z 0, 16 wide, 56 high
+L b0:781E body_box_34
+D b0:781E 4 fcb
+C b0:781E x -8, z 24, 16 wide, 48 high
+L b0:7822 body_box_35
+D b0:7822 4 fcb
+C b0:7822 x -12, z 0, 12 wide, 72 high
+L b0:7826 body_box_36
+D b0:7826 4 fcb
+C b0:7826 x -8, z 24, 16 wide, 48 high
+L b0:782A body_box_37
+D b0:782A 4 fcb
+C b0:782A x -8, z 0, 16 wide, 24 high
+L b0:782E body_box_38
+D b0:782E 4 fcb
+C b0:782E x -8, z 0, 16 wide, 56 high
+L b0:7832 body_box_39
+D b0:7832 4 fcb
+C b0:7832 x -12, z 0, 16 wide, 48 high
+L b0:7836 body_box_40
+D b0:7836 4 fcb
+C b0:7836 x +0, z 0, 16 wide, 40 high; not used by any set
+L b0:783A body_box_41
+D b0:783A 4 fcb
+C b0:783A x -8, z 4, 16 wide, 32 high
+L b0:783E body_box_42
+D b0:783E 4 fcb
+C b0:783E x +0, z 0, 16 wide, 56 high
+L b0:7842 body_box_43
+D b0:7842 4 fcb
+C b0:7842 x -12, z 16, 16 wide, 40 high
+L b0:7846 body_box_44
+D b0:7846 4 fcb
+C b0:7846 x +0, z 24, 16 wide, 32 high
+L b0:784A attack_box_none
+D b0:784A 4 fcb
+C b0:784A no attack
+L b0:784E attack_box_01
+D b0:784E 4 fcb
+C b0:784E x -4, z 0, 20 wide, 56 high
+L b0:7852 attack_box_02
+D b0:7852 4 fcb
+C b0:7852 x +12, z 48, 16 wide, 8 high
+L b0:7856 attack_box_03
+D b0:7856 4 fcb
+C b0:7856 x +8, z 16, 12 wide, 12 high
+L b0:785A attack_box_04
+D b0:785A 4 fcb
+C b0:785A x +8, z 40, 14 wide, 14 high
+L b0:785E attack_box_05
+D b0:785E 4 fcb
+C b0:785E x -36, z 32, 16 wide, 16 high
+L b0:7862 attack_box_06
+D b0:7862 4 fcb
+C b0:7862 x +12, z 48, 12 wide, 12 high
+L b0:7866 attack_box_07
+D b0:7866 4 fcb
+C b0:7866 x +4, z 0, 8 wide, 8 high
+L b0:786A attack_box_08
+D b0:786A 4 fcb
+C b0:786A x +0, z 0, 8 wide, 16 high; not used by any set
+L b0:786E attack_box_09
+D b0:786E 4 fcb
+C b0:786E x +12, z 36, 12 wide, 16 high
+L b0:7872 attack_box_10
+D b0:7872 4 fcb
+C b0:7872 x -20, z 32, 12 wide, 8 high
+L b0:7876 attack_box_11
+D b0:7876 4 fcb
+C b0:7876 x +16, z 44, 12 wide, 12 high
+L b0:787A attack_box_12
+D b0:787A 4 fcb
+C b0:787A x +8, z 32, 29 wide, 8 high
+L b0:787E attack_box_13
+D b0:787E 4 fcb
+C b0:787E x +16, z 24, 20 wide, 16 high
+L b0:7882 attack_box_14
+D b0:7882 4 fcb
+C b0:7882 x +8, z 32, 4 wide, 8 high
+L b0:7886 attack_box_15
+D b0:7886 4 fcb
+C b0:7886 x +8, z 48, 12 wide, 12 high
+L b0:788A attack_box_16
+D b0:788A 4 fcb
+C b0:788A x +24, z 16, 12 wide, 16 high
+L b0:788E attack_box_17
+D b0:788E 4 fcb
+C b0:788E x +12, z 32, 28 wide, 12 high
+L b0:7892 attack_box_18
+D b0:7892 4 fcb
+C b0:7892 x +20, z 28, 12 wide, 8 high
+L b0:7896 attack_box_19
+D b0:7896 4 fcb
+C b0:7896 x +12, z 40, 24 wide, 24 high
+L b0:789A attack_box_20
+D b0:789A 4 fcb
+C b0:789A x +8, z 32, 48 wide, 32 high
+L b0:789E attack_box_21
+D b0:789E 4 fcb
+C b0:789E x -32, z 32, 32 wide, 16 high
+L b0:7E30 item_box_tbl
+D b0:7E30 20 ptr
+L b0:7E50 item_box_kind0
+D b0:7E50 20 ptr
+H b0:7E50 Oil drum (kind 0): box by pose, poses 0-$F.
+L b0:7E88 item_box_kind1
+D b0:7E88 A ptr
+H b0:7E88 Lift, roller and rock (kinds 1-3): box by pose, poses 0-4; used for the rock only.
+L b0:7E98 item_box_kind4
+D b0:7E98 C ptr
+H b0:7E98 Box (kind 4): box by pose, poses 0-5.
+L b0:7EAA item_box_kind5
+D b0:7EAA 3E ptr
+H b0:7EAA Dynamite (kind 5): box by pose, poses 0-$1E; $1A-$1E = explosion.
+L b0:7EF4 item_box_kind6
+D b0:7EF4 32 ptr
+H b0:7EF4 Knife (kind 6): box by pose, poses 0-$18; $11-$15 = flying and lying.
+L b0:7F2C item_box_kind7
+D b0:7F2C 20 ptr
+H b0:7F2C Bat (kind 7): box by pose, poses 0-$F; $0A = lying.
+L b0:7F52 item_box_kind8
+D b0:7F52 6 ptr
+H b0:7F52 Kinds 8 and 9: box by pose, poses 0-2; statue with the spear out = pose 1.
+L b0:7F5E item_box_kindA
+D b0:7F5E E ptr
+H b0:7F5E Kinds $0A and $0B: box by pose, poses 0-6; the stone block grows out of the wall.
+L b0:7F8A item_box_kindC
+D b0:7F8A 2E ptr
+H b0:7F8A Kinds $0C-$0E: box by pose, poses 0-$16; whip stretched out = $13, lying = $16.
+L b0:7FC4 item_box_kindF
+D b0:7FC4 12 ptr
+H b0:7FC4 Bullet (kind $0F): box by pose, poses 0-8; only the flying bullet has one.
+L b0:7E70 item_box_none
+D b0:7E70 6 fcb
+C b0:7E70 no box
+L b0:7E76 item_box_7E76
+D b0:7E76 6 fcb
+L b0:7E7C item_box_7E7C
+D b0:7E7C 6 fcb
+L b0:7E82 item_box_7E82
+D b0:7E82 6 fcb
+L b0:7E92 item_box_7E92
+D b0:7E92 6 fcb
+L b0:7EA4 item_box_7EA4
+D b0:7EA4 6 fcb
+L b0:7EE8 item_box_7EE8
+D b0:7EE8 6 fcb
+C b0:7EE8 lying stick
+L b0:7EEE item_box_7EEE
+D b0:7EEE 6 fcb
+C b0:7EEE explosion: 30 pixels each way
+L b0:7F26 item_box_7F26
+D b0:7F26 6 fcb
+L b0:7F4C item_box_7F4C
+D b0:7F4C 6 fcb
+L b0:7F58 item_box_7F58
+D b0:7F58 6 fcb
+C b0:7F58 spear: x -112 to -88, mirrored with the facing
+L b0:7F6C item_box_7F6C
+D b0:7F6C 6 fcb
+L b0:7F72 item_box_7F72
+D b0:7F72 6 fcb
+L b0:7F78 item_box_7F78
+D b0:7F78 6 fcb
+L b0:7F7E item_box_7F7E
+D b0:7F7E 6 fcb
+L b0:7F84 item_box_7F84
+D b0:7F84 6 fcb
+L b0:7FB8 item_box_7FB8
+D b0:7FB8 6 fcb
+L b0:7FBE item_box_7FBE
+D b0:7FBE 6 fcb
+C b0:7FBE lash
+L b0:7FD6 item_box_7FD6
+D b0:7FD6 6 fcb
+L b0:6552 spawn_script_tbl
+D b0:6552 8 ptr
+L b0:655A spawn_scripts_m0
+D b0:655A 6 ptr
+L b0:6572 spawn_m0_0
+D b0:6572 A fcb
+C b0:6572 type $08, x $0120, y $0130, z $0100
+D b0:657C A fcb
+C b0:657C type $23, x $0140, y $0120, z $0100
+D b0:6586 1 fcb
+L b0:6587 spawn_m0_1
+D b0:6587 A fcb
+C b0:6587 type $08, x $01F0, y $0140, z $0170, state $10
+D b0:6591 1 fcb
+L b0:6592 spawn_m0_2
+D b0:6592 A fcb
+C b0:6592 type $08, x $0446, y $0180, z $0170, state $10
+D b0:659C A fcb
+C b0:659C type $23, x $0430, y $0148, z $0100, item code 1, +$17 b6
+D b0:65A6 A fcb
+C b0:65A6 type $23, x $04D0, y $0118, z $0100, +$17 b6
+D b0:65B0 1 fcb
+L b0:6560 spawn_scripts_m1
+D b0:6560 4 ptr
+L b0:65B1 spawn_m1_0
+D b0:65B1 A fcb
+C b0:65B1 type $22, x $0590, y $014F, z $0170, state $10, item code 4
+D b0:65BB A fcb
+C b0:65BB type $09, x $061A, y $014C, z $0130, item code 4
+D b0:65C5 A fcb
+C b0:65C5 type $22, x $067E, y $0116, z $0160, item code 2
+D b0:65CF A fcb
+C b0:65CF type $09, x $06B2, y $0141, z $0174
+D b0:65D9 1 fcb
+L b0:65DA spawn_m1_1
+D b0:65DA 1 fcb
+L b0:6564 spawn_scripts_m2
+D b0:6564 A ptr
+L b0:65DB spawn_m2_0
+D b0:65DB A fcb
+C b0:65DB type $08, x $0901, y $00C4, z $0100, item code 2
+D b0:65E5 A fcb
+C b0:65E5 type $23, x $0913, y $009F, z $0100
+D b0:65EF A fcb
+C b0:65EF type $23, x $0961, y $00BF, z $0100
+D b0:65F9 1 fcb
+L b0:65FA spawn_m2_1
+D b0:65FA A fcb
+C b0:65FA type $09, x $0A6D, y $00BF, z $0100
+D b0:6604 A fcb
+C b0:6604 type $08, x $0B30, y $00D5, z $0163, state $10
+D b0:660E A fcb
+C b0:660E type $08, x $0B8B, y $00D5, z $0163, state $10, item code 1
+D b0:6618 A fcb
+C b0:6618 type $08, x $0BDB, y $0093, z $00F0, state $10, item code 1
+D b0:6622 1 fcb
+L b0:6623 spawn_m2_2
+D b0:6623 A fcb
+C b0:6623 type $04, x $0C3D, y $00C1, z $0100
+D b0:662D A fcb
+C b0:662D type $05, x $0D93, y $00BB, z $0100
+D b0:6637 A fcb
+C b0:6637 type $08, x $0E31, y $00C5, z $0143, state $10, item code 1
+D b0:6641 A fcb
+C b0:6641 type $08, x $0E2B, y $0092, z $00F0, state $10
+D b0:664B 1 fcb
+L b0:664C spawn_m2_3
+D b0:664C A fcb
+C b0:664C type $08, x $106F, y $00AD, z $0100
+D b0:6656 A fcb
+C b0:6656 type $04, x $1101, y $00C4, z $0100
+D b0:6660 A fcb
+C b0:6660 type $04, x $1101, y $00A0, z $0100
+D b0:666A 1 fcb
+L b0:666B spawn_m2_4
+D b0:666B A fcb
+C b0:666B type $03, x $1162, y $00C9, z $0090
+D b0:6675 A fcb
+C b0:6675 type $03, x $1292, y $00C9, z $0090
+D b0:667F A fcb
+C b0:667F type $09, x $12F8, y $00E9, z $0130, item code 4
+D b0:6689 A fcb
+C b0:6689 type $03, x $1368, y $011D, z $0150, state $10
+D b0:6693 A fcb
+C b0:6693 type $08, x $1396, y $00E3, z $0130
+D b0:669D 1 fcb
+L b0:656E spawn_scripts_m3
+D b0:656E 4 ptr
+L b0:669E spawn_m3_0
+D b0:669E A fcb
+C b0:669E type $08, x $17B1, y $0040, z $0100, state $13, item code 4
+D b0:66A8 A fcb
+C b0:66A8 type $09, x $17C1, y $0040, z $0100, state $14
+D b0:66B2 1 fcb
+L b0:66B3 spawn_m3_1
+D b0:66B3 A fcb
+C b0:66B3 type $09, x $1A8A, y $00A5, z $0100
+D b0:66BD A fcb
+C b0:66BD type $22, x $1B00, y $0080, z $0100, item code 2
+D b0:66C7 A fcb
+C b0:66C7 type $04, x $1B70, y $008F, z $0100
+D b0:66D1 1 fcb
+L b0:66D2 zone_spawn_tbl
+D b0:66D2 2 fdb
+C b0:66D2 missions 0-3 share one x axis: $0000 mission 0
+D b0:66D4 2 ptr
+L b0:66F6 zone_spawn_0
+D b0:66F6 1 fcb
+D b0:66D6 2 fdb
+D b0:66D8 2 ptr
+L b0:66F7 zone_spawn_1
+D b0:66F7 2 fcb
+C b0:66F7 at most 2 of them alive; the list is worked off once
+D b0:66F9 A fcb
+C b0:66F9 type $09, x cam_x-8, y $0118, z $0100
+D b0:6703 A fcb
+C b0:6703 type $08, x cam_x+264, y $0118, z $0100
+D b0:670D 1 fcb
+D b0:66DA 2 fdb
+D b0:66DC 2 ptr
+L b0:670E zone_spawn_2
+D b0:670E 2 fcb
+C b0:670E at most 1 of them alive; the list is worked off once
+D b0:6710 A fcb
+C b0:6710 type $08, x cam_x+264, y $0118, z $0100, item code 2
+D b0:671A 1 fcb
+D b0:66DE 2 fdb
+C b0:66DE mission 1
+D b0:66E0 2 ptr
+L b0:671B zone_spawn_3
+D b0:671B 2 fcb
+C b0:671B at most 1 of them alive; the list is worked off once
+D b0:671D A fcb
+C b0:671D type $08, x cam_x-8, y $0130, z $0100
+D b0:6727 1 fcb
+D b0:66E2 2 fdb
+C b0:66E2 mission 2
+D b0:66E4 2 ptr
+L b0:6728 zone_spawn_4
+D b0:6728 2 fcb
+C b0:6728 at most 1 of them alive; the list is worked off once
+D b0:672A A fcb
+C b0:672A type $09, x cam_x-8, y $00B8, z $0100
+D b0:6734 1 fcb
+D b0:66E6 2 fdb
+D b0:66E8 2 ptr
+L b0:6735 zone_spawn_5
+D b0:6735 2 fcb
+C b0:6735 at most 1 of them alive; the list is worked off once
+D b0:6737 A fcb
+C b0:6737 type $09, x cam_x+270, y $00B8, z $0100, item code 1
+D b0:6741 1 fcb
+D b0:66EA 2 fdb
+D b0:66EC 2 ptr
+L b0:6742 zone_spawn_6
+D b0:6742 2 fcb
+C b0:6742 at most 1 of them alive; the list is worked off once
+D b0:6744 A fcb
+C b0:6744 type $09, x cam_x-8, y $00B0, z $0100
+D b0:674E 1 fcb
+D b0:66EE 2 fdb
+C b0:66EE mission 3
+D b0:66F0 2 ptr
+L b0:6750 zone_spawn_7
+D b0:6750 2 fcb
+C b0:6750 at most 1 of them alive; the list is worked off once
+D b0:6752 A fcb
+C b0:6752 type $22, x cam_x-8, y $0035, z $0100, item code 1
+D b0:675C 1 fcb
+D b0:66F2 2 fdb
+C b0:66F2 end of the table
+D b0:66F4 2 ptr
+D b0:674F 1 fcb
+C b0:674F extra end mark, not used
+L b0:797B item_place_tbl
+D b0:797B 6 ptr
+L b0:7981 item_places_m0
+D b0:7981 6 ptr
+L b0:7999 items_m0_0
+D b0:7999 1 fcb
+H b0:7999 Lists: kind, then x, y, z; $FF ends. The bytes $7999-$799C are also what mission 3 reads as pointers.
+L b0:799A items_m0_1
+D b0:799A 1 fcb
+L b0:799B items_m0_2
+D b0:799B 1 fcb
+D b0:799C 6 fdb
+C b0:799B oil drum at x $0455, y $0139, z $0100
+D b0:79A2 1 fcb
+D b0:79A3 6 fdb
+C b0:79A2 oil drum at x $04C1, y $011D, z $0100
+D b0:79A9 1 fcb
+L b0:7987 item_places_m1
+D b0:7987 4 ptr
+L b0:79AA items_m1_0
+D b0:79AA 1 fcb
+D b0:79AB 6 fdb
+C b0:79AA box at x $05A2, y $0135, z $0100
+D b0:79B1 1 fcb
+L b0:79B2 items_m1_1
+D b0:79B2 1 fcb
+D b0:79B3 6 fdb
+C b0:79B2 box at x $07A4, y $0120, z $01C0
+D b0:79B9 1 fcb
+L b0:798B item_places_m2
+D b0:798B E ptr
+L b0:79BA items_m2_0
+D b0:79BA 1 fcb
+D b0:79BB 6 fdb
+C b0:79BA oil drum at x $0953, y $00A3, z $0100
+D b0:79C1 1 fcb
+L b0:79C2 items_m2_1
+D b0:79C2 1 fcb
+L b0:79C3 items_m2_2
+D b0:79C3 1 fcb
+L b0:79C4 items_m2_3
+D b0:79C4 1 fcb
+D b0:79C5 6 fdb
+C b0:79C4 rock at x $1098, y $00B2, z $0100
+D b0:79CB 1 fcb
+D b0:79CC 6 fdb
+C b0:79CB rock at x $10D0, y $00D0, z $0100
+D b0:79D2 1 fcb
+L b0:79D3 items_m2_4
+D b0:79D3 1 fcb
+D b0:79D4 6 fdb
+C b0:79D3 rock at x $129A, y $00E7, z $0130
+D b0:79DA 1 fcb
+D b0:79DB 6 fdb
+C b0:79DA rock at x $1364, y $00FD, z $0130
+D b0:79E1 1 fcb
+D b0:79E2 6 fdb
+C b0:79E1 rock at x $13A6, y $0119, z $0130
+D b0:79E8 1 fcb
+L b0:79E9 items_m2_5
+D b0:79E9 1 fcb
+L b0:79EA items_m2_6
+D b0:79EA 1 fcb
+L b0:6450 energy_type_2
+L b0:6454 energy_type_3
+L b0:6458 energy_type_4
+L b0:645C energy_type_5
+L b0:6460 energy_type_6
+L b0:6464 energy_type_7
+L b0:6468 energy_type_8
+L b0:646C energy_type_9
+L b0:6470 energy_type_A
+L b0:6474 energy_type_22
+L b0:6478 energy_type_23
+L b0:5BF7 wall_hole_0
+D b0:5BF7 6 fdb
+H b0:5BF7 Hole record: x range (left, right), y of the lowest row, number of tiles - 1, pointer to the tile offsets, pointer to the tile words.
+C b0:5BF7 wall 0, mission 0: never broken
+D b0:5BFD 1 fcb
+D b0:5BFE 4 ptr
+L b0:5C02 wall_hole_1
+D b0:5C02 6 fdb
+C b0:5C02 wall 1, mission 0
+D b0:5C08 1 fcb
+D b0:5C09 4 ptr
+L b0:5C0D wall_hole_2
+D b0:5C0D 6 fdb
+C b0:5C0D walls 2-5, mission 3: 48 pixels each, side by side
+D b0:5C13 1 fcb
+D b0:5C14 4 ptr
+L b0:5C18 wall_hole_3
+D b0:5C18 6 fdb
+D b0:5C1E 1 fcb
+D b0:5C1F 4 ptr
+L b0:5C23 wall_hole_4
+D b0:5C23 6 fdb
+D b0:5C29 1 fcb
+D b0:5C2A 4 ptr
+L b0:5C2E wall_hole_5
+D b0:5C2E 6 fdb
+D b0:5C34 1 fcb
+D b0:5C35 4 ptr
+P b0:6B39

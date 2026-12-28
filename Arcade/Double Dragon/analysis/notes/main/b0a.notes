@@ -1,0 +1,1418 @@
+# main CPU bank 0, b0:4000-57FF
+# --- vectors
+L b0:4000 v_input_read
+H b0:4000 Entry vectors of bank 0, 3 bytes each, reached through the stubs at $FB44-$FB89, $F946, $FAF8 and $FFD3 which select the bank first.
+H b0:4000 The stubs at $FE80-$FF06 assume that bank 0 is selected already and jump past these vectors.
+C b0:4000 the users of its stub at $FFD3 are the name entry (b3:6E0F); not executed in the recorded play, which never makes a high score
+L b0:4003 v_object_direction8
+C b0:4003 X = object, tmp0 = other object; A = direction in steps of $20
+L b0:4006 v_object_delta_xy
+C b0:4006 signed distances between two objects
+L b0:4009 v_object_move
+C b0:4009 add the speed to the position
+L b0:400C v_ballistic_start
+C b0:400C A = preset 0-14: start a jump or a fall
+L b0:400F v_speed_x_negate
+C b0:400F turn the X speed round
+L b0:4012 v_random
+C b0:4012 A = random byte
+L b0:4015 v_object_on_screen
+C b0:4015 never executed: no caller of the stub at $FB80; the function is used through $FEFB
+L b0:4018 v_sound_play
+C b0:4018 never executed, no reference: callers use $FEB6 or the routine itself
+L b0:401B v_score_add
+C b0:401B A = entry of score_tbl, X = player
+# --- movement
+L b0:401E object_move
+H b0:401E Move an object by its speed, once per frame. In: X = object. Out: position changed, all registers kept.
+H b0:401E The low nibble of the flags (+0) selects the motion mode through object_move_tbl.
+H b0:401E Positions are 16.8 fixed point: X = +4/+5 and fraction +$0A, Y = +6/+7 and +$0B, Z = +8/+9 and +$0C. Speeds are signed 8.8 pixels per frame.
+C b0:4020 direct page 0 for tmp0-tmp3
+C b0:4025 b3-0 = motion mode; only 0-4 exist, there is no range check
+C b0:4027 word index into the table
+C b0:402C the handlers get X = object
+L b0:4030 object_move_tbl
+C b0:4030 mode 0: straight speeds in X and Z; only a record that has just been freed gets here
+C b0:4032 mode 1: angle and speed on the ground (X and Y): walking, bullets
+C b0:4034 mode 2: ballistic, +$11 = speed upwards: jumps, throws, falls
+C b0:4036 mode 3: ballistic, +$11 = speed downwards; no code sets this mode
+C b0:4038 mode 4: angle and speed in the X/Z plane; no code sets this mode
+L b0:403A move_xz
+H b0:403A Mode 0: X += speed +$0F, Z += speed +$11, both signed 8.8. In: X = object. No living object uses it; it runs only for the one call in which a routine
+H b0:403A has just freed its record (flags = 0) and still moves it, so nothing is seen of the result.
+C b0:403C middle and low byte of the 24 bit X position
+C b0:403E fraction
+C b0:4040 the carry goes on into the high byte
+C b0:4046 high byte of X
+C b0:4048 carry of the lower 16 bits
+C b0:404C a negative speed needs its sign extended to the third byte
+C b0:404E to the right: done
+C b0:4050 sign extension: add $FF to the high byte. Not executed in the recorded play; needs a freed enemy record with a speed to the left
+C b0:4056 the same for Z (height)
+C b0:405A plus speed upwards
+C b0:4061 high byte of Z
+C b0:4067 tests the X speed again instead of the Z speed +$11: wrong when the signs differ (original bug, never seen: see analysis/bugs/b0a.md)
+C b0:4069 not moving to the left: done
+C b0:406B not executed in the recorded play, as $4050
+L b0:4073 move_angle_xy
+H b0:4073 Mode 1: move X and Y by angle +$0D and speed +$0E ($10 = 2 pixels per frame straight on, see angle_to_velocity). In: X = object.
+H b0:4073 Angle: 0 = +Y (away from the viewer), $40 = +X (right), $80 = -Y, $C0 = -X.
+C b0:4075 B = speed, A = angle
+C b0:4079 tmp0 = X speed, tmp2 = Y speed, signed 8.8
+C b0:407C X position + X speed, 24 bit
+C b0:4080 plus X speed
+C b0:4086 carry into the high byte
+C b0:4088 carry of the lower 16 bits
+C b0:408C speed to the left: extend the sign
+C b0:408E to the right: done
+C b0:4092 the high byte of a negative speed is $FF
+C b0:4096 the same for Y (depth)
+C b0:409A plus Y speed
+C b0:40A0 carry into the high byte
+C b0:40A6 speed towards the viewer: extend the sign
+C b0:40A8 away from the viewer: done
+L b0:40B2 move_ballistic
+H b0:40B2 Modes 2 and 3: X += +$0F, Z += +$11 (mode 2) or Z -= +$11 (mode 3), then +$11 -= gravity +$0D. In: X = object.
+H b0:40B2 Y is not changed; landing is found by the caller (map collision), not here.
+C b0:40B4 X position + X speed, 24 bit
+C b0:40B8 plus X speed
+C b0:40BE carry into the high byte
+C b0:40C4 speed to the left: extend the sign
+C b0:40C6 to the right: done
+C b0:40CE which of the two modes
+C b0:40D2 mode 3 counts Z down
+C b0:40D4 mode 2
+C b0:40D6 never executed: no code stores motion mode 3. Z -= Z speed
+C b0:40DA minus the speed downwards
+C b0:40E1 borrow into the high byte
+C b0:40E7 negative speed: undo the borrow of the unsigned high byte
+C b0:40EA positive speed: done
+C b0:40F4 mode 2: Z += Z speed
+C b0:40F8 plus the speed upwards
+C b0:40FF carry into the high byte
+C b0:4105 on the way down: extend the sign
+C b0:4108 rising: done
+C b0:4110 gravity: the Z speed falls by +$0D (1/256 pixel) in every frame, without a lowest value
+C b0:4115 also written when the object lies on the ground; the landing code sets it again
+L b0:411A move_angle_xz
+H b0:411A Mode 4: as move_angle_xy, but the second component moves Z (height) instead of Y. In: X = object. Never executed: no code sets mode 4.
+C b0:411C B = speed, A = angle
+C b0:4120 tmp0 = X speed, tmp2 = Z speed
+C b0:4123 X position + X speed
+C b0:4127 plus X speed
+C b0:412D carry into the high byte
+C b0:4133 extend the sign
+C b0:413D Z position + Z speed
+C b0:4141 plus Z speed
+C b0:4147 carry into the high byte
+C b0:414D extend the sign
+C b0:414F upwards: done
+L b0:4159 angle_to_velocity
+H b0:4159 Angle and speed to two components. In: A = angle (256 per turn), B = speed. Out: tmp0 = sine part (X), tmp2 = cosine part (Y or Z), signed 8.8.
+H b0:4159 There is no sine table: in every octant one component is $20 * speed, the other a linear ramp 0-$20 * speed. Speed 8 = 1 pixel per frame
+H b0:4159 straight on; diagonals are longer by the factor 1.41, so walk_speed_tbl ($8C86) uses 12 instead of 16 for them.
+C b0:415B work area: 0 octant, 1 position in the octant, 2 entry of octant_tbl, 3 X part, 4 Y part; 8 = angle, 9 = speed
+C b0:415D angle / 32 = octant 0-7
+C b0:4162 octant
+C b0:4166 the angle again
+C b0:416A position inside the octant, 0-31
+C b0:416C b0 = which component is the ramp, b7 = ramp falls
+C b0:4175 stack slot of the ramp component: 3 = X, 4 = Y
+C b0:417B ramp rises with the angle
+C b0:417D odd octants count down: $20 - position
+C b0:4180 $1F - position + 1
+C b0:4181 store the ramp
+C b0:4183 the other slot (3 <-> 4) gets the constant $20
+C b0:4185 $20 = full length
+C b0:4189 Y part * speed
+C b0:418E tmp2 = second component
+C b0:4190 X part * speed
+C b0:4195 tmp0 = X component
+C b0:4197 b7 of the angle = left half
+C b0:4199 right half: positive
+C b0:419B angle $80-$FF: X component negative
+C b0:41A2 $40-$BF = lower half
+C b0:41A6 $00-$3F: positive
+C b0:41AA $C0-$FF: positive
+C b0:41AC angle $40-$BF: Y component negative
+L b0:41B7 octant_tbl
+H b0:41B7 Per octant: b0 = which component is the ramp, b7 = ramp falls
+D b0:41B7 8 fcb 8
+# --- clearing
+H b0:41BF Clear memory. In: X = start, Y = number of bytes (0 would mean 65536). All registers kept.
+C b0:41C1 one byte per pass
+H b0:41C9 Clear RAM $0020-$0E72: everything except the scratch bytes $0000-$001F and the high score table. Called at power on and before the attract mode.
+C b0:41CB the scratch bytes below keep their contents
+N b0:41CE
+C b0:41CE $E53 bytes
+H b0:41D6 Clear the 2 KB of background map (tile 0 everywhere).
+N b0:41DB
+C b0:41DB 2 KB
+H b0:41E3 Clear the 2 KB of text layer (tile 0 = blank).
+N b0:41E8
+C b0:41E8 2 KB
+L b0:41F0 sprites_hide_rest
+H b0:41F0 Blank the sprites that the last list had and the new one does not have. In: B = sprites in the old list. Clears the entries
+H b0:41F0 com_sprite_n .. B-1 of the hardware sprite list in the shared RAM, from the end downwards; does nothing when the new list is as long.
+C b0:41F4 B = number of entries to clear
+C b0:41F7 the new list is not shorter
+C b0:41FB 5 bytes per sprite
+C b0:41FE one past the last entry to clear
+C b0:4205 X and A = 5 zero bytes pushed per entry (the user stack writes downwards)
+C b0:420A 5 bytes per sprite
+H b0:4213 Empty the sprite list ($4C entries), the draw list and the sprite RAM; also takes player 1 out of play (b7 of its flags).
+C b0:4215 so that all entries count as left over
+C b0:4218 nothing to draw in the next frame
+C b0:421B player 1 only; player 2 is cleared by the caller at $8291
+N b0:421E
+C b0:421E 76 entries
+C b0:4220 all entries of the list in the shared RAM
+C b0:4222 $180 bytes = 76 sprites of 5 bytes, rounded up
+H b0:4231 Copy the finished sprite list, $17C bytes = 76 sprites, from the shared RAM to the sprite RAM. Called by the NMI handler when a frame is ready.
+C b0:4238 two bytes per pass
+C b0:423C end of the list; com_sprite_n follows it
+# --- timed messages
+L b0:4242 msg_slots_run
+H b0:4242 Timed messages: run the first four msg_slots (4 bytes: text number, frames, X argument, Y argument), once per frame. A new entry prints its text and
+H b0:4242 sets b7 of the number; when the frame count has run out the text is printed again with b7 set, which erases it, and the slot is freed.
+H b0:4242 The slots are always empty in this version: only the unused routine at b0:488C fills them, so this is a loop over four zero bytes.
+C b0:4249 slot counter 0-3
+C b0:424B slot number * 4
+C b0:424D 4 bytes per slot
+C b0:4255 0 = free slot
+C b0:4257 always taken: nothing fills the slots
+C b0:4259 b7 clear = new entry, print it now. From here to $4275 never executed
+C b0:425B shown already: count its frames
+C b0:425D time not over yet
+C b0:425F X argument
+C b0:4264 Y argument; far_text_print ignores both
+C b0:4268 text number
+C b0:426A print, or erase with b7 set
+C b0:426F change over between shown and free
+C b0:4273 now waiting for the erase
+C b0:4275 erased: slot free again
+C b0:4277 next slot
+C b0:427B 4 slots; the RAM has room for 8
+L b0:4285 sound_queue_old
+H b0:4285 Never executed, no caller. Sends a queue of codes (old_sound_queue, count old_sound_n) to $3A08. This board has no device there (MAME maps nothing,
+H b0:4285 references/mame_ddragon.cpp); the test of the demo sound switch shows that it was the sound output of an earlier design. Nothing fills the queue.
+C b0:4287 during a game all codes are sent
+C b0:428B attract mode: only when the demo sound switch (DSW1 b2) is on
+C b0:4290 demo sound is on: send
+C b0:4292 demo sound off: forget the queue
+C b0:4296 queue empty
+C b0:4298 first code of the queue
+C b0:429A nothing answers at this address
+C b0:429E move the other three down by one
+C b0:42AE until the queue is empty
+L b0:42B4 flip_screen_set
+H b0:42B4 Put the flip screen DIP switch (DSW0 b7) into b2 of the bank register: 1 = normal, 0 = upside down. Called with every mission start ($82A7).
+C b0:42B9 switches are 0 when on; from here 1 = on
+C b0:42BA b0 = picture upright
+C b0:42BC cabinet DIP switch: both paths load 1, so it has no effect (the controls of player 2 are always separate)
+C b0:42C0 only with the switch on "cocktail"
+C b0:42C2 flip screen DIP switch
+C b0:42C6 only with the switch on: b2 = 0
+C b0:42CA can only set b2, never clear it: a switch turned on during operation works after the RAM is cleared
+C b0:42CC keep the copy, the register cannot be read
+# --- score
+L b0:42D3 score_add
+H b0:42D3 Add points. In: A = index into score_tbl, X = player. Adds the BCD points, gives an extra life when the limit is passed, keeps the high score and
+H b0:42D3 prints all of it. Nothing happens in attract mode. All registers kept. Callers: hits, throws, items, the bonus at the end of a mission.
+C b0:42D5 attract mode: no score
+C b0:42DB 3 BCD bytes per entry
+C b0:42E2 Y = entry
+C b0:42E4 add the lowest two digits
+C b0:42E9 every byte is corrected to BCD
+C b0:42ED middle digits
+C b0:42EF plus carry
+C b0:42F6 highest digits
+C b0:42F8 plus carry
+C b0:42FF carry = more than 999999
+C b0:4301 stop at 999990. Not reached in play; works when the score is forced to 999800
+C b0:4306 the lower digits too
+C b0:430E always true here, tested at $42D5 already
+C b0:4315 number field 0 = score of player 1 (b5:64C7); both scores are printed whoever scored
+C b0:431A number field 5 = score of player 2
+C b0:431D bonus life setting 0-3 = DSW1 b5/b4 inverted
+C b0:4321 two bits of the switch
+C b0:4323 to b1-b0
+C b0:4327 +$4D = extra lives given so far
+C b0:432A at least one was given already
+C b0:432C no extra life yet: limit = entry of bonus_first_tbl
+C b0:4331 falls to the comparison with D = limit
+C b0:4333 D = upper two BCD bytes of the limit
+C b0:4335 second and later extra lives (a score above 90000 or 120000)
+C b0:4337 settings 2 and 3 give one extra life only
+C b0:4339 settings 0 and 1 go on without end
+C b0:433B settings 2 and 3 only (not the delivered switches, so not executed in the recorded play)
+C b0:433E one was given: done
+C b0:4340 no further life
+C b0:4342 Y = step for the setting
+C b0:4348 work area: 0 = counter, 1-2 = limit
+C b0:434D counter = lives given
+C b0:434F word index for the first limit
+C b0:4356 D = first limit
+C b0:435C next limit = first limit + step * lives given; the carry of the top byte is lost, so from 990000 points on (setting 1: 920000) every score gives a life (original bug)
+C b0:435E only the top byte grows
+C b0:4363 once per life given
+C b0:4365 next step
+C b0:4367 D = limit
+C b0:436F upper four digits of the score
+C b0:4372 score against limit, without the lowest two digits
+C b0:4377 limit not reached
+C b0:4379 +$48 = spare lives, BCD
+C b0:437E BCD
+C b0:4381 at most 99 lives; also keeps the setting "endless" ($99) as it is
+C b0:4386 one more extra life given (reset at the start of a game, $8233)
+C b0:4389 sound 4: extra life
+C b0:438E redraw the lives
+C b0:4391 compare with the high score, 3 bytes, lowest first
+C b0:4396 borrow goes on
+C b0:439D carry set = the score is higher
+C b0:43A0 not better
+C b0:43A2 new high score
+C b0:43AE number field 1 = high score
+L b0:43B3 bonus_first_tbl
+H b0:43B3 Upper two BCD bytes of the first extra life limit by setting: 30000, 40000, 20000, 40000
+D b0:43B3 8 fdb 4
+C b0:43B3 DSW1 b5/b4 = 11 (delivered setting), 10, 01, 00
+L b0:43BB bonus_step_tbl
+H b0:43BB Distance to the next extra life in 10000 points: 60000 for setting 0, 80000 for setting 1; the last two are never used
+D b0:43BB 4 fcb 4
+L b0:43BF score_tbl
+H b0:43BF Points, 3 BCD bytes per entry, 46 entries. Entries 0-$2A are a scale, the last four fill gaps of it.
+D b0:43BF 8A fcb 3
+C b0:43BF $00: no points
+C b0:43CE $05: 50 (punch, throw, knee)
+C b0:43DD $0A: 100
+C b0:43E0 $0B: 200
+C b0:43E3 $0C: 300
+C b0:43FE $15: 3000, bonus for mission 0
+C b0:4404 $17: 5000, bonus for mission 1
+C b0:440D $1A: 8000, bonus for mission 2
+C b0:4437 $28: 400000
+C b0:443A $29: 150
+C b0:443D $2A: 1500
+C b0:4440 $2B: 500000
+C b0:4443 $2C: 120
+C b0:4446 $2D: 180
+# --- input
+L b0:4449 input_read
+H b0:4449 Read the controls of the current player. In: X = player, cur_player. Out: A = buttons, 1 = pressed: b0 down, b1 up, b2 left, b3 right,
+H b0:4449 b4 and b5 = button 1 and 2, b6 = button 3. In attract mode the input is replayed from the recording in bank 1 ($7000):
+H b0:4449 +$5A = input, +$5C = frames left. Changes B and Y.
+C b0:444B a game is running: read the hardware
+C b0:444D frames the recorded input still lasts
+C b0:4450 last frame of the pair is over
+C b0:4452 same input for one more frame
+C b0:4457 used up: fetch the next recorded pair (input, frames)
+C b0:445E $3800 = player 1, $3801 = player 2
+C b0:4462 0 or 1
+C b0:4464 port of this player
+C b0:4466 switches are 0 when pressed
+C b0:4467 b7/b6 are the start and coin switches
+C b0:4469 b4/b5 = buttons 1 and 2
+C b0:446B buttons 1 and 2 stay at b4 and b5
+C b0:446D buttons wait on the stack
+C b0:446F the port has b0 right ... b3 down: reverse the four direction bits
+C b0:4470 lowest bit out, in at the top of A: four times
+C b0:4478 A = buttons and directions
+C b0:447C button 3 of both players is on a port of its own
+C b0:4480 b1 = player 1, b2 = player 2
+C b0:4482 two shifts right through the carry and two rotations bring b1 to b6 ...
+C b0:4486 ... player 2 (b2) needs one more shift
+C b0:4488 player 1: done
+C b0:448B b6 = button 3
+L b0:4492 input_record
+H b0:4492 Never executed, no caller. Recorder for the attract mode input: A = input of this frame, X = player; run length coded into the table in bank 1,
+H b0:4492 which was RAM in the development system and is ROM here. +$5A = input, +$5B = input being counted, +$5C = its extra frames, +$33:+$5D = write index.
+C b0:4495 still the same input: count
+C b0:4498 the input has changed
+C b0:449A one frame longer
+C b0:44A0 255 frames are the longest run
+C b0:44A8 input changed or run full: store the pair
+C b0:44AB start counting the new input
+C b0:44B1 becomes the input to count
+C b0:44B4 next pair, 16 bit index in two separate bytes
+C b0:44C1 A = high byte, B = low byte of the index
+C b0:44C4 $400 pairs recorded
+C b0:44C8 room left
+C b0:44CA recording full: stop here for ever
+H b0:44CD Send a sound code to the sound CPU. In: A = code. Changes B. In attract mode silent unless the demo sound switch (DSW1 b2) is on.
+C b0:44CF a game is running: always
+C b0:44D1 bit 2 of the second switch bank
+C b0:44D4 switch on = 0 = no sound in the demo
+C b0:44D6 demo without sound: drop the code
+C b0:44D8 raises the interrupt of the sound CPU
+# --- palette
+H b0:44DC Queue a palette change; the NMI handler writes it in the next vertical blank. In: tmp0 = pointer to the colours (words $0GRB), tmp2 = b0-1 group
+H b0:44DC (0 sprites, 1 background, 2 text), b7 = whole row of 16, tmp3 = row, tmp4 = colour inside the row (single colour only).
+H b0:44DC A full queue (16 entries) drops the request without a sign. All registers kept.
+C b0:44E0 X = source colours
+C b0:44E4 b0-1 = group
+C b0:44E6 start address of the group
+C b0:44EB palette address of the group
+C b0:44EE U = palette address, built up below
+C b0:44F0 whole row or single colour
+C b0:44F2 b7 set: 16 colours
+C b0:44F7 16 entries at most
+C b0:44F9 full: drop it
+C b0:44FD count first, fill in later: safe, the NMI handler copies only when the main loop waits for it
+C b0:4500 4 bytes per entry: address, two colour bytes
+C b0:4502 Y = free entry
+C b0:4509 row * 16 + colour number
+C b0:4512 U = palette address of the colour
+C b0:4514 address of the first palette plane
+C b0:4516 D = $0G,$RB
+C b0:4518 B = $RB, kept for the second plane: blue in b0-3, the rest is ignored by the hardware
+C b0:451A shift by 4: A = $GR, the first plane
+C b0:4524 both bytes ready for the two planes
+C b0:4528 whole row of 16 colours
+C b0:452D full: drop it
+C b0:452F as above
+C b0:4532 $22 bytes per entry: address and 16 colours
+C b0:4534 Y = free entry
+C b0:453B row * 16
+C b0:4542 address of the first colour of the row
+C b0:4544 16 colours
+C b0:4548 next colour of the source
+C b0:454A as at $4518
+C b0:454F high plane keeps $RB, low plane gets $GR
+C b0:4556 first plane, second plane
+C b0:455A 16 times
+L b0:4560 palette_group_tbl
+H b0:4560 Palette RAM start by group: 0 = sprites, 1 = background, 2 = text
+D b0:4560 6 fdb 3
+H b0:4566 Write both palette queues into the palette RAM, last entry first, and empty them. Called by the NMI handler during vertical blank.
+C b0:4568 single colours first
+C b0:456B no single colours left
+C b0:4570 entry number queue length - 1
+C b0:4574 X = last entry
+C b0:4576 Y = address in the first plane
+C b0:4579 green and red
+C b0:457D blue
+C b0:457F second plane, $200 higher
+C b0:4583 until the queue is empty
+C b0:4588 then the whole rows
+C b0:458B no rows left
+C b0:4590 $22 bytes per entry
+C b0:4594 X = last entry
+C b0:4596 address of the row
+C b0:4599 16 colours
+C b0:459B as above, for each colour
+C b0:45A5 next colour
+C b0:45AA until the queue is empty
+# --- helpers
+H b0:45B1 Pseudo random number. Out: A = value 0-255, other registers kept; steps rng_0-rng_3 four times. Also called with every read of a joystick ($8B8F),
+H b0:45B1 so the sequence depends on the number of frames played.
+C b0:45B3 also clears the carry that goes into the first rotation
+C b0:45B6 four steps
+C b0:45B8 two bytes are counted, so the generator cannot stick at zero
+C b0:45BC 24 bit shift through rng_1, rng_2, rng_3 with the carry of the step before
+C b0:45C2 bit 1 fell out: next step, it goes in again at the top
+C b0:45C4 bit 0: mix in the counter byte
+C b0:45CB carry is kept for the next rotation
+C b0:45CD the result is the sum of all three bytes
+C b0:45D1 the state changes with the result
+C b0:45D3 A = rng_1 + rng_3 + rng_2 with carries
+H b0:45D7 Distances between two objects. In: X = object, tmp0 (word) = other object. Out: tmp1 (word) = |dX|, tmp3 (word) = |dY|,
+H b0:45D7 tmp0 (byte) = signs: b0 = the other one is further left, b1 = nearer to the viewer (smaller Y). All registers kept.
+C b0:45DC the byte becomes the result
+C b0:45DE other Y - own Y
+C b0:45E4 the other one is further away or at the same depth
+C b0:45E6 negative: note it and make it positive
+C b0:45F1 distance
+C b0:45F3 other X - own X
+C b0:45F9 the other one is to the right or level
+C b0:45FB negative: note it and make it positive
+C b0:4606 distance
+L b0:460A object_delta_xyz
+H b0:460A Never executed, no caller. As object_delta_xy, also with tmp5 (word) = |dZ| and b2 = the other one is lower.
+C b0:460C Y = other object
+C b0:4611 other Y - own Y
+C b0:4617 positive
+C b0:4619 negative: note it and make it positive
+C b0:4626 other X - own X
+C b0:462C positive
+C b0:462E negative: note it and make it positive
+C b0:463B other Z - own Z
+C b0:4641 the other one is higher or level
+C b0:4643 negative: note it and make it positive
+L b0:4652 object_angle_old
+H b0:4652 Never executed; only the unused stub $FE83 leads here. Works out the angle from X to the object in tmp0 by a division, but the final PULS restores A,
+H b0:4652 so only the carry survives (set = X is off screen).
+C b0:4656 tmp1 = |dX|, tmp3 = |dY|, tmp0 = signs = quadrant
+C b0:4659 off screen test
+C b0:465C off screen: no angle
+C b0:4660 distances are limited to 255
+C b0:4662 |dX| below 256
+C b0:4666 distances are limited to 255
+C b0:4669 the same for |dY|
+C b0:466D |dY| below 256
+C b0:4674 |dX| + |dY|
+C b0:4678 same signs: use |dX|, different signs: |dY|
+C b0:467C quadrant 0
+C b0:4680 quadrant 3
+C b0:4684 angle inside the quadrant = $40 * distance / sum
+C b0:468F start angle of the quadrant
+C b0:4697 A = angle, lost at the PULS below
+C b0:4699 carry clear = result valid
+L b0:469F angle_quadrant_tbl
+H b0:469F Start angle by signs: b0 = left, b1 = towards the viewer
+D b0:469F 4 fcb 4
+H b0:46A3 Is the object in the picture? In: X = object. Out: carry clear = the point (X, Y+Z) is in the view or at most $20 pixels outside, carry set = further away.
+H b0:46A3 Changes D. An X between -$120 and -$21 counts as visible whatever the camera shows (only possible at the start of mission 0).
+C b0:46A5 0,S = X
+C b0:46A9 2,S = Y + Z = height in the picture
+C b0:46B1 $20 pixels of margin
+C b0:46B4 slightly negative position: counts as visible (the compare leaves the carry clear)
+C b0:46B6 done, visible
+C b0:46B8 left edge of the view
+C b0:46BB carry set = left of the picture
+C b0:46BF view width 256 + margin
+C b0:46C2 right edge
+C b0:46C5 carry set = right of the picture
+C b0:46C7 the same for the height
+C b0:46CE slightly below 0: visible
+C b0:46D0 below the picture
+C b0:46D7 view height + margin
+C b0:46DA above the picture; the carry of this compare is the result
+L b0:46E0 object_direction8
+H b0:46E0 Direction to another object in 8 steps. In: X = object, tmp0 (word) = other object. Out: A = $20 * step: 0 = away (+Y), $40 = right, $80 = to the viewer,
+H b0:46E0 $C0 = left; tmp1, tmp3 = distances. Other registers kept.
+C b0:46E4 tmp1 = |dX|, tmp3 = |dY|, tmp0 = signs
+C b0:46EE b3 = the other one is to the left
+C b0:46F2 b1 of the signs to b2
+C b0:46F3 b2 = it is nearer to the viewer
+C b0:46F7 index so far: signs in b3-2
+C b0:46FB b0-1: 0 mostly Y, 1 and 3 diagonal, 2 mostly X
+C b0:46FE |dY| is larger
+C b0:4700 |dX| is the larger one or equal: class 2
+C b0:4704 |dX| / 2
+C b0:4706 diagonal when the smaller distance is more than half of the larger one
+C b0:4709 |dY| is at most half: straight
+C b0:470B class 3
+C b0:470F |dY| is larger
+C b0:4711 |dY| / 2
+C b0:4713 at most half of it to the side: straight
+C b0:4716 |dX| is at most half: straight
+C b0:4718 class 1: diagonal
+C b0:471A signs and class to direction
+C b0:4720 A = direction
+L b0:4726 direction8_tbl
+H b0:4726 Index: b3 = to the left, b2 = towards the viewer, b0-1 = class: 0 mostly Y, 1 and 3 diagonal, 2 mostly X
+D b0:4726 10 fcb 4
+C b0:4726 right, away
+C b0:472A right, towards the viewer
+C b0:472E left, away
+C b0:4732 left, towards the viewer
+L b0:4736 draw_list_add_old
+H b0:4736 Never executed; only the unused stub $FEBC leads here, the game uses b1:4100. Older way to queue an object for drawing: copies 8 bytes
+H b0:4736 (type, pose, X, Y, Z) to $0281 and lists the copy at $0381. Limit 16 objects, pose $7F = invisible. In: X = object.
+C b0:473A partner in a hold
+C b0:473D b7 of the pose is the facing
+C b0:4743 invisible: do not list
+C b0:474E the counter counts entries here, bytes in b1:4100
+C b0:4750 list full
+C b0:4754 8 bytes per copy
+C b0:475C b1/b2 set: type or pose come from the partner, as at b1:4176
+C b0:475E alone
+C b0:4760 type of the partner
+C b0:4764 b1 set: the pose too
+C b0:4766 only the type
+C b0:476C own type
+C b0:4770 own pose
+C b0:4772 pose
+C b0:4774 position X, Y, Z
+C b0:4780 states 6, 8 and $0A are holds: the picture shows a pair
+C b0:4787 hold
+C b0:4793 always taken, the next lines are dead; b1:41A2 has the working test for state 7
+C b0:4795 state 7 of types 4-7 (dead code)
+C b0:479F find the player of the pair
+C b0:47A3 the object itself is a player
+C b0:47A5 an enemy: its partner must be player 2
+C b0:47A9 partner is player 1: no mark
+C b0:47AD player 1 needs no mark
+C b0:47B1 b7 of the type = the pair contains player 2: the sprite CPU takes the other clothes
+C b0:47B7 list the copy
+C b0:47C0 pointer to the copy
+L b0:47CA byte_queue_old_add
+H b0:47CA Never executed, no caller. Append A to a four byte queue at $0031, count in old_byte_queue_n; nothing reads the queue.
+C b0:47CE full: drop it
+C b0:47D5 behind the last byte
+L b0:47DB speed_x_negate
+H b0:47DB Turn the X speed (+$0F) round. In: X = object. The presets of ballistic_tbl are for facing right; callers use this for the left. Changes D.
+L b0:47E3 speed_x_halve
+H b0:47E3 Never executed; only the unused stub $FECB leads here. Halve the X speed.
+C b0:47E3 arithmetic shift keeps the sign
+C b0:47E5 low byte
+L b0:47E9 speed_x_min_one
+H b0:47E9 Never executed; only the unused stub $FECE leads here. Raise a positive X speed to at least 1.0; a negative one is always set to -1.0.
+C b0:47EB moving to the left
+C b0:47ED 1.0 or more: leave it
+C b0:47F1 1.0
+C b0:47F9 subtracts 0, so the carry is never set; $FF00 was probably meant
+C b0:47FE -1.0
+L b0:4804 ballistic_start
+H b0:4804 Start a ballistic movement (jump, throw, knock back, fall). In: A = index 0-14 into ballistic_tbl, X = object. Out: Z speed, X speed and gravity set,
+H b0:4804 motion mode 2. All registers kept. X speeds are for facing right; the caller turns them round with speed_x_negate.
+C b0:480A 6 bytes per entry: index * 4 + index + index
+C b0:480E D = offset
+C b0:4817 Z speed, upwards
+C b0:481C X speed, to the right
+C b0:4820 gravity; the bytes are angle and speed in mode 1
+C b0:4826 b7-4 of the flags stay
+C b0:4828 motion mode 2
+L b0:482E ballistic_tbl
+H b0:482E 15 presets: Z speed +$11, X speed +$0F, gravity +$0D, all 8.8. The user is given where one is known.
+D b0:482E 5A fdb 3
+C b0:4858 7: drop, pits of missions 0, 2 and 3 ($A390)
+C b0:485E 8: jump of an enemy over an item ($AC2D)
+C b0:4864 9: jump kick of an enemy ($ACCD)
+C b0:4870 $0B: jump of a player ($9530)
+C b0:4876 $0C: jump on the spot ($967C)
+C b0:4882 $0E: pit of mission 1 ($A390), away from the edge
+H b0:4888 Unreferenced; decodes as PSHS X,DP,B,A,CC / PULS CC,A,B,DP,X,PC, an empty routine
+D b0:4888 4 fcb 4
+L b0:488C msg_slot_add_old
+H b0:488C Never executed; only the unused stub $FF04 leads here. Queue a timed message in msg_slots. In: A = text number (b6 set = X and Y hold arguments),
+H b0:488C B = frames, X and Y = arguments (low bytes).
+C b0:4891 look for a free slot
+C b0:4893 slot in use
+C b0:4895 number; b7 clear = not yet printed
+C b0:4899 without arguments: done
+C b0:489D low byte of X from the stack
+C b0:48A1 low byte of Y
+C b0:48A7 destroys the frame count in B when the first slot is busy
+C b0:48AA searches 8 slots, but msg_slots_run handles only 4
+L b0:48B1 div16
+H b0:48B1 Never executed: far_div16 has no caller and object_angle_old is unused. D / Y: D = quotient, Y = remainder. A zero operand returns D = X = 0.
+C b0:48B5 0 / Y
+C b0:48BB D / 0
+C b0:48BD work area: 0-1 dividend and quotient, 2-3 divisor, 4 bit counter
+C b0:48C8 D = remainder
+C b0:48CA next bit of the dividend into the remainder
+C b0:48D0 compare with the divisor
+C b0:48D3 no: quotient bit 0
+C b0:48D5 yes: quotient bit 1
+C b0:48D9 16 bits
+C b0:48DD Y = remainder
+C b0:48E4 dividend or divisor 0
+L b0:48EB div16_8
+H b0:48EB Never executed; only the unused stub $FE92 leads here. X / B: X = quotient, Y = remainder.
+C b0:48EE 0 / B
+C b0:48F2 X / 0
+C b0:48F4 0-1 dividend and quotient, 2 divisor, 3 bit counter
+C b0:4900 next bit of the dividend into the remainder D
+C b0:4906 compares the low byte only: enough as long as the divisor is below $80
+C b0:4908 no: quotient bit 0
+C b0:490E 16 bits
+C b0:4912 Y = remainder
+C b0:4919 dividend or divisor 0
+L b0:4921 div8
+H b0:4921 Never executed, no caller. B / A: A = quotient, B = remainder.
+C b0:4927 0 / A
+C b0:4929 0 divisor, 2 bit counter, 3 quotient
+C b0:4936 next bit of the dividend into the remainder A
+C b0:493C no: quotient bit 0
+C b0:493E fits: quotient bit 1
+C b0:4942 8 bits
+C b0:4946 B = remainder
+C b0:494D dividend or divisor 0
+L b0:4950 mul16
+H b0:4950 Never executed, no caller. X * Y: Y:X = 32 bit product.
+C b0:4959 0 as a factor
+C b0:495B 0-1 first, 2-3 second factor, 4-7 product
+C b0:496A low * low
+C b0:4971 high * low, one byte higher
+C b0:4976 cannot overflow
+C b0:497A low * high, may carry into the top byte
+C b0:4983 no carry
+C b0:4987 high * high
+C b0:4990 Y = upper, X = lower word
+C b0:4998 a factor is 0
+# --- title picture
+L b0:49A0 title_sequence
+H b0:49A0 Title picture of the attract mode: draw it, fade the letters in, let one colour flash. Returns when both steps are done, after about 132 frames.
+H b0:49A0 $0AF5 b7 = step initialised, title_step_n = step, $0AF7 = frame counter, $0AF8 = palette or colour number. Mission 1 uses the same bytes otherwise.
+C b0:49A0 step not initialised
+C b0:49A6 picture without letters
+C b0:49A9 32 frames with the picture alone
+C b0:49AE one step call per frame
+C b0:49B4 both steps done
+C b0:49BA wait for the next frame
+L b0:49C0 title_step
+H b0:49C0 Run the current step of the title animation.
+C b0:49C6 word index
+L b0:49CA title_step_tbl
+L b0:49CE title_step_fade_in
+H b0:49CE Step 0: draw the letters in black, then load the next brighter of 6 letter palettes every 12 frames.
+C b0:49D1 initialised already
+C b0:49D6 palette number 0 = darkest
+C b0:49D9 invisible as long as their palette is black
+C b0:49DC loads palette number $0AF8
+C b0:49DF b7 = initialised
+L b0:49E7 title_fade_wait
+C b0:49E7 count frames
+C b0:49ED 12 frames per palette
+C b0:49EF not yet
+C b0:49F4 next brighter palette
+C b0:49F7 load it
+C b0:49FD number 5 = full brightness, last one
+C b0:49FF more to come
+C b0:4A01 go on with step 1
+C b0:4A04 step 1 has to initialise itself
+L b0:4A08 title_step_flash
+H b0:4A08 Step 1: change the flash colour every 4 frames, 10 times; ends with black (number 10 is even).
+C b0:4A0B initialised already
+C b0:4A10 colour number
+C b0:4A13 b7 = initialised
+L b0:4A1B title_flash_wait
+C b0:4A1B count frames
+C b0:4A21 4 frames per colour
+C b0:4A23 not yet
+C b0:4A28 the other colour
+C b0:4A2B write the colour
+C b0:4A31 10 changes
+C b0:4A35 step 2 = finished
+L b0:4A3C title_flash_colour
+H b0:4A3C Write one of two colours, by b0 of $0AF8, into colour 12 of the first background row and of the first sprite row.
+C b0:4A42 even = black, odd = yellow
+C b0:4A44 2 bytes per colour
+C b0:4A47 background row 0, colour 12
+C b0:4A4A second plane
+C b0:4A4D sprite row 0, colour 12
+L b0:4A54 title_flash_tbl
+H b0:4A54 Low plane byte GGGGRRRR, high plane byte with blue
+D b0:4A54 4 fcb 2
+C b0:4A54 black
+C b0:4A56 yellow: red and green $F, blue 4
+L b0:4A58 title_draw_dark
+H b0:4A58 Draw the title picture with the letter palettes black, letters still missing.
+C b0:4A58 same parts as title_draw, but no letters and their palette black
+C b0:4A61 text palette rows 1 and 7 to black
+L b0:4A6B title_draw
+H b0:4A6B Draw the complete title picture at once.
+C b0:4A6B for the start page after a coin, without animation
+C b0:4A6E view at 0,0
+C b0:4A7A letters in the colours loaded by title_palettes
+L b0:4A7E title_letters_black
+H b0:4A7E Clear the text palette rows 1 and 7 used by the letters.
+C b0:4A81 $1070 = text row 7
+C b0:4A85 blue plane, then green and red plane
+C b0:4A91 16 colours
+L b0:4A97 title_bg_blank
+H b0:4A97 Fill the background map with the empty tile $07FF.
+C b0:4A9A tile $7FF is empty
+C b0:4A9F end of the background map
+L b0:4AA5 scroll_home
+H b0:4AA5 Set both scroll registers to 0.
+C b0:4AA7 low bytes of the scroll position
+C b0:4AAF b0/b1 = high bits of the scroll position
+L b0:4AB7 title_palettes
+H b0:4AB7 Select and load the palette sets of the title picture: sprites 4, text 0, background 10.
+C b0:4AB7 sprite palette set 4
+C b0:4ABB text palette set 0
+C b0:4ABF background palette set 10
+C b0:4AC3 loads the sets that changed
+L b0:4AC7 title_bg_draw
+H b0:4AC7 Draw the background part of the title picture, 9 rows of 4 tiles, from title_bg_tbl.
+C b0:4ACA 9 rows
+C b0:4ACE 4 tiles per row
+C b0:4AD2 address in the background map
+C b0:4AD5 tile attribute, tiles $7xx
+C b0:4AD7 low byte of the tile
+C b0:4AD9 $FF gives tile $7FF = empty
+C b0:4AE1 next row
+L b0:4AE4 title_sprites_draw
+H b0:4AE4 Write the sprite part of the title picture straight into the sprite RAM: 9 rows of 9 cells, 16 pixels apart.
+C b0:4AE4 0,S = row, 1,S = column, both count down from 13 to 5
+C b0:4AED first row: 13
+C b0:4AF1 first column: 13
+C b0:4AF5 low byte of the code
+C b0:4AF7 $FF = empty cell
+C b0:4AFD empty cells take no sprite
+C b0:4AFF byte 0: Y = row * 16
+C b0:4B07 byte 1: attribute, b7 = sprite on, 16 x 16
+C b0:4B0B byte 2: high part of the code, colour 0
+C b0:4B0F byte 3: low part of the code
+C b0:4B13 byte 4: X = column * 16
+C b0:4B1B next column
+C b0:4B1F 9 columns
+C b0:4B23 next row
+C b0:4B27 9 rows
+L b0:4B2E title_letters_draw
+H b0:4B2E Draw the four blocks of title_block_tbl on the text layer.
+C b0:4B33 X = block
+C b0:4B38 four blocks: DOUBLE and DRAGON as pictures, the line below
+L b0:4B3E title_block_tbl
+H b0:4B3E The four letter blocks. 1 and 2 use colour 1 (tiles $1xx), 3 (tiles $2xx) also colour 1, 4 colour 7.
+D b0:4B3E 8 ptr
+L b0:4B46 text_block_draw
+H b0:4B46 Draw a block of tiles on the text layer. In: X = block: screen address, width, height, attribute, then width * height tile codes; $FF = blank.
+H b0:4B46 All registers kept; uses tmp0-tmp6.
+C b0:4B4A address of the row
+C b0:4B4C A = width, B = height
+C b0:4B4E tmp2 = width, tmp3 = height
+C b0:4B50 tmp4 = columns left, tmp5 = rows left
+C b0:4B54 attribute: b7-5 colour, b2-0 high bits of the tile
+C b0:4B56 Y = first cell of the row
+C b0:4B5D blank cell
+C b0:4B61 tile 0
+C b0:4B63 one cell
+C b0:4B69 reload the width
+C b0:4B6F next text row: 32 cells of 2 bytes
+C b0:4B74 rows left
+L b0:4B7A title_block_1
+H b0:4B7A Screen address; width, height, attribute; tiles
+D b0:4B7A 2 fdb
+D b0:4B7C 3 fcb
+D b0:4B7F 63 fcb 9
+L b0:4BE2 title_block_2
+D b0:4BE2 2 fdb
+D b0:4BE4 3 fcb
+D b0:4BE7 6C fcb 9
+L b0:4C53 title_block_3
+D b0:4C53 2 fdb
+D b0:4C55 3 fcb
+D b0:4C58 6E fcb 10
+L b0:4CC6 title_block_4
+D b0:4CC6 2 fdb
+D b0:4CC8 3 fcb
+D b0:4CCB 4B fcb 25
+L b0:4D16 title_bg_tbl
+H b0:4D16 Background address and 4 tile codes per row
+D b0:4D16 36 fcb 6
+L b0:4D4C title_sprite_tbl
+H b0:4D4C Low byte of the sprite codes $3xx, 9 per row, $FF = none
+D b0:4D4C 51 fcb 9
+# --- mission and scroll areas
+L b0:4D9D areas_init
+H b0:4D9D Load the scroll area of the mission and forget its events. Called at every mission start; with area_no 0 it goes back to the first scroll area,
+H b0:4D9D otherwise (second part of mission 2, or a restart in it) area_index is kept.
+C b0:4D9F not the start of a mission: keep the scroll area
+C b0:4DA1 first area of the mission
+C b0:4DA4 flags of the scripted scrolling
+C b0:4DAF the rest are the once-only flags of the mission events
+C b0:4DB2 animated background of mission 3
+C b0:4DB5 gate or lift
+C b0:4DB8 door has not opened yet
+C b0:4DBB final fade
+C b0:4DBE staff roll
+C b0:4DC1 enemies behind the walls of mission 3
+C b0:4DC4 $0B1B-$0B1E: cleared here and used nowhere
+C b0:4DD0 go sign allowed
+C b0:4DD6 palette change of mission 2
+C b0:4DD9 set mode and limits of the area
+L b0:4DDD mission_events_run
+H b0:4DDD Events of the current mission, once per frame; off when $0B03 has b7 and b6 set (ending: scene over and faded to black).
+C b0:4DE2 both bits
+C b0:4DE4 the staff roll runs: no events
+C b0:4DE9 handler by mission
+C b0:4DEC runs in bank 0
+L b0:4DEF mission_events_tbl
+L b0:4DF7 mission0_events
+H b0:4DF7 Mission 0: area triggers, moving scenery, enemies from the door.
+C b0:4DF7 end of the scroll area, go sign
+C b0:4DFA hole of the wall that is just breaking
+C b0:4DFD the wall an enemy breaks through
+C b0:4E00 door at X $0220
+L b0:4E04 mission1_events
+H b0:4E04 Mission 1: area triggers, colour cycling of the background ($ECE6), enemies from the lift.
+C b0:4E07 lights in the background
+C b0:4E0A enemies come with the lift
+L b0:4E0E mission2_events
+H b0:4E0E Mission 2: area triggers, enemies from the door, gate of the base.
+C b0:4E11 door at X $09A0
+C b0:4E14 gate at X $13A0
+L b0:4E18 mission3_events
+H b0:4E18 Mission 3: area triggers; before the first clear (area_no not 1) the scenery events, after it the gate of the last boss and his music.
+C b0:4E1D area_no 1 = in the hall of the last boss
+C b0:4E1F yes: the boss is there
+C b0:4E21 holes of the broken walls
+C b0:4E24 two walls with enemies behind them
+C b0:4E27 animated background, b4:7D9D
+C b0:4E2C gate at X $1AC0
+L b0:4E33 mission3_music
+H b0:4E33 Start song 1 once when cam_x reaches $1960, on the way to the last boss.
+C b0:4E36 b7 = started already
+C b0:4E3E not there yet
+C b0:4E40 song 1
+C b0:4E45 done flag
+L b0:4E4B area_advance
+H b0:4E4B Go to the next scroll area when area_done is set. Called at the start of the scrolling code, once per frame.
+C b0:4E4E area not finished
+C b0:4E50 request accepted
+C b0:4E53 falls into the loading of the next record
+L b0:4E56 area_load
+H b0:4E56 Copy the 5 byte record of area_index into scroll_mode, scroll_min_x and scroll_max_x. There is no check of the index: mission 2 has 13 records,
+H b0:4E56 and after its last area (seen in play) the first record of mission 3 is used, scrolling to the right without a useful limit.
+C b0:4E59 table by mission
+C b0:4E5C X = list of the mission
+C b0:4E5E 5 bytes per area
+C b0:4E64 X = record
+C b0:4E68 mode, see scroll_mode_apply
+C b0:4E6D left limit
+C b0:4E72 right limit
+L b0:4E76 scroll_mode_apply
+H b0:4E76 Limit the horizontal scroll speed (view_vx) by scroll_mode: 0 none, 1 right only, 2 left only, 3 free, 4 scripted. $FF (end of the lists) = free.
+C b0:4E79 mode 0
+C b0:4E7D stand still: a wave has to be beaten
+C b0:4E80 no horizontal movement
+C b0:4E88 mode 1
+C b0:4E8C right only: a negative speed becomes 0
+C b0:4E8F to the right or standing: allowed
+C b0:4E9C mode 2
+C b0:4EA0 left only. Never executed: no area record has mode 2
+C b0:4EA3 to the left: allowed
+C b0:4EB0 modes 3 and $FF: speed as wished by the players
+C b0:4EB4 mode 4: the mission moves the view itself
+C b0:4EBA routine by mission; it writes view_vx and view_vy
+L b0:4EBD scroll_script_tbl
+L b0:4EC5 scroll_script_m0
+H b0:4EC5 Mission 0, way out: scroll right at 1.0 up to view_x $0500, then stop. The stage end sequence waits for the stop.
+C b0:4EC8 end of the picture with the exit
+C b0:4ECC there
+C b0:4ECE 1 pixel per frame
+C b0:4ED6 mode 0: the sequence at $AF5D goes on
+L b0:4EDA scroll_script_m1
+H b0:4EDA Mission 1, way out: right to view_x $0800, down to view_y $0270, wait until both players stand on the lift, ride down to $0180, stop.
+C b0:4EDD the players do not move the view
+C b0:4EE0 the wish of the players is thrown away
+C b0:4EE6 the lift is at the right edge of this view
+C b0:4EEA arrived
+C b0:4EEC 1 pixel per frame to the right
+C b0:4EF7 flag set already
+C b0:4EF9 view has arrived; read by the stage end sequence ($AFBC)
+C b0:4F01 upper floor
+C b0:4F05 yes: wait for the players
+C b0:4F07 view_y falls by 1 pixel per frame; only when the players bring the view in higher than $0270
+L b0:4F0F scroll_m1_ride
+C b0:4F16 never taken, view_x was tested above
+C b0:4F18 b0/b1 = players 1 and 2 are on the lift ($AFC9)
+C b0:4F1B both bits needed, also when only one player is in the game (the missing one counts as arrived)
+C b0:4F1F wait for them
+C b0:4F24 end of the ride
+C b0:4F28 arrived
+C b0:4F2A ride: 1 pixel per frame down
+C b0:4F32 mode 0: the sequence at $AFEB goes on
+L b0:4F36 scroll_script_m2
+H b0:4F36 Mission 2, way between its two parts: right to view_x $1102, then down to view_y $0128, then the next area.
+C b0:4F39 first part done
+C b0:4F40 above the way down
+C b0:4F44 arrived
+C b0:4F46 1 pixel per frame to the right
+C b0:4F4E reached: b0 = go on downwards
+C b0:4F51 first part done
+C b0:4F59 lower level
+C b0:4F5D arrived
+C b0:4F5F 1 pixel per frame down. Not executed: scroll_mission2_auto_y ($E1F1) has brought view_y to $0127 long before
+C b0:4F67 next area
+L b0:4F6B scroll_script_m3
+H b0:4F6B Mission 3, ending with one player: scroll left at 2.0 back to view_x $1A05, then the next area (mode 0). Started at $B0D2.
+H b0:4F6B Not executed in the recorded play, which has two players; seen with a forced start in the hall of the last boss.
+C b0:4F6E where area 2 of this mission ended
+C b0:4F72 there
+C b0:4F74 2 pixels per frame to the left
+C b0:4F7C next area: stand still
+L b0:4F80 scroll_limit
+H b0:4F80 Clamp view_next_x to the limits of the area: mode 1 right limit, mode 2 left limit, mode 3 both. Called after the speed was added.
+C b0:4F83 right only: the left side is closed by the mode itself
+C b0:4F87 mode 1
+C b0:4F90 never executed: no area record has mode 2
+C b0:4F95 free between both limits
+C b0:4F97 modes 0, 4 and $FF: no limit
+C b0:4F99 mode 3: right limit first
+L b0:4FA0 scroll_limit_right
+H b0:4FA0 view_next_x = min(view_next_x, scroll_max_x)
+C b0:4FA7 still left of the limit
+C b0:4FA9 stop at the limit
+L b0:4FAD scroll_limit_left
+H b0:4FAD view_next_x = max(view_next_x, scroll_min_x)
+C b0:4FB4 still right of the limit
+C b0:4FB6 stop at the limit
+L b0:4FBA area_tbl
+H b0:4FBA Scroll area records per mission: scroll_mode, scroll_min_x, scroll_max_x (5 bytes). The condition that ends each area is in area_trig_tbl_m0-m3.
+D b0:4FBA 8 ptr
+L b0:4FC2 areas_m0
+H b0:4FC2 Mission 0. An unused limit is 0 or $FFFF.
+D b0:4FC2 28 fcb 5
+C b0:4FC2 0: to the right; ends at cam_x $00D4
+C b0:4FC7 1: stand still; ends when the enemies are dead
+C b0:4FCC 2: to the right; ends at $01CE
+C b0:4FD1 3: free over 250 pixels (conveyor belt); ends when the enemies are dead
+C b0:4FD6 4: to the right; ends at $0380
+C b0:4FDB 5: fight with the boss; the stage end sequence ($AF44) ends it
+C b0:4FE0 6: scripted way out
+C b0:4FE5 7: end of the list, not used
+L b0:4FEA areas_m1
+D b0:4FEA 1E fcb 5
+C b0:4FEA 0: to the right; ends at view_x $057C
+C b0:4FEF 1: free; ends when the enemies are dead
+C b0:4FF4 2: free to the right; ends at $0750
+C b0:4FF9 3: lift, fight with the boss; the stage end sequence ends it
+C b0:4FFE 4: scripted, ride on the lift
+C b0:5003 5: end of the list, not used
+L b0:5008 areas_m2
+D b0:5008 41 fcb 5
+C b0:5008 0: to the right; ends at view_x $0909
+C b0:500D 1: stand still at the door; ends when the enemies are dead
+C b0:5012 2: to the right; ends at cam_x $0B10
+C b0:5017 3: stand still; ends when the enemies are dead
+C b0:501C 4: to the right; ends at $0DE6
+C b0:5021 5: free; ends when the enemies are dead
+C b0:5026 6: to the right; ends at $1000
+C b0:502B 7: last wave of the first part; the stage end sequence ends it
+C b0:5030 8: scripted way down
+C b0:5035 9: to the right; ends at $1200
+C b0:503A 10: ends at $1241, the right limit
+C b0:503F 11: to the right; ends at $1308
+C b0:5044 12: gate with the boss; ends when the enemies are dead; there is no record 13
+L b0:5049 areas_m3
+D b0:5049 23 fcb 5
+C b0:5049 0: to the right; ends at view_x $18DE
+C b0:504E 1: free over 39 pixels; ends when the enemies are dead
+C b0:5053 2: to the right; ends at $1A05
+C b0:5058 3: hall of the last boss
+C b0:505D 4: ending with one player: scripted to the left
+C b0:5062 5: stand still during the ending
+C b0:5067 6: end of the list, not used
+L b0:506C area_triggers_m0
+H b0:506C Test the end condition of the current scroll area of mission 0 and the go sign, once per frame. One entry point per mission.
+L b0:5071 area_triggers_m1
+H b0:5071 The same for mission 1.
+L b0:5076 area_triggers_m2
+H b0:5076 The same for mission 2.
+L b0:507B area_triggers_m3
+H b0:507B The same for mission 3.
+L b0:5080 area_trigger_run
+C b0:5080 the blinking hand that tells to go on
+C b0:5083 one handler per area
+C b0:5087 the handler may set area_done
+L b0:508A area_trig_tbl_m0
+H b0:508A End condition by area. cam_x is the view position of the last frame, view_x the one of this frame; both have the same value here.
+C b0:5094 area 5: nothing, the sequence at the stage end goes on
+L b0:509A area_trig_tbl_m1
+C b0:50A0 lift and boss
+L b0:50A4 area_trig_tbl_m2
+C b0:50B4 scripted
+C b0:50BE area 13, after the last one
+L b0:50C0 area_trig_tbl_m3
+C b0:50C6 hall of the last boss and ending
+L b0:50CE area_trig_cam_00D4
+H b0:50CE Area ends when cam_x reaches $00D4.
+C b0:50D4 not there yet
+C b0:50D6 COM of 0 = $FF: area finished
+L b0:50DA area_trig_enemies_dead
+H b0:50DA Area ends when no enemy is left; also starts the next wave.
+C b0:50DD somebody is still alive
+C b0:50DF next scroll area
+L b0:50E2 wave_next
+H b0:50E2 Next wave: count area_no up, which makes the spawn code use the next list, and allow the go sign again.
+C b0:50E4 the wave gets its own go sign
+L b0:50E8 area_trig_cam_01CE
+H b0:50E8 Area ends when cam_x reaches $01CE.
+L b0:50F4 area_trig_cam_0380
+H b0:50F4 Area ends when cam_x reaches $0380.
+L b0:5100 area_trig_view_057C
+H b0:5100 Area ends when view_x reaches $057C.
+L b0:510D area_trig_view_0750
+H b0:510D Area ends when view_x reaches $0750.
+L b0:511A area_trig_view_0909
+H b0:511A Area ends when view_x reaches $0909.
+L b0:5127 area_trig_cam_0B10
+H b0:5127 Area ends when cam_x reaches $0B10.
+L b0:5133 area_trig_cam_0DE6
+H b0:5133 Area ends when cam_x reaches $0DE6.
+L b0:513F area_trig_cam_1000
+H b0:513F Area ends when cam_x reaches $1000.
+L b0:514B area_trig_m2_wave_end
+H b0:514B Mission 2, area 7: when the enemies are dead start the next wave once and set b7 of stage_flags, which starts the stage end sequence of the first part.
+H b0:514B The area itself is ended by that sequence at $AF44.
+C b0:514E somebody is still alive
+C b0:5153 done already
+C b0:5155 area_no 3 to 4
+C b0:515B b7 = the part is won
+L b0:5161 area_trig_cam_1200
+H b0:5161 Area ends when cam_x reaches $1200.
+L b0:516D area_trig_cam_1241
+H b0:516D Area ends when cam_x reaches $1241.
+L b0:5179 area_trig_cam_1308
+H b0:5179 Area ends when cam_x reaches $1308.
+L b0:5185 area_trig_enemies_dead_same_wave
+H b0:5185 Area ends when no enemy is left; area_no is not counted, there is no further wave.
+C b0:5188 somebody is still alive
+C b0:518A next scroll area
+C b0:518D allows the go sign again; the pair 2/4 never shows it
+L b0:5191 area_trig_view_18DE
+H b0:5191 Area ends when view_x reaches $18DE.
+L b0:519E area_trig_view_1A05
+H b0:519E Area ends when view_x reaches $1A05.
+L b0:51AB go_sign_check
+H b0:51AB Start the blinking go sign once per wave when all enemies are dead, except in the last wave of a mission, where the stage end sequence follows.
+C b0:51AE the part is won, no sign
+C b0:51B4 (mission, area_no) without the sign: 3/1 and later: hall of the last boss
+C b0:51BA 0/2: last wave of mission 0
+C b0:51BE no sign
+C b0:51C0 1/1: lift
+C b0:51C4 no sign
+C b0:51C6 2/3: last wave of the first part
+C b0:51CA no sign
+C b0:51CC 2/4: second part
+C b0:51D0 no sign
+C b0:51D2 already shown for this wave
+C b0:51D5 once is enough
+C b0:51D7 enemies left
+C b0:51DC once per wave
+C b0:51DF the sign code of bank 5 takes it from here
+# --- door with enemies
+L b0:51E5 door_spawn_run
+H b0:51E5 Door in the background that opens once and lets one enemy out, while it is inside the view (missions 0 and 2). Runs a list of 5 steps.
+C b0:51E8 finished
+C b0:51EA nothing left to do
+C b0:51EC initialised
+C b0:51F0 first call in this mission
+C b0:51F9 X = left edge, right edge, bottom of the door
+C b0:51FD camera has passed the door
+C b0:5200 not in the picture any more
+C b0:5202 door not yet in view: less than 192 pixels from the left edge
+C b0:5205 left edge of the door
+C b0:520A the steps stand still while the door is out of the view
+C b0:520D also in the last frames, after the step was changed
+L b0:5211 door_spawn_init
+H b0:5211 Reset the door variables.
+C b0:521D initialised, not finished
+L b0:5223 door_spawn_step_run
+H b0:5223 Run the current step of the door.
+C b0:522A five steps
+L b0:522D door_spawn_tbl
+L b0:5237 door_step_open
+H b0:5237 Step 0: create the enemy behind the door and ask for the opening animation (b5:59DB). Tries again every frame while no enemy record is free.
+C b0:523A door_timer is 0 here
+C b0:523F no free record: next frame again
+C b0:5241 b7 = open, low bits = door number: 0 in mission 0, 1 in the others
+C b0:5249 served by bank 5 in the same frame or the next
+C b0:524C wait for the opening
+C b0:5254 never executed: nothing gives this step a waiting time
+L b0:5258 door_enemies_create
+H b0:5258 Create enemies behind the door in free records and list them at door_enemies. Out: carry set = at least one was created. They stand still (b6 of the flags
+H b0:5258 clear) until step 1 releases them. Written for several enemies; the number is fixed to 1, so only the first type of a row and the first position are used.
+C b0:5258 0,S type pointer, 2,S position pointer, 4,S enemies still to create
+C b0:525D table of types
+C b0:5261 one of 8 rows of types; as every row begins with $0A, the enemy is always of type $0A
+C b0:5269 Y = row
+C b0:526E position by mission
+C b0:5276 mission 2
+C b0:527D number of enemies to create: 1
+C b0:5281 first enemy record
+C b0:5284 look for a free record
+C b0:5286 record is free
+C b0:5288 enemy records are $55 bytes apart
+C b0:528B end of the 8 normal records, the ninth at $0706 is for the boss
+C b0:5290 all records in use. Not reached in play: at the door there are never 8 enemies
+C b0:5292 active, motion mode 1, b6 clear = not in play yet
+C b0:5296 clears hold, carried item, last attacker and counters, sets pose 7
+C b0:529C next type of the row
+C b0:529F type
+C b0:52A8 +$17 = kind of enemy: type - 2, types $22 and $23 count as $0B and $0C
+C b0:52AE state $17 (comes in from outside), b6 set
+C b0:52B6 position X, Y, Z
+C b0:52C5 energy by type, mission and difficulty
+C b0:52CA energy
+C b0:52D2 kind 8 (type $0A) gets item code 7, the whip; the first enemy only
+C b0:52DB whip in the hand
+C b0:52DE list the record for the release
+C b0:52EA counts as alive at once, so the wave cannot end before it has come out
+C b0:52F4 further enemies (never)
+C b0:52F6 carry set = there is an enemy
+C b0:52F9 none created
+C b0:52FF never executed, see $5290
+L b0:5304 door_type_tbl
+H b0:5304 8 rows of three enemy types, chosen at random. The door uses the first type of a row only, the lift ($5D0B) all three.
+D b0:5304 18 fcb 3
+L b0:531C door_pos_tbl_m0
+H b0:531C X, Y, Z start positions for mission 0; only the first one is used
+D b0:531C 12 fdb 3
+L b0:532E door_pos_tbl_m2
+H b0:532E X, Y, Z start positions for mission 2; only the first one is used
+D b0:532E 12 fdb 3
+L b0:5340 door_step_release
+H b0:5340 Step 1: when the door is open release the enemies, $20 frames apart if there are several.
+C b0:5343 b0 set by the door item of bank 5 when the animation has ended
+C b0:5345 still moving
+C b0:534A pause between two enemies (never used)
+C b0:5353 next enemy of the list
+C b0:5357 b6: enemy is in play and may act
+C b0:535B one more is out
+C b0:5361 all released
+C b0:5366 never executed: there is only one enemy. Pause before the next one
+C b0:5375 keep the door open for $80 frames
+L b0:537B door_step_close
+H b0:537B Step 2: wait, then ask for the closing animation.
+C b0:537E $80 frames, see $5375
+C b0:5380 b6 = close, low bits = door number
+C b0:5386 door of mission 2
+L b0:538F door_step_wait_closed
+H b0:538F Step 3: wait for the end of the closing animation.
+C b0:5392 still open
+C b0:5394 wait
+C b0:5396 $FF frames for step 4
+L b0:539F door_step_end
+H b0:539F Step 4: draw the closed door for $FF more frames, then mark it as finished.
+C b0:53A2 not over yet
+C b0:53A7 b0 = finished, door_spawn_run does nothing from now on
+L b0:53B0 door_tiles_draw
+H b0:53B0 Every 4 frames write the 3 x 5 tiles of the door into the background map: closed in the steps 0 and 4, open in between.
+H b0:53B0 The repetition repairs the door after the scrolling code has drawn over it.
+C b0:53B2 0,S left X, 2,S bottom Y, 4,S map address, 6,S tile number
+C b0:53B4 every fourth frame
+C b0:53B6 not this frame
+C b0:53BE X = door record
+C b0:53C0 left edge of the door
+C b0:53C4 bottom edge
+C b0:53CA loop over the tiles
+C b0:53D1 Y = offsets of the tile
+C b0:53D4 X offset
+C b0:53DB Y offset
+C b0:53E1 world position X, Y to background map address
+C b0:53E6 tile list by mission and step
+C b0:53ED list of the mission
+C b0:53F4 tiles of the step
+C b0:53F7 tile of this cell
+C b0:53FE put it into the map
+C b0:5400 next tile
+C b0:5404 15 tiles
+L b0:540B door_place_tbl
+H b0:540B Door by mission; missions 1 and 3 have none, their entries are not used
+D b0:540B 8 ptr
+L b0:5413 door_place_a
+H b0:5413 Left edge X, X where it is out of the view, bottom Y
+D b0:5413 6 fdb 3
+L b0:5419 door_place_b
+D b0:5419 6 fdb 3
+L b0:541F door_cell_tbl
+H b0:541F X and Y offset of the 15 tiles in pixels, top row first
+D b0:541F 1E fcb 6
+L b0:543D door_tiles_tbl
+H b0:543D Tiles by mission; again only missions 0 and 2 count
+D b0:543D 8 ptr
+L b0:5445 door_tiles_a
+H b0:5445 Tile set per door step
+D b0:5445 A ptr
+C b0:5445 step 0: closed
+C b0:5447 steps 1-3: open
+C b0:544D step 4: closed
+L b0:544F door_tiles_b
+D b0:544F A ptr
+L b0:5459 door_closed_a
+H b0:5459 Tiles of the closed door of mission 0
+D b0:5459 1E fdb 3
+L b0:5477 door_closed_b
+H b0:5477 Tiles of the closed door of mission 2: the same picture with colour 1
+D b0:5477 1E fdb 3
+L b0:5495 door_open
+H b0:5495 Open door: tile 0 everywhere, the door item of bank 5 is seen in its place
+D b0:5495 1E fdb 3
+# --- boss gate
+L b0:54B3 gate_run
+H b0:54B3 Gate in the background, once per frame in missions 2 and 3. It works in the waves (mission, area_no) 2/4 (gate of the base, the boss comes out of it)
+H b0:54B3 and 3/1 (gate behind the last boss), and during the stage end sequence.
+C b0:54B6 enemy lists of the second part of mission 2
+C b0:54BC enemy lists of the hall of the last boss
+C b0:54C6 3/1 also when the enemy lists are not yet switched
+C b0:54CC also during the stage end sequence
+C b0:54CF no gate now
+C b0:54D1 set up, entrance of the boss
+C b0:54D4 animation
+C b0:54D7 picture
+L b0:54DB gate_boss_run
+H b0:54DB Set the gate up when its wave begins; in missions 0-2 also run the entrance of the boss.
+C b0:54DE set up already
+C b0:54E3 the waves with a gate; 3/2 does not exist
+C b0:54E9 second part of mission 2
+C b0:54F7 first frame of the wave
+C b0:54FC mission 3: the enemy code itself asks for the gate (b1:4949, b1:56B4)
+C b0:5500 open the gate at the right moment
+C b0:5503 let the boss out, close the gate
+C b0:5506 gate_animate runs a second time in this frame from gate_run, so this gate opens in 32 frames instead of 64
+L b0:550A gate_init
+H b0:550A Reset the gate variables and select the gate record by spawn_mission.
+C b0:5516 gate_index_tbl gives the entry of gate_tbl
+C b0:5525 gate_a or gate_b
+C b0:5528 mission 2 only
+C b0:552D the boss of mission 3 was counted by boss_spawn (b0:64E0)
+C b0:552F the boss behind the gate counts as an enemy from now on
+C b0:5532 b7 = set up
+L b0:5538 gate_index_tbl
+H b0:5538 Entry of gate_tbl by mission; only the entries 2 and 3 are used, the table has room for 6 missions
+D b0:5538 6 fcb 6
+L b0:553E gate_boss_trigger
+H b0:553E Once: when the view has passed X = $1300 in mission 2 and at most 7 enemies are left, start song 3 and open the gate.
+C b0:5541 b6 = done
+C b0:5543 done before
+C b0:5549 other missions: only mark it as done
+C b0:5551 not there yet
+C b0:5558 too many enemies: wait
+C b0:555A song 3, as for the boss of mission 0 at $64DA
+C b0:555F b7 = please move the gate
+C b0:5564 also ends a running count
+C b0:556D b6 = entrance started
+L b0:5573 gate_boss_step_run
+H b0:5573 Run the current step of the boss entrance.
+C b0:5576 gate not set up
+C b0:557C create, close, wait for the end
+L b0:5582 gate_boss_tbl
+C b0:5584 close the gate behind him
+C b0:5586 wait until it is closed
+L b0:5588 gate_boss_enter
+H b0:5588 Step 0: when the gate is open create the boss.
+C b0:558B b0 = open
+C b0:558D still closed or moving
+C b0:5592 ninth record in use: next frame again
+C b0:5594 he is out: next step
+L b0:559B gate_boss_wait
+H b0:559B Step 1: after $80 frames move the gate again (close it).
+C b0:55A1 128 frames for the boss to come out
+C b0:55A8 b7 = please move the gate
+C b0:55AD wait for the closing
+L b0:55B1 gate_boss_end
+H b0:55B1 Step 2: when the gate is closed mark the entrance as finished. The step number stays 2.
+C b0:55B4 still open
+C b0:55B6 wait
+C b0:55BB b0 = finished; no code reads it
+L b0:55C1 boss_create
+H b0:55C1 Create the boss of mission 2 from gate_boss_pos in the ninth enemy record. Out: carry set = created, clear = the record is in use.
+C b0:55C6 b7 = record in use
+C b0:55C8 record is free
+C b0:55CA never executed: the record is always free here
+C b0:55D2 clears hold, carried item and counters
+C b0:55D8 active, in play, motion mode 1
+C b0:55DE state $17, b6 set
+C b0:55E1 type 7
+C b0:55E5 no change for type 7
+C b0:55E8 +$17 = type - 2 = 5
+C b0:55ED position X, Y, Z
+C b0:55F9 energy by type, mission and difficulty
+C b0:55FE energy
+C b0:5604 b7 of +$17 = boss: his end finishes the mission
+C b0:5609 created
+L b0:560D gate_boss_pos
+H b0:560D Type 7, then X $13C8, Y $0138, Z $0130 (inside the gate)
+D b0:560D 7 fcb 7
+L b0:5614 gate_animate
+H b0:5614 Start and run the gate animation, once per frame (twice in mission 2). gate_flags: b7 = start request, b6 = running, b0 = open.
+C b0:5617 running
+C b0:5619 go on with it
+C b0:561B no request
+C b0:561D gate stands still
+C b0:5622 b6 = running
+C b0:5627 first frame, first tick
+C b0:562D out of the picture: the first tick is skipped, the later ones are not
+L b0:5633 gate_in_view
+H b0:5633 Test the view. Out: carry set = the gate is inside it, X = gate record.
+C b0:5638 right edge is left of the view
+C b0:563D right edge of the view, 256 pixels
+C b0:5643 left edge is right of the view
+C b0:5645 visible
+L b0:564C gate_anim_reset
+H b0:564C Reset the animation counters.
+L b0:5653 gate_anim_step
+H b0:5653 One tick of the animation: next frame after +6 ticks; after +7 frames toggle b0 (open/closed) and drop the other flags.
+C b0:565C ticks per frame
+C b0:565E frame stays
+C b0:5663 next frame
+C b0:5669 number of frames
+C b0:566B more frames to come
+C b0:566D last frame shown: the gate has changed its state
+C b0:5670 closed to open or back
+C b0:5672 clears b7 and b6: ready for the next request
+C b0:5677 the last frame of one direction is the first of the other
+L b0:567B gate_draw
+H b0:567B Every 4 frames write the tiles of the current gate frame into the background map, while the gate is visible.
+C b0:567B 1,S tile pointer, 3,S cell pointer, 5,S counter, 6,S tiles, 7,S left X, 9,S bottom Y, $0B,S X, $0D,S Y
+C b0:567F every fourth frame
+C b0:5686 not visible
+C b0:568B 0 when the gate stands still
+C b0:5693 closed or opening: frames in order
+C b0:5695 open: number of frames - 1 - frame, so it stays on the last frame and closes backwards
+C b0:5698 frame number to show
+C b0:569B frame pointers start at +$0B
+C b0:56A0 tiles of the frame
+C b0:56A3 cell offsets
+C b0:56AB tiles per frame
+C b0:56AF left X and bottom Y
+C b0:56B7 loop over the tiles
+C b0:56BC high nibble = X offset in tiles of 16 pixels
+C b0:56BE plus left edge
+C b0:56C3 low nibble = Y offset
+C b0:56C9 times 16 plus bottom edge
+C b0:56CD next cell
+C b0:56D4 world position to background map address
+C b0:56DB next tile of the frame
+C b0:56DF put the tile into the map
+C b0:56E5 all tiles
+L b0:56EC gate_tbl
+H b0:56EC By gate_index_tbl: gate of mission 2 (three times), gate of mission 3
+D b0:56EC 8 ptr
+L b0:56F4 gate_a
+H b0:56F4 Gate of mission 2: left X, bottom Y, right X; ticks per frame, frames, tiles; list of cell offsets, then the frames
+D b0:56F4 6 fdb 3
+D b0:56FA 3 fcb 3
+C b0:56FA 16 ticks, 4 frames, 30 tiles
+D b0:56FD A ptr
+C b0:56FD cell offsets
+C b0:56FF frames, closed to open
+L b0:5707 gate_b
+H b0:5707 Gate of mission 3, behind the last boss; same format
+D b0:5707 6 fdb 3
+D b0:570D 3 fcb 3
+C b0:570D 16 ticks, 3 frames, 15 tiles
+D b0:5710 8 ptr
+C b0:5710 cell offsets
+C b0:5712 frames, closed to open
+L b0:5718 gate_a_cells
+H b0:5718 Cell offsets, high nibble X, low nibble Y in tiles; 5 x 6 tiles, top row first
+D b0:5718 1E fcb 5
+L b0:5736 gate_b_cells
+H b0:5736 3 x 5 tiles, top row first
+D b0:5736 F fcb 3
+L b0:5745 gate_a_frame0
+H b0:5745 Tile words of the gate frames, in the order of gate_a_cells. Frame 0: closed. gate_b continues at $5835
+D b0:5745 3C fdb 5
+L b0:5781 gate_a_frame1
+H b0:5781 Frame 1: one third open; b6 of the high byte mirrors the tile for the right half
+D b0:5781 3C fdb 5
+L b0:57BD gate_a_frame2
+H b0:57BD Frame 2: two thirds open
+D b0:57BD 3C fdb 5
+L b0:57F9 gate_a_frame3
+H b0:57F9 Frame 3: open, only the edges are left
+D b0:57F9 3C fdb 5
+# --- RAM
+R 0281 draw_copy_old object copies of the unused routine at b0:4736, 8 bytes each
+R 0A54 area_done not 0: the current scroll area is finished, go to the next one
+R 0A55 area_index scroll area inside the mission
+R 0A56 scroll_mode 0 stop, 1 right only, 2 left only, 3 free between the limits, 4 scripted
+R 0A57 scroll_min_x left limit of the area
+R 0A59 scroll_max_x right limit of the area
+R 0AEC gate_flags b7 start request, b6 moving, b0 open; mission 1 code at b0:5C93 uses it too
+R 0AED gate_timer
+R 0AEE gate_frame
+R 0AEF gate_rec pointer to the gate record
+R 0AF1 gate_boss_flags b7 gate set up, b6 entrance started, b0 entrance finished; in mission 1 (index) the number of the lit lamp of the lift
+R 0AF2 gate_boss_step
+R 0AFB door_flags b7 initialised, b0 finished
+R 0AFC door_step
+R 0AFD door_timer
+R 0B06 door_enemies pointers to the enemies created behind the door
+R 0B0F door_enemy_n enemies created
+R 0B10 door_released_n enemies released
+R 0B1F go_sign_shown not 0: go sign already shown for this wave
+R 0B21 mission3_music_done b7 = sound started
+R 0E17 door_request to the door animation in bank 5: b7 open, b6 close, b5 accepted, b0-3 door number
+R 0E18 door_is_open b0 = door is open, written by the door animation in bank 5
+R 0035 old_byte_queue_n bytes waiting in the unused queue at $0031 (b0:47CA)
+R 0056 old_sound_n entries in the unused sound queue (b0:4285)
+R 0058 old_sound_queue 4 bytes, only the unused routine at b0:4285 reads them
+R 0B02 scroll_script_flags scripted scrolling: b7 = the view of mission 1 stands at the lift (read at $AFBC), b0 = first part of mission 2 done

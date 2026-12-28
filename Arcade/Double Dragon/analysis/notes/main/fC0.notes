@@ -1,0 +1,1171 @@
+# main fixed ROM C000-CFFF: weapon / item records, types 3-7 and 14, shared physics and carry code
+R 0B33 col_old_y
+R 0B35 col_old_z
+R 0B37 col_new_x collision input: position after the move
+R 0B39 col_new_y
+R 0B3B col_new_z
+R 0B3D col_facing nonzero mirrors the probe X offsets
+C C007 remember that the speed was negative
+C C00B 2.00 pixels per update slower
+C C015 was negative: leave it positive, was positive: negate, so the direction is reversed
+L C029 item4_init_land
+L C02D item4_init_belt
+L C03E item4_init_belt_end
+H C03E State $0A: pushed into a gap (surface 4), launch entry $11. In mission 2 the record is freed in the update that sets the state,
+H C03E so this runs only in missions 3 and 4, where the item glides along the floor (see there)
+L C044 item4_init_fall
+H C044 State $0B: straight fall, launch entry $10
+L C04A item4_init_bounce1
+H C04A State $0D: bounce, Z speed = -Z speed - 6.00, with sound $8A
+L C05F item4_init_bounce2
+H C05F State $0E: bounce, Z speed = -Z speed - 2.00
+L C06F item4_init_bounce3
+H C06F State $0F: bounce, Z speed = -Z speed - 2.00
+L C07F item4_init_removed
+H C07F State $12: launch entry $11. Never runs: item_check_belt_end sets the state and frees the record at once
+L C085 item4_init_fast_slide
+H C085 State $13: like state 6 but speed $30
+L C092 item4_animate
+H C092 Box (kind 4): run the per-update handler of the state, then apply the facing to the pose
+L C0A9 item4_state_tbl
+H C0A9 Box (kind 4): per-update handlers, states 0-$13; the init handlers are at $BFA7
+L C0D1 item4_state_nop
+H C0D1 States 3, 4, $10, $11: nothing
+L C0D2 item4_held
+H C0D2 State 0: follow the hand of the holder
+L C0D6 item4_eject
+H C0D6 State 1: knocked or dropped out of the hand
+H C0D6 Pose from the first table by step +$18, held for the updates in the second table
+L C0F9 item4_eject_poses
+D C0F9 2 fcb 8
+C C0F9 pose per step, b7 = mirrored
+L C0FB item4_eject_times
+D C0FB 2 fcb 8
+C C0FB updates per step, $FF = stay on the last step
+L C0FD item4_throw
+H C0FD State 2: thrown
+H C0FD Pose from the first table by step +$18, held for the updates in the second table
+L C120 item4_throw_poses
+D C120 2 fcb 8
+C C120 pose per step, b7 = mirrored
+L C122 item4_throw_times
+D C122 2 fcb 8
+C C122 updates per step, $FF = stay on the last step
+L C124 item4_rest
+H C124 State 5: lies on the floor, pose 0
+L C129 item4_slide
+H C129 States 6 and $13: slide along the floor, slowing down, then rest
+H C129 The item rests after 16 updates even if some speed is left
+C C12F slow down by 2 only while frame counter bit 2 is set
+C C147 rest
+L C14D item4_rebound
+H C14D State 7: thrown back from a wall
+H C14D Pose from the first table by step +$18, held for the updates in the second table
+L C170 item4_rebound_poses
+D C170 4 fcb 8
+C C170 pose per step, b7 = mirrored
+L C174 item4_rebound_times
+D C174 4 fcb 8
+C C174 updates per step, $FF = stay on the last step
+L C178 item4_land
+C C19A rest
+L C1A0 item4_land_poses
+D C1A0 3 fcb 3
+C C1A0 pose per step, b7 = mirrored
+L C1A3 item4_belt
+H C1A3 States 9 and $0A: pose 0
+L C1A8 item4_fall
+H C1A8 State $0B: pose 0
+L C1AD item4_bounce1
+H C1AD State $0D: bounce 1
+H C1AD Pose from the first table by step +$18, held for the updates in the second table
+L C1D0 item4_bounce1_poses
+D C1D0 2 fcb 8
+C C1D0 pose per step, b7 = mirrored
+L C1D2 item4_bounce1_times
+D C1D2 2 fcb 8
+C C1D2 updates per step, $FF = stay on the last step
+L C1D4 item4_bounce2
+H C1D4 State $0E: bounce 2
+H C1D4 Pose from the first table by step +$18, held for the updates in the second table
+L C1F7 item4_bounce2_poses
+D C1F7 2 fcb 8
+C C1F7 pose per step, b7 = mirrored
+L C1F9 item4_bounce2_times
+D C1F9 2 fcb 8
+C C1F9 updates per step, $FF = stay on the last step
+L C1FB item4_bounce3
+H C1FB State $0F: bounce 3
+H C1FB Pose from the first table by step +$18, held for the updates in the second table
+L C21E item4_bounce3_poses
+D C21E 2 fcb 8
+C C21E pose per step, b7 = mirrored
+L C220 item4_bounce3_times
+D C220 2 fcb 8
+C C220 updates per step, $FF = stay on the last step
+L C222 item4_removed
+H C222 State $12: visible for 4 more updates, then the record is freed. Never runs, see item_check_belt_end
+C C230 free the record
+L C233 item3_update
+L C243 item3_state_init
+H C243 Rock (kind 3): on entry to a new state (b7 of +$1B clear) run its init handler once and reset the step counters
+L C25D item3_init_tbl
+H C25D Rock (kind 3): init handlers by state
+L C33A item3_animate
+H C33A Rock (kind 3): run the per-update handler of the state, then apply the facing to the pose
+L C351 item3_state_tbl
+H C351 Rock (kind 3): per-update handlers by state
+D C27D 6 fdb 3
+C C27D states $10-$12 have no handler for this kind
+D C283 2 ptr 1
+C C283 state $13
+D C371 6 fdb 3
+C C371 states $10-$12 have no handler for this kind
+D C377 2 ptr 1
+C C377 state $13
+L C285 item3_init_nop
+H C285 States 3 and 4: nothing
+L C286 item3_init_ground
+H C286 States 0, 5, 8, $0C: low nibble of +0 = 1: motion mode 1, angle +$0D, speed +$0E (8 = 1 pixel per update), speed 0
+L C291 item3_init_eject
+H C291 State 1: knocked or dropped out of the hand, launch entry 6
+L C297 item3_init_throw
+H C297 State 2: thrown, launch entry 7
+L C29D item3_init_roll
+H C29D State 6: move along the floor, motion mode 1 at speed $18
+L C2AA item3_init_rebound
+H C2AA State 7: after a wall contact reduce the X speed and turn the item around
+C C2B9 remember that the speed was negative
+C C2BD 2.00 pixels per update slower
+C C2C2 but keep at least 1.00
+C C2C7 was negative: leave it positive, was positive: negate, so the direction is reversed
+C C2D4 turn the item around
+L C2DB item3_init_belt
+H C2DB State 9: lies on the conveyor of mission 2 (surface 9) and is carried toward +X at speed 4
+L C2EC item3_init_belt_end
+H C2EC State $0A: pushed into a gap (surface 4), launch entry $11. In mission 2 the record is freed in the update that sets the state,
+H C2EC so this runs only in missions 3 and 4, where the item glides along the floor (see there)
+L C2F2 item3_init_fall
+H C2F2 State $0B: straight fall, launch entry $10
+L C2F8 item3_init_bounce1
+L C30D item3_init_bounce2
+H C30D State $0E: bounce, Z speed = -Z speed - 2.00
+L C31D item3_init_bounce3
+H C31D State $0F: bounce, Z speed = -Z speed - 2.00
+L C32D item3_init_fast_roll
+H C32D State $13: like state 6 but speed $30
+L C379 item3_state_nop
+H C379 States 3 and 4: nothing
+L C37A item3_held
+H C37A State 0: follow the hand of the holder
+L C37E item3_eject
+H C37E State 1: knocked or dropped out of the hand
+H C37E Pose from the first table by step +$18, held for the updates in the second table
+L C3A1 item3_eject_poses
+D C3A1 2 fcb 8
+C C3A1 pose per step, b7 = mirrored
+L C3A3 item3_eject_times
+D C3A3 2 fcb 8
+C C3A3 updates per step, $FF = stay on the last step
+L C3A5 item3_throw
+H C3A5 State 2: thrown
+H C3A5 Pose from the first table by step +$18, held for the updates in the second table
+L C3C8 item3_throw_poses
+D C3C8 2 fcb 8
+C C3C8 pose per step, b7 = mirrored
+L C3CA item3_throw_times
+D C3CA 2 fcb 8
+C C3CA updates per step, $FF = stay on the last step
+L C3CC item3_rest
+H C3CC State 5: lies on the floor, pose 4
+L C3D1 item3_roll
+H C3D1 States 6 and $13: 3 poses of 4 updates while slowing down, then rest
+C C3D7 slow down by 2 only while frame counter bit 2 is set
+C C403 rest
+L C409 item3_roll_poses
+D C409 3 fcb 3
+L C40C item3_rebound
+H C40C State 7: thrown back from a wall
+H C40C Pose from the first table by step +$18, held for the updates in the second table
+L C42F item3_rebound_poses
+D C42F 2 fcb 8
+C C42F pose per step, b7 = mirrored
+L C431 item3_rebound_times
+D C431 2 fcb 8
+C C431 updates per step, $FF = stay on the last step
+L C433 item3_land
+L C439 item3_belt
+H C439 States 9 and $0A: pose 4
+L C43E item3_fall
+L C44F item3_bounce1
+H C44F State $0D: bounce 1
+H C44F Pose from the first table by step +$18, held for the updates in the second table
+L C472 item3_bounce1_poses
+D C472 3 fcb 8
+C C472 pose per step, b7 = mirrored
+L C475 item3_bounce1_times
+D C475 3 fcb 8
+C C475 updates per step, $FF = stay on the last step
+L C478 item3_bounce2
+H C478 State $0E: bounce 2
+H C478 Pose from the first table by step +$18, held for the updates in the second table
+L C49B item3_bounce2_poses
+D C49B 2 fcb 8
+C C49B pose per step, b7 = mirrored
+L C49D item3_bounce2_times
+D C49D 2 fcb 8
+C C49D updates per step, $FF = stay on the last step
+L C49F item3_bounce3
+H C49F State $0F: bounce 3
+H C49F Pose from the first table by step +$18, held for the updates in the second table
+L C4C2 item3_bounce3_poses
+D C4C2 2 fcb 8
+C C4C2 pose per step, b7 = mirrored
+L C4C4 item3_bounce3_times
+D C4C4 2 fcb 8
+C C4C4 updates per step, $FF = stay on the last step
+L C4C6 item6_update
+L C4D6 item6_state_init
+H C4D6 Knife (kind 6): on entry to a new state (b7 of +$1B clear) run its init handler once and reset the step counters
+L C4F0 item6_init_tbl
+H C4F0 Knife (kind 6): init handlers by state
+L C56B item6_animate
+H C56B Knife (kind 6): run the per-update handler of the state, then apply the facing to the pose
+L C582 item6_state_tbl
+H C582 Knife (kind 6): per-update handlers by state
+L C516 item6_init_nop
+H C516 States 4, 6, $0D-$10: nothing
+L C517 item6_init_ground
+H C517 States 0, 3, 5, 8, $0C, $11: low nibble of +0 = 1: motion mode 1, angle +$0D, speed +$0E (8 = 1 pixel per update), speed 0
+L C522 item6_init_eject
+H C522 State 1: knocked out of the hand or deflected (b0:7D03), launch entry 9
+L C528 item6_init_throw
+H C528 State 2: straight flight without gravity, speed $40, starting 16 lower
+L C53C item6_init_rebound
+H C53C State 7: turned around after a wall contact, launch entry $0A
+L C548 item6_init_belt
+H C548 State 9: lies on the conveyor of mission 2 (surface 9) and is carried toward +X at speed 4
+L C559 item6_init_belt_end
+H C559 State $0A: pushed into a gap (surface 4), launch entry $11. In mission 2 the record is freed in the update that sets the state,
+H C559 so this runs only in missions 3 and 4, where the item glides along the floor (see there)
+L C55F item6_init_fall
+H C55F State $0B: straight fall, launch entry $10
+L C565 item6_init_removed
+H C565 State $12: launch entry $11. Never runs: item_check_belt_end sets the state and frees the record at once
+L C5A8 item6_state_nop
+H C5A8 States 4, 6, $0D-$10: nothing
+L C5A9 item6_held
+H C5A9 State 0: follow the hand of the holder
+L C5AD item6_eject
+H C5AD State 1: tumbles out of the hand
+H C5AD Pose from the first table by step +$18, held for the updates in the second table
+L C5D0 item6_eject_poses
+D C5D0 6 fcb 8
+C C5D0 pose per step, b7 = mirrored
+L C5D6 item6_eject_times
+D C5D6 6 fcb 8
+C C5D6 updates per step, $FF = stay on the last step
+L C5DC item6_throw
+H C5DC State 2: spins, 8 poses, one update each
+C C5FE restart the spin
+L C602 item6_throw_poses
+D C602 8 fcb 8
+C C602 one full turn, b7 = mirrored
+L C60A item6_expire
+C C613 pose $7F = invisible
+C C62E free the record
+C C630 one loose knife less
+L C634 item6_rest
+H C634 State 5: lies on the floor
+L C639 item6_rebound
+H C639 State 7: tumbles back from a wall
+H C639 Pose from the first table by step +$18, held for the updates in the second table
+L C65C item6_rebound_poses
+D C65C 6 fcb 8
+C C65C pose per step, b7 = mirrored
+L C662 item6_rebound_times
+D C662 6 fcb 8
+C C662 updates per step, $FF = stay on the last step
+L C668 item6_land
+H C668 State 8: rests at once
+L C66E item6_belt
+H C66E States 9, $0A, $0B: resting pose
+L C673 item6_hit_effect
+C C673 sprite type +1
+C C687 one loose knife less
+L C68B item6_removed
+H C68B State $12: visible for 4 more updates, then the record is freed. Never runs, see item_check_belt_end
+C C699 item6_free_n is not reduced on this path
+L C69C item7_update
+L C6AC item7_state_init
+H C6AC Bat (kind 7): on entry to a new state (b7 of +$1B clear) run its init handler once and reset the step counters
+L C6C6 item7_init_tbl
+H C6C6 Bat (kind 7): init handlers by state
+L C72D item7_animate
+H C72D Bat (kind 7): run the per-update handler of the state, then apply the facing to the pose
+L C744 item7_state_tbl
+H C744 Bat (kind 7): per-update handlers by state
+L C6EC item7_init_nop
+H C6EC States 2-4, 6, $0D-$11: nothing
+L C6ED item7_init_ground
+H C6ED States 0, 5, 8, $0C: low nibble of +0 = 1: motion mode 1, angle +$0D, speed +$0E (8 = 1 pixel per update), speed 0
+L C6F8 item7_init_eject
+H C6F8 State 1: knocked or dropped out of the hand, launch entry $0B
+L C6FE item7_init_rebound
+H C6FE State 7: turned around after a wall contact, launch entry $0B
+L C70A item7_init_belt
+H C70A State 9: lies on the conveyor of mission 2 (surface 9) and is carried toward +X at speed 4
+L C71B item7_init_belt_end
+H C71B State $0A: pushed into a gap (surface 4), launch entry $11. In mission 2 the record is freed in the update that sets the state,
+H C71B so this runs only in missions 3 and 4, where the item glides along the floor (see there)
+L C721 item7_init_fall
+H C721 State $0B: straight fall, launch entry $10
+L C727 item7_init_removed
+H C727 State $12: launch entry $11. Never runs: item_check_belt_end sets the state and frees the record at once
+L C76A item7_state_nop
+H C76A States 2-4, 6, $0D-$11: nothing
+L C76B item7_held
+H C76B State 0: follow the hand of the holder
+L C76F item7_eject
+H C76F State 1: flies out of the hand
+H C76F Pose from the first table by step +$18, held for the updates in the second table
+L C792 item7_eject_poses
+D C792 4 fcb 8
+C C792 pose per step, b7 = mirrored
+L C796 item7_eject_times
+D C796 4 fcb 8
+C C796 updates per step, $FF = stay on the last step
+L C79A item7_rest
+H C79A State 5: lies on the floor
+L C79F item7_rebound
+H C79F State 7: same poses as state 1
+L C7A3 item7_land
+H C7A3 State 8: rests at once
+L C7A9 item7_belt
+H C7A9 States 9, $0A, $0B: resting pose
+L C7AE item7_removed
+H C7AE State $12: visible for 4 more updates, then the record is freed. Never runs, see item_check_belt_end
+C C7BC free the record
+L C7BF item5_update
+L C7D2 item5_state_init
+H C7D2 Dynamite (kind 5): on entry to a new state (b7 of +$1B clear) run its init handler once and reset the step counters
+L C7EC item5_init_tbl
+H C7EC Dynamite (kind 5): init handlers by state
+L C862 item5_animate
+H C862 Dynamite (kind 5): run the per-update handler of the state, then apply the facing to the pose
+L C879 item5_state_tbl
+H C879 Dynamite (kind 5): per-update handlers by state
+D C806 6 fdb 3
+C C806 states $0D-$0F have no handler for this kind
+D C80C 6 ptr 1
+C C80C state $10
+D C893 6 fdb 3
+C C893 states $0D-$0F have no handler for this kind
+D C899 6 ptr 1
+C C899 state $10
+L C812 item5_init_nop
+H C812 States 6 and $11: nothing
+L C813 item5_init_ground
+H C813 States 0, 3, 5, 8, $0C, $10: low nibble of +0 = 1: motion mode 1, angle +$0D, speed +$0E (8 = 1 pixel per update), speed 0
+L C81E item5_init_eject
+H C81E State 1: knocked or dropped out of the hand, launch entry 0
+L C824 item5_init_throw
+H C824 State 2: thrown, launch entry $0D
+L C82A item5_init_explode
+H C82A State 4: explosion sound $93, no motion
+L C833 item5_init_rebound
+H C833 State 7: turned around after a wall contact, launch entry $0E
+L C83F item5_init_belt
+H C83F State 9: lies on the conveyor of mission 2 (surface 9) and is carried toward +X at speed 4
+L C850 item5_init_belt_end
+H C850 State $0A: pushed into a gap (surface 4), launch entry $11. In mission 2 the record is freed in the update that sets the state,
+H C850 so this runs only in missions 3 and 4, where the item glides along the floor (see there)
+L C856 item5_init_fall
+H C856 State $0B: straight fall, launch entry $10
+L C85C item5_init_removed
+H C85C State $12: launch entry $11. Never runs: item_check_belt_end sets the state and frees the record at once
+L C89F item5_state_nop
+H C89F States 6 and $11: nothing
+L C8A0 item5_held
+C C8A3 item +$1F = pointer to the holder
+C C8BC 32 updates in the hand
+C C8CC every other step invisible
+C C8E3 24 steps, one update each
+C C8E7 explode
+L C8ED item5_eject
+H C8ED State 1: tumbles out of the hand
+H C8ED Pose from the first table by step +$18, held for the updates in the second table
+L C910 item5_eject_poses
+D C910 9 fcb 8
+C C910 pose per step, b7 = mirrored
+L C919 item5_eject_times
+D C919 9 fcb 8
+C C919 updates per step, $FF = stay on the last step
+L C922 item5_throw
+H C922 State 2: thrown, tumbling
+H C922 Pose from the first table by step +$18, held for the updates in the second table
+L C945 item5_throw_poses
+D C945 9 fcb 8
+C C945 pose per step, b7 = mirrored
+L C94E item5_throw_times
+D C94E 9 fcb 8
+C C94E updates per step, $FF = stay on the last step
+L C957 item5_burn
+C C97B explode
+L C981 item5_explode
+C C99F free the record
+C C9A1 one loose dynamite stick less
+L C9A5 item5_rest
+H C9A5 State 5: lies on the floor; item5_fuse counts the time
+L C9AA item5_rebound
+H C9AA State 7: tumbles back from a wall
+H C9AA Pose from the first table by step +$18, held for the updates in the second table
+L C9CD item5_rebound_poses
+D C9CD 9 fcb 8
+C C9CD pose per step, b7 = mirrored
+L C9D6 item5_rebound_times
+D C9D6 9 fcb 8
+C C9D6 updates per step, $FF = stay on the last step
+L C9DF item5_land
+H C9DF State 8: rests at once
+L C9E5 item5_belt
+H C9E5 States 9, $0A, $0B: resting pose
+L C9EA item5_removed
+H C9EA State $12: visible for 4 more updates, then the record is freed. Never runs, see item_check_belt_end
+C C9F8 item5_free_n is not reduced on this path
+L C9FB item14_update
+L CA0B item14_state_init
+H CA0B Whip (kind 14): on entry to a new state (b7 of +$1B clear) run its init handler once and reset the step counters
+L CA25 item14_init_tbl
+H CA25 Whip (kind 14): init handlers by state
+L CA95 item14_animate
+H CA95 Whip (kind 14): run the per-update handler of the state, then apply the facing to the pose
+L CAAC item14_state_tbl
+H CAAC Whip (kind 14): per-update handlers by state
+L CA4B item14_init_nop
+H CA4B States 2-4, 6, $0D-$11: nothing
+L CA4C item14_init_ground
+H CA4C States 0, 5, $0C: low nibble of +0 = 1: motion mode 1, angle +$0D, speed +$0E (8 = 1 pixel per update), speed 0
+L CA57 item14_init_eject
+H CA57 State 1: knocked or dropped out of the hand, launch entry $0F
+L CA5D item14_init_rebound
+H CA5D State 7: turned around after a wall contact, launch entry $0F
+L CA69 item14_init_land
+H CA69 State 8: stop and rest at once
+L CA72 item14_init_belt
+H CA72 State 9: lies on the conveyor of mission 2 (surface 9) and is carried toward +X at speed 4
+L CA83 item14_init_belt_end
+H CA83 State $0A: pushed into a gap (surface 4), launch entry $11. In mission 2 the record is freed in the update that sets the state,
+H CA83 so this runs only in missions 3 and 4, where the item glides along the floor (see there)
+L CA89 item14_init_fall
+H CA89 State $0B: straight fall, launch entry $10
+L CA8F item14_init_removed
+H CA8F State $12: launch entry $11. Never runs: item_check_belt_end sets the state and frees the record at once
+L CAD2 item14_state_nop
+H CAD2 States 2-4, 6, $0D-$11: nothing
+L CAD3 item14_held
+H CAD3 State 0: follow the hand of the holder
+L CAD7 item14_eject
+H CAD7 State 1: flies out of the hand
+H CAD7 Pose from the first table by step +$18, held for the updates in the second table
+L CAFA item14_eject_poses
+D CAFA 3 fcb 8
+C CAFA pose per step, b7 = mirrored
+L CAFD item14_eject_times
+D CAFD 3 fcb 8
+C CAFD updates per step, $FF = stay on the last step
+L CB00 item14_rest
+H CB00 State 5: lies on the floor
+L CB05 item14_rebound
+H CB05 State 7: same poses as state 1
+L CB09 item14_land
+H CB09 State 8: rests
+L CB0F item14_belt
+H CB0F States 9 and $0A: resting pose
+L CB14 item14_fall
+L CB19 item14_removed
+H CB19 State $12: visible for 4 more updates, then the record is freed. Never runs, see item_check_belt_end
+C CB27 free the record
+L CB2A item_move
+C CB48 motion step, mode from the low nibble of +0
+C CB78 other probe bytes = 0
+C CB90 map collision b4:4000
+L CBA6 item_probes_dflt
+D CBA6 C fcb 3
+C CBA6 one probe, 1 pixel beside the origin
+C CBA9 probes 2-4 unused
+L CBB2 item_belt_probe_dx
+D CBB2 F fcb 8
+L CBC1 item_next_state
+L CBE4 item_check_floor
+C CBE7 b5 of +$17 stays in the compare
+C CC21 land
+C CC6E second bounce
+C CC79 third bounce
+C CC84 roll
+L CC9A item_check_wall
+C CCAA X sides only
+C CCC0 new state for a rolling item
+C CCC6 the fast roll becomes a normal one
+C CCCA rebound
+C CCD3 reverse the angle: $40 <-> $C0
+C CCD5 turn the item around
+L CCDC item_check_belt
+C CCE1 already there
+C CCE5 being removed
+L CCF6 item_check_belt_end
+C CCFB already there
+L CD21 item_check_drop
+C CD36 these four compares have no effect, the default is the same exit
+C CD56 sign of the angle: b7 = toward -X
+L CD61 item_check_destroy
+L CD7C item_launch
+C CD80 B = entry * 6
+C CD93 facing b7: fly toward -X
+C CDA3 gravity, subtracted from the Z speed in each update
+C CDA9 motion mode 2 = ballistic
+L CDB0 item_launch_tbl
+D CDB0 6C fdb 3
+C CDBC 2
+C CDCE 5
+C CDE0 8
+C CDF8 $0C
+C CE10 $10: straight fall
+L CE1C item5_fuse
+L CE38 item_follow_holder
+C CE43 holder type
+C CE58 holder pose without the mirror bit
+C CE6C pose * bytes per pose
+C CE76 column by item type
+C CE8D mirror the X offset with the facing of the item
+C CE9E same depth as the holder
+C CEA4 holder types 3, 8, 9, $0A, $22 and up:
+C CEB4 items 5 and 6 are hidden
+C CEC5 except in holder poses $30 and $31
+L CED5 hold_pose_tbls
+H CED5 Hand position tables by holder type 0-$23, 0 = holder cannot carry
+L CF1D hold_pose_stride
+H CF1D Bytes per holder pose in the hand position tables, 3 per item column, by holder type 0-$23
+D CF1D 24 fcb 8
+L CF41 hold_column_tbls
+H CF41 Column offset tables by holder type 0-$23, 0 = holder cannot carry
+D CED5 4 ptr 1
+D CED9 2 fdb 1
+D CEDB 10 ptr 1
+D CEEB 2E fdb 8
+D CF19 4 ptr 1
+C CED5 players
+C CEDB type 3
+C CEDD types 4-7
+C CEE5 type 8
+C CEE7 type 9
+C CEE9 type $0A
+C CF19 type $22
+C CF1B type $23
+D CF41 4 ptr 1
+D CF45 2 fdb 1
+D CF47 10 ptr 1
+D CF57 2E fdb 8
+D CF85 4 ptr 1
+C CF41 players
+C CF47 type 3
+C CF49 types 4-7
+C CF51 type 8
+C CF53 type 9
+C CF55 type $0A
+C CF85 type $22
+C CF87 type $23
+L CF89 hold_cols_0
+H CF89 Holder types 0, 1, 3: column offset by item type 0-14, stride 21
+D CF89 F fcb 15
+L CF98 hold_cols_4
+H CF98 Holder types 4-7: item types 0, 3, 4, stride 9
+D CF98 F fcb 15
+L CFA7 hold_cols_8
+H CFA7 Holder types 8 and $22: item types 6, 7, 5, stride 9
+D CFA7 F fcb 15
+L CFB6 hold_cols_9
+H CFB6 Holder types 9 and $23: item types 0, 3, 4, 6, 7, 5, stride 18
+D CFB6 F fcb 15
+L CFC5 hold_cols_a
+H CFC5 Holder type $0A: a single column, stride 3
+D CFC5 F fcb 15
+L CFD4 hold_pos_0
+H CFD4 Hand positions of holder types 0, 1, 3: 21 bytes per pose = 7 columns of item pose, dx, dz
+H CFD4 Columns: item types 0, 3, 4, 6, 7, 5, 14; 83 poses, continues to $D6A2
+D CFD4 2A fcb 21
+C CFD4 pose 0
+C CFE9 pose 1
+H C029 State 8: same start as state 6. Nothing leads here, see item4_land
+H C02D State 9: lies on the conveyor of mission 2 (surface 9) and is carried toward +X at speed 4
+H C178 State 8: 3 poses of 4 updates, then rest. Nothing leads here: a box bounces instead of landing (item_check_floor)
+H C233 Rock (kind 3, sprite type $0E): one update of the record. Two rocks lie in section 3 and three in section 4 of mission 3 (index 2).
+H C233 In: X = item record. Called by items_update for every second frame, so "update" in this file means 2 frames.
+H C2F8 State $0D: bounce, Z speed = -Z speed - 8.00, with sound $85
+H C433 State 8: goes on to state 6 at once. Nothing leads here: a rock bounces instead of landing (item_check_floor)
+H C43E State $0B: pose 4; the record is freed after 4 updates, so a rock that rolls over an edge vanishes in the air. Box and drum land instead
+H C4C6 Throwing knife (kind 6, sprite type $0F): one update of the record, X = item.
+H C4C6 Thrown it flies in a straight line and spins. Enemies throw a knife only while item6_free_n is 0, that is while no other knife is loose.
+H C60A State 3: blinks 16 steps of 2 updates, then the record is freed.
+H C60A No code sets state 3 for a knife (only item5_fuse sets it, for dynamite), so a loose knife stays until it is off the screen
+H C673 State $11, set at b5:685E when the knife has hit somebody: shows the burst (sprite type $20 pose 2) for 4 updates, then frees the record
+H C69C Baseball bat (kind 7, sprite type $10): one update of the record, X = item. It is swung, never thrown.
+H C7BF Stick of dynamite (kind 5, sprite type $11): one update of the record, X = item.
+H C7BF It explodes 104 frames after it came to rest, or 112 frames after a player took it. Enemies can hold it for ever.
+H C8A0 States 0 and $10: follow the hand; in the hand of a player it burns down.
+H C8A0 State 0 lasts 32 updates, then state $10 blinks for 24 updates and the item explodes. Out: +$1B = 4 at the end
+H C957 State 3: the fuse sparks, 10 steps of 2 updates, then the explosion
+H C981 State 4: poses $1A-$1E, 2 updates each, then the record is freed.
+H C981 While it runs b0:7B89 knocks down everybody it touches with damage $20
+H C9FB Whip (kind 14, sprite type $12): one update of the record, X = item. It is swung, never thrown.
+H C9FB It strikes only while the hand table gives it pose $13 (b0:7C05).
+H CB14 State $0B: pose $0B, a picture of the whip in the hand. Not reached: a whip at rest is never tested for a floor
+H CB2A Move an item and correct the position against the map. In: X = item record. Out: position, col_surface, col_blocked, col_floor ($0B4D).
+H CB2A Not done while the item is held (state 0) or at rest (state 5).
+H CB2A Item record, size $21: +0 flags, low nibble = motion mode (0 X/Z speed, 1 angle and speed on the floor, 2 ballistic, see b0:4030)
+H CB2A   +1 sprite type  +2 pose, $7F = invisible  +3 facing b7  +4/+6/+8 X, Y, Z words  +$0A-$0C fractions of X, Y, Z
+H CB2A   +$0D gravity word (mode 2) or angle byte (mode 1: $40 = +X, $C0 = -X)  +$0E speed (mode 1)  +$0F X speed  +$11 Z speed, up is positive
+H CB2A   +$16 b7 held  +$17 item kind  +$18 index of the pose  +$19 updates in this pose  +$1B state, b7 = set-up done
+H CB2A   +$1E type of the thrower (b1:5C52)  +$1F pointer to the holder
+H CB2A Item kinds seen on the screen: 0 oil drum, 3 rock, 4 cardboard box, 5 dynamite, 6 knife, 7 baseball bat, 14 whip
+H CB2A States: 0 held, 1 knocked out of the hand, 2 thrown, 3 burning, 4 explodes, 5 rest, 6 rolls or slides, 7 back from a wall
+H CB2A   8 landing, 9 on the conveyor, $0A pushed into a gap, $0B falls from an edge, $0C splash in the water, $0D-$0F bounces, $10 blinks in the hand
+H CB2A   $11 hit mark (knife), $12 removed, $13 kicked (drum, rock, box)
+H CBB2 Signed X offset of the only probe in state 9, by item kind 0-14.
+H CBB2 Behind an item that faces right, so it stays on the belt until its rear has left it. The collision mirrors the offset of an item that faces left:
+H CBB2 then the probe is ahead and the item is gone 32 or 24 pixels before the shaft (seen, forced)
+H CBC1 Choose the next state of a moving item from the collision results. In: X = item record, col_* of item_move. Out: +$1B with b7 clear = new state.
+H CBC1 Not done while the item is held (state 0) or at rest (state 5)
+H CBE4 Floor contact after a flight. In: X = item, col_floor ($0B4D).
+H CBE4 Drum, rock and box bounce three times ($0D, $0E, $0F) and then roll (6); knife, bat, dynamite and whip land (8).
+H CBE4 A straight fall ($0B) always ends in rest (5)
+H CC9A Contact with an X side of a map box: a rolling item turns around (stays in 6), all others are thrown back (7).
+H CC9A Not limited to moving states: dynamite that burns, blinks in the hand ($10) or explodes, and the hit mark of a knife, get state 7 too
+H CCDC Surface code 9 is the blue conveyor belt in mission 2 (index 1, X $0830-$0887, Z $1D0): state 9, carried toward +X
+H CCDC No item landed there in the long runs, so the routines of state 9 were run only by force
+H CCF6 Surface code 4 is a gap: the shaft behind the conveyor in mission 2 (X $0888) and two strips at the bridge of mission 3 (X $0BCC, $0E1C).
+H CCF6 Out: state $0A; in mission 2 (index 1) the record is freed at once, without counting item5_free_n or item6_free_n down.
+H CCF6 Where a floor lies below (missions 3 and 4) the item does not fall: state $0A has no landing, it glides on along the floor.
+H CCF6 Surface 7 (trap door in mission 4, X - Y = $19A0-$19BF) does the same: seen open in play, because the pointer list of the lift enemies of mission 2
+H CCF6 leaves $B3 in $0AF8 (b0:5D3D, b4:426E)
+H CD21 An item on the floor (states 5, 6, $13, 8) without floor contact starts to fall ($0B). In: X = item, col_floor ($0B4D).
+H CD21 State 5 never gets here, item_next_state skips it; state 8 is set only on a floor
+H CD61 Surface code 5 is the water under the bridge of mission 3 (index 2, X $0C00-$0D7F, Z below $E8): state $0C with the splash, sound $8C.
+H CD61 The same code puts players and enemies into state $18 (b1:5DDA)
+H CD61 No item fell in during the long runs (forced: a thrown stick of dynamite); players do
+H CD7C Start a ballistic flight. In: A = entry of item_launch_tbl, X = item record. Out: speeds, gravity and motion mode 2
+H CDB0 18 entries: X speed, Z speed, gravity, all 8.8 fixed point, pixels per update.
+H CDB0 Entries 2, 5, 8 and $0C are not used
+H CE1C Dynamite: after 32 updates at rest (state 5) start to burn (state 3). In: X = item
+H CE38 Place a held item at the hand of its holder. In: X = item, +$1F = holder. Out: pose +2, X, Y, Z of the item.
+H CE38 Entry address = holder table [type] + pose * stride [type] + column [holder type][item kind]; entry = item pose, signed X offset, signed Z offset
+C C000 it flew to the left: absolute value of the speed
+C C003 absolute value of the speed
+C C009 speed without its sign, 1/256 pixel
+C C00E still positive: use it
+C C010 but keep at least 1.00: only when it hits a second wall
+C C022 the picture turns too
+C C031 mode 1: angle and speed on the floor
+C C035 speed 4 = 0.5 pixel per update, 1 pixel in 4 frames; the belt itself moves 1 per frame
+C C037 0.5 pixel per update, 1 pixel in 4 frames; the belt itself moves 1 per frame
+C C039 angle $40 = +X, the direction of the belt
+C C03E 4.00 forward; not reached, boxes exist only in mission 2
+C C044 a box kicked over the edge of the upper floor: straight down, gravity 1.00
+C C04A sound of the first contact
+C C052 reverse the Z speed: up again
+C C058 loses 6.00 pixels per update
+C C062 reverse the Z speed: up again
+C C068 loses 2.00 pixels per update
+C C072 reverse the Z speed: up again
+C C078 loses 2.00 pixels per update
+C C07F 4.00 forward, no Z speed, gravity 1.00
+C C089 mode 1: angle and speed on the floor
+C C08D speed $30 = 6 pixels per update
+C C08F 6 pixels per update
+C C095 without the set-up flag
+C C09C stores the pose in +2
+C C09E facing: b7 = to the left
+C C0A4 mirror the picture
+C C0D1 never set for a box
+C C0DA index of the pose
+C C0E1 updates spent on this pose
+C C0F0 its time is not over
+C C0F2 not reached: the time of the pose is $FF
+C C101 index of the pose
+C C108 updates spent on this pose
+C C117 its time is not over
+C C119 not reached: the time of the pose is $FF
+C C129 polar speed, 8 = 1 pixel per update
+C C12B stands already
+C C137 6 -> 0 in 24 updates at most
+C C13D updates since the slide began
+C C143 16 updates = 32 frames
+C C151 index of the pose
+C C158 updates spent on this pose
+C C167 its time is not over
+C C169 next pose
+C C178 three tilted pictures
+C C17C index of the pose
+C C18B 4 updates for each
+C C190 next picture
+C C1A3 closed box on the conveyor
+C C1A8 closed box falling
+C C1B1 index of the pose
+C C1B8 updates spent on this pose
+C C1C7 its time is not over
+C C1C9 not reached: the time of the pose is $FF
+C C1D8 index of the pose
+C C1DF updates spent on this pose
+C C1EE its time is not over
+C C1F0 not reached: the time of the pose is $FF
+C C1FF index of the pose
+C C206 updates spent on this pose
+C C215 its time is not over
+C C217 not reached: the time of the pose is $FF
+C C222 not reached, see the head
+C C226 updates in this state
+C C22C 4 updates
+C C235 new state: set-up
+C C238 move and test the map (not when held or at rest)
+C C23B pose for the state, may change the state
+C C23E state change by floor, wall, belt, edge and water
+C C243 state; b7 = already set up
+C C246 the state is not new
+C C248 mark it as set up
+C C24F two bytes per table entry
+C C254 motion mode, speed and sound of the new state
+C C256 updates spent on this pose
+C C259 index of the pose
+C C285 states 3 and 4 are never set for a rock
+C C288 keep the flags, replace the motion mode
+C C28A mode 1: angle and speed on the floor
+C C28E speed 0: stands still
+C C291 2.00 forward, 6.00 up, heavier than the box
+C C297 4.00 forward, 2.00 up
+C C2A1 mode 1: angle and speed on the floor
+C C2A5 speed $18 = 3 pixels per update
+C C2AE X speed, 1/256 pixel
+C C2B2 it flew to the left
+C C2B5 absolute value of the speed
+C C2C0 still positive: use it
+C C2DB rocks lie only in mission 3, where there is no conveyor: not reached
+C C2DF mode 1: angle and speed on the floor
+C C2E3 speed 4 = 0.5 pixel per update, 1 pixel in 4 frames; the belt itself moves 1 per frame
+C C2E7 angle $40 = +X, the direction of the belt
+C C2EC rocks lie behind the bridge of mission 3: not reached unless carried back
+C C2F2 kicked over the edge of the upper way
+C C2F8 sound of the first contact
+C C300 reverse the Z speed: up again
+C C306 loses 8.00 pixels per update, a rock hardly jumps
+C C310 reverse the Z speed: up again
+C C316 loses 2.00 pixels per update
+C C320 reverse the Z speed: up again
+C C326 loses 2.00 pixels per update
+C C331 mode 1: angle and speed on the floor
+C C335 speed $30 = 6 pixels per update
+C C33D without the set-up flag
+C C344 stores the pose in +2
+C C346 facing: b7 = to the left
+C C34C mirror the picture
+C C379 states 3 and 4 are never set for a rock
+C C382 index of the pose
+C C389 updates spent on this pose
+C C398 its time is not over
+C C39A not reached: the time of the pose is $FF
+C C3A9 index of the pose
+C C3B0 updates spent on this pose
+C C3BF its time is not over
+C C3C1 not reached: the time of the pose is $FF
+C C3CC rock at rest
+C C3D1 polar speed, 8 = 1 pixel per update
+C C3D3 stands already
+C C3E5 index of the pose, 0-2
+C C3EC updates spent on this pose
+C C3F4 its time is not over
+C C3F9 next pose
+C C401 not all three shown
+C C40C not seen in the runs: no rock met a wall
+C C410 index of the pose
+C C417 updates spent on this pose
+C C426 its time is not over
+C C428 not reached: the time of the pose is $FF
+C C433 roll
+C C439 rock at rest
+C C43E rock at rest
+C C442 updates in this state
+C C448 4 updates
+C C44A not yet
+C C44C free the record: the rock never reaches the floor below
+C C453 index of the pose
+C C45A updates spent on this pose
+C C469 its time is not over
+C C46B next pose
+C C47C index of the pose
+C C483 updates spent on this pose
+C C492 its time is not over
+C C494 not reached: the time of the pose is $FF
+C C4A3 index of the pose
+C C4AA updates spent on this pose
+C C4B9 its time is not over
+C C4BB not reached: the time of the pose is $FF
+C C4C8 new state: set-up
+C C4CB move and test the map (not when held or at rest)
+C C4CE pose for the state, may change the state
+C C4D1 state change by floor, wall, belt, edge and water
+C C4D6 state; b7 = already set up
+C C4D9 the state is not new
+C C4DB mark it as set up
+C C4E2 two bytes per table entry
+C C4E7 motion mode, speed and sound of the new state
+C C4E9 updates spent on this pose
+C C4EC index of the pose
+C C516 never set for a knife
+C C519 keep the flags, replace the motion mode
+C C51B mode 1: angle and speed on the floor
+C C51F speed 0: stands still
+C C522 2.00 forward, 6.00 up
+C C528 keep the flags, replace the motion mode
+C C52C mode 1: a straight line at constant height
+C C532 speed $40 = 8 pixels per update
+C C534 Z of the hand
+C C536 16 pixels lower: breast height
+C C53E turn around
+C C542 entry of item_launch_tbl: 2.00 back, 6.00 up
+C C54C mode 1: angle and speed on the floor
+C C550 speed 4 = 0.5 pixel per update, 1 pixel in 4 frames; the belt itself moves 1 per frame
+C C554 angle $40 = +X, the direction of the belt
+C C559 dropped at the end of the bridge in mission 3
+C C55F not reached: a loose knife rests in state 5, which is never tested for a floor
+C C565 4.00 forward, no Z speed, gravity 1.00
+C C56E without the set-up flag
+C C575 stores the pose in +2
+C C577 facing: b7 = to the left
+C C57D mirror the picture
+C C5A8 never set for a knife
+C C5B1 index of the pose
+C C5B8 updates spent on this pose
+C C5C7 its time is not over
+C C5C9 next pose
+C C5E0 index of the pose
+C C5E7 updates spent on this pose
+C C5ED 1 update: a full turn takes 16 frames
+C C5F4 next pose
+C C5FC turn not complete
+C C60A knife on the floor
+C C60F odd steps: invisible
+C C61D 2 updates
+C C624 next step
+C C62A 16 steps
+C C634 flat on the floor
+C C63D index of the pose
+C C644 updates spent on this pose
+C C653 its time is not over
+C C655 next pose
+C C668 rest
+C C66E on the conveyor
+C C677 the burst shown by a hit
+C C67E 4 updates
+C C685 free the record
+C C68B flat on the floor
+C C68F updates in this state
+C C695 4 updates
+C C69E new state: set-up
+C C6A1 move and test the map (not when held or at rest)
+C C6A4 pose for the state, may change the state
+C C6A7 state change by floor, wall, belt, edge and water
+C C6AC state; b7 = already set up
+C C6AF the state is not new
+C C6B1 mark it as set up
+C C6B8 two bytes per table entry
+C C6BD motion mode, speed and sound of the new state
+C C6BF updates spent on this pose
+C C6C2 index of the pose
+C C6EC never set for a bat
+C C6EF keep the flags, replace the motion mode
+C C6F1 mode 1: angle and speed on the floor
+C C6F5 speed 0: stands still
+C C6F8 2.00 forward, 4.00 up
+C C700 turn around
+C C704 entry of item_launch_tbl: 2.00 back, 4.00 up
+C C70E mode 1: angle and speed on the floor
+C C712 speed 4 = 0.5 pixel per update, 1 pixel in 4 frames; the belt itself moves 1 per frame
+C C716 angle $40 = +X, the direction of the belt
+C C71B dropped at the end of the bridge in mission 3
+C C721 not reached: a loose bat rests in state 5, which is never tested for a floor
+C C727 4.00 forward, no Z speed, gravity 1.00
+C C730 without the set-up flag
+C C737 stores the pose in +2
+C C739 facing: b7 = to the left
+C C73F mirror the picture
+C C76A never set for a bat
+C C773 index of the pose
+C C77A updates spent on this pose
+C C789 its time is not over
+C C78B next pose
+C C79A flat on the floor
+C C7A3 rest
+C C7A9 flat on the floor
+C C7AE flat on the floor
+C C7B2 updates in this state
+C C7B8 4 updates
+C C7C1 new state: set-up
+C C7C4 move and test the map (not when held or at rest)
+C C7C7 pose for the state, may change the state
+C C7CA state change by floor, wall, belt, edge and water
+C C7CD at rest: burn after 32 updates
+C C7D2 state; b7 = already set up
+C C7D5 the state is not new
+C C7D7 mark it as set up
+C C7DE two bytes per table entry
+C C7E3 motion mode, speed and sound of the new state
+C C7E5 updates spent on this pose
+C C7E8 index of the pose
+C C812 never set for dynamite
+C C815 keep the flags, replace the motion mode
+C C817 mode 1: angle and speed on the floor
+C C81B speed 0: stands still
+C C81E 2.00 forward, 6.00 up
+C C824 6.00 forward, 6.00 up
+C C82F stay where it is
+C C835 turn around
+C C839 entry of item_launch_tbl: 2.00 back, 4.00 up
+C C843 mode 1: angle and speed on the floor
+C C847 speed 4 = 0.5 pixel per update, 1 pixel in 4 frames; the belt itself moves 1 per frame
+C C84B angle $40 = +X, the direction of the belt
+C C850 dropped at the end of the bridge in mission 3
+C C856 not reached: dynamite at rest is never tested for a floor
+C C85C 4.00 forward, no Z speed, gravity 1.00
+C C865 without the set-up flag
+C C86C stores the pose in +2
+C C86E facing: b7 = to the left
+C C874 mirror the picture
+C C89F never set for dynamite
+C C8A9 holder type 2 and up = enemy: no countdown
+C C8AD state 0 = burning unnoticed, $10 = blinking
+C C8B4 blinks already
+C C8B6 updates in the hand
+C C8C0 start blinking; not seen in the long runs, players threw it earlier (forced)
+C C8C2 the set-up of the next update clears step and timer
+C C8C5 step of the blinking
+C C8C8 even step: the pose of the hand table stays
+C C8D0 updates spent on this step
+C C8DD next step
+C C8F1 index of the pose
+C C8F8 updates spent on this pose
+C C907 its time is not over
+C C909 next pose
+C C926 index of the pose
+C C92D updates spent on this pose
+C C93C its time is not over
+C C93E next pose
+C C957 fuse burning, spark small
+C C95C odd steps: the other spark
+C C95E even step
+C C964 updates spent on this step
+C C96A 2 updates
+C C971 next step
+C C977 10 steps: 40 frames from the first spark
+C C981 first cloud, five in a row
+C C98E 2 updates
+C C995 next cloud
+C C99B after the fifth
+C C9A5 flat on the floor
+C C9AE index of the pose
+C C9B5 updates spent on this pose
+C C9C4 its time is not over
+C C9C6 next pose
+C C9DF rest
+C C9E5 on the conveyor or in the gap
+C C9EA flat on the floor
+C C9EE updates in this state
+C C9F4 4 updates
+C C9FD new state: set-up
+C CA00 move and test the map (not when held or at rest)
+C CA03 pose for the state, may change the state
+C CA06 state change by floor, wall, belt, edge and water
+C CA0B state; b7 = already set up
+C CA0E the state is not new
+C CA10 mark it as set up
+C CA17 two bytes per table entry
+C CA1C motion mode, speed and sound of the new state
+C CA1E updates spent on this pose
+C CA21 index of the pose
+C CA4B never set for a whip
+C CA4E keep the flags, replace the motion mode
+C CA50 mode 1: angle and speed on the floor
+C CA54 speed 0: stands still
+C CA57 2.00 forward, 6.00 up
+C CA5F turn around
+C CA63 entry of item_launch_tbl: 2.00 back, 6.00 up
+C CA69 no motion
+C CA6C rest
+C CA76 mode 1: angle and speed on the floor
+C CA7A speed 4 = 0.5 pixel per update, 1 pixel in 4 frames; the belt itself moves 1 per frame
+C CA7E angle $40 = +X, the direction of the belt
+C CA83 dropped at the end of the bridge in mission 3
+C CA89 not reached: a whip at rest is never tested for a floor
+C CA8F 4.00 forward, no Z speed, gravity 1.00
+C CA98 without the set-up flag
+C CA9F stores the pose in +2
+C CAA1 facing: b7 = to the left
+C CAA7 mirror the picture
+C CAD2 never set for a whip
+C CADB index of the pose
+C CAE2 updates spent on this pose
+C CAF1 its time is not over
+C CAF3 next pose
+C CB00 rolled up on the floor
+C CB09 not reached: the set-up of state 8 has chosen state 5 already
+C CB0F rolled up on the floor
+C CB14 pose of the older table: a swing picture, not the whip at rest
+C CB19 the same wrong pose
+C CB1D updates in this state
+C CB23 4 updates
+C CB2C state
+C CB31 at rest: no motion, no map test
+C CB35 held: item_follow_holder places it
+C CB39 position before the motion
+C CB43 heights are Z, up is positive
+C CB4B position after the motion
+C CB5C facing left mirrors the X offsets of the probes
+C CB5F four probes of 3 bytes: X, Y, Z offset from the item
+C CB62 state
+C CB67 on the conveyor the probe is moved to one side
+C CB6F item kind
+C CB76 X offset of probe 1
+C CB7A probe 1 Y and Z, probes 2-4: unused
+C CB85 12 bytes = 4 probes
+C CB87 copy the standard probe
+C CB95 X after the collision (col_out_x)
+C CB9A pushed out of walls, lifted on the floor
+C CB9F Z after the collision (col_out_z)
+C CBC3 state
+C CBC8 held
+C CBCC at rest: nothing can move it but a kick or a hand
+C CBD0 the tests run in this order, a later one overrules an earlier one
+C CBD9 conveyor end and gaps
+C CBDC rolled over an edge
+C CBDF fell into the water
+C CBE4 item kind
+C CBE9 drum
+C CBED box
+C CBF1 rock
+C CBF5 state of a small weapon: only 1, 2, 7 and $0B fly
+C CC00 back from a wall
+C CC02 falls from an edge
+C CC06 ejected
+C CC08 lies, burns or explodes: no landing
+C CC0A col_floor: b7-b4 = probe 1-4 stands on something
+C CC0F still in the air
+C CC16 a straight fall ends in rest, a flight in the landing
+C CC1A not reached: only drum, rock and box fall from an edge
+C CC26 angle for a slide: $40 = +X, $C0 = -X
+C CC28 X speed of the flight
+C CC2A to the right
+C CC2D becomes the angle for a slide, used by item_check_drop too
+C CC30 states of drum, rock and box that can touch the floor: 1, 2, 7, $0B, $0D-$0F
+C CC35 thrown
+C CC39 ejected
+C CC3D thrown back from a wall
+C CC41 the three bounces
+C CC4D falls from an edge
+C CC51 held, slides or rests: no landing
+C CC53 col_floor: b7-b4 = probe 1-4 stands on something
+C CC58 still in the air
+C CC5A the state tells which contact it is
+C CC61 no fall from an edge
+C CC63 rest: no bounce after a straight fall
+C CC6A after the first bounce
+C CC75 after the second bounce
+C CC80 after the third bounce
+C CC82 first contact of a throw, eject or rebound
+C CC89 rolls on in the direction of the flight: $40 = +X, $C0 = -X
+C CC8B X speed of the flight
+C CC94 first contact: first bounce
+C CC9A state
+C CC9F thrown back already
+C CCA3 falls from an edge
+C CCA7 b0 high X side, b1 low Y, b2 low X, b3 high Y
+C CCAC nothing hit on the left or right
+C CCAE item kind
+C CCB3 the knife makes a sound
+C CCB9 clang of the knife
+C CCC2 rolls or slides
+C CCD1 rebound: item_init_rebound turns it instead
+C CCDC state
+C CCE9 kind of map box touched
+C CCEC the blue conveyor belt of mission 2
+C CCF0 lies on the belt
+C CCF6 state
+C CCFF being removed
+C CD03 kind of map box touched
+C CD06 gap or end of the belt
+C CD0A trap door in front of the throne, mission 4
+C CD0E pushed toward its facing
+C CD13 0-3
+C CD19 only for the picture of this frame: the record is freed below
+C CD1E free the record; the counters of loose knives and dynamite keep their value
+C CD21 state
+C CD2A rolls or slides
+C CD2E kicked
+C CD32 lands
+C CD48 col_floor: b7-b4 = probe 1-4 stands on something
+C CD4D still on the floor
+C CD4F straight fall; seen only by force, with a rock kicked over the ledge of mission 3
+C CD54 16 pixels on, over the edge
+C CD5C moved without a map test
+C CD61 state
+C CD68 is vanishing already
+C CD6A kind of map box touched
+C CD6D water
+C CD71 splash picture, then the record is freed
+C CD76 splash
+C CD7C 15 bytes, only one is used
+C CD87 X speed, Z speed, gravity
+C CD8F X speed for facing right
+C CD91 facing
+C CD95 mirror the speed
+C CD9C next word of the entry
+C CD9E Z speed, up is positive
+C CDA7 replace the motion mode
+C CDB0 0: drum and dynamite ejected
+C CDB6 1: drum thrown
+C CDC2 3: box ejected
+C CDC8 4: box thrown
+C CDD4 6: rock ejected
+C CDDA 7: rock thrown
+C CDE6 9: knife ejected
+C CDEC $0A: knife back from a wall
+C CDF2 $0B: bat ejected or back from a wall
+C CDFE $0D: dynamite thrown
+C CE04 $0E: dynamite back from a wall
+C CE0A $0F: whip ejected or back from a wall
+C CE16 $11: pushed into a gap
+C CE1E state
+C CE25 not at rest: +$19 belongs to the pose
+C CE27 updates at rest
+C CE2D 32 updates = 64 frames
+C CE31 burn
+C CE3C record of the holder
+C CE48 table of this holder type
+C CE4C bytes per pose
+C CE60 the big enemies 4-7
+C CE66 all others start at pose 0
+C CE68 the tables of holder types 4-7 begin at pose $47
+C CE7E item kind
+C CE80 $00, $03, $06 ...: byte offset of the column
+C CE84 holder
+C CE87 item pose, $7F = invisible
+C CE8B X offset for facing right
+C CE93 X of the holder
+C CE95 X of the holder + offset
+C CE97 height of the hand
+C CE9C Z of the holder + offset
+C CEA2 holder type
+C CEA8 types $22 and $23 throw too
+C CEAC types $0B-$21
+C CEB0 players and types 4-7: always visible
+C CEB9 knife
+C CEBD dynamite
+C CEC1 holder pose
+C CECD the weapon stays unseen until the enemy throws it

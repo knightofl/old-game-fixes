@@ -1,0 +1,54 @@
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+INFO  Using log config file: jar:file:/Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /Users/knightofl/Library/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /Users/knightofl/Library/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (996 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+WARN  OS Truststore load failed: X509 trusted CA certificates not found (DefaultTrustManagerFactory)  
+INFO  Loaded 117 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (2449 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 60 extension points (19 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/Swift/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /Users/knightofl/rea-work/ddragon/tools/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /Users/knightofl/rea-work/ddragon/ghidra/ddragon (HeadlessAnalyzer)  
+INFO  Opening project: /Users/knightofl/rea-work/ddragon/ghidra/ddragon (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /main_fixed_8000.bin (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: ReportDD.java '/Users/knightofl/rea-work/ddragon/analysis/ghidra_export'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/knightofl/rea-work/ddragon/tools/ghidra_scripts/ReportDD.java (HeadlessAnalyzer)  
+INFO  ReportDD.java> DD language H6309:BE:16:default (GhidraScript)  
+INFO  ReportDD.java> DD block rom_fixed  size 32768 code  7563 data    65 undefined 25140 functions 96 (GhidraScript)  
+INFO  ReportDD.java> DD block bank0      size 16384 code     0 data     0 undefined 16384 functions 0 (GhidraScript)  
+INFO  ReportDD.java> DD block bank1      size 16384 code     0 data     0 undefined 16384 functions 0 (GhidraScript)  
+INFO  ReportDD.java> DD block bank2      size 16384 code     0 data     0 undefined 16384 functions 0 (GhidraScript)  
+INFO  ReportDD.java> DD block bank3      size 16384 code     0 data     0 undefined 16384 functions 0 (GhidraScript)  
+INFO  ReportDD.java> DD block bank4      size 16384 code     0 data     0 undefined 16384 functions 0 (GhidraScript)  
+INFO  ReportDD.java> DD block bank5      size 16384 code     0 data   451 undefined 15933 functions 0 (GhidraScript)  
+INFO  ReportDD.java> DD errors 0 bank_window_flows 71 indirect_flows 7 (GhidraScript)  
