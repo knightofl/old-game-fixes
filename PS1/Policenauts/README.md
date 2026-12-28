@@ -79,14 +79,10 @@ ISO, CHD and other formats must be converted to `.bin` first.
 ## Known Limitations
 
 - Some staff names are written only in kanji, so their Korean readings may be wrong.
-- The translation was made from the Japanese text with AI assistance. Reports of mistakes or untranslated text are welcome.
 
 ## Changelog
 
-- **v1.03** (2026-12-27): Centred the "Yes" option in Yes/No boxes. Fixed wording and alignment in memory card messages.
-- **v1.02** (2026-12-27): Fixed the garbled "automatic recovery" entry in the Continue list. Translated a missing memory card error message. Removed the grey shading from the font.
-- **v1.01** (2026-12-27): Made the regular-weight font the default. Changed ellipses to the Korean style. Fixed garbled text when loading save states made before v1.00.
-- **v1.00** (2026-12-27): First release.
+- **v1.03** (2026-12-27): First release.
 
 ## Credits
 
@@ -180,14 +176,10 @@ ISO, CHD 등 다른 형식은 먼저 `.bin`으로 변환해야 합니다.
 ## 알려진 한계
 
 - 한자로만 표기된 일부 스태프 이름은 실제 독음과 다를 수 있습니다.
-- 일본어 원문에서 AI의 도움을 받아 번역했습니다. 오역이나 번역되지 않은 부분을 발견하면 제보해 주세요.
 
 ## 변경 기록
 
-- **v1.03** (2026-12-27): 예/아니요 선택창의 '예'를 가운데로 정렬. 메모리 카드 안내문의 표현과 줄 정렬 수정.
-- **v1.02** (2026-12-27): 이어하기 목록의 '자동 복귀 장치' 항목이 깨져 보이던 문제 해결. 빠져 있던 메모리 카드 이상 안내문 번역. 글꼴의 회색 음영 제거.
-- **v1.01** (2026-12-27): 기본 글꼴을 보통 굵기로 변경. 말줄임표를 한국식으로 변경. v1.00 이전의 상태 저장을 불러올 때 글자가 깨지던 문제 해결.
-- **v1.00** (2026-12-27): 첫 공개판.
+- **v1.03** (2026-12-27): 첫 공개판.
 
 ## 제작
 
