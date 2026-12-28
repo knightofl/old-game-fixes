@@ -1,0 +1,126 @@
+table B4D1 longer: 2 + [0, 0, 'B50D', 'B525']
+table B5D0 longer: 1 + [0, 'B5F0', 'B62D']
+table C25D longer: 16 + [0, 0, 0, 'C32D']
+table C351 longer: 16 + [0, 0, 0, 'C3D1']
+table C7EC longer: 13 + [0, 0, 0, 'C813', 'C812', 'C85C']
+table C879 longer: 13 + [0, 0, 0, 'C8A0', 'C89F', 'C9EA']
+target is not code: FE10 JMP $4000
+pull below the frame: b4:41A1 PULS X
+pull below the frame: b4:41A4 PULS X
+access above the own frame: b4:45D1 LDX <<4,S
+access above the own frame: b4:45D1 LDX <<4,S
+carry into a call: b0:43AE JSR far_print_number_fc78
+carry into a call: b0:6E21 JSR score_add
+carry into a call: b0:7C50 JSR score_add
+carry into a call: b1:4542 JSR heading_to_target_x
+carry into a call: b1:45B9 JSR heading_to_target_x
+carry into a call: b1:4736 JSR obj_move_collide
+carry into a call: b1:48C9 JSR heading_to_target_x
+carry into a call: b1:4A9A JSR obj_move_collide
+carry into a call: b1:4AAD JSR obj_move_collide
+carry into a call: b1:4DED JSR far_object_direction8
+carry into a call: b1:55F3 JSR far_walk_animate
+carry into a call: b1:5A81 JSR far_chance_roll
+carry into a call: b1:5B70 JSR far_chance_roll
+carry into a call: b1:5D28 JSR obj_move_undo
+carry into a call: b1:62EB JSR b1_sound_play
+carry into a call: b3:6C87 LBSR far_text_print_ffc9
+carry into a call: b3:6C94 LBSR name_entry_read
+carry into a call: b3:7405 LBSR far_text_print_ffc9
+carry into a call: b3:7439 LBSR end_effect_start
+carry into a call: b5:5158 JSR far_target_faces_enemy
+carry into a call: b5:5169 JSR far_target_faces_enemy
+carry into a call: b5:517E JSR far_target_faces_enemy
+carry into a call: b5:5197 JSR far_target_faces_enemy
+carry into a call: b5:6855 JSR far_score_add
+carry into a call: b5:698A JSR far_target_faces_enemy
+carry into a call: 83BB JSR b3_item0f_update
+carry into a call: 854A JSR far_text_print_feb0
+carry into a call: 8594 JSR far_text_print_feb0
+carry into a call: 85E5 JSR far_sound_play
+carry into a call: 860C JSR stage_end_update
+carry into a call: 86C6 JSR far_sound_play
+carry into a call: 8909 JSR far_clear_bg_vram
+carry into a call: 8AB7 JSR player_time_over_stub
+carry into a call: 9689 JSR far_sound_play
+carry into a call: 9873 JSR far_sound_play
+carry into a call: 987E JSR item_release
+carry into a call: 9956 JSR obj_attack_item_7
+carry into a call: 997B JSR far_sound_play
+carry into a call: 9AF3 JSR far_score_add_faf8
+carry into a call: 9B67 JSR far_sound_play
+carry into a call: 9C18 JSR item_release
+carry into a call: A386 JSR far_sound_play
+carry into a call: A58D JSR item_release
+carry into a call: A642 JSR item_release
+carry into a call: A77B JSR far_sound_play
+carry into a call: AC02 JSR far_ai_walk
+carry into a call: AE46 JSR far_sound_play
+carry into a call: AF34 JSR far_text_print_feb0
+carry into a call: AF8E JSR far_text_print_feb0
+carry into a call: B494 LBSR far_sound_play
+carry into a call: B60A LBSR far_sound_play
+carry into a call: BBE6 JSR b5_trap_choose
+carry into a call: CCBB LBSR far_sound_play
+carry into a call: CD78 LBSR far_sound_play
+carry into a call: FD1E JSR bank5_or
+far FB00 far_col_map_check 1.23 size 36
+far b0:681B hits_check 0.85 size 83
+far b0:5F85 enemies_spawn 0.85 size 221
+far E107 scroll_update 0.85 size 73
+far b4:4000 col_map_check 0.50 size 433
+far b0:5C93 lift_event 0.22 size 21
+far b4:7E3B bg_anim_draw 0.21 size 358
+far b0:401E object_move 0.19 size 33
+far 8E60 attack_buttons 0.17 size 218
+far 8D79 walk_check_edge 0.17 size 227
+far b1:4313 enemy_state0_ai 0.16 size 210
+far b5:55D4 grab_try 0.15 size 399
+far b1:6033 enemy_offscreen 0.15 size 549
+far FB58 far_object_move 0.15 size 10
+far b1:529F obj_move_collide 0.12 size 488
+far b1:6376 final_spawn 0.10 size 253
+far b5:6ABD type2_try_shot 0.10 size 191
+far b1:61BA enemy_drop_behind 0.10 size 549
+far b5:43C3 enemy_type2_counter 0.10 size 172
+far b0:58EA wall_event_m0 0.07 size 46
+far 9022 load_hitbox 0.06 size 115
+far b0:5B73 wall_hole_draw 0.05 size 390
+far FF10 far_draw_list_add 0.04 size 10
+far b1:4100 draw_list_add 0.04 size 103
+far b1:5B90 target_faces_enemy 0.03 size 85
+far FC00 far_target_faces_enemy 0.03 size 10
+far 94C1 player_check_dazed_target 0.03 size 10
+far FD70 far_b5_nop_55a8 0.03 size 10
+far b5:56A5 player_finish_stunned 0.03 size 130
+far FA24 far_obj_move_collide 0.03 size 10
+far A8A4 obj_knocked_land 0.03 size 10
+far b1:5EDE knockback_bounce 0.03 size 347
+far b5:6F7F rank_sort_all 0.03 size 367
+far b1:57F6 enemies_rank 0.03 size 90
+far b1:519C enemies_seek_items 0.03 size 403
+far FDA0 bank1_push 0.03 size 17
+far FDB2 bank1_pop 0.03 size 29
+far B77C delay_frames 0.02 size 17
+far A504 state_begin 0.02 size 53
+far FC8F bank0_select 0.01 size 12
+far FC82 bank5_or 0.01 size 20
+far b5:5217 chance_roll 0.01 size 56
+far 8CA1 move_with_map 0.01 size 199
+far b0:5223 door_spawn_step_run 0.01 size 21
+far b0:53B0 door_tiles_draw 0.01 size 304
+far FF1A far_draw_list_send 0.01 size 10
+far 8431 credit_draw 0.01 size 11
+far FC50 far_text_print 0.00 size 10
+far b0:67EC hit_release_partner 0.00 size 62
+far b0:45B1 random 0.00 size 45
+far FCAA far_player_respawn_place 0.00 size 10
+far BB40 bank1_or 0.00 size 12
+far BB4D bank0_select_cc 0.00 size 20
+far FC78 far_print_number_fc78 0.00 size 10
+far b1:530A obj_move_commit 0.00 size 138
+far FC1E far_walk_animate 0.00 size 10
+far F988 far_floor_probe 0.00 size 10
+far FF80 bank4_or 0.00 size 10
+far b1:5D74 floor_effect_blocked 0.00 size 25
+far b5:5FFF text_print 0.00 size 363
