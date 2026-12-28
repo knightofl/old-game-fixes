@@ -1,0 +1,62 @@
+Modules list:
+-------------
+main.o:
+    BSS               Offs=000000  Size=000048  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000036  Align=00001  Fill=0000
+    KERNEL            Offs=000000  Size=001DB2  Align=00100  Fill=0000
+    VECTORS           Offs=000000  Size=00000A  Align=00001  Fill=0000
+    GAME              Offs=000000  Size=009ADC  Align=00001  Fill=0000
+    SOUND             Offs=000000  Size=001EFA  Align=00001  Fill=0000
+    MAPS              Offs=000000  Size=00195C  Align=00001  Fill=0000
+    TILES             Offs=000000  Size=004000  Align=00001  Fill=0000
+    SPRITES           Offs=000000  Size=008000  Align=00001  Fill=0000
+    MISC              Offs=000000  Size=002D60  Align=00001  Fill=0000
+
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  000035  000036  00001
+BSS                   002200  002247  000048  00001
+GAME                  004000  00DADB  009ADC  00001
+MISC                  004000  006D5F  002D60  00001
+SPRITES               004000  00BFFF  008000  00001
+TILES                 004000  007FFF  004000  00001
+MAPS                  00C000  00D95B  00195C  00001
+SOUND                 00C000  00DEF9  001EFA  00001
+KERNEL                00E000  00FDB1  001DB2  00100
+VECTORS               00FFF6  00FFFF  00000A  00001
+
+
+Exports list by name:
+---------------------
+MAINBANK                  000001 REA    MAPBANK                   00000F REA    
+MISCBANK                  00000C REA    SOUNDBANK                 00000E REA    
+SPRBANK                   000008 REA    TILEBANK                  000006 REA    
+
+
+
+Exports list by value:
+----------------------
+MAINBANK                  000001 REA    TILEBANK                  000006 REA    
+SPRBANK                   000008 REA    MISCBANK                  00000C REA    
+SOUNDBANK                 00000E REA    MAPBANK                   00000F REA    
+
+
+
+Imports list:
+-------------
+MAINBANK ([linker generated]):
+    main.o                    /Users/knightofl/rea-work/kicker/pce/asm/main.s(7)
+MAPBANK ([linker generated]):
+    main.o                    /Users/knightofl/rea-work/kicker/pce/asm/main.s(7)
+MISCBANK ([linker generated]):
+    main.o                    /Users/knightofl/rea-work/kicker/pce/asm/main.s(7)
+SOUNDBANK ([linker generated]):
+    main.o                    /Users/knightofl/rea-work/kicker/pce/asm/main.s(7)
+SPRBANK ([linker generated]):
+    main.o                    /Users/knightofl/rea-work/kicker/pce/asm/main.s(7)
+TILEBANK ([linker generated]):
+    main.o                    /Users/knightofl/rea-work/kicker/pce/asm/main.s(7)
+
