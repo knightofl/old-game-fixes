@@ -1,0 +1,67 @@
+# comments for the instructions changed by tools/bugfix.py; H lines are added to the header of the place
+C 84B1 FIX duel_stack: no call of the stage end from here; the main loop does it, so nothing stays on the stack
+C 883D FIX game_over: the bits of player 2 are not shifted any more
+C 8841 FIX game_over: b5 = his name entry
+C 8881 FIX entry_speed: never true, so no extra step by chance
+C 888F FIX entry_speed: the same for player 2
+H 9007 FIX get_up: this was a table nobody reads. Continues 9D12: a player with energy gets up in state 0 and keeps his facing.
+C 9007 energy of the player
+C 900E state of the fight, tested as before
+C 9015 back to the old code
+H 9BE9 FIX get_up: used again by the code at $9007.
+C 9BE9 state 0; facing and pose stay
+C 9694 FIX turn_kick: 4 is the last step of the table
+C 9D12 FIX get_up: the test goes on in the free place at $9007
+C A0B6 FIX held_kick: distance in X, not X less depth
+C A3F7 FIX release_flags: into the record of the enemy, not of the player
+C A675 FIX fall_floor: the kind of the floor is in the high digit
+C BE22 FIX drum_flip: the usual end, which does not mirror the picture
+C BEE2 FIX sunk_count: the item is moved to x = 0 and stays in use, so that the usual way of removing it corrects the counters
+C CD0A FIX trap_slide: 4 = closed trap door
+C CD17 FIX shaft_count: the record is not freed here, so the usual way of removing it corrects the counter
+C CD19 never reached
+C b0:4361 FIX extra_life: no carry, limit still below 1000000
+C b0:4363 else no further extra life
+C b0:4365 next step
+H b0:5B1F FIX wall_holes: right flag for each of the two walls (see b0:5B36, b5:5DFD).
+C b0:5B36 FIX wall_holes: hole_index is the number of the wall already, 2-5
+C b0:5B38 unchanged
+C b0:5B4E the end value is always met
+C b0:5B62 second slot
+H b1:49D0 FIX whip_flee: the pointer to the item is loaded before the test, so the whip is freed as well.
+C b1:49D0 U = the item
+C b1:49D3 code 7 = whip
+H b1:4A28 FIX detour: the random number is spread as before, but the counter below gets the value of the table.
+C b1:4A2A 0-15
+C b1:4A2C b7 = sign
+C b1:4A32 direction bent
+C b1:4A34 A = 0: first entry of the table
+C b1:4A3A FIX detour: value to A, which is stored: 24, 16, 8 or 2 steps
+C b1:4ADA FIX ladder_p2: is player 1 in the game, else player 2
+C b1:4BC2 FIX ambush_p2: height of player 2
+H b1:5A79 FIX step_back: the result of the random test decides. The way back through the bank switch had lost its flags.
+C b1:5A7C level by type, 2 or 3
+C b1:5A80 A = $FF with a chance of (3 or 4 + difficulty) / 8, else 0
+C b1:5A83 set the flags again
+H b1:5DA9 FIX hole_jump: D is stored in both cases, for a body that faces right as well.
+C b1:5DAB pose b7 = faces left
+C b3:6D27 FIX name_delete: B = position of the last letter
+C b3:6F8C FIX hiscore_copy: 30 bytes, the size of the table
+H b3:7401 FIX ending_frame: X is set again behind the print call, so the woman is drawn in this pass too.
+C b3:7401 the closing message
+C b3:7403 prints text A (b5:5FFF)
+C b3:7406 X = her record
+C b5:5923 FIX block_slot: b6 = slot of player 2, kept as well
+C b5:5DBF FIX roller: every 8th value of the counter
+C b5:5DFD FIX wall_holes: slot 1
+C b5:5E3E FIX block_slot: b6 stays
+C b5:67F7 FIX item_score: b5 = thrown by player 2, needed at $684E
+C b1:5A84 0 = no reaction
+C b1:5DB6 tmp0 = offset for the side he faces
+C b1:4AE0 player 1 is out: player 2
+C BE1D standing still: at rest
+C A672 floor of surface 8-$0C, bits b7-b4
+C b0:435C next limit = first limit + step * lives given
+C b5:5DBC counts all the time
+C b5:5E40 number and slot of the player
+C b0:5B1F hole_index = 2, the first wall; hole_mask = 1

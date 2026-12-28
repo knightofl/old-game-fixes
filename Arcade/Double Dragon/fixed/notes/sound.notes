@@ -1,0 +1,5 @@
+P 834F
+C 834F FIX drum_track: chan_cmd+8, one past the entry: the owner of channel 7 is cleared
+H 85B6 FIX effect_end: 3 bytes per record, so the timer of the own channel is stopped.
+C 85B9 no key off any more
+C 881B FIX lost_command: the latch goes to B, so the command that is worked on in A is kept

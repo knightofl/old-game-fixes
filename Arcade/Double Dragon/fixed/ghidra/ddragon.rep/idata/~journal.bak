@@ -1,0 +1,3 @@
+IDEL:/main_fixed_8000.bin
+IADD:00000002:/main_fixed_8000.bin
+IDSET:/main_fixed_8000.bin:c0a8dba5f8ab96320350177444

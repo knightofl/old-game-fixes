@@ -1,0 +1,1038 @@
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c00a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c00d seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c00f seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c011 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c013 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c016 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c019 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c01c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c01e seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c020 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c022 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c024 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c026 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c028 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c02a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c02c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c02f seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c032 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c034 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c037 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c03a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c03c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c03e seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c040 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c042 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c044 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c046 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c048 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c04a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c04c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c04e seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c050 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c052 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c054 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c056 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c059 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c05c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c05f seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c062 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c064 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c067 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c06a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c06d seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c070 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c073 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c075 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c077 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c079 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c07c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c07e seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c080 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c082 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c084 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c086 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c088 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c08a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c08c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c08f seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c091 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c093 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c095 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c097 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c09a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c09e seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0a1 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0a3 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0a5 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0a9 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0ac seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0ae seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0b1 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0b3 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0b5 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0b7 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0b9 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0bc seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0be seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0c1 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0c4 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0c6 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0c8 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0ca seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0cc seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0ce seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0d0 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0d2 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0d4 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0d6 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0d8 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0da seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0dc seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0de seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0e0 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0e2 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0e4 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0e6 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0e8 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0ea seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0ec seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0ee seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0f0 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0f2 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0f4 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0f6 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0f8 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0fa seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0fd seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c0ff seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c101 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c103 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c106 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c109 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c10c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c10f seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c111 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c116 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c118 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c11a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c11d seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c11f seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c121 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c124 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c126 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c12c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c12e seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c130 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c132 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c134 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c136 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c139 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c13d seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c13f seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c141 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c145 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c147 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c149 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c14c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c14f seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c152 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c154 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c156 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c159 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c15c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c15f seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c162 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c165 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c167 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c16a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c16c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c16f seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c171 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c173 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c175 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c178 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c17a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c17d seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c17f seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c181 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c184 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c188 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c18a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c18c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c18e seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c190 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c192 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c196 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c198 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c19a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c19d seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1a0 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1a5 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1ac seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1ae seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1b0 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1b2 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1b4 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1b6 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1b8 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1ba seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1bc seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1be seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1c7 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1cb seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1ce seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1d0 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1d2 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1d4 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1d6 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1d8 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1da seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1dc seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1de seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1e0 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1e3 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1e5 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1e7 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1e9 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1ec seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1ef seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1f1 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1f4 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1f6 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1f9 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1fb seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1fd seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c1ff seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c202 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c204 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c206 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c20b seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c20e seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c210 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c214 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c216 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c218 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c21a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c21c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c21e seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c220 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c225 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c228 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c22a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c22d seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c22f seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c231 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c233 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c235 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c237 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c23a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c23d seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c23f seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c241 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c243 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c245 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c248 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c24a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c24c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c24e seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c250 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c252 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c254 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c256 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c258 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c25a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c25c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c25e seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c260 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c262 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c264 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c266 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c269 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c26b seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c26d seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c270 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c273 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c275 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c277 seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c27a seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD OVERLAP c27c seed  
+2026-12-24 00:00:06 INFO  DisasmDD.java> DD instructions 329 errors 0  
+2026-12-24 00:00:16 INFO  SetupDD.java> DD vector RESERVED -> 8000  
+2026-12-24 00:00:16 INFO  SetupDD.java> DD vector SWI3 -> 8000  
+2026-12-24 00:00:16 INFO  SetupDD.java> DD vector SWI2 -> 8000  
+2026-12-24 00:00:16 INFO  SetupDD.java> DD vector FIRQ -> 8885  
+2026-12-24 00:00:16 INFO  SetupDD.java> DD vector IRQ -> 880d  
+2026-12-24 00:00:16 INFO  SetupDD.java> DD vector SWI -> 8000  
+2026-12-24 00:00:16 INFO  SetupDD.java> DD vector NMI -> 8000  
+2026-12-24 00:00:16 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:00:16 INFO  DisasmDD.java> DD instructions 1137 errors 0  
+2026-12-24 00:00:24 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:00:24 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:00:24 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:00:24 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:00:24 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:00:24 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:00:24 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:00:24 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:00:26 INFO  DisasmDD.java> DD instructions 16013 errors 1  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c00b seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c00d seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c00f seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c011 seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c013 seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c017 seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c01a seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c01c seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c01e seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c020 seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c022 seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c024 seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c026 seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c028 seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c02a seed  
+2026-12-24 00:00:50 INFO  DisasmDD.java> DD OVERLAP c02d seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c030 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c032 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c035 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c038 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c03a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c03c seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c03e seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c040 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c042 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c044 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c046 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c048 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c04a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c04c seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c04e seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c050 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c052 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c054 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c056 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c05a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c05c seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c05f seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c062 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c065 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c068 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c06b seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c06e seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c071 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c073 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c075 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c077 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c07a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c07c seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c07e seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c080 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c082 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c084 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c086 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c088 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c08a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c08c seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c08f seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c091 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c093 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c095 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c098 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c09a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c09e seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0a1 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0a3 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0a6 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0aa seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0ac seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0af seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0b1 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0b3 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0b5 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0b7 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0ba seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0bc seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0bf seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0c1 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0c4 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0c6 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0c8 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0ca seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0cc seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0ce seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0d0 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0d2 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0d4 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0d6 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0d8 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0da seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0dc seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0de seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0e0 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0e2 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0e4 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0e6 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0e8 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0ea seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0ec seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0ee seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0f0 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0f2 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0f4 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0f6 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0f8 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0fb seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0fd seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c0ff seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c101 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c104 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c107 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c109 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c10d seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c10f seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c114 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c116 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c118 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c11b seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c11d seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c11f seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c122 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c124 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c126 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c12c seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c12e seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c130 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c132 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c134 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c136 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c13a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c13d seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c13f seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c141 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c145 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c147 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c14a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c14c seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c150 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c152 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c154 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c156 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c15a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c15d seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c160 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c162 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c165 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c167 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c16a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c16c seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c16f seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c171 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c173 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c175 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c178 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c17b seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c17d seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c17f seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c182 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c184 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c188 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c18a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c18c seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c18e seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c190 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c192 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c196 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c198 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c19b seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c19d seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1a0 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1a5 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1ac seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1ae seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1b0 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1b2 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1b4 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1b6 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1b8 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1ba seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1bc seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1be seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1c8 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1cc seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1ce seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1d0 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1d2 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1d4 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1d6 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1d8 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1da seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1dc seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1de seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1e1 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1e3 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1e5 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1e7 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1ea seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1ed seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1ef seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1f1 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1f4 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1f7 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1f9 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1fb seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1fd seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c1ff seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c202 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c204 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c206 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c20b seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c20e seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c211 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c214 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c216 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c218 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c21a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c21c seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c21e seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c220 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c225 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c228 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c22b seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c22d seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c22f seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c231 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c233 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c235 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c238 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c23a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c23d seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c23f seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c241 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c243 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c246 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c248 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c24a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c24c seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c24e seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c250 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c252 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c254 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c256 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c258 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c25a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c25c seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c25e seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c260 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c262 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c264 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c266 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c269 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c26b seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c26e seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c271 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c273 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c275 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c278 seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c27a seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD OVERLAP c27d seed  
+2026-12-24 00:00:51 INFO  DisasmDD.java> DD instructions 329 errors 0  
+2026-12-24 00:01:27 INFO  DisasmDD.java> DD instructions 329 errors 0  
+2026-12-24 00:01:37 INFO  SetupDD.java> DD vector RESERVED -> 8000  
+2026-12-24 00:01:37 INFO  SetupDD.java> DD vector SWI3 -> 8000  
+2026-12-24 00:01:37 INFO  SetupDD.java> DD vector SWI2 -> 8000  
+2026-12-24 00:01:37 INFO  SetupDD.java> DD vector FIRQ -> 8885  
+2026-12-24 00:01:37 INFO  SetupDD.java> DD vector IRQ -> 880d  
+2026-12-24 00:01:37 INFO  SetupDD.java> DD vector SWI -> 8000  
+2026-12-24 00:01:37 INFO  SetupDD.java> DD vector NMI -> 8000  
+2026-12-24 00:01:37 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:01:37 INFO  DisasmDD.java> DD instructions 1137 errors 0  
+2026-12-24 00:01:46 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:01:46 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:01:46 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:01:46 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:01:46 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:01:46 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:01:46 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:01:46 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:01:50 INFO  DisasmDD.java> DD instructions 16359 errors 1  
+2026-12-24 00:02:24 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:02:24 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:02:24 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:02:24 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:02:24 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:02:24 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:02:24 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:02:24 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:02:27 INFO  DisasmDD.java> DD instructions 17085 errors 1  
+2026-12-24 00:02:37 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:02:37 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:02:37 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:02:37 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:02:37 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:02:37 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:02:37 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:02:37 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:02:41 INFO  DisasmDD.java> DD instructions 17086 errors 1  
+2026-12-24 00:03:09 INFO  SetupDD.java> DD vector RESERVED -> 8000  
+2026-12-24 00:03:09 INFO  SetupDD.java> DD vector SWI3 -> 8000  
+2026-12-24 00:03:09 INFO  SetupDD.java> DD vector SWI2 -> 8000  
+2026-12-24 00:03:09 INFO  SetupDD.java> DD vector FIRQ -> 8885  
+2026-12-24 00:03:09 INFO  SetupDD.java> DD vector IRQ -> 880d  
+2026-12-24 00:03:09 INFO  SetupDD.java> DD vector SWI -> 8000  
+2026-12-24 00:03:09 INFO  SetupDD.java> DD vector NMI -> 8000  
+2026-12-24 00:03:09 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:03:09 INFO  DisasmDD.java> DD instructions 1138 errors 0  
+2026-12-24 00:03:19 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:03:19 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:03:19 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:03:19 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:03:19 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:03:19 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:03:19 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:03:19 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdbb table bb15  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc4f  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc55  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc59  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc5f  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdbb table bb15  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc4f  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc55  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc59  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc5f  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdbb table bb15  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc4f  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc55  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc59  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc5f  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdbb table bb15  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc4f  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc55  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc59  
+2026-12-24 00:03:21 INFO  DisasmDD.java> DD OVERLAP bdfc table bc5f  
+2026-12-24 00:03:22 INFO  DisasmDD.java> DD OVERLAP bdbb table bb15  
+2026-12-24 00:03:22 INFO  DisasmDD.java> DD OVERLAP bdfc table bc4f  
+2026-12-24 00:03:22 INFO  DisasmDD.java> DD OVERLAP bdfc table bc55  
+2026-12-24 00:03:22 INFO  DisasmDD.java> DD OVERLAP bdfc table bc59  
+2026-12-24 00:03:22 INFO  DisasmDD.java> DD OVERLAP bdfc table bc5f  
+2026-12-24 00:03:22 INFO  DisasmDD.java> DD OVERLAP bdbb table bb15  
+2026-12-24 00:03:22 INFO  DisasmDD.java> DD OVERLAP bdfc table bc4f  
+2026-12-24 00:03:22 INFO  DisasmDD.java> DD OVERLAP bdfc table bc55  
+2026-12-24 00:03:22 INFO  DisasmDD.java> DD OVERLAP bdfc table bc59  
+2026-12-24 00:03:22 INFO  DisasmDD.java> DD OVERLAP bdfc table bc5f  
+2026-12-24 00:03:22 INFO  DisasmDD.java> DD instructions 19591 errors 2  
+2026-12-24 00:03:43 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:03:43 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:03:43 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:03:43 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:03:43 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:03:43 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:03:43 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:03:43 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW a8c9  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW bb25  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW bb39  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW bb67  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW bb71  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW bb7b  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW f90d  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW f977  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW f9d1  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW fbeb  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW fbf5  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW fd3d  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW fd47  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW fd51  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW fd5b  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW fd65  
+2026-12-24 00:03:46 INFO  DisasmDD.java> DD NOFLOW ffae  
+2026-12-24 00:03:47 INFO  DisasmDD.java> DD instructions 17260 errors 1  
+2026-12-24 00:03:56 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:03:56 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:03:56 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:03:56 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:03:57 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:03:57 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:03:57 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:03:57 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:04:01 INFO  DisasmDD.java> DD instructions 20237 errors 1  
+2026-12-24 00:04:10 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:04:10 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:04:10 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:04:10 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:04:10 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:04:10 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:04:10 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:04:10 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:04:14 INFO  DisasmDD.java> DD instructions 21996 errors 1  
+2026-12-24 00:04:23 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:04:23 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:04:23 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:04:23 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:04:23 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:04:23 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:04:23 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:04:24 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:04:28 INFO  DisasmDD.java> DD instructions 22087 errors 1  
+2026-12-24 00:04:39 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:04:39 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:04:39 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:04:39 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:04:39 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:04:39 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:04:39 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:04:39 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:04:43 INFO  DisasmDD.java> DD instructions 22087 errors 1  
+2026-12-24 00:05:06 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:05:06 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:05:06 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:05:06 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:05:06 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:05:06 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:05:06 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:05:06 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:05:10 INFO  DisasmDD.java> DD instructions 22198 errors 1  
+2026-12-24 00:05:20 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:05:20 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:05:20 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:05:20 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:05:20 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:05:20 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:05:20 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:05:20 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:05:24 INFO  DisasmDD.java> DD instructions 22198 errors 1  
+2026-12-24 00:05:40 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:05:40 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:05:40 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:05:40 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:05:40 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:05:40 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:05:40 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:05:40 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:05:44 INFO  DisasmDD.java> DD instructions 22338 errors 2  
+2026-12-24 00:05:54 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:05:54 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:05:54 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:05:54 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:05:54 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:05:54 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:05:54 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:05:54 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:05:58 INFO  DisasmDD.java> DD instructions 22613 errors 2  
+2026-12-24 00:06:07 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:06:07 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:06:07 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:06:07 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:06:07 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:06:07 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:06:07 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:06:07 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:06:11 INFO  DisasmDD.java> DD instructions 22613 errors 2  
+2026-12-24 00:08:08 INFO  ProbeDD.java> DD probe done  
+2026-12-24 00:08:27 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:08:27 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:08:27 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:08:27 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:08:27 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:08:27 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:08:27 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:08:27 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:08:29 INFO  DisasmDD.java> DD OVERLAP bank1::5ddc from bank1::40ae  
+2026-12-24 00:08:29 INFO  DisasmDD.java> DD OVERLAP bank1::729d from bank1::40b4  
+2026-12-24 00:08:29 INFO  DisasmDD.java> DD OVERLAP bank1::75a9 from bank1::40db  
+2026-12-24 00:08:31 INFO  DisasmDD.java> DD instructions 23338 errors 13  
+2026-12-24 00:08:40 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:08:40 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:08:40 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:08:40 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:08:40 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:08:40 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:08:40 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:08:40 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:08:43 INFO  DisasmDD.java> DD OVERLAP bank1::5ddc from bank1::40ae  
+2026-12-24 00:08:43 INFO  DisasmDD.java> DD OVERLAP bank1::729d from bank1::40b4  
+2026-12-24 00:08:43 INFO  DisasmDD.java> DD OVERLAP bank1::75a9 from bank1::40db  
+2026-12-24 00:08:44 INFO  DisasmDD.java> DD instructions 23173 errors 13  
+2026-12-24 00:08:54 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:08:54 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:08:54 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:08:54 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:08:54 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:08:54 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:08:54 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:08:54 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:08:56 INFO  DisasmDD.java> DD OVERLAP bank1::5ddc from bank1::40ae  
+2026-12-24 00:08:56 INFO  DisasmDD.java> DD OVERLAP bank1::729d from bank1::40b4  
+2026-12-24 00:08:56 INFO  DisasmDD.java> DD OVERLAP bank1::75a9 from bank1::40db  
+2026-12-24 00:08:58 INFO  DisasmDD.java> DD instructions 23173 errors 13  
+2026-12-24 00:10:13 INFO  ProbeDD.java> DD probe done  
+2026-12-24 00:10:50 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:10:50 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:10:50 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:10:50 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:10:50 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:10:50 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:10:50 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:10:50 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW a8c9  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW bb25  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW bb39  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW bb67  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW bb71  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW bb7b  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW f90d  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW f977  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW f9d1  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW fae7  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW fbeb  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW fbf5  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW fd3d  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW fd47  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW fd51  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW fd5b  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW fd65  
+2026-12-24 00:10:53 INFO  DisasmDD.java> DD NOFLOW ffae  
+2026-12-24 00:10:54 INFO  DisasmDD.java> DD instructions 19349 errors 2  
+2026-12-24 00:11:03 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:11:03 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:11:03 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:11:03 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:11:03 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:11:03 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:11:03 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:11:03 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:11:06 INFO  DisasmDD.java> DD NOFLOW fae7  
+2026-12-24 00:11:07 INFO  DisasmDD.java> DD instructions 22323 errors 2  
+2026-12-24 00:11:16 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:11:16 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:11:16 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:11:16 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:11:16 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:11:16 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:11:16 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:11:16 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:11:21 INFO  DisasmDD.java> DD instructions 23026 errors 2  
+2026-12-24 00:11:30 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:11:30 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:11:30 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:11:30 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:11:30 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:11:30 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:11:30 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:11:30 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:11:35 INFO  DisasmDD.java> DD instructions 23026 errors 2  
+2026-12-24 00:12:55 INFO  ProbeDD.java> DD probe done  
+2026-12-24 00:13:18 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:13:18 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:13:18 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:13:18 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:13:19 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:13:19 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:13:19 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:13:19 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:13:23 INFO  DisasmDD.java> DD instructions 23076 errors 2  
+2026-12-24 00:13:31 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:13:31 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:13:31 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:13:31 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:13:31 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:13:31 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:13:31 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:13:31 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:13:35 INFO  DisasmDD.java> DD instructions 23076 errors 2  
+2026-12-24 00:15:39 INFO  SetupDD.java> DD vector RESERVED -> 8000  
+2026-12-24 00:15:39 INFO  SetupDD.java> DD vector SWI3 -> 8000  
+2026-12-24 00:15:39 INFO  SetupDD.java> DD vector SWI2 -> 8000  
+2026-12-24 00:15:39 INFO  SetupDD.java> DD vector FIRQ -> 8885  
+2026-12-24 00:15:39 INFO  SetupDD.java> DD vector IRQ -> 880d  
+2026-12-24 00:15:39 INFO  SetupDD.java> DD vector SWI -> 8000  
+2026-12-24 00:15:39 INFO  SetupDD.java> DD vector NMI -> 8000  
+2026-12-24 00:15:39 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:15:40 INFO  DisasmDD.java> DD instructions 1137 errors 0  
+2026-12-24 00:16:39 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:16:39 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:16:39 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:16:39 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:16:39 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:16:39 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:16:39 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:16:39 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:16:44 INFO  DisasmDD.java> DD instructions 23072 errors 2  
+2026-12-24 00:16:55 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:16:56 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:16:56 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:16:56 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:16:56 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:16:56 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:16:56 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:16:56 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:17:01 INFO  DisasmDD.java> DD instructions 23072 errors 2  
+2026-12-24 00:31:51 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:31:51 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:31:51 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:31:52 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:31:52 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:31:52 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:31:52 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:31:52 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:32:00 INFO  DisasmDD.java> DD instructions 23072 errors 2  
+2026-12-24 00:32:17 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:32:18 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:32:18 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:32:18 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:32:18 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:32:18 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:32:18 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:32:18 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:32:25 INFO  DisasmDD.java> DD instructions 23066 errors 2  
+2026-12-24 00:32:41 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 00:32:41 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 00:32:41 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 00:32:41 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 00:32:41 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 00:32:41 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 00:32:41 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 00:32:41 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 00:32:48 INFO  DisasmDD.java> DD instructions 23066 errors 2  
+2026-12-24 05:41:07 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 05:41:07 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 05:41:07 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 05:41:07 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 05:41:07 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 05:41:07 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 05:41:07 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 05:41:07 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 05:41:10 INFO  DisasmDD.java> DD instructions 23066 errors 2  
+2026-12-24 05:41:18 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 05:41:18 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 05:41:18 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 05:41:18 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 05:41:18 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 05:41:18 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 05:41:18 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 05:41:18 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 05:41:21 INFO  DisasmDD.java> DD instructions 23066 errors 2  
+2026-12-24 05:41:30 INFO  SetupDD.java> DD vector RESERVED -> 8000  
+2026-12-24 05:41:30 INFO  SetupDD.java> DD vector SWI3 -> 8000  
+2026-12-24 05:41:30 INFO  SetupDD.java> DD vector SWI2 -> 8000  
+2026-12-24 05:41:30 INFO  SetupDD.java> DD vector FIRQ -> 8885  
+2026-12-24 05:41:30 INFO  SetupDD.java> DD vector IRQ -> 880d  
+2026-12-24 05:41:30 INFO  SetupDD.java> DD vector SWI -> 8000  
+2026-12-24 05:41:30 INFO  SetupDD.java> DD vector NMI -> 8000  
+2026-12-24 05:41:30 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 05:41:30 INFO  DisasmDD.java> DD instructions 1137 errors 0  
+2026-12-24 05:41:37 INFO  DisasmDD.java> DD instructions 329 errors 0  
+2026-12-24 21:41:09 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 21:41:09 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 21:41:09 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 21:41:09 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 21:41:09 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 21:41:09 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 21:41:09 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 21:41:09 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 21:41:19 INFO  DisasmDD.java> DD instructions 23066 errors 2  
+2026-12-24 21:41:47 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 21:41:47 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 21:41:47 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 21:41:47 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 21:41:47 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 21:41:47 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 21:41:47 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 21:41:47 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 21:41:54 INFO  DisasmDD.java> DD instructions 23066 errors 2  
+2026-12-24 21:42:17 INFO  SetupDD.java> DD vector RESERVED -> 8000  
+2026-12-24 21:42:17 INFO  SetupDD.java> DD vector SWI3 -> 8000  
+2026-12-24 21:42:17 INFO  SetupDD.java> DD vector SWI2 -> 8000  
+2026-12-24 21:42:17 INFO  SetupDD.java> DD vector FIRQ -> 8885  
+2026-12-24 21:42:17 INFO  SetupDD.java> DD vector IRQ -> 880d  
+2026-12-24 21:42:17 INFO  SetupDD.java> DD vector SWI -> 8000  
+2026-12-24 21:42:17 INFO  SetupDD.java> DD vector NMI -> 8000  
+2026-12-24 21:42:17 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 21:42:17 INFO  DisasmDD.java> DD instructions 1137 errors 0  
+2026-12-24 21:42:34 INFO  DisasmDD.java> DD instructions 329 errors 0  
+2026-12-24 21:43:20 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 21:43:20 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 21:43:20 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 21:43:20 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 21:43:20 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 21:43:20 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 21:43:20 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 21:43:20 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 21:43:25 INFO  DisasmDD.java> DD instructions 23066 errors 2  
+2026-12-24 21:43:26 INFO  NamesDD.java> DD names and comments 19360 failed 0  
+2026-12-24 21:43:39 INFO  SetupDD.java> DD vector RESERVED -> 8000  
+2026-12-24 21:43:39 INFO  SetupDD.java> DD vector SWI3 -> 8000  
+2026-12-24 21:43:39 INFO  SetupDD.java> DD vector SWI2 -> 8000  
+2026-12-24 21:43:39 INFO  SetupDD.java> DD vector FIRQ -> 8885  
+2026-12-24 21:43:39 INFO  SetupDD.java> DD vector IRQ -> 880d  
+2026-12-24 21:43:39 INFO  SetupDD.java> DD vector SWI -> 8000  
+2026-12-24 21:43:39 INFO  SetupDD.java> DD vector NMI -> 8000  
+2026-12-24 21:43:39 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 21:43:39 INFO  DisasmDD.java> DD instructions 1137 errors 0  
+2026-12-24 21:43:39 INFO  NamesDD.java> DD names and comments 2691 failed 0  
+2026-12-24 21:43:50 INFO  DisasmDD.java> DD instructions 329 errors 0  
+2026-12-24 21:43:51 INFO  NamesDD.java> DD names and comments 2133 failed 0  
+2026-12-24 22:43:31 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 22:43:31 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 22:43:31 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 22:43:31 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 22:43:31 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 22:43:31 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 22:43:31 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 22:43:31 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 22:43:32 INFO  DisasmDD.java> DD OVERLAP 900a seed  
+2026-12-24 22:43:32 INFO  DisasmDD.java> DD OVERLAP bank1::4a2d seed  
+2026-12-24 22:43:32 INFO  DisasmDD.java> DD OVERLAP bank1::4a30 seed  
+2026-12-24 22:43:32 INFO  DisasmDD.java> DD OVERLAP bank1::4a35 seed  
+2026-12-24 22:43:34 INFO  DisasmDD.java> DD instructions 23080 errors 3  
+2026-12-24 22:43:35 INFO  NamesDD.java> DD names and comments 19360 failed 0  
+2026-12-24 22:47:01 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 22:47:01 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 22:47:01 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 22:47:01 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 22:47:01 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 22:47:01 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 22:47:01 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 22:47:01 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 22:47:04 INFO  DisasmDD.java> DD instructions 23066 errors 2  
+2026-12-24 22:47:04 INFO  NamesDD.java> DD names and comments 19360 failed 0  
+2026-12-24 22:47:13 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 22:47:13 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 22:47:13 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 22:47:13 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 22:47:13 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 22:47:13 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 22:47:13 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 22:47:13 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 22:47:16 INFO  DisasmDD.java> DD instructions 23066 errors 2  
+2026-12-24 22:47:16 INFO  NamesDD.java> DD names and comments 19360 failed 0  
+2026-12-24 22:59:48 INFO  SetupDD.java> DD vector RESERVED -> 8000  
+2026-12-24 22:59:48 INFO  SetupDD.java> DD vector SWI3 -> 8000  
+2026-12-24 22:59:48 INFO  SetupDD.java> DD vector SWI2 -> 8000  
+2026-12-24 22:59:48 INFO  SetupDD.java> DD vector FIRQ -> 8885  
+2026-12-24 22:59:48 INFO  SetupDD.java> DD vector IRQ -> 880d  
+2026-12-24 22:59:48 INFO  SetupDD.java> DD vector SWI -> 8000  
+2026-12-24 22:59:48 INFO  SetupDD.java> DD vector NMI -> 8000  
+2026-12-24 22:59:48 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 22:59:48 INFO  DisasmDD.java> DD instructions 1138 errors 0  
+2026-12-24 22:59:48 INFO  NamesDD.java> DD names and comments 0 failed 0  
+2026-12-24 22:59:55 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 22:59:55 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 22:59:55 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 22:59:55 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 22:59:55 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 22:59:55 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 22:59:55 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 22:59:55 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 22:59:57 INFO  DisasmDD.java> DD instructions 23077 errors 2  
+2026-12-24 22:59:57 INFO  NamesDD.java> DD names and comments 0 failed 0  
+2026-12-24 23:00:06 INFO  SetupDD.java> DD vector RESERVED -> ffff skipped  
+2026-12-24 23:00:07 INFO  SetupDD.java> DD vector SWI3 -> 80b9  
+2026-12-24 23:00:07 INFO  SetupDD.java> DD vector SWI2 -> 80b9  
+2026-12-24 23:00:07 INFO  SetupDD.java> DD vector FIRQ -> 8092  
+2026-12-24 23:00:07 INFO  SetupDD.java> DD vector IRQ -> 80b0  
+2026-12-24 23:00:07 INFO  SetupDD.java> DD vector SWI -> 80b9  
+2026-12-24 23:00:07 INFO  SetupDD.java> DD vector NMI -> 8056  
+2026-12-24 23:00:07 INFO  SetupDD.java> DD vector RESET -> 8000  
+2026-12-24 23:00:09 INFO  DisasmDD.java> DD instructions 23077 errors 2  
+2026-12-24 23:00:09 INFO  NamesDD.java> DD names and comments 19343 failed 0  
