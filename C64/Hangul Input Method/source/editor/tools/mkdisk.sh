@@ -1,0 +1,1 @@
+F=$1; rm -f $F; c1541 -format "hangul64,ha" d64 $F -write hanedit.prg "hangul64" -write ../bas/hanbas.prg "hanbasic" -write read.prg "read" -write ../bas/demo.prg "demo" -write guide.txt "guide,s" -write sample.txt "sample,s" -write letter.txt "letter,s" >/dev/null 2>&1; c1541 $F -dir -validate | head -10
