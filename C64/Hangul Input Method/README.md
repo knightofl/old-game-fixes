@@ -161,7 +161,6 @@ The Python scripts in the `tools/` folders generated the fonts and tables and ra
 ## Credits
 
 - C64 version by **ManiacMansion**.
-- The project grew out of **MR-128**, a Hangul input method for the Apple IIe (1988, Park.hy), and its Sebeolsik 390 conversion. The keyboard and composition tables come from that conversion; the MR-128 fonts are not used.
 - Fonts: [Galmuri](https://github.com/quiple/galmuri) by Lee Minseo, under the [SIL Open Font License 1.1](./source/editor/Galmuri_LICENSE.txt).
 
 ## Disclaimer
@@ -331,7 +330,6 @@ cd ../hanbasic
 ## 제작 및 출처
 
 - C64판 제작: **ManiacMansion**
-- Apple IIe용 한글 입력기 **MR-128**(1988, Park.hy)과 그 세벌식 390 변환판에서 출발했습니다. 자판표와 조합표는 이 변환판에서 가져왔고, MR-128의 글꼴은 쓰지 않았습니다.
 - 글꼴: 이민서의 [갈무리](https://github.com/quiple/galmuri), [SIL 오픈 폰트 라이선스 1.1](./source/editor/Galmuri_LICENSE.txt)
 
 ## 면책 안내
