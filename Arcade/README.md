@@ -4,7 +4,7 @@ Projects for preserving, documenting and improving classic Arcade games.
 
 ## Project Scope
 
-The MSX projects in this directory follow the principles of **Old Game Fixes**:
+The Arcade projects in this directory follow the principles of **Old Game Fixes**:
 
 - Preserve the original game wherever possible.
 - Separate verified findings from assumptions and unknowns.
@@ -19,7 +19,7 @@ The MSX projects in this directory follow the principles of **Old Game Fixes**:
 
 ## 프로젝트 범위
 
-이 디렉터리의 MSX 프로젝트는 **Old Game Fixes**의 운영 원칙을 따릅니다.
+이 디렉터리의 아케이드 프로젝트는 **Old Game Fixes**의 운영 원칙을 따릅니다.
 
 - 가능한 한 원작의 게임 경험을 보존합니다.
 - 검증된 사실과 추정·미확인 사항을 구분합니다.
