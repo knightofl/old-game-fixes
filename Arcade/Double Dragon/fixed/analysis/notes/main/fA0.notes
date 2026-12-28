@@ -1,0 +1,929 @@
+# main CPU fixed ROM A000-AFFF
+S A000 fA0_holds_reactions
+S A8DB fA8_enemy_attacks
+S AEE4 fAE_stage_end
+P A083
+C A00B +3 b7 = facing (set = left) goes into the picture number as the mirror bit
+C A00F frames of the first picture
+C A016 b4 of +$43 = punch button held: kick forward while held
+C A01B no button: go on struggling
+C A01D phase 3: the held player kicks forward
+C A022 +$1A = kind of blow for the sound and score code: 2 here, 5 for the break-free of phase 2
+C A027 +$18 = step inside the new phase
+C A02D 3 pictures per pair of fighters
+C A033 B = pair * 3
+C A03A first picture at once
+C A040 8 frames (counted in +$19), later pictures 4
+C A047 the held object is an enemy, A = its type: only type 3 can do anything, the others hang on until the holder lets go
+C A04D not seen in the long runs: needs a type 3 enemy (boss of mission 2, three enemies of mission 3) held from behind in a two player game; forced types 3 come here
+C A050 C clear = no luck this frame
+C A052 phase 2: break free
+C A05A B = 3 here (held type 3)
+C A05D same start as for a player: first picture, but 4 frames
+C A06A mirror bit from the facing
+C A070 4 frames
+C A077 no luck: with two players the held enemy kicks the other player when he stands close in front
+C A07B two player game with both alive
+C A07F +$2D = the holder
+C A083 pick the player who is not the holder
+C A093 both must stand at the same height
+C A09A and at nearly the same depth
+C A0A2 absolute value of the depth difference
+C A0AC 256 or more apart
+C A0AE less than 7 pixels
+C A0B2 tmp2 = side of the other player: 0 = left of the enemy, 1 = right
+C A0B4 original bug: X of the enemy minus the DEPTH (+6) of the player; +4 = X was meant (fix: $A0B6 A3 26 -> A3 24)
+C A0BC absolute value, remember the sign
+C A0C3 1 = he is to the right
+C A0C8 256 or more
+C A0CA closer than 28 pixels
+C A0CE facing needed to look at him
+C A0D4 +3 = facing, $80 = left
+C A0D8 he is behind the enemy (that is where the holder is)
+C A0DA phase 3: kick
+C A0E9 first picture, as at $A02D but 4 frames
+C A0F4 mirror bit
+C A0FA 4 frames
+L A0FF held_kick_facing_tbl
+H A0FF facing that looks at the other player: he is to the left ($80) / to the right ($00)
+D A0FF 2 fcb 2
+L A101 held_break_free
+H A101 Held phase 2: three pictures of 4 frames, then the holder is knocked down and the held object is free.
+H A101 In: X held object (state $0A), +$2D holder, +$18 step, +$19 timer. Out: holder state 1 with reaction 5, X state 0.
+C A103 U = holder
+C A106 picture still running
+C A109 not over yet
+C A10B B = 0-5, pair of fighters
+C A112 row of this pair, 3 pictures
+C A11B next picture
+C A123 all three shown: end of the hold
+C A12B 4 frames per picture
+C A132 holder: state 1 (knocked down), reaction 5 = thrown backwards
+C A139 +$22 = reaction
+C A13C this object: state 0
+C A141 $7F = invisible: hides both for one frame, the new states set their own picture
+C A147 +$16 b1, b2 = "in a hold", cleared
+C A14F forget buttons collected during the hold (+$51)
+C A152 grapple phase 0
+L A157 held_kick
+H A157 Held phase 3: kick while held, three pictures of 4 frames, then back to phase 1 (struggle).
+H A157 In: X held object, +$18 = pictures shown so far, +$19 timer. The kick hits through the normal pose tables of bank 0.
+C A159 picture still running
+C A165 row of this pair, 3 pictures
+C A16E the first picture is set again here: step starts at 0
+C A177 4 frames
+C A17C count it as shown
+C A182 less than 3 shown
+C A186 phase 1: struggle again
+L A18D held_release
+H A18D Held phase 4: two pictures, then this object goes to state 4 (get up) and the holder to state 0.
+H A18D Never executed: no code sets +$2F to 4; the values written are 0, 1, 2, 3, $80 and $FF.
+C A194 2 pictures per pair
+C A19A b7 of +$2F = phase initialised
+C A1A1 clears step and timer
+C A1AA 4 frames
+C A1AF timer
+C A1B7 next picture
+C A1BD 4 frames
+C A1C8 two shown
+C A1CC state 4 = get up
+C A1D1 Y = holder, back to state 0
+C A1DA both invisible until the new states draw them
+C A1E0 clear the hold bits
+C A1E8 phase 0 for both
+C A1EF comes from $9F40 while +$22 is positive: another fighter has just hit the held object
+C A1F1 b0 of +$15 = hit pending: accepted here, a held object loses no energy
+C A1F9 b7 of the step = this reaction initialised
+C A203 6 frames
+C A208 6 frames of the hit picture
+C A20B still in the hit picture
+C A20D +$25 = hits taken in a row
+C A210 4 are too many for the hold
+C A214 knocked down with reaction 4 (forwards), holder goes to state 0
+C A219 4 = knocked down forwards
+C A21E invisible for one frame
+C A222 Y = holder
+C A226 state 0
+C A22B clear the hold bits
+C A235 $FF = no reaction pending, back to phase 1
+C A23A 1 = struggle
+C A23F picture of the struggle
+C A24C step 0 for phase 1
+C A251 index = reaction (0, 1) * 2 + b3 of +$15 (which hand hit, alternates between two pictures)
+C A257 b3 of +$15 to b0
+C A266 4 pictures per pair
+C A26E row, then column
+L A278 held_struggle_pose_tbl
+H A278 Pictures of the pair "holder + held object", first index = pair from $9F5B:
+H A278 0 = player held by a player, 1 = player held by type 3, 2 = player held by another enemy, 3 = held type 3, 4 = another held enemy.
+H A278 Pair 5 (player held by type 2) has no row in these tables; type 2 has no hold attack.
+L A27D held_grabbed_pose_tbl
+H A27D phase 0, 2 pictures per pair
+D A27D A fcb 2
+L A287 held_break_free_pose_tbl
+H A287 phase 2, 3 pictures per pair; $7F = invisible (enemies other than type 3 never break free)
+D A287 F fcb 3
+L A296 held_kick_pose_tbl
+H A296 phase 3, 3 pictures per pair; the third one is the struggle picture
+D A296 F fcb 3
+L A2A5 held_hit_pose_tbl
+H A2A5 hit while held, 4 pictures per pair: reaction 0 with left / right hand, reaction 1 with left / right hand
+D A2A5 14 fcb 4
+L A2B9 held_release_pose_tbl
+H A2B9 phase 4, 2 pictures per pair; not used, see $A18D
+D A2B9 A fcb 2
+L A2C3 hold_separate_pair
+H A2C3 Push this object X and its partner (+$2D) apart from the shared position when a hold ends, 16 pixels each. All registers kept.
+C A2C8 now the partner
+L A2D0 hold_step_back
+H A2D0 X position 16 pixels backwards, against the facing (+3 b7 set = looks left -> step to the right).
+H A2D0 Not in state $0C: this one is the invisible half of a pair and keeps its place. Out: +4, changes A, B.
+C A2D7 hidden partner: stays
+C A2D9 D = +16
+C A2DB looks left: to the right
+C A2DF D = -16
+C A2E0 sign extension of the negative step
+C A2E5 +4 = X in pixels
+L A2EA held_enemy_breaks_free
+H A2EA stub for b1:60FB: C set = the held enemy breaks free (random against its energy)
+C A2EA enemies held by a player, only from $A04D
+C A2F0 keep the answer in the carry over the bank change
+L A2F7 obj_state_fall_out
+H A2F7 State $0B: the object drops into a pit and is removed. Set by the floor tests in bank 1 for surface 4 and 6 (b1:5D66).
+H A2F7 In: X object. Out: record freed after 3 pictures of 8 frames; a player loses the life (+$4C), an enemy leaves enemy_count.
+C A2F7 pictures by step
+C A2FE already falling
+C A300 first frame: start the picture and the fall
+C A303 pose $0C, face down
+C A309 8 frames per picture
+C A30E start speed by mission
+C A316 presets of b0:482E: 7 = straight down, $0E = also 1.5 pixels to the right per frame
+C A319 b6 of +$15 = in the air
+C A321 a carried item is dropped and starts to fall
+C A324 empty hands
+C A326 Y = item, now in state 2
+C A329 item state 1: flies off by itself
+C A32E picture still running
+C A333 next step
+C A336 step 1 and 2: invisible ($7F), it only falls on
+C A33B over
+C A341 8 frames
+C A348 last step done: free the record
+C A34A side and plan bits
+C A34D no longer in the air
+C A350 types 0 and 1 = players
+C A354 enemy
+C A356 +$4C b7 = life lost, b5 = name entry pending; b5 is set without looking at the lives, the respawn at $84D8 clears both
+C A360 b7 of +$17 = boss, his end is recorded in b7 and b6 of stage_flags
+C A363 no boss
+C A365 not reached in play: the bosses never stood on a pit surface in the logged games
+C A36D one enemy less
+C A370 +$45 of an enemy: counted in enemy_flag45_n as well
+C A375 not reached in play: such an enemy never fell into a pit
+C A378 types $22 and $23 use the rows of $0B and $0C
+C A37E not reached in play: types $22 and $23 never fell into a pit
+C A380 scream by type: $97 player, $91 type $0A, $88 other enemies
+C A389 the fall itself: move by X speed, height speed and gravity, without the map
+L A38D obj_fall_out_pose_tbl
+H A38D step 0 = pose $0C (face down), then invisible
+L A390 obj_fall_out_speed_tbl
+H A390 number of the start speed in b0:482E by mission: 7 = no X speed, $0E = X speed +1.5; both gravity $0050
+L A394 obj_fall_out_sound_tbl
+H A394 sound number by type 0-$0C (0 and 1 = player), after folding $22 and $23 down to $0B and $0C
+L A3A1 obj_state_partner_hidden
+H A3A1 State $0C and others: this object is invisible, the picture of the partner (+$2D) shows both. Held by an enemy of type 3 (front)
+H A3A1 or by the types 4-7. In: X object. Ends with state 0 when the partner no longer holds. Also entered for the unused states
+H A3A1 $0E, $10, $12-$15 and $17 of a player and 9, $0E, $0F of an enemy (they fall back to 0 if the partner does not hold).
+C A3A1 $7F = invisible
+C A3A5 Y = partner
+C A3AE partner state 8 = attack out of the hold: stay
+C A3B2 state 6 = holds from the front: stay
+C A3B6 state $0A = partner is held himself (this object holds him from behind): stay
+C A3BA state 7 (attack) counts only for types 4-7 with attack 1 (the throw at $AD85)
+C A3BE types 4-7
+C A3C8 +$1E = attack number, 1 = grab and throw
+C A3CF state 0
+L A3D5 player_state_hold_behind
+H A3D5 State 9 of a player: holds an enemy from behind (two player game, b5:55A9); the enemy's picture shows both.
+H A3D5 In: X player, +$2D the enemy in state $0A. The player can only let go; hitting the victim is left to the other player.
+C A3D5 +$43 = buttons held
+C A3D8 b6 = third button: let go
+C A3DA not pressed
+C A3DC Y = the enemy
+C A3E0 player back to state 0
+C A3E5 the released enemy goes to state 4 (get up)
+C A3EA +$16 b1, b2 = "in a hold", cleared for the player
+C A3FA both invisible for one frame
+C A401 no button: stay invisible
+C A409 state of the enemy
+C A40E still $0A = held
+C A412 hold is over; not seen in the long runs, a held enemy normally ends the hold itself and writes the player's state
+L A418 obj_state_lift_item
+H A418 State $16: pick up an item of the kinds 0, 3 and 4 (heavy, table b5:6881) in 3 pictures of 4 frames.
+H A418 In: X object, +$41 = the item. Out: item carried (+$21 = code), state 0. Uses 4 bytes of the stack.
+C A41A pairs pose, frames
+C A421 already begun
+C A423 keep the table pointer
+C A426 Y = the item
+C A42A b7 of +$16: carried by someone else already
+C A42F +8 = height, must be equal, else give up
+C A431 height of the item against the own
+C A439 first frame of the state
+C A43C first picture, bending down
+C A442 4 frames
+C A447 a hold ends with it
+C A44F attach the item: +$21 = item code, item +$1F = owner
+C A452 frames of this picture
+C A455 picture still running
+C A457 next step
+C A45D 3 steps done
+C A461 pairs: pose
+C A468 and frames
+C A46E give the 4 bytes back
+C A471 back to state 0
+C A473 back to state 0
+L A478 obj_lift_item_tbl
+H A478 pose, frames: bend down, grip, lift
+D A478 6 fcb 2
+L A47E obj_state_removed_by_terrain
+H A47E State $18, set when the object stands on surface 5 (b1:5DDA; map boxes b4:6A17 and b4:6A6F, mission 3 at X $0C00-$0D7F, depth $58 and more):
+H A47E sinks in 7 pictures of 2 frames drawn as type $16, then the record is freed as after a fall into a pit. In: X object.
+C A47E pictures of type $16
+C A485 started already
+C A48C no mirror bit
+C A48E 2 frames
+C A493 sound $8C
+C A495 far_sound_play plays it
+C A498 the type is kept in +$1D while the object is drawn as type $16; player_update leaves this type alone ($8AAF)
+C A49D type $16 = pictures of the sinking
+C A4A1 drop what is carried
+C A4A6 drop what is carried; not seen in play, nobody carried an item there
+C A4A9 item state 1: flies off
+C A4AE picture still running
+C A4B3 next picture
+C A4B9 7 pictures
+C A4C1 2 frames
+C A4C7 done: free the record
+C A4C9 as in state $0B
+C A4CF restore the type
+C A4D4 types 0 and 1 = players
+C A4D8 b7 of +$17 = boss, as at $A360. The enemy half down to $A4F2 was not reached in play, only players came to surface 5
+C A4E5 one enemy less
+C A4EB +$45 = 0: joins state $0B for the sound at the end
+C A4EF enemies with +$45 end without the scream
+C A4F4 player: +$4C b7 = life lost, b5 = name entry pending
+L A4FD obj_removed_pose_tbl
+H A4FD pictures of type $16, $7F = invisible
+H A504 First frame of any state: clears timer +$19 and step +$18, sets b7 of the state +$1B (= initialised). For enemies also
+H A504 b7 of +$14 (attack landed) is cleared and +$1D counted up. In: X object. Changes A only.
+C A50A b7 of +$1B = initialised
+C A512 players: done
+C A518 b7 = my attack landed
+C A520 +$1D = number of the blow, a fighter is hit only once by the same number (b0:6B1F)
+L A524 obj_damage_partner
+H A524 Take A energy points from the partner (+$2D), not below 0. Stub for b5:66CA. In: X object, A points.
+C A529 b5:66CA, also redraws the energy bars
+L A531 obj_hit_stays_up
+H A531 Decides whether a hit object stays on its feet. In: X object. Out: C set = stays up, C clear = is knocked down. Changes A, B, Y.
+C A534 b6 = in the air
+C A538 X speed in 1/256 pixel per frame
+C A53A moving to the right
+C A53C absolute value of the X speed
+C A540 D = -speed
+C A547 $0400 = 4 pixels per frame
+C A54B too fast to stay up
+C A551 types $22 and $23 follow $0A
+C A559 +$25 = hits taken in a row; forgotten when the timer +$24 runs out (b0:67C4)
+C A55C C set = fewer than the limit
+C A55F C clear: falls
+L A562 obj_hits_to_fall_tbl
+H A562 hits needed by type, the same for all
+L A56F obj_airborne_begin
+H A56F First frame of states $0F and $11: drop a heavy item, take off, turn the heading into a start speed.
+H A56F In: X player, +$0D heading (0 up, $40 right, $80 down, $C0 left). Out: movement mode 2 with speeds and gravity, b6 of +$15, step +$18.
+C A571 b7 = done before
+C A574 done before
+C A576 clears step and timer
+C A579 only the heavy item codes 3, 5 and 6 (0 in the table at $8BF0) are dropped here, the others in the third picture
+C A57D +$21 = code of the carried item
+C A580 code 7 and up: beyond the table
+C A586 light item: keep it for now
+C A588 heavy item: seen seldom, a player with one must walk over an edge (climbing is not possible with it)
+C A590 item state 1: flies off
+C A597 movement mode 2 = X and height speed with gravity
+C A59D b6 of +$15 = in the air
+C A5A5 heading / 32 = one of 8 directions
+C A5AB B = 0-7, 0 = up, 2 = right, 4 = down, 6 = left
+C A5B0 b0, b1 of +$32 = 0 right, 1 left, 2 without X speed
+C A5B7 +$32 keeps its other bits
+C A5BA jump of 16 pixels in depth for headings with an up or down part: clears the edge
+C A5BE word index
+C A5C1 +6 = depth
+C A5C9 A = direction 0-2
+C A5D0 3 words = 6 bytes per direction
+C A5D6 X speed, +$0F
+C A5DA height speed, +$11
+C A5DF gravity, +$0D (the heading is overwritten)
+C A5E8 state $11 = start of a fall
+C A5EC never executed: only for a fall that begins in state $0F, but every caller sets $11 (b1:4F5C, $8D8B, $B207)
+L A5F4 obj_airborne_speed_tbl
+H A5F4 X speed, height speed, gravity (1/256 pixel per frame); rows: right, left, straight down
+D A5F4 12 fdb 3
+C A5F4 right: 1.5 pixels per frame
+C A5FA left
+C A600 down: starts 0.5 pixel upwards
+L A606 obj_airborne_dir_tbl
+H A606 direction code by heading / 32, from up clockwise: 0 right, 1 left, 2 straight. Up counts as right
+L A60E obj_airborne_depth_tbl
+H A60E jump in depth (pixels) by heading / 32: up +16, down -16
+D A60E 10 fdb 4
+L A61E obj_state_airborne
+H A61E States $0F and $11 of a player: falling without floor. In: X player. $11 becomes $0F when the third picture starts.
+H A61E Short fall (still $11): lands on the feet, state 4. Long fall ($0F): lands lying down, state 5. Items of kind 0, 3, 4 in the way knock him down.
+C A620 start values on the first frame
+C A623 pairs pose, frames
+C A627 the timer counts up here
+C A62A step 2 is reached 16 calls after the start
+C A62D every frame of step 2
+C A631 b7 = initialised, kept
+C A636 state $0F: now a long fall, b7 kept so it does not start again
+C A63B A = step
+C A640 empty hands
+C A645 item state 1: flies off
+C A64C picture and time of this step
+C A651 +2 = picture
+C A656 frames of this step not over yet
+C A65B next step
+C A661 the last picture stays
+C A665 next step
+C A668 move by the speeds and correct by the map
+C A66B b7-b4 of $0B4D = stands on normal floor
+C A670 stands on normal floor
+C A672 floor of surface 8-$0C. Original bug: its bits are b7-b4 too (b4:44F7), $F0 was meant as at $8FDC; $0F is never set
+C A679 how long was the fall
+C A67E $0F = more than two pictures
+C A682 short fall: state 4 (crouches and gets up)
+C A686 long fall: state 5 (lying), reaction 1 = no change of the facing
+C A68B 5 = lying
+C A690 b7 of +$34 = touches an item, +$35 = that item
+C A693 no contact
+C A698 item kinds 0, 3 and 4 only (heavy ones)
+C A6A5 light item: no effect
+C A6A7 knocked down: state 1, reaction 0
+C A6AC 0 = thrown backwards
+C A6B1 the item goes to state 6 = pushed away
+C A6B6 heading $40 or $C0: right when he looks left, so away from behind him
+C A6BC store as heading +$0D of the item
+L A6C0 obj_airborne_anim_tbl
+H A6C0 pose, frames: two pictures of the short fall, then the long fall; the last one stays
+D A6C0 A fcb 2
+C A6C0 short fall, legs down
+C A6C4 long fall, face down
+L A6CA obj_airborne_item_tbl
+H A6CA 0 = item kind (0-4) that knocks the falling player down
+L A6CF obj_state_knocked
+H A6CF State 1: reaction to a heavy hit, dispatched by the reaction number +$22 (0-9). In: X object. Also called directly by states 2 and 3
+H A6CF when the hit is too much to stay up. All registers kept; the handlers end with the PULS that belongs to the PSHS here.
+C A6D1 the hits in a row start again
+C A6D4 +1 = type
+C A6DA only types 2-7 (the big ones and the bosses)
+C A6DE with $18 energy or more they are not thrown backwards: reaction 1 instead of 0
+C A6E5 only reaction 0 is replaced
+C A6EA 1 = forwards
+C A6EF +$22 = reaction
+C A6F2 word index
+C A6F7 X is still the object
+L A6F9 obj_knocked_tbl
+H A6F9 0-7 = knocked down (record in $A84C), 8 = death on the ground, 9 = short stagger
+C A6F9 0 thrown backwards: hit from the front
+C A6FB 1 thrown forwards: hit from behind
+C A6FD 2 straight up and down; not produced by any code
+C A6FF 3 high and far, mirrored; not produced by any code
+C A701 4 as 1: a held object hit 4 times ($A219)
+C A703 5 as 0: the holder when his victim breaks free ($A137)
+C A705 6 thrown out of a hold by attack $14 ($9AD3)
+C A707 7 thrown by types 4-7 ($ADFC), also hit by item kinds 9 and $0B
+C A709 8 no energy left
+C A70B 9 a kick stopped by type 2 (list b0:731B)
+L A70D obj_knocked_down
+H A70D Reactions 0-7. First frame: let go of holds, items and ladders, cry of a dying enemy. Then +9 frames in the first picture, lift-off,
+H A70D flight with a picture by height; walls, landing and death are done by the code at b1:5EDE.
+H A70D In: X object, +$22 reaction. Y = record of the reaction while it runs. Changes +$26 (height at the start).
+C A710 11 bytes per reaction
+C A714 A * 11 = record
+C A719 b7 = first frame done
+C A71C the first frame is over
+C A723 clear the hold bits b1, b2
+C A72B b3 of +$15 = hand of the last hit
+C A733 drop the carried item
+C A736 empty hands
+C A73A Y = the item
+C A741 its state before the drop
+C A743 empties the hands, item in state 2
+C A748 B = with b7
+C A74C a burning item (state 4) keeps its state, others go to state 1 = fly off
+C A750 not seen in play: needs a kind 5 item that goes off while it is carried by somebody just knocked down
+C A755 1 = flies off
+C A75D b5 of +$17: the enemy was created with a kind 5 or 6 item (b0:6400): he gets the next one at once ($990A)
+C A761 only types from 8 on with energy left
+C A766 Y = record again
+C A768 players: no cry here
+C A76C death cry of an enemy without energy
+C A76F still alive: no cry
+C A771 $88, type $0A has its own cry $91
+C A775 type 10 has its own cry
+C A77E b3, b4 of +$31 = the enemy was on a ladder or fence: give the place free
+C A783 was not climbing
+C A785 +$38 = number of the list, 0 except in AI mode $0F
+C A78C list 0: one place only
+C A792 climb_users = 0: the ladder is free
+C A795 +$2D = partner / target of the climb
+C A79A second list: at most two entries; only counted down, see climb_users_2
+C A7A0 is it the first entry
+C A7A4 never executed: nothing ever writes a pointer to $0E0F, it stays 0
+C A7A8 second entry empty
+C A7B3 b3-b5 = climbing, cleared
+C A7B8 frames before lift-off (always 4)
+C A7BD start speed preset
+C A7BF sets +$0D to +$12 and movement mode 2
+C A7C2 facing
+C A7C6 the presets are for one who looks left, so for the other side negate the X speed
+C A7CC already in the air: no lift-off
+C A7D3 b4 of +$14 = height already raised
+C A7D7 remember the height at the start (+$26)
+C A7DC the raise as a word
+C A7DD raise by 16-40 pixels
+C A7E3 b4 of +$14 = raised
+C A7EB waiting for lift-off
+C A7F0 yes: flying
+C A7F2 standing picture of this reaction, mirrored by the facing
+C A7F8 waiting time
+C A7FB not yet
+C A7FF lift-off: b6 of +$15 = in the air
+C A807 b4 of +$14 off, the raise is used up
+C A80F raise again by the same height
+C A816 +3 = facing
+C A81C facing change of the record, 0 in all of them
+C A820 put the low bits back
+C A826 move with collision
+C A829 bounce, landing and death
+C A82C height above the start selects the picture
+C A82E height above the start
+C A833 below the start: 0
+C A835 U = the three thresholds
+C A839 B = height, the second threshold is 0 and always fits, so the third is never used
+C A842 the pictures that belong to them
+C A846 mirrored by the facing
+L A84C obj_knocked_def_tbl
+H A84C One record of 11 bytes per reaction 0-7:
+H A84C +0 picture before lift-off, +1 to +3 height thresholds, +4 to +6 pictures for these, +7 raise in pixels (used twice), +8 facing change,
+H A84C +9 frames before lift-off, +10 start speed (b0:482E). Pictures $0A/$0B = on the back, $0C/$0D = on the face, $80 = mirrored
+D A84C 58 fcb 11
+C A84C 0 thrown backwards
+C A857 1 thrown forwards
+C A862 2 straight, mirrored; not used
+C A86D 3 high, mirrored; not used
+C A878 4 as 1
+C A883 5 as 0
+C A88E 6 out of a hold: X speed 3.0 against the facing
+C A899 7 the same, 8 pixels higher
+L A8A4 obj_knocked_land
+H A8A4 Stub for b1:5EDE: bounce at walls, on the floor bounce or go to state 5 (lying). In: X object. The carry is not used by the caller.
+L A8B1 obj_knocked_death
+H A8B1 Reaction 8: death on the ground, stub for b1:420B; pops the registers saved at $A6CF
+L A8BC player_touch_item
+H A8BC Stub for b5:6730: player X picks up, kicks or is hit by the item he touches
+L A8C6 obj_knocked_stagger
+H A8C6 Reaction 9: two pictures of 3 frames and back to state 0, stub for b1:42D1; pops the registers saved at $A6CF. Not seen in play:
+H A8C6 needs a player's kick (pose $1F or $3A) into the guard picture $26 of type 2 (attack 3).
+L A8D1 player_time_over_stub
+H A8D1 Stub for b5:6DD0: kills player X when the BCD timer at $0E5D is 0
+L A8DB enemy_state_attack
+H A8DB States 7 and 8 of the enemies: run attack +$1E after its wind-up time. In: X enemy. The attack routines get X only
+H A8DB (Y = attack table, C clear) and end with state 0 by themselves.
+C A8DB b7 = attack has begun
+C A8E0 b7 of +$3E = wind-up time already loaded
+C A8E5 load the wind-up time +$3F by type, mission and attack
+C A8E8 C set = wind-up over; C clear = wait, or the target walked away and the state is 0 now
+C A8EB not yet
+C A8EF types $22 and $23 use the rows of $0B and $0C
+C A8F5 the first enemy type is 2
+C A8F8 table of the type, then entry by attack number
+C A904 word index; also leaves C clear, see $AC1D
+L A908 enemy_attack_types
+H A908 Attack tables by type 2-$0A, then $22 and $23. The numbers are chosen by b5:4257 (tables b5:4513-$4DB2) and a few direct writers
+D A908 16 ptr 1
+C A908 type 2, last boss (machine gun)
+C A90A type 3, boss of mission 2
+C A90C type 4, the big ones up to 7
+C A912 type 7, boss of mission 1
+C A918 type $0A, only made by direct writers
+C A91A type $22
+C A91C type $23
+L A91E enemy_attacks_type2
+C A91E 0 pictures $21-$24
+C A920 1 the same backwards
+C A922 2 with a turn
+C A924 3 answer to the player's attack 8 (b5:43C3)
+C A926 4 shot
+L A928 enemy_attacks_type3
+H A928 Type 3 has the attacks of the players ($93FB) without the last two; 0, 2, 3, $0A and $0B are routines for enemies, $11-$13 are shifted
+C A928 0 punch
+C A92C 2 jump
+C A92E 3 jump kick
+C A93C $0A grab from the front, target must be dazed
+C A93E $0B grab from behind
+C A94A $11 throw out of the hold
+C A94C $12 blow in the hold
+C A94E $13 turning jump kick
+L A950 enemy_attacks_type4
+C A950 0 punch
+C A952 1 grab and throw
+C A954 2
+C A956 3 throw a heavy item
+L A958 enemy_attacks_type5
+L A960 enemy_attacks_type6
+C A964 2
+C A966 3
+C A968 4 throw a heavy item
+L A96A enemy_attacks_type7
+L A974 enemy_attacks_type8
+C A974 0 punch
+C A976 1 jump kick
+C A978 2 swing a weapon
+C A97A 3 throw an item
+C A97C 4 on a dazed player
+C A97E 5 grab from behind
+L A980 enemy_attacks_type9
+C A980 0 punch
+C A982 1 swing a weapon
+C A984 2 throw an item
+C A986 3 throw a heavy item
+C A988 4 grab from behind
+C A98A 5 jump kick
+L A98C enemy_attacks_type10
+H A98C Attacks 1-3 are the one with the item of kind $0E; the plan tables of this type only contain 0
+L A996 enemy_attack_punch
+H A996 Attack 0 of all types but 2: punch, left and right hand in turn; is repeated while the player is still reeling from it.
+H A996 In: X enemy, +$18 step, +$19 timer. +$2F counts the repeats of types 8 and $22.
+C A99B speed by mission
+C A99E U = frames per picture by type
+C A9A3 started already
+C A9A8 b2 of +$15 = which hand
+C A9AB b2 of +$15 = other hand
+C A9B2 first picture of this hand: $12 or $14
+C A9B6 $14 = first picture of the other hand
+C A9BC types $22 and $23 use the rows of $0B and $0C
+C A9C4 first enemy type is 2
+C A9C8 frames of the first picture
+C A9CB steps 0 and 1 = pictures, step 2 = decide
+C A9CE 2 and more: the blow is done
+C A9D2 picture still running
+C A9D7 next picture
+C A9DA next picture number
+C A9E4 other hand: second half of the table
+C A9EA picture with mirror bit
+C A9EC +3 = mirror bit
+C A9F0 row by type as above
+C A9FA frames of this picture
+C AA02 b7 of +$17 = boss, all others are one frame slower
+C AA09 step 2: load 3 frames, then step 3 waits in them for the result
+C AA10 3 frames
+C AA15 time over: nothing hit, state 0
+C AA1A +$25 = hits taken by the enemy himself: stays in this state until the timer ends when he has taken 4
+C AA21 Y = target player
+C AA25 b6 of +$14 = the target is player 2
+C AA2C size of a player record
+C AA32 state of the target
+C AA34 must be reeling (2), dazed (3) or held ($0A)
+C AA3E anything else: the blow had no lasting effect, wait
+C AA40 and this enemy must be his last attacker (+$2A)
+C AA43 somebody else hit him
+C AA45 types 8 and $22 count the repeats, the third becomes attack 4
+C AA4F repeats so far
+C AA59 rare: a series normally ends before, one repeat adds two hits to +$25 of the player and he falls at 5
+C AA61 state 7 without b7: the attack starts again with the other hand
+C AA65 end: no repeat, state 0
+L AA6F enemy_punch_pose_tbl
+H AA6F picture by step, one row per hand; the last one of the second row is $11
+D AA6F 6 fcb 3
+L AA75 enemy_punch_time_ptrs
+H AA75 pointers to frames per picture, by mission
+D AA75 8 ptr 1
+L AA7D enemy_punch_time_m1
+H AA7D frames per picture by type 2-$0A, $22, $23, mission 1
+L AA88 enemy_punch_time_m2
+C AA88 mission 2
+L AA93 enemy_punch_time_m3
+C AA93 mission 3
+L AA9E enemy_punch_time_m4
+D AA9E B fcb
+C AA9E mission 4, all equal but for types 8, $0A and $22 in mission 1
+H AAA9 dead code: LDA #$00 / STA $1B,X / RTS
+D AAA9 6 fcb
+L AAAF enemy_t2_attack0
+H AAAF Type 2 attack 0: pictures $21-$24, 3 frames each, stub for b5:75A7. Types 2 attacks are only seen at the end of mission 4
+C AAB2 vector to b5:75A7
+L AAB9 enemy_t2_attack1
+H AAB9 Type 2 attack 1: the same pictures backwards, stub for b5:75EA
+C AABC vector to b5:75EA
+L AAC3 enemy_t2_attack2
+H AAC3 Type 2 attack 2: turns round first, pictures $27, $28, stub for b5:762D
+C AAC6 vector to b5:762D
+L AACD enemy_attack_grab_behind
+H AACD Grab the player from behind: attack $0B of type 3, 5 of types 8 and $22, 4 of types 9 and $23. Walks closer until 20 pixels away.
+H AACD In: X enemy, distances +$3A to +$3D. Out: enemy to state 9, player to state $0A, linked through +$2D; or state 0 = given up.
+C AACF U = target
+C AAD2 b6 of +$14 = the target is player 2
+C AADC first frame
+C AADF not the first frame
+C AAE4 +$3B = depth distance to player 1, +$3D to player 2
+C AAF1 4 pixels and more: give up
+C AAF5 b6 = player in the air: give up
+C AAFA in the air
+C AB00 states of the player that allow it
+C AB05 only the states 0-$0A are in the table
+C AB0B wrong state
+C AB0D +8 = height, must be equal
+C AB14 heading towards the player
+C AB17 Z set = the player looks at this enemy: no grab from behind
+C AB1A he looks at the enemy
+C AB1C walk closer
+C AB1F +$3A = X distance to player 1, +$3C to player 2
+C AB2C 20 pixels and more: walk on, try again in the next frame
+C AB2E still too far
+C AB30 the player may be holding somebody; states 6 and 8 cannot get here (refused by the table)
+C AB3D 9 = he holds an enemy from behind
+C AB41 not seen in play: Y = the held one, he is set free
+C AB4A only if he is really held (state $0C or $0A)
+C AB52 back to state 0
+C AB57 player: held from behind
+C AB5C enemy: holder
+C AB61 the two objects point to each other
+C AB64 +$2D = partner
+C AB67 grapple phase 0
+C AB6A forget the hits taken
+C AB6F give up
+L AB76 enemy_grab_behind_ok_tbl
+H AB76 by state of the player: 0 = can be grabbed: 0, 2 reeling, 3 dazed, 9 holding somebody
+L AB81 enemy_t2_attack3
+H AB81 Type 2 attack 3: pictures $25, $26 (guard against a kick, see $A8C6), stub for b5:7672. Seen with enemies forced to type 2 only
+C AB84 vector to b5:7672
+L AB8B enemy_attack_grab_front
+H AB8B Grab the player from the front: attack $0A of type 3, planned only against a dazed player (row 5 of b5:4609). In: X enemy.
+H AB8B Out: enemy to state 6, player to state $0C (hidden, drawn with the enemy); or state 0 = given up.
+C AB8B in the long runs it always gave up at $ABD1 or before: the player is dazed for 13 frames only; the grab itself was seen when forced
+C AB8D U = target
+C AB9A first frame
+C ABA2 depth distance to the target, +$3B or +$3D
+C ABAF 4 pixels and more: give up
+C ABB3 b6 = player in the air: give up
+C ABBE states 0, 1 and 3 only
+C ABC9 reeling: not now
+C ABCB turn the walking direction to the player
+C ABCE Z clear = the player looks away: give up
+C ABD3 X distance
+C ABD9 absolute value
+C ABE4 32 pixels and more: walk closer
+C ABEA below 16: too close, give up
+C ABF0 enemy: state 6 = holds
+C ABF5 link both
+C ABF8 $0C = invisible half of the pair
+C AC02 one step towards the player, state stays 7
+C AC07 give up: state 0
+L AC0E enemy_grab_front_ok_tbl
+H AC0E by state of the player 0-3: 0 = can be grabbed; reeling (2) cannot
+L AC12 enemy_attack_jump
+H AC12 Type 3 attack 2: jump forwards. Not chosen in play: attack 2 is only in the plan table of mission 1 (b5:4609), where no type 3 appears.
+H AC12 When forced, the test at the start ends it at once (state 0) unless an item of kind 0-$0E is touched. In: X enemy. All registers kept.
+C AC14 pairs pose, frames
+C AC18 jump has started
+C AC1D b5:68A2 leaves C as the CMPA #$0F at b5:68AE had it when an item is touched, else C is still 0 from the LSLA at $A904
+C AC20 touched
+C AC22 no jump: state 0. A bullet (kind $0F) comes here too, its hit reaction is lost
+C AC2D speed preset 8: 2 pixels forwards, 10 up, gravity 0.8
+C AC32 +0, low nibble = movement mode
+C AC34 movement mode 2: X and height speed with gravity
+C AC3A first picture with mirror bit
+C AC40 8 frames
+C AC45 b6 of +$15 = in the air
+C AC4D b6 of +$13 = stands on something of surface $0A-$0C, off during the jump
+C AC59 presets are for facing right, negate the X speed for the left
+C AC5C picture still running
+C AC64 the third and later pictures are the same, step stays at 2
+C AC68 next picture
+C AC6C pairs: pose
+C AC73 and frames
+C AC79 move, correct by the map, store the corrected position
+C AC7F b7-b4 = stands on normal floor
+C AC86 b7-b4 = stands on surface 8-$0C
+C AC8D surfaces $0A-$0C (map boxes that stand on the ground): note it in b6 of +$13
+C ACA0 landed: state 4 (crouch, then up)
+C ACA5 movement mode 1 = direction and speed
+C ACA9 mode 1
+C ACAD b6 of +$15 off: on the ground
+L ACB7 enemy_jump_anim_tbl
+H ACB7 picture, frames
+D ACB7 8 fcb 2
+L ACBF enemy_attack_jump_kick
+H ACBF Jump kick: attack 3 of type 3, 1 of types 8 and $22, 5 of types 9 and $23. Same course as $AC12 without the item test, the X speed is
+H ACBF limited to the distance of the target. In: X enemy. All registers kept.
+C ACC1 pairs pose, frames
+C ACCD speed preset 9: 2 pixels forwards, 9 up, gravity 1.0
+C ACCF X speed $0200, height speed $0900, gravity $0100
+C ACD4 movement mode 2: X and height speed with gravity
+C ACDA first picture with mirror bit
+C ACE5 b6 of +$15 = in the air
+C ACED b6 of +$13 off: leaves the surface $0A-$0C
+C ACF5 shorten the jump when the target is near
+C ACF8 facing left: negate the X speed
+C ACFF picture still running
+C AD07 the last picture (kick) stays
+C AD0F pairs: pose
+C AD16 and frames
+C AD1C move, correct by the map
+C AD1F take the corrected position
+C AD22 normal floor
+C AD29 surface 8-$0C
+C AD30 surface $0A-$0C as at $AC8D; not seen in play
+C AD43 landed: state 4
+C AD48 movement mode 1 = direction and speed
+C AD50 b6 of +$15 off: on the ground
+L AD5A enemy_jump_kick_anim_tbl
+H AD5A picture, frames: take-off, then the kick
+D AD5A 8 fcb 2
+L AD62 enemy_jump_limit_speed
+H AD62 Limit the X speed +$0F of a jump so that it does not fly over the target. In: X enemy. Changes A, B.
+H AD62 Distance below 8 pixels: straight up, below 16: half the speed
+C AD62 X distance to player 1 at +$3A, to player 2 at +$3C
+C AD68 b6 of +$14 = the target is player 2
+C AD6F far enough: full speed
+C AD77 half of it; the speed is still positive here
+C AD7F straight up
+L AD85 enemy_attack_throw
+H AD85 Types 4-7 attack 1: lift the player (+$2D, already in state $0C since the start of the wind-up) and throw him behind, 4 pictures of
+H AD85 4 frames. In: X enemy. Out: player state 1 with reaction 7 and 4 energy points less, enemy state 0.
+C AD91 first picture
+C AD9C sound $98
+C ADA1 Y = player
+C ADA5 the player drops his item
+C ADAE item in Y
+C ADB1 item state 1: flies off
+C ADB8 picture still running
+C ADBD next picture
+C ADC7 after the fourth picture: state 0 (reached one step early, see $ADEC)
+C ADCE pairs: pose
+C ADD5 and frames
+C ADDE fourth picture: let go
+C ADE2 player is put 16 pixels behind the enemy: +16 when he looks left (b7 of +3 set)
+C ADEC step 4, so the next timer end closes the attack
+C ADF3 X of the player
+C ADF5 +4 = X of the player
+C ADF7 state 1 = knocked down
+C ADFC reaction 7 = thrown, 40 pixels up in two steps
+C AE01 4 energy points
+C AE06 the player looks the same way as the enemy, so reaction 7 carries him on backwards
+L AE0B enemy_throw_anim_tbl
+H AE0B picture, frames
+D AE0B 8 fcb 2
+L AE13 enemy_t8_attack4
+H AE13 Attack 4 of types 8 and $22, used on a dazed or held player: pictures $2C-$2E (3, 3, 8 frames), stub for b5:76B0. Not while carrying weapon 2
+C AE16 vector to b5:76B0
+L AE1D obj_attack_item_7
+H AE1D Attack with item code 7 (kind $0E), 4 pictures; for type $0A and for anybody who carries it ($9956). In: X object. Ends with state 0
+C AE1F row of the mission, one byte
+C AE22 frames per picture by mission
+C AE26 pose by step
+C AE2A b7 = running; the player's version with a turn enters here ($99D9)
+C AE34 mirror bit
+C AE3C a player is one frame slower
+C AE44 sound $8D
+C AE49 picture still running
+C AE4E next picture
+C AE54 4 pictures
+C AE58 pose of this step
+C AE5E frames as at the start
+C AE66 player: one more
+C AE6C state 0
+L AE73 obj_attack_item_7_pose_tbl
+H AE73 pose by step
+L AE77 obj_attack_item_7_time_tbl
+H AE77 frames per picture by mission
+L AE7B enemy_big_attack2
+H AE7B Types 4-7 attack 2: pictures $43-$46, faster in later missions, stub for b5:76FC
+C AE7E vector to b5:76FC
+L AE85 enemy_big_attack3
+H AE85 Types 6 and 7 attack 3: pictures $2C-$2E, times by mission. In: X enemy. Ends with state 0
+C AE8D 3 bytes per mission
+C AE91 pose by step
+C AE9D first picture with mirror bit
+C AEA3 its frames
+C AEA8 picture still running
+C AEAD next picture
+C AEB3 3 pictures
+C AEB7 pose of this step
+C AEBD frames of this step
+C AEC4 state 0
+L AECB enemy_big_attack3_pose_tbl
+H AECB pose by step
+L AECE enemy_big_attack3_time_tbl
+H AECE frames per picture, one row per mission
+D AECE C fcb 3
+L AEDA enemy_t2_attack4
+H AEDA Type 2 attack 4: turns to the player and shoots, repeats while he is in line (chosen at b5:6ABD), stub for b5:7755
+C AEDD vector to b5:7755
+L AEE4 stage_end_update
+H AEE4 Once per frame while the stage end sequence runs ($860C): remove items the picture has left, then run the walk-out script of the
+H AEE4 mission. stage_end_phase = step (b7 = begun, $FF = script done); each mission has a table of step routines.
+C AEE7 items left behind by the scrolling
+C AEEF by mission
+C AEF6 left over RTS, never reached
+L AEF7 stage_end_missions
+C AEF7 mission 1 (mission = 0)
+C AEF9 mission 2
+C AEFB mission 3
+C AEFD mission 4: ending or duel
+L AEFF stage_end_mission1
+H AEFF Mission 1: walk, text and walk, leave
+C AF01 sprite palette set 1 (the row at $1080)
+C AF06 step without the "begun" bit
+C AF0F left over RTS, never reached
+L AF10 stage_end_m1_steps
+C AF10 step 0
+C AF12 step 1
+C AF14 step 2
+L AF16 stage_end_step_walk
+H AF16 Exit step: both players walk to the target of the step (tables behind $B15D), then next step. Players without lives count as arrived.
+C AF16 first frame: walking speed for both
+C AF19 C set = both have arrived
+C AF1E next step, arrival flags cleared
+L AF22 stage_end_step_text
+H AF22 Exit step: print the name of the next mission in every frame, then as $AF37
+C AF28 mission 3 has two parts: after the first (area_no not 0) it prints INVADE THE ENEMYS BASE (entry 3)
+C AF2A other missions: entry = mission
+C AF2E area_no 0: MISSION 4
+C AF30 entry 3
+C AF34 message number of the bank 5 table (b7 set = erase)
+L AF37 stage_end_step_walk_scroll
+H AF37 as $AF16; at the end $0A54 = 1 requests the next scroll segment
+C AF3A C set = both have arrived
+C AF42 area_done = 1: the scroll code goes on to the next scroll area
+L AF48 stage_end_text_tbl
+H AF48 text by mission: MISSION 2, MISSION 3, MISSION 4, INVADE THE ENEMYS BASE
+C AF48 MISSION 2
+C AF49 MISSION 3
+C AF4A MISSION 4
+C AF4B INVADE THE ENEMYS BASE.
+L AF4C stage_end_step_leave
+H AF4C Last exit step: walk, wait for the scroll, then the next mission (or section 1 of mission 3) begins.
+H AF4C Out: stage_end_phase $FF, mission or section counted up, status of both players cleared.
+C AF4F C set = both have arrived
+C AF52 still walking
+C AF56 mission 3
+C AF5A 0 = scrolling has stopped
+C AF5D still scrolling
+C AF61 mission 3, first part: only waits while the scroll is scripted (mode 4)
+C AF68 section 0
+C AF6C clear the player status: lives lost and "out" flags
+C AF72 script done, the main loop leaves the mission
+C AF77 no player has arrived yet
+C AF7C mission 3
+C AF80 section 0 done
+C AF84 it continues in section 1
+C AF86 erase message $1A
+C AF8A next mission
+C AF8C message $11 has the same place and length as the others: erases any of the MISSION n texts
+L AF92 stage_end_mission2
+H AF92 Mission 2: walk, text, onto the lift, ride, walk, leave
+C AF9E left over RTS, never reached
+L AF9F stage_end_m2_steps
+C AF9F step 0
+C AFA1 step 1
+C AFA3 step 2
+C AFA5 step 3
+C AFA7 step 4
+C AFA9 step 5
+L AFAB stage_end_m2_text
+H AFAB Exit step 1 of mission 2: print MISSION 3 and walk
+C AFAB message $12 = MISSION 3
+L AFB4 stage_end_m2_lift_wait
+H AFB4 Exit step 2 of mission 2: both players walk onto the lift, then it starts. Out: b0, b1 of lift_flags
+C AFBA still walking
+C AFBC b7 is set by the scroll code of this mission at X $0800
+C AFBF the picture has not reached the lift yet
+C AFC1 b0, b1 = player has arrived; the same bits of lift_flags = he stands on the lift
+L AFD0 stage_end_m2_lift_ride
+H AFD0 Exit step 3 of mission 2: the players are not processed here, only queued for display; the lift carries them
+C AFD3 player 1 active
+C AFD7 add to the display list
+C AFDD player 2 active
+C AFE4 b2 = the lift has stopped (b5:5D76)
+C AFE9 still moving
+C AFEB and the scroll has stopped
+C AFEE still scrolling
+C AFF0 next step; the arrival flags are 0 since $AFCC
+L AFF4 stage_end_mission3
+H AFF4 Mission 3: step table by section (0 or 1); the end of the routine is at $B001
+C AFF6 word index
+C AFF7 tables at $B00B and $B013
+C AFFB pointer to the step table at $B00B or $B013 (tables, not code)

@@ -1,0 +1,1699 @@
+# bank 5, b5:6000-7FFF: text printing, HUD, item contact, enemy control helpers, enemy ranking, attacks of enemy type 2
+S b5:6104 b5_text_data
+S b5:6447 b5_hud
+S b5:66F1 b5_item_contact
+S b5:68D0 b5_enemy_control
+S b5:6ED3 b5_enemy_ranking
+S b5:7203 b5_scroll_sign_items
+S b5:735C b5_attacks
+S b5:77FB b5_unused
+R 0431 p2_climb_flags player2+$31
+R 09F2 stage_flags b7 = an enemy with b7 of +$17 is gone
+R 0AB5 enemy_flag45_n enemies in play whose +$45 is not 0
+R 0E5D clock_hi BCD, stays 0 with the start values in this ROM
+R 0E5E clock_lo BCD time left
+R 0E5F clock_ticks
+R 0E61 clock_tens
+R 0E62 clock_units
+R 0E63 clock_flags b7 = time over was shown
+D b5:6104 46 ptr 1
+L b5:6104 text_table
+L b5:614A text_hud_labels
+D b5:614A 1 fcb
+D b5:614B 2 fdb
+D b5:614D 2 str
+D b5:614F 1 fcb
+D b5:6150 2 fdb
+D b5:6152 1 str
+D b5:6153 1 fcb
+D b5:6154 2 fdb
+D b5:6156 2 str
+D b5:6158 1 fcb
+D b5:6159 2 fdb
+D b5:615B 1 str
+D b5:615C 1 fcb
+D b5:615D 2 fdb
+D b5:615F 2 str
+D b5:6161 1 fcb
+D b5:6162 2 fdb
+D b5:6164 1 str
+D b5:6165 1 fcb
+L b5:6166 text_credit
+D b5:6166 1 fcb
+D b5:6167 2 fdb
+D b5:6169 6 str
+D b5:616F 1 fcb
+L b5:6170 text_push_start
+D b5:6170 1 fcb
+D b5:6171 2 fdb
+D b5:6173 11 str
+D b5:6184 1 fcb
+L b5:6185 text_one_player_only
+D b5:6185 1 fcb
+D b5:6186 2 fdb
+D b5:6188 D str
+D b5:6195 1 fcb
+L b5:6196 text_one_or_two
+D b5:6196 1 fcb
+D b5:6197 2 fdb
+D b5:6199 12 str
+D b5:61AB 1 fcb
+L b5:61AC text_start
+D b5:61AC 1 fcb
+D b5:61AD 2 fdb
+D b5:61AF 5 str
+D b5:61B4 1 fcb
+L b5:61B5 text_copyright
+D b5:61B5 1 fcb
+D b5:61B6 2 fdb
+D b5:61B8 1 fcb
+D b5:61B9 17 str
+D b5:61D0 1 fcb
+L b5:61D1 text_insert_coin
+D b5:61D1 1 fcb
+D b5:61D2 2 fdb
+D b5:61D4 B str
+D b5:61DF 1 fcb
+L b5:61E0 text_get_ready
+D b5:61E0 1 fcb
+D b5:61E1 2 fdb
+D b5:61E3 A str
+D b5:61ED 1 fcb
+L b5:61EE text_game_over_p1
+D b5:61EE 1 fcb
+D b5:61EF 2 fdb
+D b5:61F1 9 str
+D b5:61FA 1 fcb
+L b5:61FB text_game_over_p2
+D b5:61FB 1 fcb
+D b5:61FC 2 fdb
+D b5:61FE 9 str
+D b5:6207 1 fcb
+L b5:6208 text_insert_coin_p1
+D b5:6208 1 fcb
+D b5:6209 2 fdb
+D b5:620B B str
+D b5:6216 1 fcb
+L b5:6217 text_insert_coin_p2
+D b5:6217 1 fcb
+D b5:6218 2 fdb
+D b5:621A B str
+D b5:6225 1 fcb
+L b5:6226 text_player1
+D b5:6226 1 fcb
+D b5:6227 2 fdb
+D b5:6229 7 str
+D b5:6230 1 fcb
+L b5:6231 text_player2
+D b5:6231 1 fcb
+D b5:6232 2 fdb
+D b5:6234 7 str
+D b5:623B 1 fcb
+L b5:623C text_lets_fight
+D b5:623C 1 fcb
+D b5:623D 2 fdb
+D b5:623F C str
+D b5:624B 1 fcb
+D b5:624C 2 fdb
+D b5:624E 14 str
+D b5:6262 1 fcb
+L b5:6263 text_mission1
+D b5:6263 1 fcb
+D b5:6264 2 fdb
+D b5:6266 9 str
+D b5:626F 1 fcb
+L b5:6270 text_mission2
+D b5:6270 1 fcb
+D b5:6271 2 fdb
+D b5:6273 9 str
+D b5:627C 1 fcb
+L b5:627D text_mission3
+D b5:627D 1 fcb
+D b5:627E 2 fdb
+D b5:6280 9 str
+D b5:6289 1 fcb
+L b5:628A text_mission4
+D b5:628A 1 fcb
+D b5:628B 2 fdb
+D b5:628D 9 str
+D b5:6296 1 fcb
+L b5:6297 text_bonus_point
+D b5:6297 1 fcb
+D b5:6298 2 fdb
+D b5:629A B str
+D b5:62A5 1 fcb
+L b5:62A6 text_bonus_3000
+D b5:62A6 1 fcb
+D b5:62A7 2 fdb
+D b5:62A9 6 str
+D b5:62AF 1 fcb
+L b5:62B0 text_bonus_5000
+D b5:62B0 1 fcb
+D b5:62B1 2 fdb
+D b5:62B3 6 str
+D b5:62B9 1 fcb
+L b5:62BA text_bonus_8000
+D b5:62BA 1 fcb
+D b5:62BB 2 fdb
+D b5:62BD 6 str
+D b5:62C3 1 fcb
+L b5:62C4 text_push_1p
+D b5:62C4 1 fcb
+D b5:62C5 2 fdb
+D b5:62C7 7 str
+D b5:62CE 1 fcb
+L b5:62CF text_push_2p
+D b5:62CF 1 fcb
+D b5:62D0 2 fdb
+D b5:62D2 7 str
+D b5:62D9 1 fcb
+L b5:62DA text_invade_base
+D b5:62DA 1 fcb
+D b5:62DB 2 fdb
+D b5:62DD 17 str
+D b5:62F4 1 fcb
+L b5:62F5 text_name_p1
+D b5:62F5 1 fcb
+D b5:62F6 2 fdb
+D b5:62F8 4 str
+D b5:62FC 1 fcb
+L b5:62FD text_name_p2
+D b5:62FD 1 fcb
+D b5:62FE 2 fdb
+D b5:6300 4 str
+D b5:6304 1 fcb
+L b5:6305 text_rank_zeros
+D b5:6305 1 fcb
+D b5:6306 2 fdb
+D b5:6308 1 str
+D b5:6309 1 fcb
+D b5:630A 2 fdb
+D b5:630C 1 str
+D b5:630D 1 fcb
+D b5:630E 2 fdb
+D b5:6310 1 str
+D b5:6311 1 fcb
+D b5:6312 2 fdb
+D b5:6314 1 str
+D b5:6315 1 fcb
+D b5:6316 2 fdb
+D b5:6318 1 str
+D b5:6319 1 fcb
+L b5:631A text_ending
+D b5:631A 1 fcb
+D b5:631B 2 fdb
+D b5:631D 2 fcb
+C b5:631D wait 4 frames per character
+D b5:631F C str
+D b5:632B 1 fcb
+D b5:632C 2 fdb
+D b5:632E 10 str
+D b5:633E 1 fcb
+L b5:633F text_time_over
+D b5:633F 1 fcb
+D b5:6340 2 fdb
+D b5:6342 D fcb
+D b5:634F 1 fcb
+D b5:6350 2 fdb
+D b5:6352 D fcb
+D b5:635F 1 fcb
+L b5:6360 text_japan_only
+D b5:6360 1 fcb
+D b5:6361 2 fdb
+D b5:6363 14 str
+D b5:6377 1 fcb
+D b5:6378 2 fdb
+D b5:637A E str
+D b5:6388 1 fcb
+D b5:6389 2 fdb
+D b5:638B F str
+D b5:639A 1 fcb
+D b5:639B 2 fdb
+D b5:639D 11 str
+D b5:63AE 1 fcb
+D b5:63AF 2 fdb
+D b5:63B1 12 str
+D b5:63C3 1 fcb
+D b5:63C4 2 fdb
+D b5:63C6 15 str
+D b5:63DB 1 fcb
+D b5:63DC 2 fdb
+D b5:63DE 17 str
+D b5:63F5 1 fcb
+D b5:63F6 2 fdb
+D b5:63F8 15 str
+D b5:640D 1 fcb
+D b5:640E 2 fdb
+D b5:6410 11 str
+D b5:6421 1 fcb
+D b5:6422 2 fdb
+D b5:6424 A str
+D b5:642E 1 fcb
+L b5:642F text_continue_p1
+D b5:642F 1 fcb
+D b5:6430 2 fdb
+D b5:6432 8 str
+D b5:643A 1 fcb
+L b5:643B text_continue_p2
+D b5:643B 1 fcb
+D b5:643C 2 fdb
+D b5:643E 8 str
+D b5:6446 1 fcb
+P b5:6458
+L b5:64C7 number_fields
+D b5:64C7 54 fcb 6
+L b5:73A9 attack_delay_types
+D b5:73A9 16 ptr 1
+C b5:73A9 enemy type $02
+D b5:73BF 8 ptr 4
+L b5:73BF attack_delays_02
+C b5:73AB enemy type $03
+D b5:73C7 8 ptr 4
+L b5:73C7 attack_delays_03
+C b5:73AD enemy type $04
+D b5:73CF 8 ptr 4
+L b5:73CF attack_delays_04
+C b5:73AF enemy type $05
+D b5:73D7 8 ptr 4
+L b5:73D7 attack_delays_05
+C b5:73B1 enemy type $06
+D b5:73DF 8 ptr 4
+L b5:73DF attack_delays_06
+C b5:73B3 enemy type $07
+D b5:73E7 8 ptr 4
+L b5:73E7 attack_delays_07
+C b5:73B5 enemy type $08
+D b5:73EF 8 ptr 4
+L b5:73EF attack_delays_08
+C b5:73B7 enemy type $09
+D b5:73F7 8 ptr 4
+L b5:73F7 attack_delays_09
+C b5:73B9 enemy type $0A
+D b5:73FF 8 ptr 4
+L b5:73FF attack_delays_0a
+C b5:73BB enemy type $22
+D b5:7407 8 ptr 4
+L b5:7407 attack_delays_22
+C b5:73BD enemy type $23
+D b5:740F 8 ptr 4
+L b5:740F attack_delays_23
+L b5:7417 attack_delays_02_m0
+L b5:741C attack_delays_02_m1
+L b5:7421 attack_delays_02_m2
+L b5:7426 attack_delays_02_m3
+L b5:742B attack_delays_03_m0
+L b5:743F attack_delays_03_m1
+L b5:7453 attack_delays_03_m2
+L b5:7467 attack_delays_03_m3
+L b5:747B attack_delays_04_m0
+L b5:747F attack_delays_04_m1
+L b5:7483 attack_delays_04_m2
+L b5:7487 attack_delays_04_m3
+L b5:748B attack_delays_05_m0
+L b5:748F attack_delays_05_m1
+L b5:7493 attack_delays_05_m2
+L b5:7497 attack_delays_05_m3
+L b5:749B attack_delays_06_m0
+L b5:74A0 attack_delays_06_m1
+L b5:74A5 attack_delays_06_m2
+L b5:74AA attack_delays_06_m3
+L b5:74AF attack_delays_07_m0
+L b5:74B4 attack_delays_07_m1
+L b5:74B9 attack_delays_07_m2
+L b5:74BE attack_delays_07_m3
+L b5:74C3 attack_delays_08_m0
+L b5:74C9 attack_delays_08_m1
+L b5:74CF attack_delays_08_m2
+L b5:74D5 attack_delays_08_m3
+L b5:74DB attack_delays_09_m0
+L b5:74E1 attack_delays_09_m1
+L b5:74E7 attack_delays_09_m2
+L b5:74ED attack_delays_09_m3
+L b5:74F3 attack_delays_0a_m0
+L b5:74F8 attack_delays_0a_m1
+L b5:74FD attack_delays_0a_m2
+L b5:7502 attack_delays_0a_m3
+L b5:7507 attack_delays_22_m0
+L b5:750D attack_delays_22_m1
+L b5:7513 attack_delays_22_m2
+L b5:7519 attack_delays_22_m3
+L b5:751F attack_delays_23_m0
+L b5:7525 attack_delays_23_m1
+L b5:752B attack_delays_23_m2
+L b5:7531 attack_delays_23_m3
+D b5:7417 5 fcb 5
+D b5:741C 5 fcb 5
+D b5:7421 5 fcb 5
+D b5:7426 5 fcb 5
+D b5:742B 14 fcb 10
+D b5:743F 14 fcb 10
+D b5:7453 14 fcb 10
+D b5:7467 14 fcb 10
+D b5:747B 4 fcb 4
+D b5:747F 4 fcb 4
+D b5:7483 4 fcb 4
+D b5:7487 4 fcb 4
+D b5:748B 4 fcb 4
+D b5:748F 4 fcb 4
+D b5:7493 4 fcb 4
+D b5:7497 4 fcb 4
+D b5:749B 5 fcb 5
+D b5:74A0 5 fcb 5
+D b5:74A5 5 fcb 5
+D b5:74AA 5 fcb 5
+D b5:74AF 5 fcb 5
+D b5:74B4 5 fcb 5
+D b5:74B9 5 fcb 5
+D b5:74BE 5 fcb 5
+D b5:74C3 6 fcb 6
+D b5:74C9 6 fcb 6
+D b5:74CF 6 fcb 6
+D b5:74D5 6 fcb 6
+D b5:74DB 6 fcb 6
+D b5:74E1 6 fcb 6
+D b5:74E7 6 fcb 6
+D b5:74ED 6 fcb 6
+D b5:74F3 5 fcb 5
+D b5:74F8 5 fcb 5
+D b5:74FD 5 fcb 5
+D b5:7502 5 fcb 5
+D b5:7507 6 fcb 6
+D b5:750D 6 fcb 6
+D b5:7513 6 fcb 6
+D b5:7519 6 fcb 6
+D b5:751F 6 fcb 6
+D b5:7525 6 fcb 6
+D b5:752B 6 fcb 6
+D b5:7531 6 fcb 6
+# --- text ---
+C b5:600A b7 of A = erase: spaces are printed instead of the characters
+C b5:6021 B is not 0 after control 3: keep the address, take only a new attribute
+C b5:6028 control 0: end
+C b5:602C control 1: new VRAM address
+C b5:6030 control 3: new attribute
+C b5:6038 control 2: move the VRAM address
+C b5:6044 control 5: delay off
+C b5:604C control 4: delay of n frames after every character
+C b5:6058 control 6: offset added to every tile code
+L b5:606B text_put_char
+C b5:6071 the font starts at tile 0 with the space
+L b5:6084 hud_draw
+C b5:608C number fields 0 and 1
+L b5:6094 hud_draw_marks
+L b5:60C5 hud_mark_tiles
+L b5:60CD fg_fill_border
+# --- numbers, clock, energy ---
+L b5:6447 print_number
+C b5:6465 an odd digit count starts with the low nibble
+C b5:6472 only b2-0 are used
+L b5:64AE print_digit
+H b5:64AE Print the low nibble of B, or a space while only leading zeros were seen; the last digit is always printed
+L b5:651B clock_init
+C b5:6521 mission 3 has a second value for section 1 and up
+C b5:655C message $1F with b7 = erase
+L b5:6563 clock_start_values
+D b5:6563 5 fcb 5
+L b5:6568 clock_update
+C b5:656B final enemy gone
+C b5:657F TIME OVER
+C b5:6584 redraw only when the value has just changed
+L b5:658B clock_draw
+L b5:65C9 clock_tick
+C b5:65D8 ticks per count, fewer with a higher difficulty index
+C b5:65E5 BCD minus 1
+C b5:65EB borrow from the high byte, 59 follows 00
+L b5:6608 hud_draw_lives
+L b5:6642 clock_rates
+D b5:6642 4 fcb 4
+L b5:6646 clock_caption
+D b5:6646 5 fcb 5
+D b5:664B 5 fcb 5
+L b5:6650 tall_digits
+D b5:6650 14 fcb 2
+H b5:6650 Tiles of the digits 0-9: upper half, lower half
+L b5:6664 hud_draw_energy
+H b5:6664 Draw the energy bars of both players
+L b5:6687 energy_bar_draw
+C b5:669E full tile
+C b5:66AC empty tile
+L b5:66B8 energy_to_segments
+L b5:66CA damage_partner
+L b5:66E2 sound_play_b5
+# --- items ---
+L b5:66F1 enemy_item_contact
+C b5:66FA item is being carried
+C b5:670B b1 = the item is moving
+C b5:6716 kinds 7, $0E and 5 are not handled here
+C b5:6725 b3 = thrown by an enemy, does not hurt enemies
+L b5:6730 player_item_contact
+C b5:6737 state 1 with reaction 8 is the death reaction
+C b5:674D item is being carried
+C b5:6759 b1 = the item is moving: it hits
+C b5:6760 button b6: pick up
+C b5:6781 hands are not free
+C b5:678B already picking up
+C b5:67B1 moving item
+C b5:67C0 pose $52 of the attack state is immune
+C b5:67DC b0 = item is in its flying state 2
+C b5:67E0 b2 = thrown by a player
+C b5:67E4 own thrower bit: type 0 gives b5, type 1 gives b6. No hit unless the other player threw it (see $6B9B)
+L b5:67F4 item_hit
+C b5:6810 the reaction depends on item side, facing and own X speed
+C b5:681E state 1 = hit reaction
+C b5:6823 reaction 0 or 1
+C b5:6829 +$20 = damage of the hit
+C b5:6832 score code per item kind, $FF = none
+C b5:683C players give no score
+C b5:6855 add score A to player X
+C b5:685A kind 6 goes to state $11 when it hits something
+C b5:687A not counted as free any more
+L b5:6881 item_pickup_states
+D b5:6881 F fcb 15
+L b5:6890 item_hit_scores
+D b5:6890 12 fcb 9
+L b5:68A2 object_bullet_contact
+C b5:68CC bullet +$31 = 2: hit something
+# --- enemy control ---
+L b5:68D0 enemy_remove_far
+L b5:6945 enemy_throw_item
+C b5:694C only while no other item of this kind lies around
+C b5:697B not in the same depth
+C b5:6986 too close for a throw
+C b5:699C state 7 = attack
+C b5:69A8 types $22 and up use entries 11 and up
+L b5:69C0 enemy_too_close_to_throw
+L b5:69D6 enemy_throw_attacks
+D b5:69D6 D fcb 13
+L b5:69E3 item_keep_ranges
+D b5:69E3 8 ptr 1
+D b5:69EB C fdb 2
+D b5:69F7 8 fdb 2
+D b5:69FF 14 fdb 2
+D b5:6A13 8 fdb 2
+L b5:6A1B item_remove_offscreen
+C b5:6A52 inside the picture: keep
+C b5:6A93 free the record
+L b5:6ABD type2_try_shot
+C b5:6AEF depth distance
+C b5:6B0A all entries are 0, so the random choice never prevents the shot
+C b5:6B19 turn to the target
+L b5:6B23 type2_shot_chance
+D b5:6B23 8 fcb 8
+L b5:6B2B enemies_leave
+C b5:6B40 active, b6 clear
+C b5:6B5E enemy records are $55 bytes long
+L b5:6B6C drop_item
+C b5:6BBF at most one free item of kind 6 and of kind 5; a second one disappears
+L b5:6BE1 enemy_face_target
+L b5:6C1A enemy_try_ladder
+C b5:6C35 already climbing
+L b5:6C3E ladder_types
+D b5:6C3E D fcb 13
+L b5:6C4B enemy_ladder_start
+C b5:6C64 lower by less than $60: nothing
+C b5:6C6C 3 = climb down
+C b5:6C72 higher by less than $38: nothing
+C b5:6CE6 enemies already on this ladder
+C b5:6CEE ladder is occupied
+C b5:6D0E saved Y = the target
+L b5:6D17 enemy_mode_f_check
+L b5:6D61 enemy_remove_mission1
+C b5:6DA5 the item disappears too
+L b5:6DD0 player_time_over
+C b5:6DDE already hit
+C b5:6DE9 pose group 2 and up (on a ladder): fall off first
+C b5:6DF9 b6 = in the air
+C b5:6E18 always branches
+C b5:6E2C the partner is a player: dies as well
+C b5:6E47 8 = death reaction
+L b5:6E57 enemy_remove_mission2
+L b5:6E71 enemy_remove
+# --- ranking ---
+L b5:6ED3 rank_add_p1
+C b5:6ED8 nearer than $40: list of the squared distance (high byte), at $0081
+L b5:6F1A rank_add_p2
+L b5:6F61 rank_add_nearer
+L b5:6F7F rank_sort_all
+L b5:6FAA rank_sort
+C b5:6FFB swap
+C b5:700B until a pass has no swap
+L b5:7011 rank_assign_p1
+C b5:701D target = player 1
+C b5:703D AI mode 6 and state 5 keep their old rank
+C b5:7068 the first three ranks are kept in the player record
+L b5:708A rank_assign_p2
+C b5:7096 target = player 2
+L b5:7103 rank_assign_both
+L b5:71F3 enemy_ptr_from_index
+C b5:71FA size of an enemy record
+# --- sign, items ---
+L b5:7203 sign_update
+C b5:7208 first call: start with the sign off
+L b5:7258 sign_times
+D b5:7258 2 fcb 2
+L b5:725A sign_draw
+L b5:728A sign_tiles
+D b5:728A 10 fcb 4
+L b5:729A b5_unused_rts
+L b5:729B items_remove_behind
+L b5:72A5 items_remove_tbl
+L b5:72AD items_remove_left
+C b5:72BD held by an active object: keep
+L b5:72F9 items_remove_above
+L b5:734B item_counter_index
+D b5:734B 7 fcb 7
+L b5:7352 item_counter_ptrs
+D b5:7352 A ptr 1
+# --- attacks ---
+L b5:735C attack_prepare
+C b5:7364 types $22 and up use entries 9 and up
+C b5:7388 types 3 and $0A do attacks 4 and $13 with the back to the target
+L b5:7537 attack_wait
+C b5:753C stand still
+C b5:754C target lost: idle state, AI mode 0
+L b5:755D spawn_item8
+C b5:7568 no free record: nothing happens
+C b5:756C kind 8
+C b5:757B X - $10, +8 plus $20
+L b5:759A item8_update
+L b5:75A7 type2_attack_0
+L b5:75E2 type2_attack_0_steps
+D b5:75E2 8 fcb 2
+C b5:75E2 pose, frames
+L b5:75EA type2_attack_1
+L b5:7625 type2_attack_1_steps
+D b5:7625 8 fcb 2
+C b5:7625 pose, frames
+L b5:762D type2_attack_2
+L b5:766E type2_attack_2_steps
+D b5:766E 4 fcb 2
+C b5:766E pose, frames
+L b5:7672 type2_attack_3
+L b5:76AC type2_attack_3_steps
+D b5:76AC 4 fcb 2
+C b5:76AC pose, frames
+L b5:76B0 enemy_attack_2c
+L b5:76F6 enemy_attack_2c_poses
+D b5:76F6 3 fcb 3
+L b5:76F9 enemy_attack_2c_times
+D b5:76F9 3 fcb 3
+L b5:76FC enemy_attack_43
+L b5:7741 enemy_attack_43_poses
+D b5:7741 4 fcb 4
+L b5:7745 enemy_attack_43_times
+D b5:7745 10 fcb 4
+L b5:7755 type2_attack_shoot
+C b5:775E target is on the ground: stop
+C b5:7764 turn to the target
+C b5:7786 muzzle is $20 in front and $29 up
+C b5:77A5 create the bullet, item kind $0F (bank 3 $6FBF)
+C b5:77F0 end of the burst
+L b5:77F9 type2_attack_shoot_poses
+D b5:77F9 2 fcb 2
+L b5:77FB b5_unused_cpm
+L b5:69EB item_keep_mission0
+L b5:69F7 item_keep_mission1
+L b5:69FF item_keep_mission2
+L b5:6A13 item_keep_mission3
+H b5:6104 Text messages, index = b5-0 of A in the call of $5FFF. Screen: 32 x 32 cells of 8 pixels, one word per cell, address = $1800 + row * 64 + column * 2.
+H b5:6104 A message: colour 0-7 (goes to b7-5 of the first byte of the cell), address word, then characters and control codes:
+H b5:6104 00 end, 01 new address follows (same colour), 02 word added to the address, 03 new colour, address goes on, 04 n wait n frames after every
+H b5:6104 character, 05 wait off, 06 word added to the tile codes. Only 00, 01 and 04 occur in the messages below.
+H b5:6104 Calls from the fixed ROM go through $FEB0 or $FC50, from bank 3 through $FFC9. "row, column" below are the position of the first character.
+C b5:6104 $00 labels of the score line, by hud_draw at the start of a mission
+C b5:6106 $01 CREDIT, credit_draw $8431: start page and opening scenes
+C b5:6108 $02 PUSH START BUTTON, start page $8197
+C b5:610A $03 1 PLAYER ONLY, start page $81AB with one credit
+C b5:610C $04 ONE OR TWO PLAYERS, start page $81B4 with more credits
+C b5:610E $05 START, never printed
+C b5:6110 $06 copyright line, title page $8106
+C b5:6112 $07 INSERT COIN, title page $8110
+C b5:6114 $08 GET READY!, never printed
+C b5:6116 $09 GAME OVER left, $882F blinking and $88AB
+C b5:6118 $0A GAME OVER right, $8832 blinking and $88B4
+C b5:611A $0B INSERT COIN left, $8830 blinking; with b7 it is also the eraser for GAME OVER and CONTINUE
+C b5:611C $0C INSERT COIN right, $8833 blinking, also the eraser
+C b5:611E $0D PLAYER1, never printed
+C b5:6120 $0E PLAYER2, never printed
+C b5:6122 $0F LET'S FIGHT, exit_m3_2p_step1 $B08D before the final duel
+C b5:6124 $10 MISSION 1, opening scene $B3AA, erased by $854A
+C b5:6126 $11 MISSION 2, end of the mission before, $AF34
+C b5:6128 $12 MISSION 3, on the way to the lift, $AFAB
+C b5:612A $13 MISSION 4, end of mission 3 $AF34 and opening scene $B3AA
+C b5:612C $14 BONUS POINT, stage_end $8597
+C b5:612E $15 bonus after mission 1, $8594
+C b5:6130 $16 bonus after mission 2
+C b5:6132 $17 bonus after mission 3
+C b5:6134 $18 PUSH 1P, $8831 blinking when a credit is there
+C b5:6136 $19 PUSH 2P, $8834 and $8835 blinking when a credit is there
+C b5:6138 $1A INVADE THE ENEMYS BASE., mission 3 between its two sections, $AF30
+C b5:613A $1B NAME left, name entry b3:6C7F
+C b5:613C $1C NAME right, name entry b3:6C86
+C b5:613E $1D last digits of the score table, never printed
+C b5:6140 $1E MAY YOU LIVE HAPPILY FOREVER., last page of the staff roll b3:7403
+C b5:6142 $1F TIME OVER, clock_update b5:657F
+C b5:6144 $20 THIS GAME IS FOR USE IN JAPAN ONLY, never printed by this ROM
+C b5:6146 $21 CONTINUE left, continue_blink $8948
+C b5:6148 $22 CONTINUE right, continue_blink $894C
+H b5:614A Score line in row 2: 1P 000000 HI 000000 2P 000000. The single zeros are the last digits; print_number writes over them.
+C b5:614B row 2, column 2
+C b5:6150 column 10, last digit of the score of player 1
+C b5:6154 column 12
+C b5:6159 column 19, last digit of the high score
+C b5:615D column 21
+C b5:6162 column 29, last digit of the score of player 2
+C b5:6167 row 29, column 11; the number (field 4) follows in column 18
+C b5:6171 row 27, column 8; blinks in turn with message $03 or $04
+C b5:6186 row 27, column 8
+C b5:6197 row 27, column 8
+C b5:61AD row 12, column 19
+C b5:61B6 row 29, column 3
+C b5:61B8 code $87 = copyright sign
+C b5:61D2 row 27, column 11
+C b5:61E1 row 12, column 13
+C b5:61EF row 4, column 2: below the score of player 1
+C b5:61FC row 4, column 20: below the score of player 2
+C b5:6209 row 4, column 2, the longest text of this place, therefore used to erase the others
+C b5:6218 row 4, column 20
+C b5:6227 row 12, column 5
+C b5:6232 row 12, column 5
+C b5:623D row 9, column 5
+C b5:624C row 12, column 5
+C b5:6264 row 12, column 9, like all MISSION texts: one eraser fits all
+C b5:6271 row 12, column 9
+C b5:627E row 12, column 9
+C b5:628B row 12, column 9
+C b5:6298 row 12, column 5; the value stands behind it
+C b5:62A7 row 12, column 18
+C b5:62B1 row 12, column 18
+C b5:62BB row 12, column 18
+C b5:62C5 row 4, column 2
+C b5:62D0 row 4, column 20
+C b5:62DB row 9, column 5
+C b5:62F5 colour 5
+C b5:62F6 row 4, column 2; the letters follow from column 7 (b3:6D62)
+C b5:62FE row 4, column 22; the letters follow from column 27
+H b5:6305 A 0 behind each score of the table of the best five (number fields 9-13). Not used: the scores are stored with their last digit.
+C b5:6306 row 11, column 25
+C b5:630A row 15
+C b5:630E row 19
+C b5:6312 row 23
+C b5:6316 row 27
+C b5:631B row 10, column 3
+C b5:632C row 16, column 12
+H b5:633F TIME OVER in letters of two tiles height: not text but tile numbers + $20
+C b5:6340 row 15, column 10: upper halves
+C b5:6350 row 16: lower halves
+C b5:6361 row 6, column 5
+C b5:6378 row 8, column 5, every second row from here
+C b5:6430 row 4, column 2
+C b5:643C row 4, column 20
+H b5:606B Write character B to VRAM at X and advance X by one cell. U = work area of text_print or print_number: +2 b7 delay on, +5 frames of delay,
+H b5:606B +7 b7 erase, +8 colour in b7-5, +$0C word added to the tile code
+C b5:6001 15 bytes of work area, U points at it
+C b5:6005 +7 = message with the erase flag in b7
+C b5:6007 b6 is not used here (msg_slots marks other calls with it)
+C b5:600D Y = text
+C b5:6010 no delay, tile offset 0
+C b5:6016 B = 0: an address follows the colour
+C b5:6019 colour 0-7 to b7-5
+C b5:601F +8 = colour byte for text_put_char
+C b5:6024 X = VRAM address
+C b5:6034 control 3 occurs in no message: B = 1 skips the address
+C b5:603C control 2 occurs in no message
+C b5:6048 control 5 occurs in no message
+C b5:6050 b7 of +2 = delay on; a second code 04 would switch it off. Only message $1E uses it
+C b5:6054 +5 = frames per character
+C b5:605C control 6 occurs in no message
+C b5:6062 every other code is a character
+C b5:606B b7 = erase
+C b5:606F print a space instead
+C b5:6074 tile number + offset
+C b5:6076 colour in b7-5, b2-0 = b10-8 of the tile number
+C b5:6078 next cell to the right
+C b5:607E letter by letter: the ending text only
+C b5:6084 message $00
+C b5:6090 two fields: 0 and 1
+H b5:6094 Draw the pictures in front of the lives at the bottom, 2 x 2 tiles: player 1 in row 28, column 2 ($1F04), player 2 in column 22 ($1F2C)
+C b5:6097 per row: right player, left player, twice
+C b5:609B colour 2, tiles $2D7-$2DE
+C b5:609D upper row: player 2, left tile
+C b5:60A2 player 1, left tile
+C b5:60A6 player 2, right tile
+C b5:60AB player 1, right tile
+C b5:60AF next text row (64 bytes minus the 4 done)
+C b5:60B2 lower row, same order
+C b5:60BB player 2, right tile
+C b5:60C0 player 1, right tile
+C b5:60C5 low bytes of the tiles: player 2, 1, 2, 1 of the upper row, then the lower row
+H b5:60CD Black frame: fill rows 1 and 30 and columns 0 and 31 of the text layer with tile $062, which hides the edges of the scrolling picture
+C b5:60CF 32 columns
+C b5:60D3 row 1, column 1
+C b5:60D6 row 30, column 1
+C b5:60DA colour 0, tile $062; 32 cells from column 1 on: the last one is column 0 of the next row
+C b5:60E5 column 0
+C b5:60E8 column 31
+C b5:60EC 32 rows
+C b5:60F7 next row
+H b5:6447 Print BCD number A of number_fields. Work area U: +8 colour, +9 not 0 = skip the first nibble, +$0A leading zeros still to blank,
+H b5:6447 +$0B bytes, +$0E byte index; +2 and +$0C cleared for text_put_char
+C b5:6449 work area as in text_print, U points at it
+C b5:644D no erase: A is below $80
+C b5:644F no delay, no tile offset
+C b5:6455 6 bytes per field
+C b5:645D X = VRAM address
+C b5:645F number of digits
+C b5:6463 blank zeros in front, but not the last digit
+C b5:6466 C = odd number of digits
+C b5:6468 bytes = (digits + 1) / 2
+C b5:6470 address of the number
+C b5:6476 written, never read
+C b5:6478 colour to b7-5, as in text_print
+C b5:6480 Y = number, X = VRAM address again
+C b5:6484 A = 0: start with the high nibble
+C b5:6489 $FF: start with the low nibble; only the unused one digit fields 7 and 8 need it
+C b5:648C next byte of the number
+C b5:6490 b7: high nibble is not part of the number
+C b5:6494 keep the byte for the low nibble
+C b5:649A high nibble
+C b5:649E low nibble
+C b5:64A0 only the first byte can be halved
+C b5:64B2 character 0-9
+C b5:64B8 a digit other than 0: no more blanking
+C b5:64BA zeros left to blank
+C b5:64C0 leading zero: print a space
+H b5:64C7 BCD numbers for print_number, 6 bytes each: VRAM address word, digit count, address word of the number, colour
+C b5:64C7 field 0: score of player 1 ($03EB), row 2, column 5
+C b5:64CD field 1: high score ($0023), row 2, column 14
+C b5:64D3 field 2: two digits from $0048, row 30, column 29; never printed, $0048 is not used either
+C b5:64D9 field 3: two digits from $0028, row 11, column 17; never printed
+C b5:64DF field 4: credits, row 29, column 18
+C b5:64E5 field 5: score of player 2 ($0449), row 2, column 24
+C b5:64EB field 6: two digits from $0E60, row 4, column 6; never printed, from an older clock like fields 7 and 8
+C b5:64FD fields 9-13: the best five scores, by hiscore_scores b3:6F7E; rows 11, 15, 19, 23, 27, column 19
+C b5:6503 field 10
+C b5:6509 field 11
+C b5:650F field 12
+C b5:6515 field 13
+C b5:64BE one leading zero less to blank
+C b5:64F1 field 7: clock, tens ($0E61), row 4, column 9; never printed, clock_draw does it with large digits
+C b5:64F7 field 8: clock, units ($0E62), row 4, column 10; never printed
+H b5:651B Load the time of the mission, draw the clock and erase the TIME OVER message. Called at the start of a mission ($8302), when a player
+H b5:651B joins ($87B6), when one respawns after the time was over ($84E0) and before the final duel ($B0B8). All registers kept.
+C b5:6527 last mission, first section: normal value
+C b5:652B entry 4: the final duel has a short time
+C b5:6530 clock_hi = 0: at most 99 counts
+C b5:6536 caption TIME in tiles, 2 rows of 4
+C b5:653A colour 0
+C b5:653C row 4, column 13
+C b5:6541 end of the row
+C b5:6549 row 5, column 13
+C b5:6559 TIME OVER not shown
+H b5:6563 Counts (BCD) for missions 0-3 and for mission 3 from section 1 on (the final duel)
+C b5:6563 70, 70, 90, 90 and 30 counts
+H b5:6568 Run the clock, once per pass from $8397. Stops when b7 of stage_flags is set (final enemy gone) or the time is over; prints TIME OVER at zero.
+H b5:6568 The players are killed by player_time_over, which looks at clock_hi and clock_lo itself.
+C b5:656D b7: TIME OVER is shown, nothing more to do
+C b5:6572 C = 1: no time left
+C b5:6577 say it once
+C b5:6587 ticks are 0 only when a count has just ended (or in the pass after clock_init)
+H b5:658B Draw the two clock digits in row 4, columns 17 and 18, with tiles two rows high
+C b5:658E split the BCD byte: A tens, B units
+C b5:6596 kept for the number fields 7 and 8, which nobody prints
+C b5:659E tens
+C b5:65A4 two tiles per digit
+C b5:65A7 colour 0
+C b5:65A9 upper half: row 4, column 17
+C b5:65AE lower half: row 5
+C b5:65B3 units
+C b5:65BE upper half: row 4, column 18
+C b5:65C3 lower half: row 5
+H b5:65C9 Count down on every second pass. Out: C = 1 when no time is left. clock_ticks = 0 when the value has changed
+C b5:65CD even pass: C = 0
+C b5:65CF passes / 2 since the last count
+C b5:65DA not reached yet
+C b5:65DF one count is over: 322, 290, 242 or 194 passes
+C b5:65EF never run: clock_hi is always 0, the clock ends before a borrow
+C b5:65F7 BCD minus 1
+C b5:65FD both bytes 0: time over
+C b5:6605 time left: C = 0
+H b5:6608 Draw the lives of both players next to their pictures, 9 at most (the switch for endless lives stores 99)
+C b5:660A lives left, BCD
+C b5:6611 show 9
+C b5:6616 two tiles per digit
+C b5:6619 colour 0
+C b5:661B upper half: row 28, column 4
+C b5:6620 lower half: row 29
+C b5:6625 the same for player 2
+C b5:662C show 9
+C b5:6636 upper half: row 28, column 24
+C b5:663B lower half: row 29
+H b5:6642 Ticks (of 2 passes) per count, minus 1, by difficulty 0-3: the clock is faster on harder settings
+C b5:6642 easy, normal, hard, hardest
+H b5:6646 Tiles of the caption TIME, upper and lower row, each ended by $FF
+C b5:6646 upper row
+C b5:664B lower row
+C b5:6664 player 1
+C b5:6669 colour 6
+C b5:666D row 29, column 5
+C b5:6675 player 2
+C b5:667A colour 0
+C b5:667E row 29, column 25
+H b5:6687 Draw one energy bar of 5 tiles. In: tmp0 = energy, tmp1/2 = VRAM address, tmp3 = colour byte. X and U kept
+C b5:6690 full tiles still to draw
+C b5:6694 tiles still to draw
+C b5:669A no energy: 5 empty tiles
+H b5:66B8 B = energy A / 10 + 1, 5 at most; 0 only when A is 0. The start value $35 fills the bar.
+C b5:66B9 dead: nothing lit
+C b5:66C1 limit of the bar
+C b5:66C5 next 10 units
+C b5:66C7 signed test, fine because the energy never exceeds $40
+H b5:66CA A hold does damage: take A off the energy of the object that +$2D of X points to (not below 0) and redraw the bars. A kept. Out: Y = partner
+C b5:66CC Y = the one who is held
+C b5:66D0 has none left
+C b5:66D9 not below 0
+H b5:66E2 Send sound A to the sound CPU; in attract mode only when DSW1 b2 is set. B is destroyed
+C b5:66E4 a game is running: always
+C b5:66E9 DIP switch for sound in attract mode
+C b5:66ED sound latch
+R 0E37 item6_free_n knives (item kind 6) that nobody carries, at most 1 dropped by enemies
+R 0E38 item5_free_n item kind 5 that nobody carries, at most 1 dropped by enemies
+R 0E39 item0_n items of kind 0 placed in the section, at most 2 (b0:7942)
+R 0E3A item4_n items of kind 4 placed in the section, at most 2
+R 0E3B item3_n items of kind 3 placed in the section, at most 2
+H b5:66F1 Enemy X touches an item (+$34 b7, record in +$35, both set by b0:7AD3): a moving item that no enemy has thrown hits it.
+C b5:66F3 Y = item
+C b5:66FC +$34 of the enemy: b7 touches, b1 the item moves (states 1, 2, 6, 7; b0:7B21)
+C b5:6704 kind 9 = ambusher of the last mission: show a short flash (item kind 8)
+C b5:670F two bytes of locals, taken away again by item_hit
+C b5:6711 local 0: side the item comes from
+C b5:6722 +$34 of the item: b3 thrown by an enemy, b6/b5 by player 1/2, b2 by a player, b0 flies (state 2)
+H b5:6730 Player X touches an item (+$34 b7, record in +$35). Button 3 picks it up, button 1 kicks a heavy one away, a moving one hits the player.
+H b5:6730 Runs on every second pass, before the state routine ($8ABA).
+C b5:6732 state
+C b5:673B reaction 8 = dying: no contact
+C b5:6742 b7 of +$34 = touches an item
+C b5:6747 U = item
+C b5:6752 ambusher: flash as above
+C b5:675D buttons held
+C b5:6764 button 1: kick
+C b5:676F only the heavy ones, kinds 0, 3 and 4 (pick-up state $16)
+C b5:6775 state 7 = attack
+C b5:677A attack 9 = kick the item, $9754
+C b5:6786 not while a pick-up runs
+C b5:678F already lifting
+C b5:6793 Y = item
+C b5:679F kind that cannot be taken
+C b5:67A3 state $0D bends down for it, $16 lifts it; the state routine takes the item
+C b5:67A6 +$41 = item to take
+C b5:67BC pose without the facing bit
+C b5:67C4 local 0: side the item comes from
+C b5:67CA kinds 7, $0E and 5 do not hurt by contact here
+C b5:67D5 kind 5 hurts by its explosion instead (b0:7B89)
+C b5:67D9 thrower bits of the item
+C b5:67E6 type 0: 1 -> b5 after the rotation; type 1: 2 -> b6
+C b5:67EB result is 0 when only the bit of the other player is set: then it hits
+H b5:67F4 A thrown or kicked item hits. In: Y item, X object, +$20 of X = damage (set by the contact routine b0:7B2D), 2 bytes of locals and the
+H b5:67F4 saved U on the stack: entered by a jump, returns for the caller. Out: X in state 1 (knocked) with reaction 0 or 1, energy reduced
+C b5:6802 local 0 = $80: from the left
+C b5:6806 local 1 = reaction
+C b5:6808 facing $80 = looks left
+C b5:680C the object does not look at the item: 0, else 1
+C b5:6816 own speed points away from the side of the item: change the reaction
+C b5:6826 energy
+C b5:682E not below 0
+C b5:683A only enemies give points
+C b5:6842 kind without points
+C b5:684B player 1
+C b5:685E knife: state $11 = has hit, it disappears
+C b5:6863 never b7 here: a carried item has been sorted out at $66FA and $674D, so the rest is never run
+C b5:6868 U = holder
+C b5:6871 the holder forgets the item
+C b5:687D drop the locals
+H b5:6881 Player state that picks up item kind 0-$0E: $16 = lift with both hands (kinds 0, 3, 4), $0D = bend down (5, 6, 7, $0E), $FF = cannot be taken
+H b5:68A2 Object X touches an item: if it is kind $0F (bullet of the last boss) the object is knocked down (state 1, reaction 1), its energy
+H b5:68A2 falls by +$20 and the bullet is marked as used. Called for the players ($8ABD) and for the jump of enemy type 3 ($AC1D).
+C b5:68A2 touches an item
+C b5:68A7 Y = item
+C b5:68AE kind
+C b5:68B9 reaction 1
+C b5:68BE energy minus damage; the contact routine sets the damage to the whole energy (b0:7C66)
+C b5:68C6 not below 0
+H b5:68D0 Remove enemy X in play (+0 b7 and b6) when its picture position Y+Z is more than $40 below the lower edge of the view (cam_y).
+H b5:68D0 Nothing happens while the stage end sequence runs. Called for every active enemy in every pass ($BA77). In: X. Changes D, Y.
+C b5:68D0 word on the stack = Y+Z, height in the picture
+C b5:68D2 stage end sequence runs: leave them alone
+C b5:68D7 only enemies in play
+C b5:68DF depth + height = place in the picture, counted upwards
+C b5:68E5 $80 above the upper edge of the view (256 lines)
+C b5:68ED higher than that: ends without any effect, see $6905
+C b5:68EF Y+Z + $40
+C b5:68F4 slightly negative: below the edge as well
+C b5:68F8 below cam_y - $40: remove
+C b5:68FD sets b6, which is set already
+C b5:690E free the record
+H b5:6915 Never run: the final enemies do not fall out of the picture this way
+C b5:691D one enemy less
+C b5:6920 counted for the zone limit as well (b0:60AA)
+C b5:6928 carries nothing
+C b5:692D Y = carried item; it goes with the enemy
+C b5:6931 free the item record; its kind is not counted off here, unlike $6EAB
+C b5:6936 no holder
+C b5:693F clears only the low byte of the pointer +$41; harmless, +$21 is 0
+H b5:6945 Enemy X that carries a knife or dynamite (item kind 6 or 5, +$21 = 1 or 4): start its throw attack when the target is in line,
+H b5:6945 $30-$DF away and looks at the enemy. Not while another item of the kind lies around. After the state routine in every enemy update.
+C b5:6948 1 = knife
+C b5:6953 always, the compare has set C
+C b5:6955 4 = dynamite
+C b5:6959 only while no other one lies around
+C b5:6960 state
+C b5:6965 free to act
+C b5:6969 $10 = waits at its entrance (b1:4B7B)
+C b5:696D entrances 4 and 6 only: it throws from up there
+C b5:6978 distance in depth
+C b5:697F distance across
+C b5:6982 too far
+C b5:698A Z = 1: the target looks at this enemy; it does not throw at a back
+C b5:69AA $22 -> $0B, $23 -> $0C
+C b5:69AE the throw is under way
+C b5:69B0 leave it alone
+C b5:69B2 attack number of the throw for this type
+C b5:69B8 as above
+C b5:69BC state 7 calls it with this number
+H b5:69C0 Target nearer than $30: an enemy that waits at entrance 4 or 6 leaps down instead (state $11, kind 3)
+C b5:69C0 entrance number; other enemies do nothing
+C b5:69CB state $11 = jump
+C b5:69D0 +$4E = 3: scripted entrance
+H b5:69D6 Attack number of the throw by type 0-$0A, $22, $23 (index as above); $FF = this type never carries one
+C b5:69D6 types 0, 1 (not used), 3: $0D; 8 and $22: 3; 9 and $23: 2
+H b5:69E3 X range of the world in which items off the screen are kept, by mission. Then by area_no: highest X, lowest X
+C b5:69EB mission 0, areas 0-2
+C b5:69F7 mission 1, areas 0-1
+C b5:69FF mission 2, areas 0-4
+C b5:6A13 mission 3, areas 0-1
+H b5:6A1B Remove item X when it is off the screen and outside the X range of the current area, and lower the counter of its kind. Items in the hand of
+H b5:6A1B an active enemy or player stay. Every item in every pass ($BC52), not after the final enemy is gone. Changes D, Y.
+C b5:6A1E final enemy gone: items stay for the stage end sequence
+C b5:6A22 more than $40 left of the camera
+C b5:6A2A no range test, only the exceptions below
+C b5:6A2E table of the mission
+C b5:6A38 4 bytes per area
+C b5:6A3C X just below 0: off the left edge of the world
+C b5:6A42 left of the camera: only the lower limit counts
+C b5:6A49 right of the upper limit: remove
+C b5:6A5F no: keep
+C b5:6A66 Y = holder
+C b5:6A6C holder no longer active: remove the item too
+C b5:6A6E holder carries something: it is this item
+C b5:6A75 state of the item
+C b5:6A7D kinds 5 and 6 are kept in the states that end by themselves
+C b5:6A81 knife
+C b5:6A85 state 3: keep
+C b5:6A8B kind 5: state 4 = explosion
+C b5:6A8F state $10
+C b5:6A98 no holder
+C b5:6A9E counted kinds are 0 and 3-6
+C b5:6AAB kinds 1 and 2 have no counter
+C b5:6AB3 Y = counter
+C b5:6AB6 never below 0
+C b5:6ABA one less, a new one may appear
+H b5:6ABD Last mission with area_no set: when the last boss (enemy type 2) is free to act, its target is on its feet, within 8 in depth and at least
+H b5:6ABD $39 away across, start attack 4: the machine gun. Runs after the state routine ($BA67). In: X. X, Y, U kept except Y.
+C b5:6ABF the locals are not used
+C b5:6AC1 the first area has no boss
+C b5:6AC7 last boss only
+C b5:6ACE b6 = in the air
+C b5:6AD2 state 0 = free to act
+C b5:6AE3 lies on the floor
+C b5:6AE7 is knocked down
+C b5:6AEB gets up
+C b5:6AF9 closer: he uses his fists instead
+C b5:6AFD index 0-7 by chance
+C b5:6B08 0 = shoot; negative entries would mean not this time
+C b5:6B0C state 7 = attack
+C b5:6B11 attack 4, b5:7755
+C b5:6B16 b0 = target on the left -> facing $80
+C b5:6B23 chance table of 8 entries: always shoot
+H b5:6B2B Every pass, after the enemies ($BA99): when the final enemy is gone (stage_flags b7), remove all enemies that have not come into play and make
+H b5:6B2B the others drop what they carry. Not during the stage end sequence. Changes X, Y, D.
+C b5:6B2B loop counter
+C b5:6B32 stage end sequence runs
+C b5:6B37 X = enemy record
+C b5:6B3C active, but b6 (in play) clear: still waits for its entrance
+C b5:6B46 one enemy less
+C b5:6B49 counted for the zone limit as well
+C b5:6B59 item state 1: knocked loose, falls down
+C b5:6B65 nine enemies
+H b5:6B6C Object X lets go of the item in +$41. The item gets state 2 (flying), the facing of X, no holder and the thrower bits in +$34. Out: Y = item.
+H b5:6B6C X, A, B kept. Same job as b1:5C32, which is used for all other cases. Only called at $6B56.
+C b5:6B6E Y = item
+C b5:6B75 hand empty; the next line clears +$40, not +$21
+C b5:6B7B no holder
+C b5:6B7E not carried
+C b5:6B81 item code 0 = empty hands
+C b5:6B84 state 2 = flies
+C b5:6B89 looks the same way
+C b5:6B8D forget b6, b5, b3 and b2: who threw it last
+C b5:6B95 0/1 = player; the only caller has enemies, so $6B9B is never reached
+C b5:6B9B player 1: b6, and b2 = thrown by a player
+C b5:6BA0 player 2: b5 and b2
+C b5:6BAD b3 = thrown by an enemy: does not hurt enemies
+C b5:6BB2 kind
+C b5:6BB7 dynamite
+C b5:6BBB knife
+C b5:6BCC a second knife disappears
+C b5:6BD0 the same for dynamite
+C b5:6BDD a second one disappears
+H b5:6BE1 Choose the walking pictures (+$37: 0 = seen from the front, 1 = from the back, walks upwards) and turn enemy X to its target.
+H b5:6BE1 After every step of the AI and when an object gets up ($9DB5). Changes D, Y.
+C b5:6BE1 the locals are not used
+C b5:6BE3 front view
+C b5:6BE9 b1 of target_side: target is nearer to the viewer (lower depth)
+C b5:6BF1 b4 climbs, b3 on a ladder
+C b5:6BF6 target climbs: look up
+C b5:6BFB less than 8 further back: stay in front view
+C b5:6BFF 1 = back view
+C b5:6C07 mode 3 fetches an item: keep the facing of the walk
+C b5:6C0F b0 of target_side: target is on the left
+C b5:6C13 $80 = looks left
+H b5:6C1A Enemy types that can climb: if a ladder or fence is here and the target is on another level, start to climb. All registers kept but CC.
+C b5:6C20 type
+C b5:6C26 $22 -> $0B, $23 -> $0C
+C b5:6C2A not 0: this type cannot climb
+C b5:6C30 state
+H b5:6C3E 0 = the type can climb: 0 and 1 (not used), 3, 8, 9, $22, $23. $FF for types 2, 4-7 and $0A. Also used at $6D3B
+C b5:6C3E index: type 0-$0A, $22, $23
+H b5:6C4B Start climbing (state $12) when the target is $38 or more higher or more than $60 lower and the last step of the enemy touched a ladder or fence.
+H b5:6C4B Only one enemy at a time climbs (climb_users). In: X enemy, Y target, col_surface and $0B4D of the last step. Changes D, Y.
+C b5:6C4B 0,S to 3,S locals, 4,S saved Y
+C b5:6C4F local 0 = climbing phase, 2 = up
+C b5:6C53 height of the target minus own height
+C b5:6C57 same level
+C b5:6C5B target is higher
+C b5:6C5F make it positive
+C b5:6C68 less than $60 lower: stay up here
+C b5:6C76 less than $38 higher: no need
+C b5:6C7A low nibble = probes that touch something climbable
+C b5:6C86 nothing
+C b5:6C8A a player type: never here
+C b5:6C93 1 = knife, 2 = kind 7
+C b5:6C97 4 = dynamite
+C b5:6C9B 7 = kind $0E; types that climb never carry it, so the branch is not reached
+C b5:6C9F b6 of +$32 = surface $0F, set again below
+C b5:6CA7 B = value for the AI mode, 0 = ladder
+C b5:6CAB 1 = ladder
+C b5:6CAF 2 = fence
+C b5:6CB3 this load destroys B: the low byte of the height becomes the AI mode at $6CF4 (0 in play, see analysis/bugs/b5b.md)
+C b5:6CB9 below $110: may climb
+C b5:6CBF from $160 on: may climb
+C b5:6CC7 X
+C b5:6CCB depth
+C b5:6CCD always taken: LDD and STD leave the C of the compare
+C b5:6CCF 3 = fence as well
+C b5:6CD3 all others, in practice $0F = ladder of mission 2
+C b5:6CDB AI mode 0 with b7
+C b5:6CDD local 1 = AI mode
+C b5:6CDF index of the list of climbers: always 0
+C b5:6CE3 limit = index + 1 = 1 climber
+C b5:6CEA number of climbers
+C b5:6CF0 take the place; climb_end (b1:4FB7) gives it back
+C b5:6CF7 phase 2 = up, 3 = down
+C b5:6CFC state $12 = climbing
+C b5:6D01 b4 of +$31 = climbs
+C b5:6D10 +$2D = the player it climbs after
+H b5:6D17 Ladder of mission 2: section 1, cam_x from $1100 and cam_y below $120. Send enemies that have +$31 b3 set to the ladder (AI mode $0F), unless
+H b5:6D17 a player is on a ladder. +$31 b3 is only set while an enemy climbs (state $12), and this runs in state 0: the mode is never given.
+C b5:6D19 compares mission and section together
+C b5:6D2F already above the ladder
+C b5:6D31 b3 = a player is on a ladder
+C b5:6D47 type cannot climb
+C b5:6D4B already on its way
+C b5:6D57 b3 of the enemy, cleared at the end of every climb (b1:4FEE)
+H b5:6D61 Mission 1: once cam_x has reached $618, remove enemy X when it stands left of $600 (X at most $600), with its item. After the lift the way back
+H b5:6D61 is closed. Before the state routine ($BA31). Changes D, Y.
+C b5:6D6F camera not far enough
+C b5:6D77 enemy is further right: keep
+C b5:6D79 free the record, forget side and hit flags
+C b5:6D81 one enemy less
+C b5:6D84 counted for the zone limit as well
+C b5:6D8F b7 of +$17 = boss of the mission: report his end
+H b5:6D91 Never run: the boss does not come back this far
+C b5:6D99 carries nothing
+C b5:6D9E Y = item
+C b5:6DAA hand empty
+C b5:6DAD no holder
+C b5:6DB3 counted kinds are 0 and 3-6
+C b5:6DBF kind without a counter
+C b5:6DC8 never below 0
+H b5:6DD0 When the clock is at 0: player X dies (state 1, reaction 8, energy 0) as soon as he is not in the air and not knocked down already. On a ladder
+H b5:6DD0 he falls off first. A held or holding partner is freed or dies too. Every second pass for each player ($8AB7), before the state routine.
+C b5:6DD5 time left: nothing
+C b5:6DD9 state without b7
+C b5:6DE6 +$37 = walking pictures 0/1, climbing phases from 2 on
+C b5:6DED climbs: knocked down with reaction 1; dies after that
+C b5:6DFE in the air: wait for the landing
+C b5:6E00 A is still the state, so the status +$4C is overwritten by the state number; no effect, see analysis/bugs/b5b.md
+C b5:6E05 state
+C b5:6E0A holds somebody from the front
+C b5:6E0E state 8: second attack state of a holder
+C b5:6E12 holds somebody from behind
+C b5:6E16 the value is not used
+C b5:6E21 b2 and b1 of +$16 = drawn as a pair
+C b5:6E26 type of the partner
+C b5:6E31 reaction 8 = death
+C b5:6E36 no energy left
+C b5:6E3B the partner is an enemy: free to act again
+C b5:6E40 state 1 with reaction 8 = death (b1:420B)
+C b5:6E4A the bar is empty
+C b5:6E50 not part of a pair any more
+H b5:6E57 Mission 2: remove enemy X when it is left behind. Section 0: X above $1120, that is beyond the end of the section. Section 1, once cam_y
+H b5:6E57 has reached $170: more than $10 below the picture. Runs into enemy_remove. Before the state routine ($BA46). Changes D, Y.
+C b5:6E5B section 0
+C b5:6E65 height + depth = place in the picture
+C b5:6E6F still in sight
+H b5:6E71 Remove enemy X and the item it carries, and correct all counters. Expects U on the stack (entered by a jump), returns for the caller.
+C b5:6E79 one enemy less
+C b5:6E7C counted for the zone limit as well
+C b5:6E87 b7 of +$17 = boss of the mission: report his end
+C b5:6E91 carries nothing
+C b5:6E96 Y = item, it disappears
+C b5:6EA2 not carried
+C b5:6EA5 hand empty
+C b5:6EA8 no holder
+C b5:6EAE counted kinds are 0 and 3-6
+C b5:6EB7 kind without a counter
+C b5:6EC0 never below 0
+H b5:6ED3 Enter enemy X into one of the two distance lists of player 1. In: +$3A/+$3B = distance across and in depth ($FF at most), enemy_index.
+H b5:6ED3 Pairs (distance, enemy number): nearer than $40 across -> at $0081 with the squared distance / 256, else at $0094 with the distance across.
+H b5:6ED3 Every second pass, from b1:5734 or rank_add_nearer. Changes D, Y.
+C b5:6ED6 64 pixels across
+C b5:6EDC dx * dx
+C b5:6EE4 dy * dy
+C b5:6EE5 can exceed $FFFF when dy is above $F7: the carry is lost and the enemy counts as very near
+C b5:6EE7 high byte = squared distance / 256
+C b5:6EE9 near list of player 1
+C b5:6EED entries so far
+C b5:6EEF 2 bytes per entry
+C b5:6EF6 distance code
+C b5:6EFB number of the enemy
+C b5:6EFF drops the saved dx * dx
+C b5:6F01 far list: plain distance across
+C b5:6F07 entries so far
+C b5:6F10 distance
+C b5:6F15 number of the enemy
+H b5:6F1A The same for player 2 with +$3C/+$3D, near list at $00A7, far list at $00BA
+C b5:6F1D 64 pixels across
+C b5:6F23 dx * dx
+C b5:6F2B dy * dy
+C b5:6F2C the carry is lost here too
+C b5:6F2E squared distance / 256
+C b5:6F30 near list of player 2
+C b5:6F34 entries so far
+C b5:6F3D distance code
+C b5:6F42 number of the enemy
+C b5:6F48 far list
+C b5:6F4E entries so far
+C b5:6F57 distance across
+C b5:6F5C number of the enemy
+H b5:6F61 Two players: enter enemy X into the lists of the player who is nearer across; if equal the one nearer in depth, if that is equal too player 2.
+C b5:6F64 distance across to player 1 and 2
+C b5:6F6D always when it is not less
+C b5:6F74 equal: distance in depth
+C b5:6F7B always: the two branches cover all cases, nothing runs into rank_sort_all
+H b5:6F7F Sort the four distance lists, nearest first. Every 32 passes ($B9BF), just before the ranks are given out.
+C b5:6F7F near list of player 1
+C b5:6F85 B = 0: player 1 decides equal distances
+C b5:6F89 far list of player 1
+C b5:6F93 near list of player 2
+C b5:6F99 B = 1: player 2 decides
+C b5:6F9E far list of player 2
+H b5:6FAA Bubble sort of A pairs (distance, enemy number) at Y, smallest distance first. Equal distances: the smaller distance in depth goes first,
+H b5:6FAA +$3B (B = 0) or +$3D (B = 1). X, Y, U kept. Uses tmp0 = entries, tmp1/2 = list, tmp3 = pairs compared, tmp4 = swaps, tmp5 = player.
+C b5:6FAD empty list
+C b5:6FAF entries
+C b5:6FB1 player
+C b5:6FB6 one pass: X = entry, Y = next entry
+C b5:6FBA no entry done, no swap
+C b5:6FC3 last pair done
+C b5:6FC7 distance of the next entry
+C b5:6FCB smaller: swap
+C b5:6FCD larger: right order
+C b5:6FCF equal: number of the next enemy
+C b5:6FD6 U = its record
+C b5:6FD8 its depth distance to player 1
+C b5:6FDF or to player 2
+C b5:6FE2 number of the first enemy
+C b5:6FE9 U = its record
+C b5:6FEF next one not nearer in depth: right order
+C b5:6FF6 the same for player 1
+C b5:7007 count the swap
+C b5:700D until a pass has no swap
+C b5:7011 number of the enemy; Y goes on by one pair
+C b5:7018 X = record of the enemy
+C b5:7030 boss with rank 0
+C b5:7038 AI mode
+C b5:7041 state 5 = lies on the floor
+C b5:704A new rank
+C b5:7051 height of player 1
+C b5:705E rank without b7
+C b5:7065 +$3C of the player = nearest enemy, used for the grab from behind (b5:55B3)
+C b5:706C list of the ranks 0-2 at +$54
+C b5:706F Y stands behind the pair: number of the enemy
+C b5:7073 circling enemies (AI mode 6) do not use up a rank
+C b5:707C neither do those on the floor
+C b5:7085 next rank
+C b5:7087 next entry
+H b5:708A The same for player 2: target bit set, height and lists of player 2. Not reached in the recorded play: only when player 2 is alone in the game
+H b5:708A (rank_p2 at b1:584F); with both players rank_assign_both does the work.
+C b5:708A number of the enemy
+C b5:7091 X = record of the enemy
+C b5:709B old rank
+C b5:70B1 AI mode 6 keeps the old rank
+C b5:70BA state 5 = lies on the floor, keeps it too
+C b5:70C3 new rank
+C b5:70CA height of player 2
+C b5:70D7 rank without b7
+C b5:70DE nearest enemy of player 2
+C b5:70E1 ranks 0-2 are kept in the player record
+C b5:70E8 number of the enemy
+C b5:70EC circling: no rank used up
+C b5:70F5 on the floor: no rank used up
+C b5:70FE next rank
+C b5:7100 next entry
+H b5:7103 The same for two players and a merged list (near_merged, far_merged), in which the entries of the players alternate. The caller (b1:5917)
+H b5:7103 toggles tmp4 = player after each entry, also where one list was longer: then an enemy may get the farther player as target.
+H b5:7103 In: Y -> enemy number of the pair, tmp0 / tmp1 = next rank for player 1 / 2, tmp5 = entries done. Out: these advanced. Changes X, D.
+C b5:7103 number of the enemy
+C b5:710A X = record of the enemy
+C b5:710E 1 = give it to player 2
+C b5:7110 b6 of +$14 clear: target = player 1
+C b5:7118 old rank
+C b5:7131 AI mode 6 keeps the old rank
+C b5:713A state 5 = lies on the floor, keeps it too
+C b5:7143 new rank for player 1
+C b5:714A height of player 1
+C b5:7158 rank without b7
+C b5:715F nearest enemy of player 1
+C b5:7162 ranks 0-2 are kept in the player record
+C b5:7169 number of the enemy
+C b5:716D circling: no rank used up
+C b5:7176 on the floor: no rank used up
+C b5:717F next rank of player 1
+C b5:7183 b6 of +$14 set: target = player 2
+C b5:718B old rank
+C b5:71A1 AI mode 6 keeps the old rank
+C b5:71AA state 5 keeps it too
+C b5:71B3 new rank for player 2
+C b5:71BA height of player 2
+C b5:71C7 rank without b7
+C b5:71CE nearest enemy of player 2
+C b5:71D1 ranks 0-2 are kept in the player record
+C b5:71D8 number of the enemy
+C b5:71DC circling: no rank used up
+C b5:71E5 on the floor: no rank used up
+C b5:71EE next rank of player 2
+C b5:71F0 next entry
+H b5:71F3 ptr_0e = enemies + $55 * tmp15. ptr_0e is $0E/$0F, so the number in tmp15 is overwritten. All registers kept but CC. Twin of b1:5941.
+C b5:71F8 number of the enemy, 0-8
+C b5:71FF result
+R 0E3F sign_active GO sign: not 0 = requested by go_sign_check (b0:51DF), b7 = running
+R 0E40 sign_on 1 = the sign is lit
+R 0E41 sign_timer passes in this phase
+R 0E42 sign_count times the sign was lit; not cleared by a new request, only with the RAM at a mission start
+R 0E42 sign_count times the sign was lit, cleared together with sign_timer at b5:7218
+H b5:7203 GO sign: flash it 4 times with sound $12 after sign_active was set (all enemies of a wave dead, b0:51AB). Once per pass from $83A9.
+C b5:7203 nobody asked for it
+C b5:720D b7 = running
+C b5:7215 not lit
+C b5:7218 clears sign_timer and, as its low byte, sign_count
+C b5:721B one pass more in this phase
+C b5:7225 0 = dark, 1 = lit
+C b5:7228 length of the phase: $10 passes dark, $20 lit
+C b5:722F other phase
+C b5:7238 now dark: erase it
+C b5:723A lit once more
+C b5:723F sound $12
+C b5:7246 A = 1 draw, 0 erase
+C b5:724C four times lit: finished in the same pass, so the fourth time the sign is erased at once and only its sound is heard
+C b5:7250 off
+C b5:7253 erase
+H b5:7258 Passes per phase: dark, lit
+H b5:725A Draw (A not 0) or erase (A = 0) the GO sign, 4 x 4 tiles, rows 10-13, columns 22-25 of the text layer. Changes D, X kept, Y destroyed.
+C b5:725E draw or erase
+C b5:7262 4 rows
+C b5:7268 row 10, column 22
+C b5:726B 4 tiles per row
+C b5:726F colour 3, tiles $37A-$38C
+C b5:7277 erase: word 0, tile 0 of colour 0 is blank
+C b5:727F next text row (64 bytes minus the 8 done)
+C b5:728A low bytes of the tiles, one row of the sign per line
+H b5:729A Empty target of the vectors b5:40A8 and b5:40B1, which nobody calls. The only instruction here that no path leads to.
+H b5:729B Remove the items the scrolling has left behind. Runs once per pass of the stage end sequence, which walks the players to the next mission ($AEE7).
+C b5:729E routine by mission
+C b5:72A4 unreached RTS behind the jump
+C b5:72A5 mission 0: leaves to the right
+C b5:72A7 mission 1: leaves upwards
+C b5:72A9 mission 2
+C b5:72AB mission 3
+H b5:72AD Missions 0, 2, 3: remove items more than $10 left of the camera, except those in the hand of an active object. Counters are lowered
+H b5:72AD without a test for 0. Changes all registers.
+C b5:72AF X = item record, local = its number
+C b5:72B4 not in use
+C b5:72B8 b7 = carried
+C b5:72C1 holder is active: keep
+C b5:72C7 16 pixels left of the camera
+C b5:72CD not that far
+C b5:72CF free the record
+C b5:72D4 counted kinds are 0 and 3-6
+C b5:72DE kind without a counter
+C b5:72E9 no test for 0, unlike $6AB6
+C b5:72EB next record
+C b5:72F2 16 records
+H b5:72F9 Mission 1: remove items whose place in the picture (Y+Z) is more than $110 above cam_y, just above the upper edge. Otherwise as above.
+C b5:72FB X = item record
+C b5:7300 not in use
+C b5:7304 b7 = carried
+C b5:730D holder is active: keep
+C b5:7311 height + depth
+C b5:7317 upper edge of the picture + 16
+C b5:731F lower than that: keep
+C b5:7321 free the record
+C b5:7326 counted kinds are 0 and 3-6
+C b5:7330 kind without a counter; the only items left here are kinds 1, 2 and $0D
+C b5:733D next record
+C b5:7344 16 records
+H b5:734B Offset into item_counter_ptrs by item kind 0-6, $FF = not counted
+H b5:7352 Addresses of the item counters: kind 6, 5, 0, 4, 3
+C b5:7352 offset 0: kind 6 (knife)
+C b5:7354 offset 2: kind 5 (dynamite)
+C b5:7356 offset 4: kind 0
+C b5:7358 offset 6: kind 4
+C b5:735A offset 8: kind 3
+H b5:735C An attack begins (state 7 or 8 without b7, $A8E5): load its delay into +$3F and mark it as loaded (+$3E b7). Enemy types 3 and $0A turn
+H b5:735C their back to the target for the backward attacks 4 and $13. In: X enemy, +$1E attack number. All registers kept but CC.
+C b5:7362 type
+C b5:736A first enemy type is 2
+C b5:736D table of the type
+C b5:7370 mission
+C b5:7373 table of the mission
+C b5:7376 attack number
+C b5:737B +$3F = calls to wait, 1 = none
+C b5:7381 b7 = loaded; attack_wait clears it
+C b5:7386 type
+C b5:738C type $0A
+C b5:7393 attack 4: strike backwards
+C b5:7397 attack $13: jump and turn
+C b5:739D turn round
+C b5:73A3 and the picture with it
+H b5:73A9 Calls (one per 2 passes) to wait before an attack starts: enemy type (2-$0A, then $22 and $23) -> mission 0-3 -> attack number +$1E.
+H b5:73A9 1 = no delay. Only two attacks wait: attack 1 of type 8 and attack 5 of type 9, both the jump kick.
+C b5:74C3 attack 1 (jump kick) waits 16 calls
+C b5:74C9 16 calls
+C b5:74CF 12 calls
+C b5:74D5 no delay in the last mission
+C b5:74DB attack 5 (jump kick) waits 16 calls
+C b5:74E1 16 calls
+C b5:74E7 12 calls
+C b5:74ED no delay in the last mission
+H b5:7537 Count the delay of an attack (+$3F). Out: C = 1 attack now; C = 0 wait, or give up because the target has gone out of reach.
+H b5:7537 Called through $B806 from $A8E8 on every call of state 7 or 8 until the attack begins; with a running attack it is skipped.
+C b5:7537 calls left
+C b5:7541 6 or more off in depth: out of reach
+C b5:7548 $2C or more away across: out of reach
+C b5:754E state 0 = free to act
+C b5:7551 AI mode 0 = approach; +$3E keeps b7 and +$3F its rest, so the next attack goes on with this delay
+C b5:7554 C = 0: not yet
+C b5:7557 delay is over: forget the mark
+C b5:755A C = 1: start the attack
+H b5:755D Show a short flash where object X was hit by an ambusher of the last mission: item kind 8 in the first free item record. All registers kept.
+C b5:755D B counts the records
+C b5:7564 record in use
+C b5:756A active, motion mode 0
+C b5:7571 type $20 = picture set
+C b5:7575 picture 2
+C b5:7579 16 pixels to the left
+C b5:7580 same depth
+C b5:7584 32 pixels up
+C b5:758B +$19 = age
+C b5:7590 next record
+C b5:7594 all 16 in use: no flash
+H b5:759A Item kind 8 (flash): gone after 4 calls = 8 passes. Item routine, X = item ($BC37)
+C b5:759A age
+C b5:75A0 4 calls
+C b5:75A4 free the record
+C b5:75B0 clear timer and step, set b7 of the state
+C b5:75B3 first pose, with the facing in b7
+C b5:75B9 its time
+C b5:75C3 next step
+C b5:75CD 2 bytes per step
+C b5:75D0 facing
+C b5:75D5 time of the pose
+C b5:75DC finished: state 0
+C b5:75F3 clear timer and step, set b7 of the state
+C b5:75F6 first pose, with the facing in b7
+C b5:75FC its time
+C b5:7606 next step
+C b5:7610 2 bytes per step
+C b5:7613 facing
+C b5:7618 time of the pose
+C b5:761F finished: state 0
+C b5:7631 b7 clear: the attack begins
+C b5:7636 clear timer and step, set b7 of the state
+C b5:7639 turn round
+C b5:763F first pose, with the facing in b7
+C b5:7645 its time
+C b5:764F next step
+C b5:7659 2 bytes per step
+C b5:765C facing
+C b5:7661 time of the pose
+C b5:7668 finished: state 0
+C b5:767B clear timer and step, set b7 of the state
+C b5:767E first pose, with the facing in b7
+C b5:7684 its time
+C b5:768E next step
+C b5:7698 2 bytes per step
+C b5:769B facing
+C b5:76A0 time of the pose
+C b5:76A6 finished: state 0
+H b5:75A7 Attack 0 of the last boss (enemy type 2): poses $21-$24, 3 calls each, then state 0. Each call = 2 passes. In: X. Changes D, Y.
+H b5:75E2 pose, calls
+H b5:75EA Attack 1 of the last boss: the poses of attack 0 in reverse order, otherwise the same code
+H b5:7625 pose, calls
+H b5:762D Attack 2 of the last boss: turns round, then poses $27 and $28, 3 calls each
+H b5:766E pose, calls
+H b5:7672 Attack 3 of the last boss: poses $25 (2 calls) and $26 (15 calls)
+H b5:76AC pose, calls
+H b5:76B0 Attack 4 of enemy types 8 and $22, every third punch that hits ($AA59): poses $2C-$2E. Ends at once with item code 2 (kind 7) in the hand.
+H b5:76B0 In: X. Changes D, Y; U kept.
+C b5:76BC b7 clear: the attack begins
+C b5:76BE clear timer and step, set b7 of the state
+C b5:76C4 carries kind 7: no attack
+C b5:76C8 first pose, with the facing in b7
+C b5:76CE its time
+C b5:76D8 next step
+C b5:76E2 next pose
+C b5:76E8 and its time
+C b5:76EF finished: state 0
+H b5:76F9 calls per pose
+H b5:76FC Attack 2 of enemy types 4-7: poses $43-$46, faster in later missions. In: X. Changes D, Y; U kept.
+C b5:7701 row of the mission, 4 bytes
+C b5:770E b7 clear: the attack begins
+C b5:7710 clear timer and step, set b7 of the state
+C b5:7713 first pose, with the facing in b7
+C b5:7719 its time
+C b5:7723 next step
+C b5:772D next pose
+C b5:7733 and its time
+C b5:773A finished: state 0
+H b5:7745 calls per pose, one row per mission
+C b5:7745 mission 0
+C b5:7749 mission 1
+C b5:774D mission 2
+C b5:7751 mission 3
+H b5:7755 Attack 4 of the last boss: turn to the target and fire the machine gun. One bullet per 8 passes; goes on while the target is within $0C in depth
+H b5:7755 and the boss is in the picture; ends when the target lies on the floor. +$31 = 1 while a burst runs. In: X. Changes D, Y.
+C b5:7755 Y = target
+C b5:7759 its state
+C b5:7767 b0 of target_side = target on the left -> b7
+C b5:776B faces the target on every call, also in the middle of a shot
+C b5:7774 b7 clear: a new shot
+C b5:7776 clear timer and step, set b7 of the state
+C b5:7779 pose $1F with the facing in b7
+C b5:777F 2 calls
+C b5:7784 stand still
+C b5:778D looks to the left: $20 to the left
+C b5:7792 tmp0 = X of the bullet
+C b5:7796 tmp2 = depth, the same as the boss
+C b5:779A $29 up
+C b5:779D tmp4 = height
+C b5:779F tmp6 = direction: $40 right, $C0 left
+C b5:77A8 0 = first shot of the burst
+C b5:77AD the sound lasts for the whole burst
+C b5:77B2 burst runs
+C b5:77BC next step
+C b5:77C6 pose $20
+C b5:77CC 2 calls
+C b5:77D6 $0C or more off in depth: stop
+C b5:77DA boss between cam_x + $10 ...
+C b5:77E2 no: stop
+C b5:77E4 ... and cam_x + $F0
+C b5:77EA no: stop
+C b5:77EC state 7 without b7, +$1E is still 4: next shot
+C b5:77F3 state 0 = free to act
+C b5:77F5 7 or 0
+H b5:77F9 poses of a shot: gun fires, recoil
+H b5:7011 Give the enemy at list entry Y its rank (tmp0) and make player 1 its target. +$39: b3-0 rank, 0 = nearest; b7 = rank already used: only
+H b5:7011 a rank written without b7 makes the enemy choose its AI mode again ($BAB2). The enemies of rank 0-2 are noted in the player record.
+H b5:7011 In: Y -> enemy number of the pair, tmp0 = next rank, tmp1 = entries done. Out: Y -> next pair, tmp0 + 1 (not for enemies that sit out),
+H b5:7011 tmp1 + 1. Every 32 passes from rank_p1. Changes X, D.
+C b5:7022 old rank without b7
+C b5:7029 unchanged: b7 stays set, no new decision
+C b5:702B b7 of +$17 = boss: always rank 0
+C b5:7031 has it already
+C b5:7033 back to rank 0 with b7 clear: decide again; not seen, a boss starts with rank 0 and is never given another
+C b5:704C b7 clear: decide again
+C b5:704F height of the enemy
+C b5:7055 same level
+C b5:7057 on another level: rank 0 with b7 set, that is no new decision; it does not use up a rank
+C b5:70A2 unchanged: no new decision
+C b5:70A4 b7 of +$17 = boss
+C b5:70AA has rank 0 already
+C b5:70AC boss: back to rank 0, decide again
+C b5:70C5 decide again
+C b5:70D0 other level: rank 0, no new decision
+C b5:711F unchanged: no new decision
+C b5:7121 b7 of +$17 = boss
+C b5:7127 has rank 0 already
+C b5:712B boss: back to rank 0, decide again (not seen)
+C b5:7145 decide again
+C b5:7150 other level: rank 0, no new decision
+C b5:7192 unchanged: no new decision
+C b5:7194 b7 of +$17 = boss
+C b5:719A has rank 0 already
+C b5:719C boss: back to rank 0, decide again (not seen)
+C b5:71B5 decide again
+C b5:71C0 other level: rank 0, no new decision
+C b5:77FB end of the BDOS code
+D b5:77FB 205 fcb 16
+L b5:7A00 b5_unused_cpm_bios
+D b5:7A00 33 fcb 3
+C b5:7A00 BOOT, cold start
+C b5:7A03 WBOOT, warm start
+C b5:7A06 CONST, key pressed
+C b5:7A09 CONIN, read a key
+C b5:7A0C CONOUT, print a character
+C b5:7A0F LIST, printer
+C b5:7A12 PUNCH
+C b5:7A15 READER
+C b5:7A18 HOME, track 0
+C b5:7A1B SELDSK, choose the drive
+C b5:7A1E SETTRK
+C b5:7A21 SETSEC
+C b5:7A24 SETDMA
+C b5:7A27 READ
+C b5:7A2A WRITE
+C b5:7A2D LISTST, printer ready
+C b5:7A30 SECTRAN, sector number translation
+H b5:7A33 Disk parameter headers of 4 drives, 16 bytes each, words low byte first: sector table $7A73, 3 work words, directory buffer $7C02, parameters $7A8D, ...
+D b5:7A33 40 fcb 16
+C b5:7A33 drive A
+C b5:7A43 drive B
+C b5:7A53 drive C
+C b5:7A63 drive D
+H b5:7A73 Order of the 26 sectors of a track, every sixth one (standard 8 inch disk)
+D b5:7A73 1A fcb 13
+H b5:7A8D Disk parameters: 26 sectors per track, blocks of 1 KB, 243 blocks, 64 directory entries, 2 system tracks
+D b5:7A8D F fcb 15
+C b5:7A9C code of BOOT: prints the texts below, then starts the system
+D b5:7A9C 15 fcb 16
+D b5:7AB1 26 str
+D b5:7AD7 3 fcb 3
+D b5:7ADA 14 str
+C b5:7AEE rest of the BIOS code, from $7AF1 on WBOOT
+D b5:7AEE 114 fcb 16
+L b5:7C02 b5_unused_cpm_dir
+D b5:7C02 1 fcb
+D b5:7C03 B str
+D b5:7C0E 4 fcb 4
+D b5:7C12 10 fcb 16
+D b5:7C22 1 fcb
+D b5:7C23 B str
+D b5:7C2E 4 fcb 4
+D b5:7C32 10 fcb 16
+D b5:7C42 1 fcb
+D b5:7C43 B str
+D b5:7C4E 4 fcb 4
+D b5:7C52 10 fcb 16
+D b5:7C62 1 fcb
+D b5:7C63 B str
+D b5:7C6E 4 fcb 4
+D b5:7C72 10 fcb 16
+C b5:7C82 block map of drive A; the maps of B, C and D and the directory checksums follow. Behind them memory that was never written
+H b5:77FB $77FB-$7FFF is not part of the game: nothing refers to it and it is Z80 code. It is the memory of the development computer that was behind the
+H b5:77FB program when the ROM was made: the top of a 32 KB CP/M 2.2 system (calls to $6C06 = BDOS), at the same addresses as in that computer.
+H b5:77FB Rest of the BDOS up to $79FF, the BIOS with its jump table at $7A00, its tables and its work RAM.
+H b5:77FB Table formats: CP/M 2.2 manual, section 6, http://www.cpm.z80.de/manuals/archive/cpm22htm/ch6.htm
+H b5:7A00 BIOS jump table, 17 entries of C3 lo hi (Z80 JP)
+C b5:7AB1 "SYS-80 System starter CP/M Version 2.2"
+H b5:7C02 Directory buffer with 4 entries of the disk: user number, name and type, then extent, 2 bytes, number of records, then the block numbers
+H b5:6890 Index into score_tbl for hitting an enemy with item kind 0-$11, $FF = none: $0B = 200, $0E = 500, $11 = 800 points
+C b5:66E6 not executed in play: only when no game runs, in the attract mode; DIP switch for sound there
+C b5:6905 rare: far above the picture. Both branches leave: the test of b6 (in the air) has no effect
+C b5:69A3 never run: the state is 0 or $10 here ($6960-$6976 left with all others). Running attack
+C b5:6B56 rare: an enemy still has something in its hand when the final enemy goes. Y = item afterwards
+C b5:6D89 no enemy left behind the lift was camera relative in the recorded play
+C b5:6ED0 rare, not executed: yes, remove
+R 03D3 p1_climb_flags player1+$31: b4 climbs, b3 on a ladder: no steps sideways; stays set after a fall off a ladder until the next climb ends
+C b5:6846 meant to be the player who threw it
+C b5:684E b5 = thrown by player 2, but $67F7 has just cleared it: always 0
+C b5:686E writes to the object that was hit, not to the item; the sister code $5C41 and $6B7E clears +$16 of the item
+C b5:6910 b7 of +$17 = final enemy: report it in b7 of stage_flags
+C b5:6BF4 the target is on a ladder or fence: look up
+C b5:77D3 the shot is over: is the target still in line
+C b5:64A6 count the bytes
+C b5:66A8 no empty tiles
+C b5:67B3 state 7: test for the pose in which the player hurls something himself
+C b5:67FC side the item comes from
+C b5:6945 code of the thing it carries
+C b5:6993 always false: state 0 or $10 at this point
+C b5:6A5A compare with the lower limit
+C b5:6A61 b7 = carried
+C b5:6B51 empty hands: next
+C b5:6C83 code of the thing it carries
+C b5:6D06 B is 0 since $6CDF, so b3 (no steps sideways) is always set, for fences too; harmless
+C b5:6DE2 state 0 = walks, stands or climbs
+C b5:6EC8 section 0: beyond X $1120
+C b5:6ADB U = target. The last boss was reached with K_MISSION=3
+C b5:6B44 enemies still waiting when the final enemy goes (seen when forced). Free the record; an item in its hand is dropped below
+C b5:6E1A needs a hold at the moment the time runs out; forced with clock = 0: works as described. Y = partner
+C b5:6D21 rarely reached: section 1 of mission 2. Last part of the section only
+C b5:6E5D rarely reached: section 1 of mission 2. Only from cam_y $0170 on
+C b5:75BE pose not over yet: leave
+C b5:75C9 all poses shown
+C b5:7601 pose not over yet: leave
+C b5:760C all poses shown
+C b5:764A pose not over yet: leave
+C b5:7655 all poses shown
+C b5:7689 pose not over yet: leave
+C b5:7694 all poses shown
+C b5:76D3 pose not over yet: leave
+C b5:76DE all poses shown
+C b5:771E pose not over yet: leave
+C b5:7729 all poses shown
+C b5:77B7 pose not over yet: leave
+C b5:77C2 both poses shown
+H b5:6084 Draw the fixed parts of the display at the start of a mission ($82FF): score labels (message 0), frame, scores and player pictures.
+H b5:6084 Prints number fields 0 (player 1) and 1 (high score), but not 5 (player 2): his score stays on the screen from the mission before.
+C b5:6CF4 AI mode: 0 or $80 in play, not a ladder number
+C b5:6852 never run: player 1 gets the points of player 2 as well, see analysis/bugs/b5b.md
+C b5:7334 rare: a counted item lies above the picture at the end of mission 1
+C b5:68B4 a bullet of the last boss has hit: state 1 = knocked down
+C b5:6B4E rare: an enemy that was still waiting was camera relative
+C b5:6B6C not executed: needs an enemy that carries something when the final enemy goes
+C b5:6CC1 not reached in play, enemies start to climb from below $110 or from $160 on: back to the position before the step
+C b5:6D45 $22 -> $0B, $23 -> $0C; no such enemy came here in play
+C b5:6D5B never reached, see the header: AI mode $0F = go to the ladder, b1:4A7A
+C b5:6E71 rare, not executed: an enemy left behind in mission 2. Free the record, forget side and hit flags
+C b5:75AB b7 clear: the attack begins. Attacks 0, 1 and 3 were only seen with the boss kept alive: he dies too soon in the recorded play
+C b5:75EE b7 clear: the attack begins; seen only with the boss kept alive
+C b5:7676 b7 clear: the attack begins; seen only with the boss kept alive

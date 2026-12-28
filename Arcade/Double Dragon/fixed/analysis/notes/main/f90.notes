@@ -1,0 +1,941 @@
+# main fixed ROM 9000-9FFF: map probe loader, object states 2-8, $0A, $0D, player attack handlers
+# ---- 9000: tail of $8FCB, map probes
+D 9019 9 fcb 9
+C 9026 pose without the facing bit
+L 903E probe_ptr_tbl
+D 903E 100 ptr 8
+L 913E probe_records
+H 913E 6 records of 4 points x 3 signed bytes; the first is a sideways offset, mirrored by facing at b4:4030
+D 913E 48 fcb 12
+# ---- state 5 lying
+L 9186 obj_state_lying
+C 9193 some fall types end with the facing reversed
+C 91AD walking speed 0
+C 920B time over: state 4, get up
+L 925A lying_facing_flip
+D 925A 8 fcb 8
+L 9262 lying_time_tbl
+D 9262 8 fcb 8
+# ---- state 6 holding
+L 926A player_state_hold
+C 92AD victim is breaking free
+C 92B4 3 poses per pairing
+C 9368 victim and holder to state 0
+C 9370 pose 7, overwritten by $7F at $9378
+L 939A hold_check_break_free
+L 93CC break_free_poses
+D 93CC 8 fcb 4
+L 93D4 hold_poses
+D 93D4 12 fcb 3
+L 93E6 stick_facing_tbl
+H 93E6 facing asked for by stick direction 0-8, $FF = none
+D 93E6 9 fcb 9
+# ---- states 7 and 8: attacks
+L 93EF player_state_attack
+L 93FB player_attack_tbl
+H 93FB attack handlers, index = +$1E; chosen by the tables at $8F0B-$8F9B, $14 and $15 only while holding
+L 9427 attack_alternating
+L 94B5 attack_alternating_seq
+D 94B5 C fcb 6
+L 94C1 player_check_dazed_target
+L 94CB attack_strike_1e
+L 9506 attack_strike_1e_seq
+D 9506 4 fcb 2
+L 950A attack_jump
+C 954F b6 of +$15 = airborne
+L 95C6 attack_jump_poses
+D 95C6 5 fcb 5
+L 95CB attack_strike_36
+L 9606 attack_strike_36_seq
+D 9606 4 fcb 2
+L 960A attack_4_none
+L 960B attack_strike_1c
+C 9628 sound $86 for a player only
+L 9651 attack_strike_1c_seq
+D 9651 4 fcb 2
+L 9655 attack_jump_turn
+L 96BC attack_jump_turn_seq
+D 96BC A fcb 2
+L 96C6 attack_strike_2c
+L 9701 attack_strike_2c_seq
+D 9701 6 fcb 2
+L 9707 attack_strike_turn
+L 9748 attack_strike_turn_seq
+D 9748 C fcb 2
+L 9754 attack_kick_item
+C 9780 b7 of +$34 = touches the item at +$35
+L 97BC attack_kick_item_poses
+D 97BC 2 fcb 2
+L 97BE item_kickable_tbl
+D 97BE F fcb 15
+L 97CD attack_strike_1a
+L 9808 attack_strike_1a_seq
+D 9808 4 fcb 2
+# ---- weapons
+L 980C attack_throw_item
+L 98E6 attack_throw_item_back
+L 9904 attack_throw_item_poses
+D 9904 6 fcb 6
+L 990A item_refill
+L 993F item_release
+L 9949 attack_swing_weapon
+C 9975 a player is one frame slower per step
+C 9979 sound $8E
+L 99B6 attack_swing_seq
+D 99B6 8 fcb 2
+L 99BE attack_swing_weapon_back
+C 99CB carried item code 7: poses and per mission step time
+L 99FE attack_hurl_item
+L 9A54 hurl_sound_tbl
+D 9A54 8 fcb 8
+L 9A5C attack_hurl_item_back
+L 9A69 attack_12_none
+# ---- attacks out of a hold
+L 9A6A attack_hold_throw
+C 9A6D 3 poses per pairing
+C 9AB5 the victim appears 16 pixels behind the thrower
+C 9AD8 4 energy points
+C 9AE1 the thrower turns around
+L 9B06 hold_throw_poses
+D 9B06 12 fcb 3
+L 9B18 attack_hold_hit
+C 9B20 2 poses per pairing
+L 9BDD hold_hit_poses
+D 9BDD C fcb 2
+# ---- states 2, 3, 4
+L 9BEF obj_state_hit
+C 9BF4 carry set = stays on its feet
+C 9C2F types from $22 follow behind the low types in the table
+L 9C57 hit_poses
+D 9C57 2 fcb 2
+L 9C59 hits_to_dazed_tbl
+D 9C59 D fcb 13
+L 9C66 obj_state_dazed
+C 9C7C type $0A always falls instead
+L 9CB8 obj_state_get_up
+C 9CD9 8 frames
+C 9CF0 target of the enemy: player 1, or player 2 if b6 of +$14
+C 9D7A others by chance, by mission and random number
+L 9DBF get_up_attack_tbl
+D 9DBF D fcb 13
+L 9DCC get_up_attack_chance
+D 9DCC 20 fcb 8
+# ---- state $0D pick up
+L 9DEC obj_state_pick_up
+L 9E53 item_take
+L 9E78 item_carry_code_tbl
+D 9E78 F fcb 15
+# ---- state $0A pair animation, master side
+L 9E87 obj_state_grapple
+C 9EA7 both drop what they carry
+C 9EC6 +$2F = step of the grapple, b7 = step initialised
+C 9EEF keep the stick direction of the start
+L 9F51 grapple_step_tbl
+L 9F5B hold_pairing
+L 9F82 grapple_start
+L 9FDB grapple_control
+L 914A probe_rec_1
+C 914A poses $0A and $0B
+L 9156 probe_rec_2
+C 9156 poses $0C, $0D and $35
+L 9162 probe_rec_3
+C 9162 pose $0E
+L 916E probe_rec_4
+C 916E poses $22-$25
+L 917A probe_rec_5
+C 917A pose $26
+# ==== second pass. "calls": all states but 0 run once in two passes of the main loop, so 8 calls = 16 passes ====
+C 9000 facing bit 7 becomes the reaction 0/1 in +$22
+C 9001 never executed: land_check is only called by the two jump attacks (state 7), nobody lands here in state 1
+C 9003 reaction 1 = was facing left; state 5 uses it for the last turn
+H 9007 27 bytes without a reference: three tables of 9 bytes by stick direction 0-8 (0 none, 1 up, clockwise to 8 up left), left over from an older walk routine
+H 9007 first: standing pose, 6 = away from the viewer (up), 7 = toward the viewer (down)
+H 9019 third: heading, the same values as the even bytes of walk_speed_tbl at $8C86
+H 9022 Copy the 12 byte map probe record of the pose to $0B3E for the map collision code (b4:4000). In: X object. All registers kept.
+C 9022 called by move_with_map after every move
+C 902A pointer table: 2 bytes per pose
+C 9033 12 bytes = 4 probe points of x, y, z
+L 9035 load_hitbox_copy
+H 903E Probe record for each pose 0-$7F. Only the falling, lying and pose $22-$26 records differ from the default.
+C 903E pose 0
+C 9052 poses $0A and $0B: falling forward
+C 9056 poses $0C and $0D: falling backward
+C 905A pose $0E: lying
+C 9082 poses $22-$25
+C 908A pose $26
+C 90A8 pose $35: thrown out of a hold
+C 913E default: point 1 one pixel ahead, the others at the feet
+H 9186 State 5: lying on the ground. A living object gets up (state 4) when the timer ends; an enemy without energy blinks and its record is freed.
+H 9186 In: X object, +$22 reaction that led here. Used by players and enemies.
+C 9186 state byte, b7 = initialised
+C 9189 not the first call: go on with the timer
+C 9190 reaction number 0-7
+C 919D b6 of +$15 = airborne: on the ground now
+C 91A5 motion mode 1 = direction and speed
+C 91AF pose $0E = lying
+C 91B5 clear b7, b5 and b3 of +$15; b3 chose the recoil pose
+C 91BD time base: 0 for an enemy
+C 91BF type, 0 and 1 = player
+C 91C5 8 for a player
+C 91C7 +$17 of a player counts calls with the stick released and stops at $80 (b1:630D)
+C 91CA b7 clear: normal case
+C 91CC only for a player who left the stick alone for 128 calls before the fall; seen when forced
+C 91CE the energy is loaded, but the branch below tests the carry
+C 91D1 never taken: carry is still set by the CMPB at $91C1
+C 91D3 $10 instead of 8. b7 of +$17 means "boss" for enemies, so this was probably meant for them
+C 91D5 plus 3 to $18 calls, more with little energy
+C 91D8 energy / 16
+C 91DC 8 entries
+C 91E4 total time on the ground in calls
+C 91E7 sound $82: body hits the ground
+C 91EC energy left: will get up
+C 91F1 players never blink away here, they die in state 4
+C 91F7 b1 of +$15 = dead enemy, blinks from now on
+L 91FF lying_wait
+C 91FF from here on every call
+C 9202 dead: blink instead of getting up
+L 9211 lying_dead_blink
+H 9211 A dead enemy: pose $0E and invisible in turn, 16 phases of 4 calls; the timer counts on from the lying time, so the first phase lasts one call
+C 9217 blink phase of 4 calls
+C 921E odd phase: pose $7F = invisible
+C 9220 count the phases
+C 922A even phase: lying
+C 9230 16 phases: free the record
+C 9234 record free: neither active nor in play
+C 9239 b7 of +$17 = boss
+C 923E b7 of stage_flags = the boss is gone, the mission ends
+L 9246 lying_remove
+C 924E one enemy less
+C 9251 enemies with +$45 not 0 are counted separately as well
+H 925A Turn while lying: value EORed into the facing, index = reaction +$22 (0 and 1 = hit from the front, from behind, 6 and 7 = thrown)
+C 925A 0, 2, 3 and 5 turn round, 1, 4, 6 and 7 do not
+H 9262 Calls on the ground on top of the base, index = energy / 16: the weaker, the longer
+C 9262 less than $10 energy: $18 calls
+C 926A state byte, b7 = initialised
+C 926F b4 of +$15 = victim is breaking free: not yet
+C 927A look at the partner
+C 9281 what the victim carries
+C 9284 always 0: b0:6CB0 refuses to grab when either of the two carries something
+C 9286 never executed for that reason: drop the weapon of the victim
+C 928A returns Y = the item
+C 928D item state 1 = falls out of the hand
+L 9294 player_hold_run
+C 9298 type without b7-b5
+C 929C the victim is the other player
+C 92A0 b2 of +$16: hit boxes = own pose with the type of the victim (b0:6A1F)
+C 92A8 b4 of +$15 = victim is breaking free, set below
+C 92B1 B = pairing 0-5
+C 92B8 3 poses per pairing
+C 92BF calls in this pose
+C 92C2 8 calls, then the next pose
+C 92C9 step 2 is the last pose, it stays
+C 92D6 pose of this step
+C 92DF result not used
+C 92E2 decides about the next call only, the carry is not used
+D 92E7 1 fcb 1
+C 92E7 RTS left over from an older version, never reached
+C 92E8 stick direction 0-8
+C 92F1 $FF: only right and left count
+C 92F5 toward the victim: go on holding
+C 92F9 step back 16 pixels; the victim is in state $0C and stays where it is
+C 92FC both to state 0, not initialised
+C 9308 both invisible for one call, state 0 sets the real pose
+C 9311 clear b2 and b1 of +$16, the hold bits
+L 9317 player_hold_buttons
+C 9317 buttons as they are held down, not new presses
+C 931A button 2 or 3: throw
+C 931E +$1D = attack variant
+C 9323 attack $14 = attack_hold_throw
+C 9327 button 1: knee
+C 9330 attack $15 = attack_hold_hit
+C 9335 state 8 = attack out of a hold, same handler as state 7
+L 933B player_hold_breaks_free
+H 933B Victim breaks free: two poses of 3 calls, then both are in state 0. In: X holder, +$18 and +$19 cleared by hold_check_break_free
+C 9341 U = victim
+C 9344 row = victim type - 2, 4 bytes per row
+C 9346 only types 2 and 3 can get here: type 6 would read behind the table ($93DC), but cannot be grabbed
+C 934C calls in this pose
+C 9355 3 calls per pose
+C 935F two poses shown: free
+C 9363 the holder steps back 16 pixels
+C 9366 victim and holder to state 0
+C 936E pose 7 has no effect, $7F is written six bytes later
+C 9374 both invisible for one call
+C 937A clear the hold bits of both
+C 938C next pose
+C 938F current pose
+C 9394 with the facing of the holder
+H 939A Strong victims break free at once: type 2, 3 or 6 with energy of 8 or more. In: X holder.
+H 939A Out: b4 of the holder's +$15 set, step and timer cleared, carry set; else carry clear
+C 939A victim
+C 93A8 type 6 is never held, no reaction list of a grab names it (b0:7024)
+C 93AC energy of the victim
+C 93AF below 8: too weak
+C 93B3 b4 of +$15 = breaking free from the next call on
+C 93BB timer and step for the break free poses
+C 93C1 +$1A = 3, not read in this state
+C 93C6 carry set = breaks free
+C 93C9 carry clear = stays in the hold
+H 93CC Poses while the victim breaks free, rows for victim type 2 and 3; only the first two of each row are shown
+C 93CC type 2
+C 93D0 type 3
+H 93D4 Poses of a hold (holder and victim in one picture), 3 for each pairing number of hold_pairing; 8 calls each, the last one stays
+C 93D4 pairing 0: two players
+C 93D7 pairing 1: player holds type 3
+C 93DA pairing 2: player holds any other enemy
+C 93DD pairing 3: type 3 holds somebody
+C 93E0 pairing 4: other holders use no picture of their own here
+C 93E3 pairing 5: player holds type 2
+C 93E6 0 = right, $80 = left
+H 93EF States 7 and 8 of a player: run the attack in +$1E. In: X player. State 7 = free attack, 8 = attack out of a hold.
+H 93EF Every handler starts itself while b7 of the state is clear, counts +$19 (calls left in the pose) and +$18 (step), and sets state 0 at the end
+C 93F2 b7 is only used by the enemies
+C 93F9 the handler returns to the caller of the state
+C 93FB 0: button 3, punches
+C 93FD 1: button 1, kick
+C 93FF 2: button 2, jump
+C 9401 3: never chosen for a player
+C 9403 4: never chosen for a player
+C 9407 6: buttons 1 + 2, turning jump kick
+C 9409 7: button 3 at a dazed opponent
+C 940B 8: button 1 at a dazed opponent
+C 940D 9: button 1 at a lying item (b5:6764)
+C 940F $0A: never chosen for a player
+C 9411 $0B: double tap to the side (b1:630D)
+C 9413 $0C: button 3 with knife or dynamite (weapon code 1, 4)
+C 9415 $0D: buttons 2 + 3 with these
+C 9417 $0E: button 3 with weapon code 2 or 7
+C 9419 $0F: buttons 2 + 3 with these
+C 941B $10: button 1 or 3 with a heavy item (code 3, 5, 6)
+C 941D $11: buttons 2 + 3 with these
+C 941F $12, $13: never chosen for a player
+C 9423 $14: throw out of a hold
+C 9425 $15: knee out of a hold
+C 9405 5: buttons 2 + 3
+H 9427 Attack 0 (button 3): three punch poses of 3 calls, left and right hand in turn. In: X player, state 7 or $87.
+H 9427 Button 3 pressed again during the last pose queues the next attack: another punch, or attack 7 if the opponent is dazed by then
+C 9427 a dazed enemy closer than 8 pixels: state 7 with attack 7 from the next call on
+C 942A empty routine
+C 9431 b2 of +$15 = which hand
+C 9438 second set
+C 943D already running
+C 9442 first pose of the set
+C 9448 calls it lasts
+C 944D remark: never taken, Z is clear on both ways in
+C 944F calls left in this pose
+C 9454 next step
+C 945A steps 0-2 have poses
+C 945E 2 bytes per step
+C 9463 pose with the facing
+C 9468 calls of the new pose
+C 946B the queue is only open in step 2
+C 946E steps 0 and 1: a press is ignored
+C 9474 step 3: the punch is over
+C 9476 +$40 = newly pressed buttons, b2 = button 3
+C 947F remember the press
+C 9484 +$51 = a press was remembered
+C 9489 nearest enemy; it may be 0 (nobody near), then this reads zero page $1B
+C 948D its state
+C 9492 state 3 = dazed
+C 9496 then go on with attack 7
+C 949B attack variant 0
+C 94A0 state 7 without b7: starts the next attack at once
+C 94A4 no press: stand
+C 94A9 queue empty
+C 94AF other hand next time; the attacker's b2 also picks the recoil pose of the victim (b0:6C28)
+H 94B5 Two sets of 3 pairs: pose, calls. Poses $13 and $16 are the ones that hit (b0:70A1, b0:713B)
+C 94B5 b2 of +$15 clear
+C 94BB b2 of +$15 set
+H 94C1 Bank 5 $56A5: attack 0 becomes attack 7 when a dazed enemy (state 3) is closer than 8 pixels. In: X player.
+C 94C1 select bank 5
+C 94C7 back to bank 0
+H 94CB Attack 1 (button 1): kick, poses $1E and $1F of 5 calls each. In: X player, also enemy type 3.
+C 94CF state byte, b7 = running
+C 94D4 first call: clears step and timer
+C 94D7 first pose
+C 94DD calls it lasts
+C 94E2 calls left in this pose
+C 94E7 next step
+C 94ED two poses
+C 94F1 2 bytes per step
+C 94F4 with the facing
+C 94F9 calls of the new pose
+C 9500 kick over: state 0, the pose stays until state 0 sets its own
+H 9506 Pairs: pose, calls
+H 950A Attack 2 (button 2): jump. 4 calls crouching, then ballistic flight until land_check finds the ground. In: X player.
+H 950A Button 1 (left) or 3 (right) in the air turns it into a jump kick, against the direction of flight neither counts.
+H 950A +$18: b7 crouching, b6 kick pressed, b1-b0 index of the pose
+C 950A state byte, b7 = running
+C 9512 4 calls crouching
+C 9517 b7 of +$18 = still crouching
+C 951F in the air already
+C 9524 still crouching: only show the pose
+C 9528 take off
+C 9530 entry $0B: height speed 9.94, side speed 2.0, gravity 1.0 pixels per call
+C 9535 facing
+C 9537 the table is made for the right side
+C 9539 facing left: negate the X speed
+C 953C stick direction at take-off
+C 953F BUG: only 0 is below 1, so direction 1 (up) jumps sideways; attack_buttons tests 0, 1 and 5
+C 9543 5 = down: straight up
+C 9547 straight up: no side speed
+C 9554 fly, with map collision
+C 9557 buttons 1 and 3, held down
+C 955A neither: no kick
+C 955E X speed
+C 9560 straight jump: both sides allowed
+C 9562 flying right: only button 3
+C 9564 flying left: only button 1
+C 956D flying right
+C 9570 button 3
+L 9574 attack_jump_kick_turn
+C 9574 button 1 kicks to the left, button 3 to the right
+C 957C left
+C 957E look that way
+C 9583 b6 of +$18 = kick
+C 9588 choose the pose index 1-3
+C 958D 3 = pose $19, the kick
+C 9595 no kick pressed: 2
+C 9599 high byte of the height speed
+C 959C absolute value
+C 959F the kick shows only below 8 pixels per call, so not in the first two and the last calls
+C 95A3 index 2
+C 95A9 falling: stays 2
+C 95AB remark: negates a positive speed, probably meant for the falling half
+C 95B0 index 1; no difference, 1 and 2 are the same pose
+L 95B3 attack_jump_show
+C 95B3 index of the pose; 0 while crouching
+C 95BE with the facing
+C 95C2 state 0 when the feet touch the ground
+H 95C6 Poses of the jump, index = b3-b0 of +$18: 0 crouching, 1 and 2 flying, 3 kick, 4 not used
+C 95C6 $17 crouch, $18 flight, $19 kick
+H 95CB Attack 3, two poses. Never executed: no table gives a player attack 3, and none gives enemy type 3 its attacks 5 and 6
+C 95CB two pairs pose, calls: the same code as attack_strike_1e
+C 95D4 first call
+C 95DD calls of the first pose
+C 95E2 calls left in this pose
+C 95E7 next step
+C 95ED two poses
+C 95F1 2 bytes per step
+C 95F9 calls of the new pose
+C 9600 over: state 0
+H 9606 Pairs: pose, calls
+H 960A Attack 4: does nothing, the state would never end. Never executed, no attack table holds 4 for a player
+C 960A no caller but the table
+H 960B Attack 5 (buttons 2 + 3): blow with poses $1C and $1D, 5 and 9 calls. In: X object, also types 3 and 10.
+C 960F state byte, b7 = running
+C 9614 first call
+C 961D calls of the first pose
+C 9622 enemies are silent here
+C 962D calls left in this pose
+C 9632 next step
+C 9638 two poses
+C 963C 2 bytes per step
+C 9644 calls of the new pose
+C 964B over: state 0
+H 9651 Pairs: pose, calls
+H 9655 Attack 6 (buttons 1 + 2): jump kick straight up that turns round in the air. In: X player, also enemy type 3.
+H 9655 A player gets sound $86. The flight lasts about 17 calls on level ground, the five poses 22 calls.
+C 9659 state byte, b7 = running
+C 965E first call
+C 9661 first pose: crouch
+C 9667 calls of the first pose
+C 966C motion flags
+C 966E motion mode 2 = ballistic
+C 9674 b6 of +$15 = airborne
+C 967C entry $0C: height speed 7.0, no side speed, gravity 0.875 pixels per call
+C 9681 enemies are silent here
+C 968C calls left in this pose
+C 9691 step
+C 9698 next step
+C 969E step 4: the second kick, to the other side
+C 96A2 turn round
+C 96A8 2 bytes per step; step 5 gives pose $10 for $8E calls, the opcode at $96C6
+C 96AB with the facing
+C 96B0 calls of the new pose
+C 96B5 fly, with map collision
+C 96B8 state 0 when the feet touch the ground
+H 96BC Pairs: pose, calls. Poses $36, $37 and $2A hit; the last one looks the other way
+C 96BC crouch
+C 96C0 kick
+H 96C6 Attack 7 (button 3 at a dazed opponent): poses $2C-$2E, 8 calls. Also started by attack 0, and used by enemy type 3. In: X object.
+C 96CA state byte, b7 = running
+C 96CF first call
+C 96D8 calls of the first pose
+C 96DD calls left in this pose
+C 96E2 next step
+C 96E8 three poses
+C 96EC 2 bytes per step
+C 96F4 calls of the new pose
+C 96FB over: state 0
+H 9701 Pairs: pose, calls
+C 970B state byte, b7 = running
+C 9710 first call
+C 9715 EOR: the last entry of the table turns the picture round
+C 9719 calls of the first pose
+C 971E calls left in this pose
+C 9723 next step
+C 9729 six poses
+C 972D 2 bytes per step
+C 9735 calls of the new pose
+C 973C over: state 0
+C 9743 now the facing follows the picture
+H 9748 Pairs: pose (EORed with the facing), calls
+C 9752 pose 0 = walking, already turned
+C 9758 state byte, b7 = running
+C 975D first call
+C 9766 2 calls per pose
+C 976B calls left in this pose
+C 9770 next step
+C 9776 two poses
+C 977A always true here
+C 9783 not at an item (any more)
+C 9785 U = the item
+C 9788 its state
+C 978D state 5 = lying still
+C 9791 kind of the item
+C 9798 by kind
+C 979A cannot be kicked
+C 979C heading $40 = right, $C0 = left
+C 97A2 item state $13 = rolls along the heading with speed $30
+C 97A9 second pose
+C 97AF 2 calls
+C 97B6 over: state 0
+H 97BC Poses of the kick
+H 97BE 0 = can be kicked, index = item kind 0-$0E: kinds 0, 3 and 4, the heavy items that lie on the floor
+H 97CD Attack $0B (double tap to the side): poses $1A and $1B, 5 and 8 calls. Also attacks 8 and $10 of enemy type 3. In: X object.
+C 97D1 state byte, b7 = running
+C 97D6 first call
+C 97DF calls of the first pose
+C 97E4 calls left in this pose
+C 97E9 next step
+C 97EF two poses
+C 97F3 2 bytes per step
+C 97FB calls of the new pose
+C 9802 over: state 0
+H 9808 Pairs: pose, calls
+H 980C Attack $0C: throw the carried knife or dynamite (weapon code 1, 4) forwards. 5 steps of 2 calls, the item leaves the hand at step 3.
+H 980C In: X object with the item at +$41, also enemy types 3, 8 and 9. target_side is set for enemies.
+C 9810 state byte, b7 = running
+C 9813 go on
+C 981A nothing in the hand any more: stop
+C 9824 b4 of +$34 = throwing; nobody reads it, and the callers clear it at the end of each call
+C 982B players keep their facing
+C 982F b0 = target is on the left
+C 9834 facing $80 = left
+L 9838 throw_begin
+C 9838 first pose
+C 983E 2 calls
+C 9845 only enemies take longer
+C 984C weapon code 1 = knife
+C 9850 an enemy shows the knife for 6 calls before it throws
+L 9855 throw_run
+C 9855 calls left in this pose
+C 985A next step
+C 9860 five steps
+C 9864 step 3 = the arm is stretched
+C 986F keep the step, the sound call destroys A
+C 9871 sound $8F, knife only
+C 9878 other steps: only the pose
+C 987E the item leaves the hand; returns Y = item in state 2 (thrown)
+C 9884 forget the last thrower
+C 9889 thrower: b3 = an enemy
+C 988D enemy
+C 9891 b2 = a player, b6 = player 1
+C 9896 b5 = player 2
+C 989E heading $40 = right, $C0 = left
+C 98A4 enemy with an endless supply, b5 of +$17
+C 98A7 +$17 of a player is the stick timer, item_refill refuses types below 8
+C 98AB a new item of the same kind goes to the hand
+C 98B0 pose of the step
+C 98B6 2 calls
+C 98BD enemy: entrance number, 0 = already in the scene. Player: last score byte, always a multiple of $10, never 4 or 6
+C 98CC all others: state 0
+C 98D4 no longer throwing
+C 98DB player only
+C 98DF no effect: it only acts on attack 0
+H 98E6 Attack $0D (buttons 2 + 3): turn round, then as attack $0C. Players only.
+C 98EA state byte, b7 = running
+C 98F1 nothing in the hand any more: stop
+C 98FB turn round
+C 9901 no throwing mark here, see $9824
+H 9904 Poses, index = step; the sixth is not used
+C 9904 $32 = the arm is stretched
+H 990A Give the thrower a new item with the type and kind of item Y, in a free record. In: X enemy, Y item. Out: +$21 and +$41 set, or nothing done.
+H 990A Refused for an enemy without energy and for types below 8, so types 8 and up get one (types $22 and $23 included)
+C 990C dead enemies get nothing
+C 9911 type
+C 9918 look for a free item record
+C 991D b7 clear = free
+C 9923 16 records
+C 9927 never executed: needs all 16 item records in use at that moment
+C 9929 active
+C 992D now the item of the enemy
+C 9930 type and kind as the old one
+C 993A mark it as carried; its position comes from the hand
+H 993F Let go of the carried item. In: X object with the item at +$41. Out: Y = item, in state 2; +$21 and +$41 cleared (bank 1 $5C32).
+C 993F select bank 1, keeps the old bank
+C 98C0 entrances 4 and 6
+C 98C8 state $10 = the enemy stays at its entrance and may throw again
+C 93A0 type 2 = the enemy that shoots
+C 93A4 type 3 = the enemy with the poses and attacks of a player
+C 97BE kind 0: heavy item
+H 926A State 6 of a player: holds the dazed opponent at +$2D by the head. Reached by walking into it from the front (b0:7024).
+H 926A The holder is drawn with a pose that shows both, the victim (state $0C) is invisible. In: X player.
+H 926A Stick away from the victim: let go. Button 2 or 3: throw. Button 1: knee. Strong victims break free.
+H 9707 Attack 8 (button 1 at a dazed opponent): six poses of 3 calls while the body turns, ends facing the other way. In: X object.
+H 9707 Also entry 7 of enemy type 3, which none of its attack tables chooses
+H 9754 Attack 9 (button 1 at a lying item): poses $20 and $21, 2 calls each; a heavy item (kind 0, 3, 4) starts to roll away. In: X object.
+H 9754 b5:6764 starts it again on every call while button 1 is held at the item, so the kick ends only after the button is released
+H 9949 Attack $0E (button 3 with weapon code 2 or 7): swing the weapon, 4 poses. The item stays in the hand. In: X object, also enemies.
+H 9949 Code 7 has a routine of its own with other poses and a speed by mission
+C 994B weapon code, 0 = nothing any more: state 0
+C 9952 code 7 = item kind $0E
+C 995F state byte, b7 = running
+C 9964 first call
+L 9967 swing_begin
+C 9967 first pose; also entered from attack $0F after the turn
+C 996D calls of the pose
+C 996F type
+L 997E swing_run
+C 997E calls left in this pose
+C 9983 next step
+C 9989 four poses
+C 998D 2 bytes per step
+C 9994 calls of the new pose
+C 9999 players get one more
+C 99A3 over: state 0
+C 99A8 player only
+C 99AE no effect: it only acts on attack 0
+H 99B6 Pairs: pose, calls (one more for a player)
+H 99BE Attack $0F (buttons 2 + 3 with weapon code 2 or 7): turn round, then swing the weapon. In: X player.
+C 99C0 nothing in the hand: state 0
+C 99C7 code 7 = item kind $0E
+C 99D2 speed by mission
+C 99D6 state byte
+C 99D9 running: continue in obj_attack_item_7
+C 99E0 turn round
+C 99E6 continue with the first pose at $AE32
+C 99E9 weapon code 2
+C 99F0 running: same as attack $0E
+C 99F5 turn round
+H 99FE Attack $10 (button 1 or 3 with a heavy item, code 3, 5, 6): hurl it, pose $52 for 8 calls. In: X object, also enemies.
+C 99FE state byte, b7 = running
+L 9A03 hurl_begin
+C 9A06 nothing in the hand any more: stop
+C 9A0B pose $52; it cannot be hit by flying items (b5:67C0)
+C 9A11 8 calls
+C 9A16 the item leaves the hand at once; returns Y = item
+C 9A1C forget the last thrower
+C 9A21 thrower: b3 = an enemy
+C 9A29 b2 = a player, b6 = player 1
+C 9A2E b5 = player 2
+C 9A36 sound by the type of the thrower
+C 9A3C types 8 and up are silent
+C 9A42 $FF = no sound
+L 9A49 hurl_run
+C 9A49 calls left
+C 9A4E over: state 0
+H 9A54 Sound of the thrower by object type 0-7, $FF = none
+C 9A54 players $86, types 2 and 3 none, types 4-7 $98
+H 9A5C Attack $11 (buttons 2 + 3 with a heavy item): turn round, then as attack $10. In: X player.
+C 9A5C state byte
+C 9A61 turn round
+H 9A69 Attacks $12 and $13: do nothing. Never executed, no attack table gives them to a player
+C 9A69 no caller but the table
+H 9A6A Attack $14 of a player, $11 of enemy type 3: throw the held victim over the shoulder. In: X holder, victim at +$2D.
+H 9A6A Steps 0 and 1: poses of 4 calls. Step 2: the victim is let go, 4 energy points, 50 points for a player. Step 3: last pose.
+C 9A6A B = pairing 0-5
+C 9A74 3 poses per pairing
+C 9A7A state byte
+C 9A7F first call
+C 9A88 4 calls per pose
+C 9A8D calls left in this pose
+C 9A92 next step
+C 9A98 step 4 comes after 3
+C 9A9C over: state 0
+C 9AA3 pose of the step
+C 9AAE step 2 lasts only this moment
+C 9AB3 no: nothing more to do
+C 9ABA facing left: behind is at the right
+C 9ABC facing right: 16 pixels to the left
+C 9ABF step 3, so this happens once
+C 9AC6 position of the thrower
+C 9ACA victim state 1 = knocked down
+C 9ACF invisible until state 1 has run
+C 9AD3 reaction 6 = thrown; a flying victim knocks over other enemies (b0:6D64)
+C 9ADD the victim looks where the thrower looked
+C 9AE7 and so does the picture
+C 9AF1 score entry 5 = 50 points
+C 9AF6 from step 2 on
+C 9AFD clear the hold bits b2 and b1
+H 9B06 3 poses for each pairing number of hold_pairing; $34 = after the throw
+C 9B06 0: two players
+C 9B09 1: player throws type 3
+C 9B0C 2: player throws any other enemy
+C 9B0F 3: type 3 throws somebody
+C 9B12 4: not used
+C 9B15 5: player throws type 2
+H 9B18 Attack $15 of a player, $12 of enemy type 3: knee into the held victim. In: X holder, U = victim inside.
+H 9B18 Two poses of 4 calls, then 2 energy points and 50 points for a player. The third knee of a player, or the first of an enemy, drops the victim
+H 9B18 (hits are forgotten when +$24 of the victim runs out, 64 of its calls after the last blow); otherwise back to holding
+C 9B1A B = pairing 0-5
+C 9B1D victim
+C 9B24 2 poses per pairing
+C 9B27 state byte
+C 9B2C first call
+C 9B35 4 calls per pose
+C 9B3A one more hit in a row for the victim
+C 9B3D calls left in this pose
+C 9B42 next step
+C 9B48 both poses shown: the blow lands
+C 9B4C second pose
+C 9B59 always 2 here
+C 9B60 remnant of a version that hit several times, see $9BA1
+C 9B65 sound $81: blow
+C 9B70 score entry 5 = 50 points
+C 9B75 2 energy points
+C 9B7A an enemy drops the victim at once
+C 9B80 hits in a row
+C 9B83 fewer than 3: keep holding
+C 9B87 victim state 1 = knocked down
+C 9B8C reaction 0
+C 9B94 clear the hold bits b2 and b1
+C 9B99 invisible until state 1 has run
+C 9B9D holder to state 0
+C 9BA1 2 to 1, so the next branch is never taken
+C 9BA6 only a player gets here
+C 9BAA never taken: enemies have left at $9B87
+C 9BAE back to state 6, already initialised
+C 9BB6 B = pairing
+C 9BBF 3 poses per pairing
+C 9BC6 last pose of the hold
+C 9BD1 calls count from 4
+C 9BD8 state 0
+H 9BDD 2 poses for each pairing number of hold_pairing
+C 9BDD 0: two players
+C 9BDF 1: player and type 3
+C 9BE1 2: player and any other enemy
+C 9BE3 3: type 3 as holder
+C 9BE5 4: not used
+C 9BE7 5: player and type 2
+H 9BE9 Code of an older version (LDA #0 / STA $1B,X / RTS = state 0), no path leads here
+H 9BEF State 2: recoils from a light hit for 6 calls, then state 0, or state 3 (dazed) after enough hits. In: X object.
+H 9BEF Falls instead (state 1) when airborne, pushed with 4 pixels per call or more, or after 5 hits (obj_hit_stays_up). A normal blow counts 2 hits.
+C 9BEF state byte, b7 = running
+C 9BF9 cannot stay up: state 1
+C 9BFE run it in the same call
+C 9C01 stays up
+C 9C04 6 calls
+C 9C0D weapon code
+C 9C10 code 7 stays in the hand
+C 9C14 0 = heavy item (codes 3, 5, 6): dropped by a hit ($8BF0); entry 0 = empty hands is $FF
+C 9C1B item state 1 = falls out of the hand
+L 9C20 hit_recoil_run
+C 9C20 calls left
+C 9C25 over: state 0, unless dazed
+C 9C2C hits in a row
+C 9C3D enough hits (3, so the second blow): state 3, dazed
+C 9C42 b3 of +$15 = which hand hit, set by b0:6D39
+C 9C4E facing only
+C 9C54 pose 8 or 9
+H 9C57 Recoil poses, index = b3 of +$15
+H 9C59 Hits in +$25 that make the object dazed, the same for all; index = type (from $22 on: type - $17)
+C 9C59 types 0-$0A, $22, $23
+H 9C66 State 3: stands dazed (pose $0F) for 13 calls, 8 if b7 of +$17 is set; can be grabbed or hit with attacks 7 and 8 meanwhile. In: X object.
+H 9C66 Falls instead (state 1) under the conditions of state 2; enemy type $0A always falls
+C 9C68 state byte, b7 = running
+C 9C6D the hand opens in any case
+C 9C75 item state 1 = falls out of the hand
+C 9C80 carry set = stays on its feet
+C 9C85 state 1 = knocked down
+C 9C8A run it in the same call
+C 9C8F stays up, dazed
+C 9C92 10 calls
+C 9C94 b7 of +$17 = boss; for a player: stick not touched for 128 calls
+C 9C99 5 calls
+C 9C9A plus 3
+L 9C9F dazed_run
+C 9C9F hold bits
+C 9CA2 never set: no code writes b4 of +$16 of a player or enemy
+C 9CA6 calls left
+C 9CAB over: state 0
+C 9CB0 pose $0F = dazed
+H 9CB8 State 4: gets up, pose $10 for 8 calls. Then: player without energy dies (state 1, reaction 8); player with energy goes to state 0;
+H 9CB8 enemy waits while its target is in a jump attack, then may attack at once, else state 0. In: X object, target_obj.
+C 9CB8 state byte, b7 = running
+C 9CBD first call
+C 9CC6 enemy: no longer bound to an entrance
+C 9CC9 motion mode 1 = direction and speed
+C 9CD4 b6 of +$15 off: on the ground
+C 9CDE calls left, stays 0 at the end
+C 9CE6 not yet: only the pose
+L 9CEA get_up_done
+C 9CEA player or enemy
+C 9CFB player 2
+C 9D01 state of the target
+C 9D03 7 = attack
+C 9D05 no attack: get up
+C 9D07 b6 of +$15 = the target is in the air
+C 9D0C then stay in state 4, pose $10
+C 9D10 always taken here
+L 9D12 get_up_player
+C 9D17 b7 of stage_flags = the boss is beaten: the player survives without energy
+C 9D1C reaction 8 = death
+C 9D21 state 1
+L 9D26 get_up_choose
+C 9D26 also passed by a player, whose +$3A-$3D are something else; harmless, his row in the table is $FF
+C 9D29 tmp0 = distance in x
+C 9D2E tmp1 = distance in depth
+C 9D30 b6 of +$14 = the target is player 2
+C 9D37 distances to player 2
+C 9D41 depth
+C 9D43 4 pixels or more away: no attack
+C 9D49 $20 pixels or more: no attack
+C 9D4D nearer than 4 pixels: no attack
+C 9D51 the target must stand
+C 9D5A state 4 and up: no attack, so 0, 2 or 3 remain
+C 9D5E knocked down: no attack
+C 9D62 energy of the enemy
+C 9D65 below 4: no attack
+C 9D6B type 3 does not roll the dice
+C 9D73 row of 8 by mission
+C 9D7D random number 0-7
+C 9D81 $FF = no attack
+L 9D83 get_up_attack
+C 9D83 attack by type
+C 9D8D types $22 and $23 are the entries 11 and 12
+C 9D91 this type has none
+C 9D95 attack number
+C 9D98 variant 0
+C 9D9D state 7 = attack
+L 9DA1 get_up_no_attack
+C 9DA1 select bank 1
+C 9DA4 bank 1 $5F90: types 4-7 may grab or punch a target that is close; carry set = state 7 already set
+C 9DAE keep that state
+C 9DB0 state 0
+L 9DB2 get_up_set_state
+C 9DB5 bank 5 $6BE1: turn to the target. BUG: also run for a player, who then gets the facing meant for the enemy handled last
+L 9DB8 get_up_show
+C 9DB8 pose $10 = kneeling
+H 9DBF Attack number after getting up, $FF = none; index = type (from $22 on: type - $17). Numbers of the attack table of that type.
+C 9DBF only types 3, 8, 9, $22 and $23 have one
+H 9DCC Chance to attack after getting up: 8 random entries for each mission, 0 = attack
+C 9DCC mission 1: 4 of 8
+C 9DD4 mission 2: 3 of 8
+C 9DDC mission 3: 2 of 8
+C 9DE4 mission 4: 1 of 8, so it gets easier
+H 9DEC State $0D: bends down for 8 calls (pose $10) and takes the item at +$41. In: X object. Used for item kinds 5, 6, 7 and $0E, see b5:6881.
+C 9DEC state byte, b7 = running
+C 9DF1 first call
+C 9DF4 8 calls
+C 9DF9 pose $10 = kneeling
+C 9DFF no hold
+C 9E07 the item wanted
+C 9E0B b7 of +$16 = somebody else has it
+C 9E10 height
+C 9E15 fell to another level: give up
+C 9E17 calls left
+C 9E1C got it
+C 9E23 record of the item freed meanwhile
+C 9E27 only enemies: an item in the hand of a player still counts as lying around, so enemies do not throw another one (b5:694C)
+C 9E30 kind of the item
+C 9E32 kind 5
+C 9E36 kind 6
+C 9E3A one lying item of kind 6 less
+C 9E3F never executed: no enemy picks up kind 5, it is in none of the lists at b1:526C
+L 9E42 pick_up_done
+C 9E42 state 0
+L 9E48 pick_up_failed
+C 9E48 forget the item
+C 9E4E hands stay empty
+H 9E53 The object takes the item at +$41. In: X object. Out: +$21 = weapon code; item: +$1F = owner, b7 of +$16 = carried, state 0
+C 9E5B owner
+C 9E61 b7 of +$16 = carried
+C 9E66 item state 0 = in the hand
+C 9E6B kind of the item
+C 9E74 weapon code of the holder
+H 9E78 Weapon code for +$21, index = item kind 0-$0E; 0 = cannot be carried
+C 9E78 kinds 0, 3 and 4 = heavy items: 3, 6, 5; kind 5 (explodes) = 4; kind 6 (thrown) = 1; kind 7 = 2; kind $0E = 7
+H 9E87 State $0A: X is held from behind by the partner at +$2D, who is in state 9 or a corresponding enemy state and invisible;
+H 9E87 the pose of X shows both. A held player loses 1 energy point in every 8 calls. +$2F = step of the grapple, b7 = step initialised.
+H 9E87 Steps: 0 grabbed, 1 struggle, 2 break free, 3 kick, 4 released (no code sets 4)
+C 9E87 partner = the holder
+C 9E8E state of the holder
+C 9E90 state 9 = holds somebody
+C 9E9A state byte, b7 = running
+C 9E9F first call
+C 9EA2 X drops its weapon
+C 9EAA item state 1 = falls out of the hand
+C 9EAF the holder drops its weapon too
+C 9EC9 only a held player
+C 9ED2 b2 of +$16: hit boxes = own pose with the type of the partner (b0:6A1F)
+C 9ED7 step
+C 9EDE no reaction pending; a hit during the grapple writes a value below $80 here
+C 9EE3 no hits yet
+C 9EE6 timer of the energy loss
+C 9EF2 last direction for the double tap test
+C 9EF5 every call
+C 9EFA enemies lose nothing
+C 9F01 8 calls
+C 9F05 start again
+C 9F0B empty already
+C 9F0D 1 point
+C 9F1B out of energy: state 4, which leads to the death reaction
+C 9F20 the holder is free
+C 9F25 clear the hold bits of both
+C 9F35 both invisible for one call
+C 9F40 b7 clear: X was hit while held
+C 9F44 step
+C 9F4E the handler returns to the caller of the state
+H 9F51 Handlers by step +$2F
+C 9F51 0: grabbed
+C 9F53 1: struggle, wait for a decision
+C 9F55 2: break free
+C 9F57 3: kick with both legs
+C 9F59 4: released, never set
+H 9F5B Number of the fighter pair for the pose tables. In: X = the object that shows both, partner at +$2D. Out: B = 0-5, Y = partner.
+H 9F5B In state 6 and 8 X is the holder, in state $0A X is the held object
+C 9F5C partner
+C 9F60 type of X
+C 9F62 X is an enemy
+C 9F66 0 = X and the partner are players
+C 9F6D 1 = X player, partner type 3
+C 9F72 2 = X player, partner any other type
+C 9F76 5 = X player, partner type 2; rare: the player must walk into that enemy while it is dazed
+C 9F7A 3 = X is type 3
+C 9F80 4 = X is any other enemy
+H 9F82 Grapple step 0: two poses of 8 calls, then step 1. In: X held object.
+C 9F82 B = pairing
+C 9F89 2 poses per pairing
+C 9F8C step, b7 = initialised
+C 9F96 first pose
+C 9F9C 8 calls
+C 9FA1 calls left in this pose
+C 9FA6 next pose
+C 9FAC two poses
+C 9FB0 second pose
+C 9FBD step 1 = struggle
+C 9FC2 timer and pose index for the next step
+C 9FC8 holder
+C 9FCC the holder is a player: link it back to X
+C 9FD2 +$2F of the holder = $FF
+H 9FDB Grapple step 1, continues to $A0FD: a held player breaks free with button 2 (step 2) or kicks forward with button 1 (step 3);
+H 9FDB a held enemy decides at $A047, only type 3 can do both. In: X held object.
+C 9FE1 enemy
+C 9FE5 buttons held down
+C 9FE8 button 2
+C 9FEC step 2 = break free
+C 9FF1 pose index
+C 9FF6 +$1A = 5, never read
+C 9FF9 B = pairing
+C 9E94 not seen in the long runs: the held object normally ends the hold itself. Needs a holder that is hit or removed alone: X to state 0
+C 9F3D reaction
+H 9BA1 Rest of an older version: enemies would repeat the damage here, but they have left at $9B87
+C 986B only the knife makes a sound
+C 9AEB enemies get no points
+C 9B6A enemies get no points
+C 9CC0 players have no entrance
+C 9E57 b7 clear = the item is gone: nothing happens
+C 9F16 energy left: go on
+C 9FDD type below 2 = player

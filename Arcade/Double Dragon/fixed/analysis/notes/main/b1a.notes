@@ -1,0 +1,1208 @@
+# bank 1, $4000-$53FF: vectors, draw list, hit reactions 8 and 9, enemy AI modes, jumps, climbing, moving with collision
+# --- RAM
+R 0381 draw_list pointers of the objects to draw, up to 16 (draw_list_n counts bytes)
+R 03A1 draw_list_n length of draw_list in bytes, 0 = empty
+R 03A6 p1_x player1+4
+R 03AA p1_z player1+8
+R 0404 p2_x player2+4
+R 0B4C col_floor2 collision result: as the high nibble of col_floor for surface kinds 8-$0C
+R 0DEF move_new corrected x,y,z of the last obj_move_collide (copy of col_out_x and the two words after it)
+R 0DFB move_old x,y,z before the last obj_move_collide
+R 0E0B climb_users enemies on a ladder or fence, limit 1 (b5:6CE6)
+R 0E0C climb_users_2 second counter, only decremented (b1:4FD2, A79A): b5:6CDF masks the index to 0
+R 21F9 com_cam_x cam_x for the sprite CPU
+R 21FB com_cam_y cam_y for the sprite CPU
+R 09F1 boss_wait_flag b7 = the boss does not restart AI mode 0. Never written, only cleared with the RAM, so always 0
+# --- vectors
+S b1:4000 bank1_vectors
+L b1:4000 v_draw_list_add
+H b1:4000 Entry vectors of bank 1, called through the stubs in the fixed ROM.
+L b1:4003 v_draw_list_send
+L b1:4006 v_floor_conveyor
+C b1:4006 effects of the floor under an object
+L b1:4009 v_floor_pit_4
+L b1:400C v_floor_pit_6
+L b1:400F v_floor_hazard_5
+L b1:4012 v_floor_probe
+L b1:4015 v_enemies_measure
+C b1:4015 every second frame: distances of all enemies to the players
+L b1:4018 v_enemies_rank
+L b1:401B v_enemies_seek_items
+L b1:401E v_enemy_state0_ai
+L b1:4021 v_enemy_state6_hold
+C b1:4021 enemy only; the player has a routine of his own for state 6
+L b1:4024 v_enemy_state10_ambush
+L b1:4027 v_enemy_state11_leap
+L b1:402A v_enemy_state12_climb
+C b1:402A states of enemies, called through BADD
+L b1:402D v_enemy_state17_shake
+L b1:4030 v_knockback_bounce
+L b1:4033 v_state19_boss_entry
+L b1:4036 v_enemy_frame_check
+C b1:4036 carry set = this is the frame of this enemy
+L b1:4039 v_target_faces_enemy
+L b1:403C v_heading_reverse
+C b1:403C the stub at FA10 has no caller
+L b1:403F v_heading_to_target_x
+L b1:4042 v_ai_walk
+L b1:4045 v_climb_step_top
+C b1:4045 climbing, shared by players and enemies
+L b1:4048 v_climb_step_bottom
+L b1:404B v_climb_move
+L b1:404E v_obj_move_commit
+L b1:4051 v_obj_move_collide
+C b1:4051 steps with collision
+L b1:4054 v_face_partner
+L b1:4057 v_autowalk_direction
+C b1:4057 scripted walk of the players
+L b1:405A v_enemy_unarmed_attack
+L b1:405D v_energy_random_check
+C b1:405D chance of a held enemy to break free ($A2EA), not seen in play
+L b1:4060 v_enemy_range_attack
+C b1:4060 no caller found
+L b1:4063 v_enemy_state13_walk_in
+C b1:4063 states $13, $14 and $15 share one routine
+L b1:4066 v_enemy_state14_walk_in
+L b1:4069 v_enemy_state15_walk_in
+L b1:406C v_react8_death
+C b1:406C deaths
+L b1:406F v_enemy_drop_behind
+L b1:4072 v_stub_61d4
+C b1:4072 target is a bare RTS
+L b1:4075 v_enemy_load_target
+L b1:4078 v_drop_held_item
+C b1:4078 let go of the item in the hand
+L b1:407B v_player_place_start
+L b1:407E v_final_spawn
+L b1:4081 v_state1a_walk_to_edge
+C b1:4081 last scene of mission 3
+L b1:4084 v_state1b_jump_down
+L b1:4087 v_intro_door_make_panels
+C b1:4087 garage door of the first scene
+L b1:408A v_clamp_y_mission_x0f
+L b1:408D v_intro_door_open_step
+L b1:4090 v_player_double_tap
+L b1:4093 v_unused_4093
+C b1:4093 target is a bare RTS, no caller found
+L b1:4096 v_unused_4096
+C b1:4096 the same
+L b1:4099 v_final_duel_check
+C b1:4099 also called from $8737
+L b1:409C v_demo_input_read
+L b1:409F v_demo_input_write
+C b1:409F recording of the demo input, no effect in ROM
+L b1:40A2 v_react9_two_poses
+L b1:40A5 v_unused_40a5
+C b1:40A5 the same bare RTS
+L b1:40A8 v_clamp_y_final
+L b1:40AB v_clamp_bottom_mission1
+L b1:40AE stale_vectors
+H b1:40AE Rest of the vector table of an older build. The targets do not fit this ROM, nothing calls these.
+D b1:40AE 39 fcb 3
+C b1:40D5 stale
+D b1:40E7 19 fcb 10
+# --- draw list
+S b1:4100 bank1_draw_list
+L b1:4100 draw_list_add
+H b1:4100 Enter object X in the list of things to draw in this frame. In: X object. All registers kept.
+H b1:4100 Ignored when 16 are listed already or when the pose is $7F (invisible).
+C b1:4100 keeps A, B and Y
+C b1:4106 length in bytes = offset of the free place
+C b1:4109 $20 bytes = 16 pointers
+C b1:410B list full: this object is not drawn in this frame
+C b1:410F b7 of the pose is the facing
+C b1:4113 invisible
+C b1:4117 one pointer = 2 bytes
+L b1:411E draw_list_send
+H b1:411E Give the draw list to the sprite CPU: halt it, copy the camera position and 8 bytes per object into the shared RAM, let it run, NMI.
+H b1:411E Record: type, pose, x, y, z (words). b7 of the type = the pair is drawn in the colours of player 2 (see b1:41C2).
+H b1:411E Called once per frame of the main loop. Out: draw_list_n = 0.
+C b1:4120 bits of the bank register that must stay as they are
+C b1:4122 b4 = halt the sprite CPU
+C b1:4129 wait until it has stopped, only then the shared RAM may be used
+C b1:412C b4 of IO_EXTRA = sprite CPU still running
+C b1:4130 0 = nothing to draw
+C b1:4133 camera position goes along in every frame
+C b1:413D copied to $21FE; zp_2B is never written, so always 0
+C b1:4142 no hardware sprites yet
+C b1:4148 empty list: only the camera is sent
+C b1:4150 first record behind the length byte
+C b1:4153 B = offset in draw_list
+C b1:4154 X = object, U = record in com_ram
+C b1:4156 the 8 bytes of an ordinary object: type,
+C b1:415A pose with facing in b7,
+C b1:415E x,
+C b1:4166 y (depth),
+C b1:416E z (height)
+C b1:4176 b1 or b2 of +$16: drawn together with the partner at +$2D
+C b1:417B b2, b1 clear: the object is drawn as itself
+C b1:417D type of the partner is sent instead of the own type
+C b1:4182 the pose pictures of the partner's type show both persons
+C b1:4184 b1 set: pose of the partner as well
+C b1:418B never in play: no code sets b1 of +$16, only b2 (92A3, 9ED2)
+C b1:418F X was moved to the partner: back to the object
+C b1:4191 states 6, 8, $0A and 7 (types 4-7 only) are holds: look at the pair
+C b1:4196 6 = holds somebody from the front
+C b1:419A $0A = held from behind
+C b1:419E 8 = attack during the hold
+C b1:41A2 7 = attack: only the grabbing enemies (types 4-7) appear with a partner
+C b1:41AE type 8 and up: no pair
+C b1:41B0 take the player of the pair: the object itself or its partner
+C b1:41B4 the object is an enemy: the player is its partner
+C b1:41BB a player whose hold bits are clear stands alone
+C b1:41BF X = player of the pair
+C b1:41C2 type 1 = player 2: his colours are wanted
+C b1:41C4 type 0 (player 1) leaves b7 clear, anything else sets it
+C b1:41CA b7 of the type tells the sprite CPU
+C b1:41CE neither object of the pair is an enemy: b7 cleared again
+C b1:41D2 the object is an enemy: b7 stays
+C b1:41D4 the object is a player: look at his partner
+C b1:41DB partner is an enemy: b7 stays
+C b1:41DD two players, or no partner: plain type
+C b1:41E3 next record, 8 bytes
+C b1:41E5 next pointer
+C b1:41EA more objects
+C b1:41EE U was the end of the list; its low byte is 8 * records + 1
+C b1:41F5 let the sprite CPU run
+C b1:41FC wait until the sprite CPU runs again, or it would miss the NMI
+C b1:4203 NMI starts its work on the list
+C b1:4206 list is empty for the next frame
+# --- hit reactions
+S b1:420B bank1_reactions
+L b1:420B react8_death
+H b1:420B State 1 (knocked down) with reaction +$22 = 8: death on the spot. In: X player or enemy. Called once per pass from $A8B4.
+H b1:420B Waits until the object is on the ground, shows 4 poses for 8 calls each, then takes it out of play and notes the lost life.
+C b1:4211 b7 of the state set: poses are running
+C b1:4219 b6 = in the air: wait
+C b1:421F clears step +$18 and timer +$19, sets b7 of the state
+C b1:4222 first pose, facing in b7
+C b1:4228 8 calls per pose
+C b1:422D item code: drop what is carried
+C b1:4232 not reached: whoever gets here has dropped the item when he was knocked down before
+C b1:4235 Y = the item: state 1
+C b1:423D no longer drawn as part of a pair
+C b1:4242 sound $97
+C b1:424A pose goes on
+C b1:4254 all four poses shown
+C b1:4256 next pose
+C b1:4258 facing in b7
+C b1:425E 8 calls for this one too
+C b1:4263 not active any more
+C b1:4265 +$4C is the status of a player; this reaction is only given to players (9D1C, b5:6E45), an enemy has no such byte
+C b1:4268 +$4C b7 = life lost, b5 = that was the last one
+C b1:426A lives left
+C b1:426F b5: the player is out of the game, enters his name
+L b1:4279 final_duel_check
+H b1:4279 The last fight, player against player. In: X = the player who has just died or left. Only in mission 3 behind section 0 with time left.
+H b1:4279 If the other one is alive and not falling he wins the game. Out: carry set = decided; cur_player = index of X.
+C b1:427D mission 3 = the last one
+C b1:4283 section 0: both players still fight the gang
+C b1:4285 reached only after both players have beaten the last boss together ($B0A8)
+C b1:428A time is over: no duel
+C b1:428C time left
+C b1:428F X was player 1: the other one is player 2
+C b1:4293 X was player 2: the other one is player 1
+C b1:4298 X = the other player from here on
+C b1:429E he has lost a life as well
+C b1:42A0 the winner must not be in one of the states that end in death
+C b1:42A5 state $0B (fall) or a death in progress (state 1, reaction 8): not a winner
+C b1:42AD reaction
+C b1:42B4 won (seen only with the death forced): b6 = stage finished, b5 = asks for the name entry
+C b1:42B7 +$4C b6 and b5 of the other player set
+C b1:42BC index 0 / 1 becomes the mask 1 / 2
+C b1:42C1 joined bit of the player who is out is cleared
+C b1:42C5 decided
+C b1:42C9 not decided
+L b1:42CD react8_poses
+D b1:42CD 4 fcb 4
+H b1:42CD Death poses: falls on the knees, down, lies ($65 twice)
+L b1:42D1 react9_two_poses
+H b1:42D1 State 1 with reaction +$22 = 9: a player in a jump kick (poses $1F, $3A) runs from the front into pose $26 of the last boss (list b0:731B).
+H b1:42D1 Poses $39 and $38 for 3 calls each, then state 0. Not seen in play.
+C b1:42DA poses are running
+C b1:42DC start: step and timer 0
+C b1:42E5 pose table entries are pose, time
+C b1:42EA calls left in this pose
+C b1:42F5 two poses
+C b1:42F9 2 bytes per pose
+C b1:42FC pose with facing
+C b1:4303 number of calls
+C b1:4308 state 0
+L b1:430F react9_poses
+H b1:430F Pairs pose, number of calls
+D b1:430F 4 fcb 2
+# --- enemy state 0
+S b1:4313 bank1_enemy_ai
+L b1:4313 enemy_state0_ai
+C b1:4313 +$4B not 0: still waiting for a scripted entry
+H b1:4313 State 0 of an enemy = thinking: choose an AI mode (+$38) and run it once. In: X enemy, target_* set for this enemy. Every second frame.
+H b1:4313 +$38: b3-0 mode, b7 mode initialised, b6 attack roll failed, wait (b5:51B4), b5 retreat in progress / mode 6 to the left, b4 mode 3 started.
+H b1:4313 +$39: rank by distance to the target, 0 = nearest; b7 = already used for a decision.
+C b1:4316 0 = free to act
+C b1:4319 may start an attack; carry set = state changed
+C b1:431C attack started: no walking in this call
+C b1:4320 b6 = fully in play
+C b1:4324 b7 set: goes on with the mode it has; clear: new decision (every 32 frames, $BAC2)
+C b1:432C pose 7 = standing
+C b1:4335 not in the air
+C b1:433E movement mode 1: direction +$0D and speed +$0E
+C b1:4345 speed $0E + 2 * difficulty
+C b1:434C first picture of the walk
+C b1:434F new decision: an attack may be planned again
+C b1:4352 b5 of +$13 cleared
+C b1:435C mode $0E (detour) goes on up to its fourth time in a row
+C b1:4360 mode 6 (circling) is finished first
+C b1:4364 any other mode: choose by rank
+C b1:4366 +$52 = detours in a row
+C b1:436D rank 1 goes round to the other side of the target
+C b1:4370 mode 6 is set already
+C b1:4377 ranks 5 and up use the last entry
+C b1:437B rank 5 needs six enemies after the same player; no script creates so many: not seen in play
+C b1:437D mode by rank: 0 comes closer, 1 circles, 2-4 keep a distance, 5 withdraws
+C b1:4389 b7 of +$17 = the boss: always the attacker, whatever its rank
+C b1:438B boss_wait_flag is always 0, so the branch is never taken and the boss gets mode 9, which becomes mode 0
+C b1:439A b7 or b6: the boss is gone, the rest of the gang flees
+C b1:439E mode $0C: leave the place
+C b1:43A3 run the mode
+L b1:43B0 ai_mode_tbl
+H b1:43B0 AI modes. 0 approach, 1 get behind, 2 get in front, 3 fetch an item, 4 wait, 5 attack decision only, 6 circle round, 7 keep a distance by rank,
+H b1:43B0 8 withdraw, 9 back to 0, $0A back to 0, $0B leave a lying target alone, $0C flee, $0D and $0E detour, $0F go to the ladder of mission 2.
+H b1:43B0 No code sets 5, $0A or $0D.
+L b1:43D0 ai_mode_by_rank
+D b1:43D0 6 fcb 6
+H b1:43D0 AI mode by rank 0-5
+C b1:43D0 rank 0 approach, 1 circle, 2-4 distance, 5 withdraw
+L b1:43D6 ai_rank1_flank
+H b1:43D6 The second nearest enemy goes round to the other side when the nearest one stands on the same side and the target looks at them.
+H b1:43D6 In: X enemy. Out: carry set = +$38 changed to mode 6.
+C b1:43DB only rank 1
+C b1:43E2 already on the other side of the target
+C b1:43E7 the target shows them the back: attack from here
+C b1:43F1 no change
+L b1:43F4 ai_mode0_approach
+H b1:43F4 AI mode 0, the attacker: walk up to the target into its row, stop to attack, step back from its attacks. In: X enemy, target_*.
+C b1:43F4 target holds, is held or lies: other mode
+C b1:43F9 target attacks above: state 4 (ducks)
+C b1:43FE only the plan; the attack itself starts at b1:4319
+C b1:4401 target attacks towards this enemy
+C b1:4404 carry set: back away
+C b1:4408 the attack routine has not changed the mode
+C b1:4410 b7 set by the attack plan: walk on with the direction chosen before
+C b1:4413 already moving: only the wall check
+C b1:4417 choose a direction by the distance in x and depth
+C b1:441A 20 pixels
+C b1:441C nearer than $14 in x: back away
+C b1:4423 same depth: straight at the target
+C b1:4425 in the row of the target
+C b1:442A $14 or $15: keep direction and speed
+C b1:442E b0 = target on the left
+C b1:4435 1 off in depth counts as level
+C b1:443B not in the row: the distance in x decides
+C b1:443E $34 and further: diagonal towards the target
+C b1:4440 far: diagonal, both distances shrink
+C b1:4442 $24-$33: only up or down
+C b1:4446 so near that it must gain room first
+C b1:4449 $16-$23: diagonal, away from the target in x
+C b1:444D b1 = target at lower depth
+C b1:4453 index 6/7: up or down
+C b1:4457 b1-0 = side bits
+C b1:445A index 2-5: diagonals
+C b1:4464 +$0D = direction for ai_walk
+L b1:4466 ai_walk
+H b1:4466 Set the walking speed for the difficulty, then one step in the direction +$0D (falls into ai_step).
+C b1:4469 speed $0E, $10, $12, $14
+L b1:446D ai_step
+H b1:446D One step of an enemy with everything that belongs to it: look ahead, move, face the target, animate, walls, edges, ladders.
+C b1:446D obstacle ahead: jump up or begin a detour
+C b1:4470 has started a jump
+C b1:4472 new position, not yet corrected by the map
+C b1:4475 face the target even when walking backwards
+C b1:447B side blocked: detour
+C b1:447E accepts the new position or undoes it
+C b1:4481 ladder of mission 2
+C b1:4484 at a ladder with the target higher or lower: climb
+L b1:4488 ai_back_away
+H b1:4488 One step away from the target in x, a little faster than the normal speed. In: X enemy.
+C b1:4488 direction to the target, turned round
+C b1:4491 speed $12 + 2 * difficulty
+C b1:44A6 entry for +$38 negative: without a move
+C b1:44A9 the same end as in ai_step
+L b1:44B0 approach_directions
+H b1:44B0 Direction: $00 = +y, $40 = +x, $80 = -y, $C0 = -x. Index: b0 = target on the left, b1 = target at lower y, +2 diagonal, 6/7 vertical.
+D b1:44B0 8 fcb 2
+L b1:44B8 ai_wall_detour
+H b1:44B8 The last step met a wall: change to mode $0E and walk away from the wall. If the target climbs, walk towards it instead.
+H b1:44B8 In: X enemy, col_blocked of obj_move_collide.
+C b1:44BB b3-0 = side that is blocked
+C b1:44BD no side blocked
+C b1:44BF whatever the mode was, except that mode $0E starts its count again
+C b1:44C4 B = number of the lowest bit set: 0 +x, 1 +y, 2 -x, 3 -y
+C b1:44C5 count to the lowest bit set
+C b1:44C9 +y
+C b1:44CC count goes on
+C b1:44CD -x
+C b1:44D7 away from the wall
+C b1:44D9 replaced by mode $0E when it starts
+C b1:44E3 target is climbing: go towards it in x instead
+C b1:44E7 $3E = right and a little up, $C2 = left and a little up
+C b1:44EC b0 = target on the left
+C b1:44F4 0 or 1 after shifting out the zero in A and the carry; replaced like B before
+L b1:44FE wall_detour_directions
+D b1:44FE 4 fcb 4
+H b1:44FE Direction away from the wall: blocked +x, +y, -x, -y
+C b1:44FE left, down, right, up
+L b1:4502 ai_mode1_get_behind
+H b1:4502 AI mode 1: the target holds somebody. Walk round it, outside its row, to the side it does not look at and stand there.
+H b1:4502 Set by ai_hold_followup (b1:59CD) for a circling enemy when rank 2 is on the same side. Not seen in play: needs three enemies and a player who holds one.
+C b1:4502 not seen in play
+C b1:4506 state of the target
+C b1:450B states 6, 8, 9 (holding) and $0C (held), otherwise back to mode 0
+C b1:450D 6 = holds from the front
+C b1:450F 8 = attacks out of the hold
+C b1:4513 9 = holds from behind
+C b1:4517 $0C = held from the front
+C b1:451B hold is over: approach
+C b1:4522 initialised: direction up or down is chosen
+C b1:4524 first leave its row, up or down
+C b1:4532 target looks this way
+C b1:4534 enemy is behind the target
+C b1:4539 on the right side and at least 8 away: line up
+C b1:453B in front of the target or too close
+C b1:4540 not yet $10 off the row: keep the direction
+C b1:4542 far enough out of the row: walk in x
+C b1:4548 pass the target
+C b1:454A the target has turned round
+C b1:454C looked away from but too close: move off
+C b1:4553 speed for the difficulty, one step
+C b1:4556 depth distance left
+C b1:455B in line: done
+C b1:455D arrived
+C b1:4562 mode 6 is not cleared (the mode is 1 here, so always cleared)
+C b1:4569 stand still
+C b1:456C direction $40 - dy: away in x and towards its row, flatter the closer the row is
+C b1:4571 b1 = target at lower y
+C b1:4578 mirror up/down: $40 - dy becomes $40 + dy
+C b1:457D 0 (= up) becomes $80 (= down); can only follow from dy = $40
+C b1:457F b0 clear = target on the right: mirror left/right
+C b1:4584 direction for the step
+C b1:4589 b5 of +$16 set: mode 2. No code that sets this bit was found
+L b1:4596 ai_mode2_get_in_front
+H b1:4596 AI mode 2: like mode 1 for a target who is held from behind ($0A): walk round to the side it looks at, to hit it from the front.
+H b1:4596 Set by b1:59B3. Out of it: mode 4 while the target is a holder, else mode 0.
+C b1:4599 initialised
+C b1:459B first leave the row, towards the middle of the picture
+C b1:45A9 target looks away: go round
+C b1:45AB enemy is in front of the target
+C b1:45B0 far enough: line up
+C b1:45B2 behind the target or too close
+C b1:45B7 less than 16 off the row: go on up or down
+C b1:45BF still on the wrong side: pass the target
+C b1:45C1 right side but too close: move off
+C b1:45CD wall hit: mode 0
+C b1:45CF free: go on next time
+C b1:45D1 stuck
+C b1:45D8 2 or more off the row: walk there first
+C b1:45E1 mode 4 while the target holds somebody (6, 8), else mode 0
+C b1:45E3 state without b7-4
+C b1:45EE mode 4 = wait for the end of the hold
+C b1:45F2 not in the row yet: approach diagonally
+C b1:45F9 not seen in play: the mode ends its walk well inside $40
+C b1:45FD angle from dx: $40 - min(dx,$40)
+C b1:45FF flat when far, steep when near
+C b1:4608 target at lower y: mirror up/down
+C b1:4611 target on the right: mirror left/right
+C b1:461D one step only, then mode 0
+L b1:4621 ai_mode3_fetch_item
+H b1:4621 AI mode 3: run to the item at +$41 and pick it up. Set by enemies_seek_items. Ends in state $0D or $16 (picking up), or in mode 0 when the item is gone.
+C b1:4624 b4 of +$38: started
+C b1:4628 first call: choose the direction
+C b1:462D tmp0 = pointer to the item
+C b1:4632 one of 8 directions towards the item
+C b1:4637 $80-$FF = to the left: also the facing
+C b1:463E speed $18 + 2 * difficulty
+C b1:4645 where is it now
+C b1:464A tmp0 side bits, tmp1 |dx|, tmp3 |dy|
+C b1:464F more than 255 pixels away in x or y: keep the direction
+C b1:4655 low bytes = distance in pixels
+C b1:4659 reach: 20 in x, 4 in y
+C b1:4665 item kind
+C b1:466A item kinds 0 and 4: state $16, all others: state $0D
+C b1:4670 state $0D = bends down and takes a small item
+C b1:4674 state $16 = lifts a heavy item over the head
+C b1:4676 the state routine takes the item
+C b1:467A close in y: straight in x
+C b1:467C neither row nor column reached: keep the direction
+C b1:467E b0 = item on the left
+C b1:4684 close in x: straight in y
+C b1:4687 b1 = item at lower y: entries 2 and 3
+C b1:4693 facing; $00 and $80 (up, down) turn it as well
+C b1:4697 forget the item if somebody else took it
+L b1:469B fetch_directions
+D b1:469B 4 fcb 4
+H b1:469B Direction when level in one axis: right, left, up, down
+L b1:469F ai_mode4_wait
+H b1:469F AI mode 4: stand still while the target is busy (hit, on the ground, holding ...), then approach. With two players in the game turn to the other one at once.
+C b1:46A3 state of the target
+C b1:46AA 0 = walks or stands: go
+C b1:46AE $0A = held from behind: go, an easy victim
+C b1:46B6 one player: wait
+C b1:46BB b6 of +$14 = target is player 2
+C b1:46C0 mode 0 and one step in the old direction
+L b1:46C9 ai_mode5_attack_only
+H b1:46C9 AI mode 5: do not move, only the attack decisions. No code sets this mode.
+C b1:46C9 the mode is never set, so this code never runs
+C b1:46CC attack started
+L b1:46D2 ai_mode6_circle
+H b1:46D2 AI mode 6: walk round the target to its other side: out of the row, along x, past the target, back into the row. In: X enemy.
+H b1:46D2 +$50 = step (b7 = step initialised), +$4F = calls in step 0. Set for rank 1.
+C b1:46D6 state of the target
+C b1:46DD target held ($0A): may end the mode at once
+C b1:46E4 the helper has chosen mode 0, 1 or 2
+C b1:46E8 initialised
+C b1:46EA start with step 0
+C b1:46F8 speed $10
+C b1:46FC run the step
+L b1:4708 circle_step_tbl
+H b1:4708 Steps of mode 6
+L b1:4710 circle_0_leave_row
+C b1:4710 b7 set: direction is chosen
+H b1:4710 Step 0: 8 calls away from the row of the target, less when something is in the way. An obstacle exactly in the eighth call makes step 1 walk
+H b1:4710 in depth instead of x (b1:474C).
+C b1:471A up or down towards the target
+C b1:471D away from the target
+C b1:4727 calls so far
+C b1:472F fewer than 8
+C b1:4731 step 1
+C b1:4736 step without look-ahead
+C b1:4742 way is clear: the uncorrected position is right
+C b1:4744 back to the old position
+C b1:4747 b7 clear = step 1 was set in this very call (eighth call)
+C b1:474C step 1 counts as initialised, so it keeps the y direction set below
+C b1:4751 round: back towards the row
+C b1:4758 obstacle during step 0: at once to step 1
+L b1:475E move_is_blocked
+H b1:475E Result of the last step. In: collision results. Out: carry set = zone or special floor, a side blocked, or no floor (edge). A changed.
+C b1:4761 any code: hole, belt, trap, ladder ...
+C b1:4768 wall
+C b1:476A ordinary floor under the feet
+C b1:476F no floor
+L b1:4777 circle_1_to_target
+H b1:4777 Step 1: walk in x until less than 5 pixels from the target's x. Blocked: mode 0.
+C b1:477A initialised
+C b1:4787 b5/b4 of +$38 could prescribe the direction; nothing sets them while mode 6 runs
+C b1:478B not reached. b5 set gives $C0 (left), b4 alone $40 (right)
+C b1:478F $40 or $C0
+C b1:4797 one step without look-ahead
+C b1:47A0 carry set = obstacle
+C b1:47A3 free
+C b1:47A5 obstacle: give up, approach directly
+C b1:47AE target looks at this enemy: go on past it
+C b1:47B0 target looks away and rank 0 stands on the other side: finished, mode 0
+C b1:47B8 distance in x
+C b1:47BB level with it
+C b1:47BF step 2
+C b1:47C4 x below 0: turn right
+C b1:47C8 no
+C b1:47CA not seen in play: x stays at $20 and above (b1:52CB)
+L b1:47CF circle_2_past_target
+H b1:47CF Step 2: go on in the same direction until 32 pixels past the target. Blocked: mode 0, but the step is not undone.
+C b1:47E3 obstacle: mode 0
+C b1:47E9 less than 8 pixels away
+C b1:47EB still passing it
+C b1:47F0 it looks away: go on
+C b1:47F2 target looks this way and rank 0 is on this side: mode 0
+C b1:47F7 the side is free of the nearest enemy: attack from here
+C b1:47FA distance beyond the target
+C b1:47FF not far enough yet
+C b1:4801 step 3
+C b1:4806 x below 0, as in step 1
+L b1:4813 circle_3_back_to_row
+H b1:4813 Step 3: return to the row of the target. Ends in mode 0 when it looks this way; otherwise the enemy keeps walking into the row until mode 6 is chosen anew.
+C b1:4815 the target may hold or be held now
+C b1:4818 mode changed
+C b1:481D initialised
+C b1:4824 up or down, towards the target
+C b1:4839 obstacle: mode 0
+C b1:4844 not within 4 of the row yet
+C b1:4849 it still shows its back: stay in this mode
+C b1:484B in the row and in front of it: attack from here
+C b1:4853 never true, dy is below 4 here
+C b1:4855 not reached, see b1:4853
+L b1:485B ai_mode7_keep_distance
+H b1:485B AI mode 7 (ranks 2-4): hold a distance that depends on the rank: come closer, stand, or move away.
+C b1:485E no reason to join in
+C b1:4860 not reached: the helper never sets carry, because it compares +$39 with its b7 set (b1:59F0)
+C b1:4869 distance in x only, depth does not count
+C b1:4870 4 bytes per rank
+C b1:4875 not nearer than byte 1: approach
+C b1:487A not nearer than byte 2: stay
+C b1:487C too near: away
+L b1:4883 keep_distance_tbl
+D b1:4883 18 fcb 4
+H b1:4883 By rank 0-5, distances in pixels: not read, approach from this |dx| on, stand down to this |dx|, not read. Mode 7 uses the rows of ranks 2, 3 and 4.
+C b1:488B rank 2: 40 to 55 pixels
+C b1:488F rank 3: 48 to 63
+C b1:4893 rank 4: 56 to 71
+L b1:489B ai_mode8_retreat
+H b1:489B AI mode 8 (rank 5): walk away until 144 pixels from the target. Not seen in play: needs six enemies with the same target.
+C b1:48A0 far enough: stand
+C b1:48AB speed $1A + 2 * difficulty
+C b1:48AF step with everything that belongs to it
+C b1:48B2 ai_step has asked this already; does no harm
+L b1:48B6 ai_mode9_reset
+H b1:48B6 AI modes 9 and $0A: change to mode 0, which runs from the next call on. The boss gets mode 9 at each decision.
+L b1:48BA ai_modeB_back_off
+H b1:48BA AI mode $0B: the target lies on the ground (state 5): step back to 40 pixels + enemy index, then wait in mode 4.
+C b1:48C3 state of the target
+C b1:48C7 it gets up
+C b1:48C9 away from it
+C b1:48D2 every enemy stops at a distance of its own
+C b1:48DE not there yet
+C b1:48E0 mode 4 = wait
+L b1:48E8 ai_modeC_leave
+H b1:48E8 AI mode $0C: the boss is gone, the rest of the gang flees and is removed. The stage ends when enemy_count is 0 ($83E6).
+H b1:48E8 Missions 0-2: down to a fixed y, then to the left edge. Mission 3: through the door the boss came out of.
+C b1:48EE missions 0-2: walk down to a fixed y, then left
+C b1:48F2 marks the enemy as fleeing
+C b1:48F5 b3 of +$16: only cleared again when it is hit (A72E), no code tests it
+C b1:48FA normal walking speed
+C b1:4901 y limit of the mission
+C b1:490D y above the limit: keep on down
+C b1:490F direction $C0 = left
+C b1:4916 jumps over an obstacle: no step in this call
+C b1:4921 wraps for cam_x below $10 (then all go at once), but no boss stands there
+C b1:4923 more than $10 left of the picture
+C b1:4929 still visible
+C b1:492B the item goes with him
+C b1:492E record free
+C b1:4936 +$45 not 0: counted separately
+C b1:4938 only for enemies that came from outside the picture; not seen in play
+C b1:493C the last boss dies after his gang in normal play: this part was seen only with stage_flags forced to $C0
+C b1:4941 b6 = the door moves: wait
+C b1:4947 b0 = open already
+C b1:4949 b7 of gate_flags = start request: open the door
+C b1:494E speed $10
+C b1:4952 $40 = right
+C b1:4958 towards x = $1AD0
+C b1:495E $C0 = left
+C b1:4966 distance to the door
+C b1:496B positive
+C b1:496D negate by 0 - value; the direction byte at S+0 is not needed any more
+C b1:4978 less than 8 from the door in x
+C b1:4980 door moves: stand still
+C b1:4982 wait in front of it until b0 is set
+C b1:4988 speed 0 or $10
+C b1:498A up through the door
+C b1:498E depth
+C b1:4990 y = $A8: gone
+C b1:4994 not through yet
+C b1:49A6 the last one is through:
+C b1:49AB b0 = open
+C b1:49B2 the next request closes it (b0:5670 toggles b0)
+C b1:49B7 step without collision
+L b1:49C3 leave_y_tbl
+H b1:49C3 y at which the enemies of missions 0-2 turn left
+D b1:49C3 6 fdb 1
+L b1:49C9 held_item_remove
+H b1:49C9 Delete the item in the hand of enemy X and count it off. Called for enemies that flee (mode $0C). All registers kept.
+C b1:49CB item code
+C b1:49CE empty hands
+C b1:49DB by item code; codes 4 and 5 are exchanged (bug): 4 = dynamite lowers item4_n, 5 = kind 4 lowers item5_free_n
+C b1:49DF $FF = no counter
+C b1:49E1 pointer list
+C b1:49E8 no test for 0: a carried knife is not counted as free, so item6_free_n can become $FF (bug)
+C b1:49ED item: flags, holder and energy, +$16 cleared
+C b1:49F5 enemy: no item
+L b1:49FD item_count_offsets
+D b1:49FD 7 fcb 7
+H b1:49FD Offset into item_count_ptrs, $FF = not counted. Index at b1:49DB: item code +$21 (1 knife, 3 kind 0, 4 dynamite, 5 kind 4, 6 kind 3).
+H b1:49FD b1:60BC uses the same table with the item kind +$17 as index, which fits only kinds 4 and 5. The correct table by kind is b5:734B.
+C b1:49FD code 0 none, 1, 2 not counted, 3, 4, 5, 6
+L b1:4A04 item_count_ptrs
+D b1:4A04 A fdb 5
+H b1:4A04 Counters: item6_free_n, item5_free_n, item0_n, item4_n, item3_n
+L b1:4A0E ai_modeE_detour
+H b1:4A0E AI modes $0D and $0E: walk on in the direction set by the wall or edge check for a few calls, then mode 0. No code sets $0D.
+H b1:4A0E +$52 = detours in a row, +$54 = calls left.
+C b1:4A11 initialised
+C b1:4A18 number of detours, every fourth one bends the direction at random
+C b1:4A20 first to third: keep the direction, A = 1-3
+C b1:4A36 24, 16, 8, 2 calls were meant
+C b1:4A3F normal speed
+C b1:4A46 calls left
+C b1:4A4B the target decides: near in x or 20 and more off in depth ends the detour
+C b1:4A50 near in x or far in y: ends early
+C b1:4A52 distance in depth
+C b1:4A59 mode 0
+C b1:4A61 has jumped
+C b1:4A6C edge check
+C b1:4A6F ladder of mission 2
+L b1:4A76 detour_times
+H b1:4A76 Never used, see b1:4A3A
+D b1:4A76 4 fcb 4
+L b1:4A7A ai_modeF_go_to_ladder
+H b1:4A7A AI mode $0F, mission 2 section 1: follow the players down to the ladder at x = $1000-$101F, then climb down. Set by b5:6D5B.
+H b1:4A7A Not seen in play. Needs cam_x from $1100 on, nobody on a ladder, and an enemy in state 0 with b3 of +$31 still set: only after it fell off a ladder.
+C b1:4A7C $40 = right
+C b1:4A82 not at the x of the ladder yet
+C b1:4A8C at the ladder
+C b1:4A8E $C0 = left
+C b1:4A92 walk in x, speed $10, no wall or edge check
+C b1:4AA5 direction down (-y)
+C b1:4AB0 as in the other branch
+C b1:4AB6 what the feet touch now
+C b1:4AB9 surface 3, or no floor of the special kind below
+C b1:4ABB surface 3 = rock face: climb
+C b1:4AC2 still on the floor: walk on
+C b1:4AC4 over the edge, or at the rock face
+C b1:4AC6 climb phase 3 = down
+C b1:4AC9 state $12
+C b1:4AD1 b4 of +$31 = climbing
+C b1:4AD6 whom to follow: player 1, or player 2 if player 1 is out
+C b1:4AE0 never taken
+C b1:4AE3 whom to follow
+C b1:4AE7 b3 = on a ladder
+C b1:4AED a player is on a ladder: mode 0
+# --- scripted enemy states
+S b1:4AF7 bank1_enemy_states
+L b1:4AF7 enemy_state6_hold
+H b1:4AF7 Enemy state 6: has grabbed the player at +$2D from the front (type 3, $ABF0). Poses, then the attack out of the hold (state 8).
+H b1:4AF7 Not seen in play. +$18 = pose index, +$19 = calls in this pose.
+C b1:4AFB b7 = started
+C b1:4B00 not hit any more (b4 of +$15)
+C b1:4B03 b4 of +$15 cleared
+C b1:4B0E no hits yet: hits free the held player
+C b1:4B11 2 bytes per pose
+C b1:4B1D time of this pose used up
+C b1:4B26 last pose stays
+C b1:4B28 next pose
+C b1:4B31 show it
+C b1:4B3E still the first pose
+C b1:4B43 the second pose has lasted 8 calls: attack. The third pose is therefore never shown
+C b1:4B47 choose one of two attacks
+C b1:4B50 row and column from the frame counter = random choice
+C b1:4B52 row * 7
+C b1:4B55 uses the same bit as the row, so only 8 of the 16 bytes count; still half and half
+C b1:4B5C attack number $11 or $12
+C b1:4B5F state 8 = attack during a hold
+C b1:4B61 state 8 without b7: starts anew
+L b1:4B65 enemy_hold_poses
+D b1:4B65 6 fcb 2
+H b1:4B65 Pairs pose, number of calls. The last pair is not reached (b1:4B43).
+L b1:4B6B hold_attacks
+D b1:4B6B 10 fcb 8
+H b1:4B6B Attack numbers. Index = 7 * (b1 of frame_count) + (b3-1 of frame_count); $11 and $12 come up equally often.
+L b1:4B7B enemy_state10_ambush
+H b1:4B7B Enemy state $10: sits in a window or behind a wall until a player has passed the trigger x, then leaps in. +$4B = entrance number, from 1.
+C b1:4B7F table of the mission
+C b1:4B85 entrance
+C b1:4B89 4 bytes per entrance
+C b1:4B90 started: only watch
+C b1:4B95 waiting pose: $67 in most entrances, 7 = standing
+C b1:4B9B trigger
+C b1:4B9D player 1 further right than the trigger
+C b1:4BA1 not passed yet: look at player 2
+C b1:4BA3 height of the enemy
+C b1:4BA5 player at the same height: no leap, state 4
+C b1:4BAB rare: only when player 1 is exactly as high as the entrance. State 4 = gets up, no leap
+C b1:4BAF kind of leap from the entrance
+C b1:4BB1 kind of leap, always 3
+C b1:4BB4 state $11
+C b1:4BB9 keep waiting
+C b1:4BBE player 2 has not passed either
+C b1:4BC8 as at b1:4BAB
+L b1:4BCA ambush_mission_tbl
+H b1:4BCA List of entrances by mission
+L b1:4BD2 ambush_mission0
+H b1:4BD2 4 bytes per entrance: waiting pose, trigger x (word), kind of leap
+D b1:4BD2 8 fcb 4
+C b1:4BD2 trigger x $0188
+C b1:4BD6 $0380
+L b1:4BDA ambush_mission1
+D b1:4BDA 10 fcb 4
+C b1:4BDA $0570
+C b1:4BDE $0578
+C b1:4BE2 the spawn records use only entrance 2: 1, 3 and 4 are spare
+L b1:4BEA ambush_mission2
+D b1:4BEA 1C fcb 4
+C b1:4BEA $0B00
+C b1:4BF2 entrance 3 is used by no record
+C b1:4BF6 the entrances 4 and 6 may throw from here (b5:696D)
+L b1:4C06 ambush_mission3
+D b1:4C06 8 fcb 4
+C b1:4C06 no spawn record of mission 3 uses state $10
+L b1:4C0E enemy_state11_leap
+H b1:4C0E Enemy state $11: jump or fall until there is floor below, then state 4. In: X enemy, kind +$4E: 0 up over an obstacle (b1:53DD),
+H b1:4C0E 1 down from an edge (b1:54D1), 2 off a ladder (never set), 3 scripted entrance (b1:4BB1, b5:69D2). +$18 = pose index, +$19 = calls left.
+C b1:4C10 four pointers to the same pose list
+C b1:4C14 kind of leap
+C b1:4C20 already flying
+C b1:4C24 pose list is needed again below
+C b1:4C29 list of jump numbers for the kind
+C b1:4C31 kinds 0 and 1: y - 3
+C b1:4C33 2 or 3
+C b1:4C35 jump off a little nearer to the viewer
+C b1:4C37 y - 3
+C b1:4C42 kind 2: y offset by direction sector
+C b1:4C46 not reached: no code sets kind 2, although climb_fall_off sets the direction for it (bug, see b1:4F5C)
+C b1:4C4D direction / 32 = sector 0-7
+C b1:4C54 words
+C b1:4C57 16 nearer to the viewer
+C b1:4C5F kind 3: y offset by mission and entrance
+C b1:4C62 U = jump numbers of the mission
+C b1:4C64 entrance, from 1. 0 here (kind 3 without an entrance) would read the bytes before the tables
+C b1:4C6C Y = y offsets of the mission
+C b1:4C74 y at once 16 nearer: out of the window or door frame
+C b1:4C7A jump number
+C b1:4C7C kept on the stack while +$13 is tested
+C b1:4C7E b6 of +$13 = fell off surface $0A-$0C: jump number 5
+C b1:4C85 5 = z speed 6, x speed 2: a real jump off the special floor
+C b1:4C8B load speeds from the list at b0:482E, movement mode 2 (ballistic)
+C b1:4C8E pose list
+C b1:4C92 motion mode 2: speeds +$0F, +$11 and gravity +$0D
+C b1:4C98 first pose $17, 8 calls
+C b1:4CA6 in the air
+C b1:4CAB b6 is used up
+C b1:4CB5 facing left: x speed negated
+C b1:4CB7 presets are made for facing right
+C b1:4CBA pose timer
+C b1:4CBF index stops at 2
+C b1:4CCB pose
+C b1:4CD2 calls
+C b1:4CD7 one step of the flight
+C b1:4CDA take the position after collision
+C b1:4CDD z speed; positive = up
+C b1:4CE0 still going up
+C b1:4CE5 normal floor
+C b1:4CEC surface of kind 8-$0C counts as floor too
+C b1:4CF0 which special floor
+C b1:4CF5 8, 9: ordinary landing
+C b1:4CFB $0A-$0C: from there the next leap needs jump number 5
+C b1:4CFE remembered for the next leap
+C b1:4D03 landed: state 4, movement mode 1
+C b1:4D08 +$0D is a direction again
+C b1:4D0E motion mode 1
+C b1:4D10 not in the air any more
+C b1:4D18 entry finished
+L b1:4D1D leap_pose_ptrs
+H b1:4D1D Pose list by kind of leap: all the same
+L b1:4D25 leap_poses
+H b1:4D25 Pairs pose, number of calls. The step index stops at 2, the last pair is not reached.
+D b1:4D25 8 fcb 2
+C b1:4D25 $17 = crouch, $18 = in the air
+L b1:4D2D leap_jump_ptrs
+H b1:4D2D Jump numbers by kind of leap
+L b1:4D35 leap_jump_ledge
+D b1:4D35 2 fcb 2
+H b1:4D35 Jump numbers (index of b0:482E): kind 0 = 3 (z speed 8, x speed 3), kind 1 = 2 (z speed 1, straight down)
+L b1:4D37 leap_jump_sector
+D b1:4D37 8 fcb 8
+H b1:4D37 Kind 2: jump number by direction sector: 6 = x speed 3, 2 = no x speed. Not used, see b1:4C46
+L b1:4D3F leap_jump_mission
+H b1:4D3F Kind 3: list per mission, jump number by entrance
+D b1:4D3F 8 ptr 1
+L b1:4D47 leap_jump_m0
+D b1:4D47 2 fcb 2
+H b1:4D47 Jump 4 = z speed 1, no x speed: drops down. Jump 3 = the high leap, for entrances 4 and 6 of mission 2.
+L b1:4D49 leap_jump_m1
+D b1:4D49 4 fcb 4
+L b1:4D4D leap_jump_m2
+D b1:4D4D 7 fcb 7
+L b1:4D54 leap_jump_m3
+D b1:4D54 2 fcb 2
+L b1:4D56 leap_dy_sector
+H b1:4D56 Added to y at the start, all -16. Only 8 of the 10 words can be reached.
+D b1:4D56 14 fdb 8
+L b1:4D6A leap_dy_mission
+H b1:4D6A Kind 3: y offsets by mission and entrance, all -16
+L b1:4D72 leap_dy_m0
+D b1:4D72 4 fdb 2
+L b1:4D76 leap_dy_m1
+D b1:4D76 8 fdb 4
+L b1:4D7E leap_dy_m2
+D b1:4D7E E fdb 7
+L b1:4D8C leap_dy_m3
+D b1:4D8C 4 fdb 2
+# --- climbing
+S b1:4D90 bank1_climb
+L b1:4D90 enemy_state12_climb
+H b1:4D90 Enemy state $12: on a ladder, fence or rock face. In: X enemy. Phase +$37: 2/4 up, 3/5 down, 6 right, 7 left, 8 steps off at the top, 9 at the bottom.
+H b1:4D90 Started by b5:6CFC. Players have the same phases in state 0 ($8BFC) and share climb_move and the two step routines.
+C b1:4D92 seen from behind: no facing
+C b1:4D98 mission 1 shows the climbing poses mirrored
+C b1:4DA0 phase 2-9 to index 0-7
+L b1:4DAE climb_phase_tbl
+H b1:4DAE Routine by phase, from 2 on
+L b1:4DBE climb_enemy_follow
+H b1:4DBE Phases 2-7: climb after the player at +$2D. Stops near a player who is on the same ladder.
+C b1:4DC0 no walking speed: movement comes from climb_move
+C b1:4DC6 phase of the target
+C b1:4DC9 target not on the ladder itself (phase 4-7): only up or down, by the height of the target
+C b1:4DCF target climbs a fence (4-7): follow in all directions
+C b1:4DD1 heights
+C b1:4DD6 target higher
+C b1:4DD8 lower: phase 3 = down
+C b1:4DDD direction 5 = down
+C b1:4DE1 phase 2 = up
+C b1:4DE6 direction 1 = up
+C b1:4DEA tmp0 = the target
+C b1:4DED direction towards the target, turned into 1-8
+C b1:4DF2 $00, $20 .. $E0 becomes 1-8: 1 = up, clockwise
+C b1:4DFA direction for climb_move
+C b1:4DFC what is climbed
+C b1:4DFF b3 of +$31 = ladder: sideways is not possible, phase stays
+C b1:4E01 only up and down
+C b1:4E03 not reached: b5:6D09 always sets b3 for an enemy, so it climbs even a fence like a ladder
+C b1:4E10 keep a gap to a target who climbs, too
+C b1:4E17 target not in state 0: go on
+C b1:4E19 phase 0 or 1 = walks
+C b1:4E1E or not climbing
+C b1:4E20 mode 0 in practice (b5:6CF4 stores 0 or $80)
+C b1:4E23 AI mode 0 climbs always, others stop nearer than $30 to the target
+C b1:4E27 not reached
+C b1:4E2C near in x: stop
+C b1:4E30 height difference
+C b1:4E34 |dz| below $30: stop. Y = target
+C b1:4E38 absolute value
+C b1:4E41 less than 48 pixels: hang on, let the target go first
+L b1:4E4B climb_move
+H b1:4E4B One climbing step for players and enemies. In: X object, +$37 phase 2-7, tmp15 direction 1-8. Moves only when the animation shows its next picture.
+H b1:4E4B Changes x and z, y stays; the map decides about the ends of the ladder. May end in phase 8, 9 or state $11.
+C b1:4E4D keep pose, step and position: S+0 step, +1 pose, +2 x, +4 y, +6 z
+C b1:4E50 pose
+C b1:4E54 x
+C b1:4E58 y
+C b1:4E5C z
+C b1:4E60 +$18 changes every 4 calls (up) or 10 calls (down)
+C b1:4E65 animation did not advance
+C b1:4E68 same picture: no step
+C b1:4E74 4 bytes per direction: dx, dz
+C b1:4E77 build the collision query
+C b1:4E7A old x
+C b1:4E7E + dx = new x
+C b1:4E84 old and new y are the same
+C b1:4E8A old z
+C b1:4E8E + dz = new z
+C b1:4E90 6 bytes of old, 6 bytes of new position
+C b1:4E92 facing
+C b1:4E96 probe points of the pose
+C b1:4E99 results in col_surface, col_blocked, ram_0B4D
+C b1:4E9F index phase - 2
+L b1:4EAB climb_move_tbl
+H b1:4EAB What to do with the result, by phase 2-7
+L b1:4EB7 climb_move_up
+H b1:4EB7 Phases 2 and 4: 10 pixels up, or onto the top when the ladder ends. Stack as in climb_move.
+C b1:4EBC blocked: fall off
+C b1:4EC3 low nibble = still on the ladder
+C b1:4EC5 front not climbable any more: top reached
+C b1:4EC7 old z + 10; the step table is only the look-ahead (32 pixels)
+C b1:4ED2 top: z + $19, phase 8, pose $26 for 8 calls
+C b1:4EDC $26 = pulls himself up
+L b1:4EE8 climb_move_down
+H b1:4EE8 Phases 3 and 5: 10 pixels down, or off the ladder when there is floor below.
+C b1:4EED side blocked: fall off
+C b1:4EF2 floor
+C b1:4EF6 special floors 8-$0C count too
+C b1:4EFB no floor: go on
+C b1:4EFD not seen in play: down to a floor of kind 8-$0C
+C b1:4F0B stands on surface $0A-$0C
+C b1:4F12 old z - 10
+C b1:4F14 z - 10, y unchanged
+C b1:4F1F floor: z - 8
+C b1:4F26 phase 9 for 8 calls
+C b1:4F28 9 = steps off at the bottom
+L b1:4F33 climb_move_side
+H b1:4F33 Phases 6 and 7: along a fence. Take the corrected position; no fence (surface 2 or 3) any more: fall off.
+C b1:4F37 corrected x
+C b1:4F3B corrected y
+C b1:4F3F corrected z
+C b1:4F43 surface touched
+C b1:4F4D b0 and b2 = blocked in x
+C b1:4F4F blocked in x: restore step and pose
+C b1:4F53 same picture as before
+L b1:4F5C climb_fall_off
+C b1:4F5C state $11
+H b1:4F5C Let go: state $11, to the right or left by the phase. For an enemy +$4E should become 2 here but keeps its old value (bug).
+C b1:4F61 only b0 of the phase counts
+C b1:4F64 even phases fall to the right, odd ones to the left. +$4E is not set here
+C b1:4F6F direction
+C b1:4F73 facing
+L b1:4F7A climb_fall_dirs
+H b1:4F7A Pairs direction +$0D, facing +3
+D b1:4F7A 4 fcb 2
+L b1:4F7E climb_step_top
+H b1:4F7E Phase 8: when the timer +$19 is out (8 calls), step onto the upper floor: y + 8, z + 7, corrected by the map. In: X player or enemy.
+C b1:4F81 still pulling himself up
+C b1:4F85 collision query: x stays
+C b1:4F8E old y
+C b1:4F92 8 further back
+C b1:4F97 old z
+C b1:4F9B 7 higher
+C b1:4FA0 facing
+C b1:4FA4 probe points, then the map
+C b1:4FAA corrected y, + 1
+C b1:4FB2 corrected z
+L b1:4FB7 climb_end
+C b1:4FB7 enemies give their place on the ladder free
+H b1:4FB7 End of climbing. In: X object. Out: state 0, phase 0, AI mode 0, not climbing; an enemy frees the ladder for the next one.
+C b1:4FBB players are not counted
+C b1:4FC2 always so (b5:6CF4)
+C b1:4FC4 AI mode 0: clear the user count
+C b1:4FC7 this word and the list at $0E0F are only cleared and shifted, no code fills them
+C b1:4FCD nobody to follow
+C b1:4FD2 not reached: +$38 is always 0 or $80 while climbing. Meant for a second kind of ladder with room for two (list at $0E0F)
+C b1:4FD5 this enemy first in the list: the second one moves up
+C b1:4FE4 second place free
+C b1:4FE9 state 0
+C b1:4FEE flags of climbing
+C b1:4FF1 b4 and b3: not climbing
+C b1:4FF6 thinks anew
+C b1:4FF9 walking pictures again
+L b1:4FFD climb_step_bottom
+H b1:4FFD Phase 9: when the timer +$19 is out (8 calls), step onto the lower floor: y - 2, z - 8, corrected by the map. In: X player or enemy.
+C b1:5000 still stepping down (shared RTS)
+C b1:5002 collision query: x stays
+C b1:500B old y
+C b1:500F 2 nearer to the viewer
+C b1:5014 old z
+C b1:5018 8 lower
+C b1:501D facing
+C b1:5021 probe points, then the map
+C b1:5027 corrected y and z
+L b1:5034 climb_phase_by_dir
+D b1:5034 9 fcb 9
+H b1:5034 Climbing phase by direction 0-8 (0 none, 1 up, clockwise): 4 up, 6 right, 5 down, 7 left. Only for an enemy on a fence, not reached (b1:4E03).
+L b1:503D climb_steps
+D b1:503D 24 fdb 2
+H b1:503D Look-ahead dx, dz in pixels by direction 0-8 (0 none, 1 up, clockwise). dx is the step itself, the vertical step is 10 (b1:4EC9, 4F14).
+C b1:503D none
+C b1:5041 up
+C b1:5049 right
+C b1:5051 down
+C b1:5059 left
+# --- more enemy states
+L b1:5061 enemy_state17_shake
+H b1:5061 Enemy state $17: steps out of a broken wall, poses $20 and $21 in turn, 4 times 8 calls, then state 0. Enemies out of a door and the
+H b1:5061 boss of mission 2 start with state $57 (b6 set): no poses, only the grace time without look-ahead.
+C b1:5068 b6 of +$1B ends the state early
+C b1:506A b6: through a door, nothing to climb over
+C b1:506D started
+C b1:506F first pose
+C b1:507D calls left in this pose
+C b1:5088 four poses shown
+C b1:508C $20, $21 in turn
+C b1:509A state 0: starts to think
+C b1:509F +$53: the wall or door frame it came through must not count as an obstacle
+L b1:50A5 state17_poses
+D b1:50A5 2 fcb 2
+C b1:50A5 climbs through the hole
+L b1:50A7 enemy_state13_walk_in
+H b1:50A7 Enemy states $13-$15 (mission 3): stand in a side door until a player passes, come 8 steps towards the viewer, then state 0.
+H b1:50A7 +$1E = step, +$1D = calls. $13 and $14 are used by spawn records; $15 by none.
+C b1:50AA started
+C b1:50AF step 0
+C b1:50B5 b7 of +$1E is lost in the LSLA
+L b1:50BF walk_in_step_tbl
+L b1:50C3 walk_in_wait
+H b1:50C3 Step 0: wait for the trigger x of entrance +$4B (0-3 direct, 4-8 as 0-4, higher as 4). The records of the ROM use 4 and 5.
+C b1:50C6 0-3
+C b1:50CA 4 and up: subtract 4
+C b1:50D0 not reached: no record has an entrance above 8
+C b1:50D9 trigger below x of player 1
+C b1:50DF player 2
+C b1:50E3 nobody has passed: wait
+C b1:50E5 step 1
+C b1:50E7 the timer +$1D is still 0
+C b1:50EA can be hit from now on
+C b1:50EE active, in play, movement mode 1
+L b1:50F3 walk_in_x_tbl
+D b1:50F3 A fdb 5
+H b1:50F3 Trigger x by entrance
+C b1:50F3 $1784 for entrance 4, $17D0 for 5
+L b1:50FD walk_in_move
+H b1:50FD Step 1: 8 calls straight towards the viewer (-y) with speed $10 = 2 pixels per call, without collision.
+C b1:5100 started
+C b1:5107 direction $80 = down
+C b1:510B 8 calls
+C b1:5110 speed
+C b1:5119 state 0
+C b1:511E entry finished
+C b1:5121 one step, face the target, walking pictures
+# --- direction helpers
+S b1:512B bank1_move
+L b1:512B heading_to_target_x
+H b1:512B Direction +$0D towards the target in x: $40 right, $C0 left. In: X enemy. All other registers kept.
+C b1:512D b0 = target on the left
+C b1:5134 0 = target on the right, 1 = left
+L b1:513C heading_x_tbl
+D b1:513C 2 fcb 2
+L b1:513E heading_reverse
+H b1:513E Turn the direction +$0D by 180 degrees.
+L b1:5145 heading_to_middle
+H b1:5145 Direction +$0D up or down, whichever leads to the middle of the picture (more room there). In: X enemy.
+C b1:5147 $00 = up
+C b1:5149 height on the screen = y + z - cam_y
+C b1:514B y + z
+C b1:514F more than 128 pixels up: down
+L b1:5160 heading_to_target_y
+H b1:5160 Direction +$0D towards the target in depth: $00 up (+y), $80 down.
+C b1:5163 b1 = target at lower y
+C b1:5165 b1 to b0
+L b1:516F heading_y_tbl
+D b1:516F 2 fcb 2
+L b1:5171 face_partner
+H b1:5171 Turn X towards the partner at +$2D: opposite of the partner's facing. In: X object, target_side. Out: Y partner, B offset (unused).
+C b1:5177 b0 = target on the left
+C b1:517E target_side belongs to the enemy; for a player as X it is inverted
+C b1:5187 2 bytes per side
+C b1:518A replaced at b1:5193
+C b1:518D offset to the partner in B, not used by the callers
+C b1:518F facing of the partner decides
+C b1:5195 the table value is lost
+L b1:5197 face_partner_tbl
+D b1:5197 4 fcb 2
+H b1:5197 Pairs facing, x offset (+$18, -$18), by side of the partner. The result is overwritten, so the table has no effect.
+H b1:519B Unreached RTS
+D b1:519B 1 fcb
+# --- items
+L b1:519C enemies_seek_items
+H b1:519C Every 32 frames: for every free item in the picture send the first idle enemy that can use its kind to fetch it (AI mode 3).
+C b1:51A1 tmp1 = item counter
+C b1:51A5 record not in use
+C b1:51AC kinds 0, $0E and 3-7
+C b1:51B4 kinds 1 and 2 are no weapons
+C b1:51BA kinds 8-$0D: effects and scenery
+C b1:51BE state of the item
+C b1:51C3 5 = lies still
+C b1:51CC b7 = carried by somebody
+C b1:51D2 inside the picture
+C b1:51D5 left of the picture
+C b1:51D9 right edge
+C b1:51DF more than 256 pixels right of the left edge
+C b1:51E1 look for an enemy, first record first, not the nearest
+C b1:51E5 tmp0 = enemy counter
+C b1:51EA b5 = was created with a knife or dynamite (b0:63FD), b7 = boss: never fetch anything
+C b1:51F1 state
+C b1:51F6 only while it thinks
+C b1:51FA AI mode
+C b1:51FF already fetching something
+C b1:5206 on a ladder
+C b1:520D carries an item
+C b1:5211 b7 and b6
+C b1:5217 list of the kinds for the type
+C b1:521D types $22 and up follow after type $0A
+C b1:5227 next kind in the list
+C b1:5229 end of the list: cannot use it
+C b1:522B type cannot use it
+C b1:522D kind of the item
+C b1:5236 tested above already
+C b1:5241 same height as the item
+C b1:5246 state $0D would pick up; not stored, mode 3 does that
+C b1:5248 item to fetch
+C b1:524B AI mode 3, b7 and b4 clear: starts with a new direction
+C b1:5250 this item is given away: next item
+C b1:5252 size of an enemy record is $55
+C b1:5259 9 enemies
+C b1:5262 next item
+C b1:5264 16 items of $21 bytes
+L b1:526C item_kinds_tbl
+H b1:526C Usable item kinds by enemy type 2-$0A, $22, $23, as pointers. Lists end with $FF. Kinds: 5 dynamite, 6 knife, $0E whip.
+C b1:526C type 2: nothing
+C b1:526E type 3: nothing
+C b1:5270 types 4-7: heavy items
+C b1:5278 type 8
+C b1:527A type 9
+C b1:527C type $0A: whip only
+C b1:527E type $22 like 8
+C b1:5280 type $23 like 9
+L b1:5282 item_kinds_none
+D b1:5282 1 fcb
+L b1:5283 item_kinds_a
+D b1:5283 4 fcb 4
+L b1:5287 item_kinds_b
+D b1:5287 4 fcb 4
+L b1:528B item_kinds_c
+D b1:528B 4 fcb 4
+L b1:528F item_kinds_d
+D b1:528F 4 fcb 4
+L b1:5293 item_kinds_e
+D b1:5293 6 fcb 6
+L b1:5299 item_kinds_f
+D b1:5299 3 fcb 3
+L b1:529C item_kinds_g
+D b1:529C 2 fcb 2
+H b1:529E Unreached RTS
+D b1:529E 1 fcb
+# --- moving
+L b1:529F obj_move_collide
+H b1:529F One step of X: add its speed, then run the map collision. In: X object. The object gets the uncorrected position; obj_move_commit
+H b1:529F takes the corrected one, obj_move_undo the old one. Results: col_* and the copy at $0DEB-$0DF4. All registers kept.
+C b1:52A4 boss is gone: enemies may leave the picture
+C b1:52A6 turns back or removes an enemy outside the picture
+C b1:52A9 U = query for the map
+C b1:52AC move_old = copy for obj_move_undo
+C b1:52B0 old position: collision input and copy for undo
+C b1:52C2 add the speed to the position
+C b1:52C5 limits for single places of missions 2 and 3
+C b1:52CB x is kept at $20 and above
+C b1:52D1 above $20: ok
+C b1:52D3 not seen in play: only the start of mission 0 has x near $20
+C b1:52D8 in the air: no x speed any more
+C b1:52DF +$0F = x speed
+C b1:52E1 new position
+C b1:52E3 rest of the query: new x, y, z, facing
+C b1:52ED only b7 = mirrored
+C b1:52F3 probe points for the pose
+C b1:52F6 collision test of bank 4
+C b1:52F9 copied downwards: PSHU
+C b1:52FC copies the results $0B4A-$0B53 to $0DEB-$0DF4
+C b1:5306 10 bytes
+L b1:530A obj_move_commit
+H b1:530A Set X to the position corrected by the collision (move_new). In: X object. All registers kept.
+C b1:530C source for the common copy
+C b1:5310 also used by obj_move_undo
+C b1:5314 y
+C b1:5318 z
+L b1:531E obj_move_undo
+H b1:531E Put X back to the position before obj_move_collide (move_old). In: X object. All registers kept.
+C b1:5326 exit of enemy_look_ahead: nothing done, carry clear
+L b1:5326 look_ahead_skip
+L b1:532C enemy_look_ahead
+H b1:532C Before a step: look for a wall one step (16 pixels) ahead. Low enough: jump on it (state $11, carry set). Too high: AI mode $0E, turn round.
+H b1:532C In: X enemy, target_*. Not with heavy items, dynamite or whip in the hand (codes 3-7) and not for the types 2, 4-7 and $0A.
+C b1:5333 item codes 3, 5 and 6: no look-ahead
+C b1:5335 heavy items are carried over the head: cannot jump
+C b1:533F type to index 0-$0A
+C b1:5348 types $22 and up follow after type $0A
+C b1:534E not 0 = this type does not look ahead
+C b1:5350 item code 4, and 7 and up: no look-ahead either
+C b1:535B not while a grace time runs
+C b1:5360 one call less
+C b1:5365 Y = target
+C b1:536C A = 0: short step
+C b1:536D x and y one step ahead into the query
+C b1:5372 same height: only when the target is further than the probed step
+C b1:5377 step in x
+C b1:537D absolute value
+C b1:5384 target is nearer than the wall could be
+C b1:538C in the air
+C b1:5390 only the x of the probe is used, y stays
+C b1:5396 same height
+C b1:539E direction to the left mirrors the probe points
+C b1:53A2 probe points of the pose, then the map
+C b1:53AB b0 or b2 = blocked in x
+C b1:53AD way is free
+C b1:53AF once more, 48 pixels higher
+C b1:53B7 same probe $30 higher
+C b1:53BC here the facing mirrors the points
+C b1:53C8 blocked there as well: too high
+C b1:53D1 free above and target not further up: jump
+C b1:53D6 state $11
+C b1:53DB kind 0
+C b1:53E0 carry set = jump started
+C b1:53E4 too high: detour only when walking towards the target
+C b1:53E9 target on the right
+C b1:53EB target on the left: b7 of the direction set = walks left
+C b1:53F1 target on the right: b7 clear = walks right
+C b1:53FA state $12 climbs
+C b1:53FE mode $0E, stored at b1:5400

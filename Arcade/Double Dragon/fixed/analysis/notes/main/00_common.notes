@@ -1,0 +1,129 @@
+# shared names - owned by the lead, workers must not redefine these addresses
+R 0000 tmp0 scratch / routine arguments (interrupt code uses them too)
+R 0001 tmp1
+R 0002 tmp2
+R 0003 tmp3
+R 0004 tmp4
+R 0005 tmp5
+R 0006 tmp6
+R 0020 coin_bits coin and service switches just accepted (b7 service, b6 coin 2, b5 coin 1 after the shift at $898D)
+R 0021 credits BCD
+R 0022 nmi_state main loop / NMI handshake: b0 frame ready, b1 NMI done, b5 FIRQ running, b7 NMI running
+R 0026 in_game 0 = attract mode
+R 0029 player_mask b0/b1 = player 1/2 joined, b7 = two player game
+R 002A cur_player index of the player being processed, 0 or 1
+R 002D coin_count
+R 0036 mission 0-3
+R 0037 section part of the mission
+R 0038 area_no part of the mission (enemy group and scroll area); not a loop count
+R 003A bank_shadow last value written to IO_BANKSWITCH
+R 003C cam_x 16 bit scroll position
+R 003F cam_y 16 bit scroll position
+R 0043 rng_0
+R 0044 rng_1
+R 0045 rng_2
+R 0046 rng_3
+R 0051 frame_count
+R 0055 difficulty from DSW1, 0-3 through the table at $8257
+R 0200 pal_offset displacement between the two palette planes, not a RAM variable
+R 03A2 player1 object record, size $5E, see analysis/ANNOTATE.md
+R 03C1 p1_energy player1+$1F
+R 03EA p1_lives player1+$48
+R 03EB p1_score player1+$49, 3 bytes BCD
+R 03EE p1_status player1+$4C
+R 0400 player2 object record
+R 041F p2_energy
+R 0448 p2_lives
+R 0449 p2_score
+R 044C p2_status
+R 045E enemies 9 enemy records of $55 bytes (the ninth, $0706, is the boss)
+R 075B items weapon / item records, 16 entries of size $21
+R 0B80 pal_queue pending palette writes: address word + colour word
+R 0BC0 pal_queue_n
+R 0BC1 pal_queue16 pending palette rows: address word + 16 colour words
+R 0DE1 pal_queue16_n
+R 0E34 start_blink_timer
+R 0E35 start_blink_phase
+R 0E3D bank_save_nmi
+R 0E3E sub_done set by the IRQ from the sprite CPU
+R 0E43 bank_save_5
+R 0E44 bank_save_0
+R 0E45 bank_save_4
+R 0E46 bank_save_1
+R 0E71 nmi_enable b7 set: the NMI handler does the frame transfer
+R 1000 palette_lo
+R 1200 palette_hi
+R 1800 fg_vram
+R 2000 com_ram buffer shared with the sprite CPU
+R 2081 com_sprites hardware sprite list built by the sprite CPU, 5 bytes per sprite
+R 21FD com_sprite_n
+R 2800 sprite_ram
+R 3000 bg_vram
+L 8000 reset
+L 8056 nmi_vblank
+L 8092 firq_timer
+L 80B0 irq_sprite_cpu
+L 80B9 swi_unused
+L 825B lives_from_dsw
+L 846A players_update
+L 8A8C sub_cpu_halt_wait
+L 8A9D player_update
+L 8B30 player_state_tbl
+L 8B62 player_read_input
+L 9022 load_hitbox
+L A504 state_begin
+L B77C delay_frames
+L B793 wait_vblank_end
+L B79B wait_vblank
+L FC28 bank5_push
+L FC3A bank5_pop
+L FDA0 bank1_push
+L FDB2 bank1_pop
+L FC82 bank5_or
+L FC8F bank0_select
+L BB40 bank1_or
+L BB4D bank0_select_cc
+L FB24 bank0_push
+L FB34 bank0_pop
+L FF24 bank0_push_nmi
+L FF34 bank0_pop_nmi
+L FF4A bank3_or
+L FF80 bank4_or
+L FF8D bank5_set
+L FF9C bank3_set
+L FA8A bank4_set
+L b0:41BF mem_clear
+L b0:41C9 clear_zp_tail
+L b0:41D6 clear_bg_vram
+L b0:41E3 clear_fg_vram
+L b0:4213 clear_sprites
+L b0:4231 copy_sprites
+L b0:44CD sound_play
+L b0:44DC palette_queue_add
+L b0:4566 palette_queue_flush
+L b0:45B1 random
+L b0:45D7 object_delta_xy
+L b0:46A3 object_on_screen
+R 0007 tmp7
+R 0008 tmp8
+R 0009 tmp9
+R 000A tmp10
+R 000B tmp11
+R 000C tmp12
+R 000F tmp15
+R 0024 hiscore_mid second byte of the high score
+R 0025 hiscore_low third byte of the high score
+R 002B cam_spare sent to $21FE with the view position, never written: always 0
+R 01F9 coin_history start of the coin switch history, one byte of samples per switch
+R 0ACF game_ram_size not an address: length of the clear from $03A2 to $0E70
+R 0AF7 title_timer title: frame counter of a step; in mission 1 (index) second entry of lift_enemies
+R 0AF8 trap_door_flags mission 3 (index): b7, b6, b0 all equal = trap door closed; title: palette or colour number; second half of a lift_enemies entry
+R 0AF9 lift_enemies_3 third entry of lift_enemies
+R 0B1B unused_0B1B cleared, never read
+R 0B1C unused_0B1C cleared, never read
+R 0B1D unused_0B1D cleared, never read
+R 0B1E unused_0B1E cleared, never read
+R 0DF5 col_save_end end + 1 of the saved collision result $0DEB-$0DF4 (copied downwards)
+R 0E0D climb_list_0 cleared, never filled
+R 0E0F climb_list_2 two enemies on a wide ladder; never filled, that ladder type does not exist
+R 0EFF u_stack_top start value of U, nothing is pushed there

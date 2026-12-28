@@ -1,0 +1,92 @@
+# meaning of variables that had only a name
+R 0001 tmp1 scratch / routine arguments
+R 0002 tmp2 scratch / routine arguments
+R 0003 tmp3 scratch / routine arguments
+R 0004 tmp4 scratch / routine arguments
+R 0005 tmp5 scratch / routine arguments
+R 0006 tmp6 scratch / routine arguments
+R 0007 tmp7 scratch / routine arguments
+R 0008 tmp8 scratch / routine arguments
+R 0009 tmp9 scratch / routine arguments
+R 000A tmp10 scratch / routine arguments
+R 000B tmp11 scratch / routine arguments
+R 000C tmp12 scratch / routine arguments
+R 000F tmp15 scratch: second index or argument
+R 0043 rng_0 random numbers: counted by every call
+R 0044 rng_1 24 bit shift register rng_1-rng_3, high byte
+R 0045 rng_2 counted by every call as well, middle byte
+R 0046 rng_3 low byte
+R 004E pal_set_fg_old set already loaded
+R 0050 pal_set_bg_old set already loaded
+R 0051 frame_count counts the frames; used for animation and random choices
+R 041F p2_energy player 2: energy
+R 0448 p2_lives player 2: spare lives
+R 0449 p2_score player 2: score, 3 bytes BCD
+R 044C p2_status player2+$4C, as p1_status
+R 09EF enemy_count enemies alive or announced
+R 0A48 view_next_x_frac 1/256 pixel
+R 0A4B view_next_y_frac 1/256 pixel
+R 0A5C view_region_old copy of view_region, written only
+R 0A61 view_x_frac 1/256 pixel
+R 0A64 view_y_frac 1/256 pixel
+R 0A67 drawn_right_frac 1/256 pixel
+R 0A6A drawn_top_frac 1/256 pixel
+R 0A76 atk_obj pointer to the attacking object
+R 0A78 atk_set pointer to the data set of the attacker
+R 0A83 def_obj pointer to the object that is hit
+R 0A85 def_set pointer to the data set of the defender
+R 0AED gate_timer passes in this step
+R 0AEE gate_frame picture of the gate animation
+R 0AF2 gate_boss_step step of the entrance of the boss
+R 0AFC door_step step of the door sequence
+R 0AFD door_timer waiting time of the step, always 0
+R 0B05 spawn_section section that belongs to spawn_mission
+R 0B12 fade_timer passes in this step
+R 0B13 fade_step step of the fade out
+R 0B33 col_old_y position before the move: Y
+R 0B35 col_old_z height
+R 0B39 col_new_y position after the move: Y
+R 0B3B col_new_z height
+R 0B3F col_probes_y Y of the first probe
+R 0B41 col_probe2 second probe
+R 0B44 col_probe3 third probe
+R 0B47 col_probe4 fourth probe
+R 0B5D col_probe_edge_lo low byte
+R 0B5F col_probe_y_lo low byte
+R 0B61 col_probe_h_lo low byte
+R 0B63 col_box_x_lo low byte
+R 0B65 col_box_y_lo low byte
+R 0B67 col_box_h_lo low byte
+R 0BC0 pal_queue_n single colours waiting in pal_queue
+R 0DE1 pal_queue16_n rows waiting in pal_queue16
+R 0E14 wall_break_req2 second slot of wall_break_req
+R 0E34 start_blink_timer passes of the blinking text
+R 0E35 start_blink_phase b7: 0 text on, 1 off; b0 selects the text
+R 0E3D bank_save_nmi bank of the interrupted program
+R 0E43 bank_save_5 bank of the caller while a far_ routine runs in bank 5
+R 0E44 bank_save_0 bank of the caller while a far_ routine runs in bank 0
+R 0E45 bank_save_4 bank of the caller while a far_ routine runs in bank 4
+R 0E46 bank_save_1 bank of the caller while a far_ routine runs in bank 1
+R 0E5F clock_ticks passes / 2 since the last count
+R 0E61 clock_tens digit for the display
+R 0E62 clock_units digit for the display
+R 1000 palette_lo palette RAM: green and red, 512 bytes
+R 1200 palette_hi palette RAM: blue, 512 bytes
+R 1800 fg_vram text layer: 32 x 32 characters, attribute and number
+R 21FD com_sprite_n number of entries in com_sprites
+R 2800 sprite_ram hardware sprite list
+R 3000 bg_vram map of 32 x 32 tiles
+R 3800 IO_P1 player 1, active low: b0-3 right left up down, b4 b5 buttons 1 and 2, b6 b7 start 1 and 2
+R 3801 IO_P2 player 2: b0-5 as IO_P1, b6 b7 coin 1 and 2
+R 3802 IO_EXTRA b0 service coin, b1 b2 button 3 of player 1 and 2, b3 vertical blank, b4 sprite CPU still running
+R 3803 IO_DSW0 DIP switches: coinage, cabinet
+R 3804 IO_DSW1 DIP switches: difficulty, demo sound, extra life, lives
+R 3808 IO_BANKSWITCH b7-5 ROM bank, b4 halts the sprite CPU, b3 resets it (0), b2 picture not turned, b1 b0 bit 8 of scroll Y and X
+R 3809 IO_SCROLLX_LO scroll X, low 8 bits
+R 380A IO_SCROLLY_LO scroll Y, low 8 bits
+R 380B IO_NMI_ACK any write takes back the NMI (vertical blank)
+R 380C IO_FIRQ_ACK any write takes back the FIRQ (every 16 lines)
+R 380D IO_IRQ_ACK any write takes back the IRQ (from the sprite CPU)
+R 380E IO_SOUNDLATCH command for the sound CPU, starts its IRQ
+R 380F IO_SUB_NMI any write starts the NMI of the sprite CPU
+R 002D coin_count no instruction uses it by name

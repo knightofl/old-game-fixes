@@ -1,0 +1,881 @@
+R 0023 hiscore 3 bytes BCD, the best score so far
+R 002F nmi_busy not zero while the NMI handler does the frame transfer
+R 0060 msg_slots delayed or blinking messages, 4 bytes each: message, delay, X, Y argument; room for 8, only the first 4 are processed (b0:4242)
+R 09AD p1_marker item record 18, the marker shown above player 1
+R 09CE p2_marker item record 19, the marker shown above player 2
+R 0E4D continue_timer frames left to continue
+R 0E50 demo_timer frames left of the demo game
+R 0E52 stage_ending b7 set while the stage end sequence runs
+R 0E72 nmi_enable_save nmi_enable during the coin handler
+H 8000 Reset entry: hardware and RAM initialisation, then the power-on self test at $B813.
+H 8000 The self test comes back through reset_continue.
+C 8007 IRQ and FIRQ off during the initialisation
+C 8009 acknowledge all three interrupt sources
+C 801F text layer
+C 8022 background layer
+C 8025 sprites
+C 8028 apply the cabinet and flip switches to the bank register
+C 802B load the palettes
+C 802E enable IRQ (sprite CPU ready)
+C 8032 b4/b3 = 0: sprite CPU not halted but held in reset
+C 8039 b3 = 1: release the sprite CPU from reset
+L 8043 reset_continue
+H 8043 Second half of the initialisation, entered after the self test.
+C 804B copy the default high score table to $0E73 and set the high score
+C 8051 enable IRQ and FIRQ
+C 805C transfers switched off
+C 8060 the previous NMI still runs
+C 806C no finished frame: leave the video memory alone
+C 8074 sprite list from the shared RAM to the sprite RAM
+C 8077 pending palette writes
+C 807A palette sets that changed
+C 8082 b1 = transfer done, the main loop waits for it
+L 80BA attract_start
+C 80C1 short delay between the two sound commands
+C 80C9 keep the high score and the bank shadow over the RAM clear
+C 80DE sound 1 (silent in attract mode when the demo sound switch is off)
+C 8103 title logo animation
+C 8108 message 6: 1987 TAITO CORPORATION
+C 810B blink 10 times
+C 8112 message 7: INSERT COIN
+C 811C erase message 7
+C 8141 start the demo game
+L 8144 credit_wait_start
+C 816F draw the start page
+L 8172 credit_wait_loop
+C 817D display time of the two blink phases
+C 8184 phase b0 = 0 text visible, 1 text erased
+C 818D next phase
+C 819C b7 selects which of the two texts is shown
+C 81AB message 3: 1 PLAYER ONLY
+C 81B2 exactly one credit
+C 81B4 message 4: ONE OR TWO PLAYERS
+C 81C7 CREDIT text and number
+C 81D3 b6 = start 1, b7 = start 2
+C 81DB one player game
+C 81E9 a two player game needs two credits
+C 81ED both players and b7 = two player game
+C 81FC BCD - 1
+L 8201 game_start
+C 8205 the demo always runs with two players
+C 8209 tmp0 b1: lives_from_dsw returns the value for both players
+C 821B one player game: player 2 has no lives
+C 8252 clear the section end flags
+L 8257 difficulty_tbl
+C 8271 player 1
+C 8277 player 2
+L 827B lives_tbl
+L 827F game_ram_clear
+H 827F Clear the game variables twice, keep only the lives.
+C 827F the lives survive the clear
+C 828D $03A2-$0E70: all object records and game variables
+C 8294 $0060-$007F
+L 82E5 mission_start
+C 82F1 only for mission 0: entry 4
+C 82F9 load the changed palette sets
+C 82FC map, camera and start position of the mission
+C 8302 start the mission timer
+C 8308 lives
+C 8329 marker above every active player
+C 834D sound 1 for the demo
+L 835E mission_music_tbl
+L 8362 mission_palette_tbl
+D 8362 8 fcb 4
+L 836A play_start
+L 8375 main_loop
+C 837A sprites in the previous list, needed by sprites_blank_rest below
+C 837F give the queued objects to the sprite CPU (it works in parallel to the code below)
+C 8388 enemies
+C 8391 weapons and items
+C 8394 mission events
+C 839A markers above the players
+C 83A0 energy bars
+C 83A6 delayed messages
+C 83A9 blinking sign
+C 83AC credit number
+C 83AF scrolling
+C 83B7 mission 4 only
+C 83CB blank the sprites the previous list had and the new one does not have
+C 83D0 frame ready: let the NMI transfer it
+C 83D9 wait for the NMI
+C 83DF section end flags b7/b6 and no enemy left: the section is won
+C 83EE status b6 = stage finished
+C 83FB collect both status bits: b7/b6 = player 1 out / finished, b5/b4 = player 2
+C 8413 both players are out
+C 8419 at least one player has finished the stage
+C 8423 demo: count down
+L 8431 credit_draw
+H 8431 Print CREDIT and its number.
+C 8431 message 1: CREDIT
+L 8436 credit_number_draw
+L 843C demo_end
+C 8483 join when start 2 is pressed and a credit is there
+C 8495 next object record
+L 849C player_step
+C 84A0 the object was switched off: status b7 = out
+C 84BE no life left
+L 84C2 player_respawn
+C 84C8 endless lives selected
+C 84CF BCD - 1
+C 84D5 set up the player object
+L 84E4 mission_intro
+C 84EF place the players at the start of the walk
+L 84FA mission_intro_loop
+C 850A move the players
+C 8537 one bit per player
+C 8540 erase the MISSION text
+L 854E intro_erase_msg_tbl
+L 8550 stage_end
+C 8550 tells the continue code to come back here
+C 8560 A = 0: erase the blinking sign
+C 8569 sound $0C
+C 8570 no bonus after mission 4 ...
+C 8574 ... and after the first part of mission 3
+C 8594 bonus value, $15-$17: 3000, 5000, 8000
+C 8597 message $14: BONUS POINT
+C 85A3 erase both texts
+C 85B3 score table index of the bonus
+C 85BF add to the score of player 1
+C 85CC the same for player 2
+C 85E1 no sound
+L 85E8 stage_end_resume
+L 85F0 stage_end_loop
+C 8600 ending of mission 4 for a single survivor; B = 0 while it has the control
+C 8607 mission = 4: the ending is over
+C 860C move the players to the next step of the sequence
+C 8664 mission 4, both players alive: prepare the final duel
+C 8689 erase message $0F: LET'S FIGHT 1PLAYER VS 2PLAYER
+C 869B the game is complete
+C 86A7 credits left: back to the start page
+C 86B0 next mission
+C 86C4 sound 9 for the duel
+L 86CC bonus_msg_tbl
+L 86D0 stage_end_sound_tbl
+L 86D4 bonus_score_tbl
+H 86D4 Index into the score table b0:43BF by mission: 3000, 5000, 8000, none.
+L 86D8 ending_name_entry
+L 8705 player_out
+C 871A b5 = name entry pending
+C 8741 the game is won, no prompt
+L 874B player_try_join
+C 8755 b6 = start 1, b7 = start 2
+C 8769 BCD - 1
+C 8775 result of lives_from_dsw
+C 8786 back in the game
+C 8789 score = 0
+C 878F number 0 / 5 = score of player 1 / 2
+C 87A2 second half of the mask table: join
+C 87B3 set up the player object
+L 87BB prompt_erase_tbl
+L 87BD player_mask_tbl
+H 87BD player_mask: AND masks to remove player 1 / 2, OR masks to add player 1 / 2 (the second also sets two player game).
+D 87BD 4 fcb 2
+L 87C1 prompt_blink
+C 87CD b7 of the phase: 0 = text is on, 1 = text is off
+C 87E3 two player game
+C 87E5 one player game: only the prompts for player 2
+C 87F6 3 entries per player
+C 8806 credit there: PUSH instead of INSERT COIN
+C 880D text off: erase it
+C 8818 next text, switch on
+C 8822 keep the text, switch off
+L 882D blink_time_tbl
+L 882F prompt_msg_tbl
+H 882F Messages of prompt_blink. 3 per player: GAME OVER, INSERT COIN, PUSH nP. Last line: one player game, PUSH 2P / INSERT COIN.
+D 882F 8 fcb 3
+L 8837 all_players_out
+C 885F name entry pending
+L 889E game_over
+C 88AB message 9: GAME OVER (player 1)
+C 88B4 message $0A: GAME OVER (player 2)
+L 88D8 continue_loop
+C 88E3 active again: a player has continued
+L 8909 continue_expired
+C 8912 credits left: start page, else attract mode
+L 891D continue_accepted
+C 8927 no effect, A is loaded again
+L 8933 continue_blink
+L 897C coin_poll
+C 898C service coin into the carry
+C 898D A b7 = service, b6 = coin 2, b5 = coin 1
+C 8999 four more samples must confirm it
+C 89B5 wait until the switch is released
+C 89C3 sound 2: coin
+C 89C8 chute 0
+C 89CD service coin: price 1 coin 1 credit, counted in chute 0
+C 89D7 not coin 2
+C 89D9 chute 1, DSW0 b5-b3
+C 89E2 one coin counter per chute
+C 89F5 not enough coins yet
+C 8A14 the text routine expects bank 0 and changes the bank register
+C 8A25 already playing
+C 8A29 attract mode: drop the stack and go to the start page
+L 8A58 coin_sample
+L 8A6F coins_needed_tbl
+L 8A77 credits_given_tbl
+L 8A7F demo_energy_refill
+H 8A8C Ask the sprite CPU to stop (b4) and wait until it does; after that the shared RAM belongs to the main CPU.
+C 8AAB this part and all states except 0 run every second frame, the players take turns
+C 8AAF type $16 is set by state $18 only for its duration
+C 8AC3 0 = nothing in the hands
+C 8ACC the weapon turns with the player
+C 8AD0 state number without b7
+C 8AD9 invalid state: back to 0
+C 8AE4 every second frame
+C 8AF6 surface 9 in mission 2: a conveyor moves the player
+C 8B0E b6 clear = just respawned, cannot be hit
+C 8B1F protected players blink
+C 8B23 queue the object for the sprite CPU
+C 8B64 A: b6-b4 buttons 3-1, b3-b0 right, left, up, down; from the recording in the demo
+C 8B75 newly pressed: b2-b0 = buttons 3-1
+C 8B8F stir the random number generator with every read
+L 8B94 stick_direction_tbl
+H 8B94 Joystick bits (right, left, up, down) to direction: 0 none, 1 up, 2 up right, 3 right, ... clockwise to 8 up left.
+L 8BA4 h_state_walk
+C 8BB0 movement mode 1: angle and speed
+C 8BB9 $15 b6 off: on the ground
+C 8BC1 $16 b2-b1 off: no partner
+C 8BC6 pose 7: standing
+C 8BD6 weapons carried in the hand have poses of their own
+C 8BE4 substate
+L 8BF0 weapon_plain_pose_tbl
+L 8BF8 walk_substate_tbl
+L 8C0C h_walk_move
+C 8C11 joystick released
+C 8C1B up and down keep the facing
+C 8C2A first pose for the direction
+C 8C30 animation step 0-3
+C 8C42 pose with a weapon
+C 8C4E next step after 8 calls
+C 8C66 $50 = direction 0-8
+C 8C6E angle
+C 8C72 speed
+C 8C74 double tap to the side: C = 1, an attack was started
+C 8C79 attack buttons
+C 8C7C move with the map
+C 8C7F fall from an edge or take a ladder
+C 8C82 contact with the other player: can start the two player grab from behind (state 9)
+L 8C86 walk_speed_tbl
+D 8C86 12 fcb 2
+L 8C98 walk_facing_tbl
+H 8C98 Facing by direction: 0 right, $80 left, $FF unchanged.
+L 8CA1 move_with_map
+C 8CA7 old position
+C 8CB5 add the speed, by the movement mode in the low nibble of +0
+C 8CC7 new position
+C 8CD6 collision with the map at b4:4000
+C 8CD9 take the corrected position
+L 8CE9 player_screen_clamp
+C 8CED X low byte and fraction, minus the camera
+C 8CF8 depth with fraction
+C 8CFE height with fraction
+C 8D0A 24 bit sum
+C 8D5F right limit: camera + $C1
+C 8D6B left limit: camera + $30
+L 8D79 walk_check_edge
+C 8D7C nothing to climb
+C 8D82 ground
+C 8D94 not at the right border
+C 8DB9 $31 b4 = climbing
+C 8DC9 $32 b6 marks surface $0F
+C 8DD3 substate 2: climb up
+C 8DDB directions 4-6 = down
+C 8DE5 step down by $18
+C 8DEF substate 3: climb down
+L 8DF5 h_walk_climb
+C 8E08 substate by direction
+C 8E14 b3: only up and down allowed
+C 8E2B one climbing step
+L 8E32 walk_substate_dir_tbl
+L 8E3B climb_substate_dir_tbl
+H 8E3B Climbing substate by direction: 2 up, 3 down, 6 right, 7 left.
+L 8E44 h_walk_step_a
+L 8E47 h_walk_step_b
+L 8E4A walk_pose_tbl
+H 8E4A First walking pose by direction: 0 = away from the viewer, 4 = side or toward the viewer.
+L 8E53 dash_check
+L 8E60 attack_buttons
+C 8E67 $51 = buttons pressed so far
+C 8E73 $53 = calls
+C 8E83 all three buttons together do nothing
+C 8E96 combination 1-6 to 0-5
+C 8E9B table by weapon code (0-7, there is no range check)
+C 8EA2 4 bytes per combination
+C 8EA6 + $18 for a stunned target
+C 8EAB no direction, up and down use the first column, the others the second
+C 8EBC attack number
+C 8EBF attack variant
+C 8EC4 no attack for this combination
+C 8EC8 state 7: attack
+L 8EDD attack_target_offset
+C 8EE3 no target
+C 8EEA states above 3 count as 0
+L 8EF7 attack_offset_tbl
+L 8EFB attack_tbls
+D 8EFB 10 ptr 1
+L 8F0B attack_tbl_unarmed
+D 8F0B 30 fcb 4
+L 8F3B attack_tbl_weapon_1_4
+D 8F3B 30 fcb 4
+L 8F6B attack_tbl_weapon_2_7
+D 8F6B 30 fcb 4
+L 8F9B attack_tbl_weapon_3_5_6
+D 8F9B 30 fcb 4
+L 8FCB land_check
+C 8FCE $15 b6 = in the air
+C 8FD5 ground flags of the collision test
+C 8FED state 1 (knocked down) goes to state 5, all others to state 0
+C 8FFD $22 = 1 when facing left
+R 004B pal_set_spr sprite palette set wanted, 0-5
+R 004D pal_set_fg text palette set wanted, only 0 exists
+R 004F pal_set_bg background palette set wanted, 0-12
+C 8001 no frame transfer before the main loop runs
+C 8004 bank 0, sprite CPU held in reset (b3 = 0), picture not flipped
+C 8013 direct page 0 for the whole program
+C 8015 U is only a defined start value, nothing is pushed there
+C 8018 stack grows down from $0FFF
+C 801C clear RAM $0020-$0E72; the high score table behind it is kept
+C 8030 let the sprite CPU start: first make sure that it is in reset
+C 8040 jumps, because the RAM test destroys the stack; returns through reset_continue
+C 8043 leave the result of the self test on the screen for 32 frames
+C 8048 bank 3 holds the high score code
+H 8056 NMI, once per frame at the start of the vertical blank: copies the finished frame to the video hardware.
+H 8056 Handshake in nmi_state: the main loop sets b0 (frame ready), the NMI answers with b1 (transferred); the main loop clears it at the next pass.
+H 8056 A pass that takes longer than a frame skips NMIs, the picture then stays unchanged. All registers are saved by the interrupt itself.
+C 8056 the interrupted code may use another direct page
+C 8064 b7 = busy; a second NMI during the transfer returns at once
+C 8066 nmi_busy is only written, nobody tests it
+C 806E also uses the flip bit; writes IO_SCROLLX/Y and the bank register
+C 8071 the interrupted code may run in any bank: remember it and select bank 0
+C 8088 b7 off, b0 and b1 stay for the main loop
+C 808E acknowledge, else the next NMI does not come
+H 8092 FIRQ, every 8 scanlines: polls the coin switches. b5 of nmi_state blocks re-entry; the FIRQ masks itself, so the block matters only
+H 8092 after ANDCC in coin_poll. nmi_state is changed without protection against the NMI: an NMI between load and store costs one frame at most.
+C 8092 FIRQ saves only PC and CC by itself
+C 809B already inside: only acknowledge
+C 80A1 does not return when the first coin of the attract mode is accepted
+C 80A6 b5 off
+H 80B0 IRQ from the sprite CPU (port 6 b1): its hardware sprite list for this pass is complete. The main loop waits for sub_done.
+C 80B0 A is saved by the interrupt
+H 80B9 SWI, SWI2, SWI3 and the reserved vector. Never executed: the program has no SWI and the 6309 trap is not used.
+C 80B9 only reached through the unused vectors
+H 80BA Attract mode, entered after reset, after the demo and after the end of a game without credits. Shows the title page with a blinking
+H 80BA INSERT COIN, then falls into game_start with in_game = 0: the demo. Left only by the coin interrupt (coin_poll).
+C 80BA sound command $FF: stop the music
+C 80C4 sound command $FE: stop the effects; the latch holds one command, so give the sound CPU time in between
+C 80CB third byte of the high score
+C 80D1 all variables 0; the high score table at $0E73 is kept
+C 80DC sound 1 = the music of title and demo
+C 80E1 0 = attract mode: demo input, no score, no name entry
+C 80E5 status 0: both players in the game
+C 80F7 the title uses the palettes of mission 1
+C 8106 message 6: copyright line
+C 8110 one blink = $18 + 8 frames
+C 811A $80 + message = print spaces over it
+C 8129 keep the page for 288 more frames
+C 813C one frame for the empty page
+H 8144 A coin is in: draw the start page and wait for a start button. Also entered at the end of a game when credits are left.
+H 8144 Out: player_mask 1 = one player, $83 = two players; credits paid; goes on in game_start. The stack is not reset here.
+C 8144 stop music and effects as at $80BA
+C 8153 forget the players of the last game
+C 8172 stop command every frame, so the page is silent apart from the coin sound
+C 8186 phase still running
+C 8195 b7 set: the other text
+C 8197 message 2: PUSH START BUTTON
+C 81A4 message 4 is the longest of the three: erasing it clears any of them
+C 81AF BCD, 1 = a single credit
+C 81CF start buttons, active low
+C 81D7 start 1 alone
+C 81DD b0 = player 1, b7 clear = one player game
+C 81E3 start 2 alone; both together are ignored
+C 81F3 first of the two credits
+C 81F5 BCD - 1 (adding $99 and DAA)
+C 81FA second credit, or the only one
+H 8201 Start a game, or the demo when in_game is 0. In: in_game, player_mask. Sets lives, difficulty and score,
+H 8201 then falls through game_ram_clear and mission_start into the main loop.
+C 820B lives for both players into tmp0 / tmp1
+C 8217 b7 = two player game
+C 8221 switches are active low
+C 822B energy $40; has no effect, the clear at $8291 removes it and the players get it again when they are placed
+C 8233 +$4D = extra lives earned by score; cleared again below
+C 823D score 000000 for both; the demo leaves the score alone, the clear below removes it anyway
+C 824C first section of mission 1
+H 8257 difficulty by DSW1 b1-b0 after inversion: 0 = medium (value 1), 1 = hard (2), 2 = easy (0), 3 = hardest (3).
+C 8257 values: 0 easy, 1 medium, 2 hard, 3 hardest
+H 825B Read the number of spare lives from DSW1 b7-b6. In: tmp0 = 0 player 1, 1 player 2, 2 both.
+H 825B Out: tmp0 = lives of player 1, tmp1 = lives of player 2, only the wanted ones; A = the value; X kept.
+C 825E switches are active low; the two top bits go through the carry to b1-b0
+C 826D 1: only the second result
+C 8273 2: store it for player 2 as well
+H 827B Spare lives; the switch settings are called one more (2, 3, 4) because the life in play is not counted. $99 = endless.
+C 8287 no transfer while the picture is cleared
+C 829B pending messages
+C 829E also takes player 1 out of play (clears +0)
+C 82B2 forget queued palette writes
+C 82B8 no effect: the status bytes were cleared at $8291
+C 82C8 the same clear again; lives are saved around it. Changes nothing
+C 82D0 second time as well
+H 82E5 Set up the mission in mission / section: palettes, map, status display, clock, music. Also entered from stage_end for the next mission.
+H 82E5 Missions 1 and 4 (0 and 3 in RAM) open with a scene in which the players walk in.
+C 82E8 sprite palette set = mission number
+C 82EE only mission 1 sets the background palette here, the others get it from the scroll code by position
+C 82F7 the only text palette set
+C 82FF frame, labels and scores of the status display
+C 8311 back in the game: b7 (out) and b5 (name entry) off, b6 (stage finished) is already 0
+C 831E the scene exists in missions 1 and 4 only
+C 832B energy $35 at the start of a mission, the same as after a lost life
+C 832D player 1 active
+C 8347 the demo lasts $458 = 1112 passes, about 20 seconds
+C 8351 music of the mission
+H 835E Sound command of the music by mission. The demo uses sound 1.
+H 8362 Palette set by mission. First line: sprites ($4B). Second line: background ($4F), only its first entry is used.
+H 836A Switch the frame transfer on and enter the main loop. Also the way back after a lost game was continued.
+C 836F b7 = the NMI may copy frames
+C 8372 not in the stage end sequence: a continue comes back here
+H 8375 One pass per frame at best. Order: hand the draw list of the last pass to the sprite CPU, run the game logic while it works,
+H 8375 wait for its sprite list, let the NMI copy everything, then look at the status of the players.
+H 8375 The picture is one pass behind the logic. Leaves through stage_end, all_players_out or demo_end; those are jumps, the stack is level.
+C 8375 the IRQ sets it when the sprite list is complete
+C 837D kept on the stack over the whole pass
+C 8382 hit tests of players, enemies and items, with the positions of the last pass
+C 8385 player 1 and 2: input, state, movement, joining, name entry
+C 838B new enemies by the script of the section
+C 838E doors, lifts and other machinery of the mission
+C 8397 game clock, stops when the last enemy of a section is gone
+C 83B2 only in the demo
+C 83BB bullets of the last boss
+C 83BE the woman at the end of the mission
+C 83C1 wait for the IRQ of the sprite CPU
+C 83C6 stop the sprite CPU: only then the main CPU and the NMI can read the shared RAM
+C 83D4 acknowledge: drops an NMI request that is still pending
+C 83D7 the NMI handler sets b1 after the copy
+C 83E9 enemies left: go on
+C 83EB both get the bit, also a player who is out of the game (this matters in all_players_out)
+C 83FE the two bits of player 2 move to b5-b4
+C 8411 b7 and b5 both set
+C 841D a real game: next pass
+C 842C time over: high score page
+C 8159 nobody has joined yet
+C 8166 the start page uses the palettes of mission 1 too
+C 833D the same for player 2
+C 83E2 b7 = final enemy or boss gone, b6 = last wave of the section gone
+C 8404 player 1 stays at b7-b6
+H 8436 Print the number of credits: field 4 of the table at b5:64C7, two BCD digits from $0021.
+H 843C The demo is over: high score page, then the attract mode from the start.
+C 843F stop music and effects
+C 8444 empty the screen
+C 8452 bank 3 = high score code
+C 845B shows the page for $FF + $40 = 319 frames
+C 845E back to bank 0
+H 846A Process both players, called once per pass. In a one player game the second one only shows the prompt and waits for his start button.
+C 846C b7 = two player game
+C 8476 not in the game: b7 set in every pass (the main loop may add b6)
+C 8486 INSERT COIN or PUSH 2P at the score of player 2
+C 848B two player game: both the same way
+H 849C One player by his status byte +$4C: b7 = out of the game (life lost), b6 = stage finished, both clear = playing.
+H 849C In: X object, cur_player.
+C 849E b7 of +0 = object active
+C 84AF b7 set: the life is gone
+C 84BB lives left are used up at once, without a pause
+H 84C2 Take one life and put the player back into the game. In: X object. Out: A = 0, status 0. Falls into the RTS of player_step.
+C 84C6 both switches on = endless lives
+C 84DB BCD time left; not 0: keep the clock
+H 84E4 Opening scene of missions 1 and 4: own small main loop until both players have reached their start position.
+H 84E4 Mission 1: the garage door opens, the woman is hit and carried off, then the players walk out. Runs at one pass in two frames.
+C 84E8 sprite palette set 5 for the woman and the gang
+C 84EC garage door of five panels
+C 8507 open the door panel by panel (nothing in mission 4)
+C 850D mission 1: the woman is hit and carried away; ends itself by palette set 0
+C 8510 no effect: the sprite CPU owns the shared RAM now, com_sprite_n reads $FF and nothing is cleared; the real call is at $8523
+C 8519 wait for the sprite list, as in main_loop
+C 851E take the shared RAM
+C 8528 frame ready
+C 852F wait for the NMI
+C 853E not both there yet; a player who does not play counts as arrived
+H 854E Erase the text of the scene: message $10 MISSION 1 or $13 MISSION 4, + $80 = erase. Index mission & 1.
+H 8550 A stage is finished: bonus, then a loop that walks the players out (steps in stage_end_phase, AEE4), then the next mission,
+H 8550 the ending or the final duel. In: mission, section. Does not return, all exits are jumps.
+C 8555 stop the effects (moving floor)
+C 8563 no sign pending
+C 8566 all walls of mission 3 are whole again
+C 856B music of a cleared stage
+C 857A first part of mission 3: only a walk into the base, no bonus, area_no stays
+C 857E freeze the picture during the bonus text
+C 8592 B keeps the message; delay_frames and the text routine do not change it
+C 859E show it for 64 frames
+C 85BD not active (just died): no bonus
+C 85CA the score index again
+C 85D3 first part of mission 3 has no sound of its own
+H 85E8 Loop of the stage end. A continue during it comes back here (continue_accepted).
+C 85EB b7 = frame transfer on again
+C 85FA the same frame as main_loop from here on
+C 85FD doors, lift and gate used by the walk
+C 860A ending: only name entry and display
+C 8612 items still fly and fall
+C 8615 already creates the enemies of the next section
+C 861E the woman at the end of mission 4
+C 8621 letters of the high score name
+C 8624 wait for the sprite list, transfer, wait for the NMI: as in main_loop
+C 8643 only in step 0; b7 (step started) does not count
+C 8647 somebody is still active
+C 864F somebody has a life left and will be put back
+C 8655 nobody active and no life left: the last life was lost in step 0. Forced only; a continue comes back to $85E8
+C 865E $FF = sequence finished, written by the last step
+C 866A area 0: mission 4 has only just begun, the walk ended mission 3
+C 8670 only one player left: no duel
+C 8674 let stage_flags be raised again in the same section
+C 8686 128 frames to read the text
+C 8693 step 0 for the next stage end
+C 8696 nobody has arrived
+C 869D the ending has counted mission up to 4
+C 86AE mission 4 needs a closer look, all others start normally
+C 86B4 area 0 = it has just been reached
+C 86C9 the duel: no new set-up, the players keep their places
+H 86CC Message with the bonus by mission: $15 = 3000, $16 = 5000, $17 = 8000 points, $FF = none.
+H 86D0 Second sound of the stage end by mission (after the bonus), $FF = none.
+H 86D8 Mission 4 with one player left: high score name entry during the ending, for the player whose status has b5 (set by final_duel_check).
+C 86DE two players left: the duel comes first
+C 86E9 the entry reads the controls of cur_player
+C 86F5 the same for player 2
+H 8705 The player in cur_player is out and has no life left: name entry while status b5 is set, else take him off player_mask,
+H 8705 decide the final duel, blink the prompt and let him join again. In: cur_player (X is found from it). All registers kept.
+C 871E b5 with lives left: not a name entry
+C 8723 one step of the entry per call; clears b5 when it is finished
+C 8737 final duel: C = 1 when the partner wins by this death; his status gets b6 (stage finished) and b5 (name entry)
+C 8743 text at his score
+C 8746 join again by start button and credit
+H 874B Let the player in when his start button is pressed and a credit is there. In: X object, cur_player. Registers kept.
+H 874B Out: when he joins: credits - 1, new lives, score 0, status 0, bit in player_mask, object active, clock restarted.
+C 8751 active low
+C 875D player 1: only start 1 alone
+C 8763 player 2: start 2, also together with start 1
+C 8772 tmp0 = player number selects the result byte
+C 8779 tmp0 or tmp1
+C 8780 +$4D = extra lives earned by score
+C 878C lowest byte of the score
+C 8797 print the score 000000
+C 87B0 erase the prompt over the score
+C 87B6 restart the mission timer for everybody, also when the partner is still playing
+H 87BB Erase message $0B or $0C, the texts at the score of player 1 / 2 ($80 + message).
+H 87C1 Blinking prompt at the score of a player who is out: GAME OVER in turn with INSERT COIN or PUSH 1P / 2P.
+H 87C1 In: cur_player, player_mask, credits. State: start_blink_timer, start_blink_phase (b7 0 = text on, b0 which text); shared by both players.
+C 87C1 S+0 = 1 while the text is off, S+1 = 3 * player
+C 87D0 b7 to b0 through the carry
+C 87D6 phase not over
+C 87E7 PUSH 2P START
+C 87EC no credit: INSERT COIN
+C 87F2 0 = GAME OVER, 1 = the other text
+C 87F9 first entry of this player
+C 87FF GAME OVER does not depend on the credits
+C 8809 text was off: print it, else erase it
+C 8824 b7 = 0 text on, 1 text off
+H 882D Passes per blink phase: text on 64, off 8. Used by all blinking texts.
+H 8837 Both players are out in this pass: use up a life, run the name entry, or end the game. In: p1_status, p2_status. Goes to
+H 8837 play_start or game_over. In a one player game player 2 always counts as out, so every lost life of player 1 comes here.
+C 8837 no transfer while the players are put back
+C 883E player 2 is not shifted: his b6 gets in too. When the section was won in this same pass GAME OVER is skipped (see bugs/f80.md)
+C 8843 not over yet: name entry pending
+C 8845 any lives left
+C 884B nobody: end of the game
+C 8857 player 1 plays on
+C 8863 one step of the entry; player_step has made one in this pass already, so letters and time limit run at double speed
+C 886B the same for player 2
+H 889E GAME OVER page, then the continue countdown. Out: play_start or stage_end_resume when a player continues, else the start page or attract mode.
+C 88B2 one player game: no text for player 2
+C 88B9 for 128 frames
+C 88C8 640 frames, about 11 seconds, to continue; the time is not shown
+C 88D4 section 1 of mission 4 = the duel: nobody can continue
+H 88D8 Once per frame: blink CONTINUE and look at the start buttons.
+C 88E0 with start button and credit
+C 88EA b7 clear: only player 1 is asked
+C 88F9 one frame
+H 8909 Nobody continued: empty the screen, then start page or attract mode.
+H 891D A player has continued: the game goes on in the same place. The partner can join later by his own prompt.
+C 892C b7: the game was lost during the stage end, return to it
+H 8933 Blink CONTINUE (messages $21 and $22 at the scores of players 1 and 2) and show the credits. Called once per frame.
+C 893F b0: 0 = text on
+C 8946 phase not over
+C 8948 text was off: print
+C 8953 text was on: erase ($80 + message)
+C 895E other phase
+C 896B two player game
+C 8974 number field 4 = credits
+H 897C Called by the FIRQ: debounce the coin switches, count coins to credits, leave the attract mode with the first credit.
+H 897C The game stands still while the switch is closed, because this runs inside the interrupt and waits for the release.
+C 897C S+0 = chute, S+1 = price setting
+C 8981 give it back at the end
+C 8984 b7 = coin 2, b6 = coin 1, active low
+C 8988 b0 = service coin, active low
+C 898E nothing closed: the usual case
+C 8996 the NMI must not copy an unfinished frame meanwhile
+C 899C bounced: not a coin
+C 89C1 still closed
+C 89CB b7 = service, wins over the others when several are closed; coin 2 wins over coin 1
+C 89D3 b2-b0 price of chute 0, b5-b3 of chute 1
+C 89DE price setting 0-7
+C 89ED one coin more in this chute
+C 89F9 payout: coin counter back to 0
+C 8A07 credits are limited to 99; only with 100 or more, not reached in play
+C 8A0B b7 set = the ending has left the game picture: do not print into it
+C 8A10 the interrupted code may run in any bank
+C 8A2D as at reset
+C 8A36 b5 off, because the FIRQ does not return; b6 and b2 are tested nowhere
+C 8A3A 1 = a game: sound on, no second jump from here
+C 8A3C interrupts on again: this is no interrupt any more
+C 8A4F not a payout, or in a game: normal return
+H 8A58 Wait 505 loops (about 2 ms), then read the coin switches again. In: coin_bits. Out: A = switches of coin_bits still closed, Z.
+C 8A6A the same bit order as at $898D
+C 8A6C only those seen the first time
+H 8A6F Coins needed for a payout by the inverted switch value: 1C1C, 1C2C, 1C3C, 1C4C, 1C5C, 2C1C, 3C1C, 4C1C.
+H 8A77 Credits per payout by the inverted switch value, together with the table above.
+H 8A7F Demo only: full energy ($99) for both players in every pass, so they cannot lose it.
+C 8A8E b4 = halt request
+C 8A98 IO_EXTRA b4 = 1 while the sprite CPU still runs
+C 870A U = the other player, not used by anything called here
+# ---- second pass: 8A9D-8FFF
+H 8A9D Update one active player: input, contacts, damage, state routine, floor effects, picture border, draw. In: X object, cur_player. All registers kept.
+H 8A9D Input and drawing run in every pass; the contacts and all states except 0 only in every second pass (the players take turns).
+C 8A9F direct page 0
+C 8AA7 player 1 has the odd passes, player 2 the even ones
+C 8AB1 $16 = pictures of the sinking in state $18: keep them
+C 8AB3 type = player number, repaired in case a scene has changed it
+C 8AB7 clock at 0: the player dies
+C 8ABA pick up, kick or be hit by the item he touches (+$34 b7)
+C 8ABD mission 4: bullets of the last boss
+C 8AC0 carry out a pending hit: energy, new state
+C 8AC8 Y = the carried item
+C 8ADD never: no code gives a player a state above $18
+C 8AE8 not his turn: draw only
+C 8AEC state 0 comes here in every pass
+C 8AF1 state routine: moves the object, may change the state
+C 8AF3 col_surface = kind of the map cell below him
+C 8AF9 surface 4: a gap, he falls out of the map (state $0B)
+C 8AFC out of the picture: +0 = 0 and status b7
+C 8AFF limits X to the picture
+C 8B02 surface 6: a gap like 4; C = 1: he falls
+C 8B07 surface 5: sinks (state $18)
+C 8B0C b7 active, b6 can be hit
+C 8B12 $2C = passes of protection left, starts with 64
+C 8B19 protection over
+C 8B29 b7 touch, b1 and b0 of the item contact are set anew in every pass (b0:7AD3); b3 and b2 stay
+H 8B30 State routines of a player, index = +$1B b5-b0; b7 of +$1B is set by the routine once the state is initialised.
+C 8B30 0 stand, walk, climb
+C 8B32 1 heavy hit: knocked down or dying, by the reaction +$22
+C 8B34 2 light hit
+C 8B36 3 dazed
+C 8B38 4 get up
+C 8B3A 5 lying on the floor
+C 8B3C 6 holds a dazed enemy from the front
+C 8B3E 7 attack +$1E
+C 8B40 8 attack while holding
+C 8B42 9 holds an enemy from behind
+C 8B44 $0A is held
+C 8B46 $0B falls out of the map
+C 8B48 $0C partner of a pair: drawn by the other one
+C 8B4A $0D lifts a heavy item or picks up a weapon
+C 8B4C $0E like 0
+C 8B4E $0F in the air
+C 8B50 $10
+C 8B52 $11 falls from an edge or ladder
+C 8B5C $16 the other way of picking up
+C 8B60 $18 sinks into the floor
+H 8B62 Read the controls of cur_player into the object. In: X. Registers kept.
+H 8B62 Out: +$43 held buttons (b4-b6 = 1-3), +$40 newly pressed (b0-b2 = 1-3), +$45 and +$50 direction 0-8, +$44 for the next call.
+C 8B69 buttons
+C 8B6B S+0 = buttons
+C 8B73 pressed now and not at the last call
+C 8B7E for the next call
+C 8B81 b3 right, b2 left, b1 up, b0 down
+C 8B89 direction 0-8
+C 8B8C a copy, used by walking and attacks
+H 8BA4 State 0: standing, walking, and climbing with the substate in +$37. In: X. Registers kept. Runs in every pass.
+C 8BA9 b7 set: already initialised
+C 8BAB step and timer = 0, b7 of the state set
+C 8BC8 b7 of the pose = mirrored
+C 8BCC substate 0: walk
+C 8BD2 codes 8 and up do not exist
+C 8BDA 0: he carries something heavy
+C 8BE0 the poses with raised arms are $4A higher
+H 8BF0 By carried weapon code +$21: 0 = heavy, carried over the head: use the pose + $4A; $FF = normal pose.
+H 8BF0 Codes: 0 nothing, 1 knife, 2 bat, 3 oil drum, 4 dynamite, 5 box, 6 rock, 7 whip.
+H 8BF8 Substates +$37 of state 0: 0/1 walk, 2-7 climb, 8 = steps from the top of a ladder onto the floor, 9 = steps off at the bottom.
+H 8BF8 4 and 5 are used by enemies only (b1:5034).
+H 8C0C Walk by the joystick: facing, animation, movement, attack buttons, map collision. In: X.
+C 8C0C direction 0-8, 0 = centre
+C 8C1F right = 0, left = $80
+C 8C25 1 when he walks away from the viewer
+C 8C40 not heavy
+C 8C46 pose with facing
+C 8C5B four steps, then again from 0
+C 8C62 also with the joystick released: speed 0
+H 8C86 By direction 0-8: angle (0 = away from the viewer, $40 = right, $80 = towards the viewer), speed in 1/16 pixel per pass ($0C on the diagonals).
+C 8C86 centre
+C 8C88 up
+C 8C8A up right
+C 8C8C right
+C 8C8E down right
+C 8C90 down
+C 8C92 down left
+C 8C94 left
+C 8C96 up left
+H 8CA1 Move an object one step and correct the position by the map and by special limits. In: X object (also enemies and flying players).
+H 8CA1 Out: +4 to +9 corrected; col_surface, col_blocked, col_floor2 and $0B4D = contacts (b4:4000).
+C 8CA1 Y = argument block of the map test: old position, new position, facing
+C 8CB1 mirrors the probe points
+C 8CBB mission 3, camera X $0F00-$0FFF: depth not below $88
+C 8CBE mission 4 area 1: depth not above $55 left of X $1A10
+C 8CC1 mission 2, last part: stay above the lower picture border
+C 8CD3 probe points of the pose
+H 8CE9 Keep a player inside the picture: camera + $30 <= X <= camera + $C1. In: X object. Registers kept.
+H 8CE9 The first part also stores the screen position in +$38 (X) and +$3A (depth + height), 8.8 fixed point, limited to $10-$C1. That is
+H 8CE9 stale work: the scroll code computes both fields again without the limits (E174) before anybody reads them.
+C 8CF1 low bytes only: position modulo 256
+C 8D10 minus the camera, 24 bit
+C 8D1A high byte, not used any more
+C 8D2A right limit
+C 8D39 left limit
+C 8D48 upper limit
+C 8D57 lower limit
+C 8D65 not beyond it
+C 8D71 not beyond it
+H 8D79 After a step: fall when there is no ground, or start to climb when a ladder, wall or fence was touched. In: X, collision result.
+C 8D79 low nibble = touches something to climb, high nibble = stands on ground
+C 8D8B state $11: falls
+C 8D9D both hands must be free enough: nothing, knife, bat, dynamite, whip; not drum, box, rock
+C 8DA6 dynamite
+C 8DAA whip = 7, all others are too heavy
+C 8DAF b6 off: not surface $0F
+C 8DB7 clears b2, which nobody uses; b3 may be left from a fall off a ladder and forbids sideways climbing then (see bugs/f80.md)
+C 8DBB kind of the climbable cell: 1 and $0F are ladders, 2 and 3 fences
+C 8DCE b3 = ladder: up and down only
+C 8DE3 he walks towards the viewer over the upper end of the ladder
+C 8DEA climbing pose set
+H 8DF5 Substates 2-7: climb. The movement itself is done by b1:4E4B, which gets the direction in tmp15. In: X.
+C 8DF5 no walking speed
+C 8DF7 looks right, in mission 2 left
+C 8E06 joystick released: hang on
+C 8E0E the substate changes even when the step is refused below
+C 8E16 fence: all four directions
+C 8E1E ladder: not up or down
+C 8E25 odd directions are up, right, down, left; diagonal: no step
+C 8E2E col_surface for the floor effects in player_update
+H 8E32 Walking substate by direction: 1 = away from the viewer (up, up right, up left), 0 = all others.
+H 8E44 Substate 8: climb_step_top, ends the climb on the upper floor (depth + 8, height + 7).
+H 8E47 Substate 9: climb_step_bottom, ends the climb on the lower floor (depth - 2, height - 8).
+H 8E53 Double tap left or right within 8 passes starts attack $0B. In: X. Out: C = 1 started. The tap timer is +$17, the last direction +$47.
+H 8E60 Collect button presses for 3 passes, so that two buttons need not be exact, then choose the attack by buttons, weapon, target and
+H 8E60 direction. In: X. Out: state 7 with attack number +$1E and variant +$1D, or nothing. A press shorter than the 3 passes is lost.
+C 8E6D passes since the last decision; runs without a press too
+C 8E79 decide now, start a new period
+C 8E7C nothing pressed
+C 8E8B from b2-b0 to the places of +$43
+C 8E8F all of them still held, and no other
+C 8E9F table of the weapon
+C 8EA9 second half of the table
+C 8EAE no direction
+C 8EB2 up
+C 8EB6 down
+C 8EB8 sideways: second column
+C 8ED3 forget the presses
+H 8EDD Offset into the attack table. In: X. Out: B = $18 when the nearest enemy (+$3C) is dazed (state 3), else 0. U = that enemy. No test of the distance.
+C 8EEC states 0-3 are looked up
+H 8EF7 Offset by the state of the target 0-3
+H 8EFB Attack table by weapon code +$21. Format of a line: attack number without / with a sideways direction, then the variant for both.
+H 8EFB Lines = buttons 1, 2, 1+2, 3, 1+3, 2+3; first six lines normal, next six for a dazed target. $FF = none.
+H 8EFB Both columns are equal in all lines, so the direction makes no difference.
+H 8F0B Weapon code 0: nothing in the hands.
+C 8F0B button 1: strike, poses $1E/$1F
+C 8F0F button 2: jump, becomes a jump kick with 1 or 3
+C 8F13 1+2: jump that turns around
+C 8F17 button 3: strike with alternating arms
+C 8F1B 1+3: nothing
+C 8F1F 2+3: strike, poses $1C/$1D
+C 8F23 dazed target, button 1: strike that ends facing the other way
+C 8F2F dazed target, button 3: strike, poses $2C-$2E
+H 8F3B Weapon codes 1 (knife) and 4 (dynamite): button 3 throws.
+C 8F47 button 3: throw forwards
+C 8F4F 2+3: turn around and throw
+C 8F5F dazed target: throw as well
+H 8F6B Weapon codes 2 (bat) and 7 (whip): button 3 swings.
+C 8F77 button 3: swing
+C 8F7F 2+3: turn around and swing
+H 8F9B Weapon codes 3 (drum), 5 (box) and 6 (rock), carried over the head: only hurl.
+C 8F9B button 1: hurl
+C 8FA7 button 3: hurl
+C 8FAF 2+3: turn around and hurl
+H 8FCB End of a jump or fall: when the ground was hit, land. In: X object, contacts of move_with_map. Out: state 0 (5 after state 1).
+C 8FD0 not in the air
+C 8FD9 second kind of ground
+C 8FDE nothing below: still in the air
+C 8FE3 b6 off
+C 8FF1 state 0: stand
+C 8FF8 never: the two callers are attacks 2 and 6, that is state 7; state 1 lands in obj_knocked_land
+C 8045 IRQ and FIRQ stay off during this wait
+C 805E b7
+C 8121 the text is off for 8 frames
+C 8156 both status bytes 0
+C 815E empty the screen
+C 8201 0 = the demo
+C 8214 same number for player 2
+C 8335 the energy bar is drawn full from here
+C 8402 b5/b4 = player 2
+C 840F b7 and b5 = out of the game
+C 8478 player 2 is not in the game
+C 84D2 one life less
+C 8521 number of sprites in the last list
+C 8523 blank those the new list does not use
+C 855A let the sound CPU take the command
+C 8578 0 = first part of mission 3
+C 85A1 message with the bonus again
+C 85B7 only active players
+C 85D7 first part of mission 3
+C 862E blank the sprites that are no longer used
+C 8631 frame ready for the NMI
+C 863C transferred
+C 8662 where does the game go on
+C 8668 area 0: the duel is not reached yet
+C 868B erase it
+C 869F reached after the ending (executed in forced runs): a new game starts clean
+C 86A5 BCD, 0 = none
+C 86AB in_game is cleared there
+C 86BA both players still in: duel
+C 86EE status b5 = name entry pending
+C 8705 executed only when a player has no lives left (coverage runs had endless lives)
+C 8728 clear the joined bit
+C 8732 b7 (two player game) stays set
+C 876C credit paid
+C 877D new lives
+C 879A joined bit; for player 2 also b7 = two player game
+C 87DB phase of the text for the test at $8809
+C 87EF b0 of the phase: GAME OVER or the other text
+C 883A executed in normal games; the coverage runs reached only the path with lives left
+C 8870 only in a two player game when both die in the same pass
+C 8885 forced: runs when the entry of player 2 is pending
+C 88A1 erase the prompts of both players
+C 88BE the texts have the same places as INSERT COIN: this erases GAME OVER
+C 88EC player 2
+C 8904 one frame less
+C 8950 1 = the text was off
+C 8966 S+0 = message for player 1
+C 896F S+1 = message for player 2
+C 8A00 BCD addition
+C 8A43 bank 0 for the start page
+C 8A5B a delay of 12 cycles per loop
+C 8A90 the shadow keeps the halt bit
+L 81FA credit_pay
+H 81FA Pay one credit (the second one of a two player game) and start.
+L 83C1 main_wait_sprites
+H 83C1 End of the logic: wait for the sprite CPU, let the NMI transfer the frame.
+L 83FB main_check_status
+H 83FB Evaluate the status bytes: both out, stage finished, or the next pass.
+L 8624 stage_end_wait_sprites
+L 8690 stage_end_leave
+H 8690 No duel: clear the flags of the section and go on.
+L 89B5 coin_wait_release
+L 8A4F coin_poll_exit
+L 8B0A player_draw
+H 8B0A Draw the player, blinking while he is protected after a respawn.
+C 889E not in the coverage logs (endless lives); normal code, runs in every lost game
+C 86F2 the winner may enter his name if his score is good enough
+C 8701 the same for player 2
+C 8767 not in the coverage logs, they never press start in a game; runs in forced tests

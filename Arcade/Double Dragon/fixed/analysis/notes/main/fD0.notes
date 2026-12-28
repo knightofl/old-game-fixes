@@ -1,0 +1,2073 @@
+# main CPU fixed ROM D000-FFFF: held item tables (rest), scrolling, map drawing, world map, palettes, call stubs, vectors
+# sorted by address; every address has at most one C line
+# ---- RAM
+R 003D cam_x_lo low byte of cam_x; read with cam_x_frac as an 8.8 value
+R 003E cam_x_frac 1/256 pixel
+R 0040 cam_y_lo low byte of cam_y; read with cam_y_frac as an 8.8 value
+R 0041 cam_y_frac 1/256 pixel
+R 004C pal_set_spr_old set already loaded, $FF = none
+R 004E pal_set_fg_old
+R 0050 pal_set_bg_old
+R 0A41 view_state start of the scroll variables, $0A41-$0A6A
+R 0A42 view_vx horizontal scroll speed, signed 8.8 pixels per frame
+R 0A44 view_vy vertical scroll speed, signed 8.8, positive = up
+R 0A46 view_next_x view_x after this frame, 16 bit pixels
+R 0A48 view_next_x_frac
+R 0A49 view_next_y view_y after this frame
+R 0A4B view_next_y_frac
+R 0A4C scroll_vote_p1 scroll speed player 1 asks for (-$100, 0, $100), then the position it was derived from
+R 0A50 scroll_vote_p2 same for player 2
+R 0A5B view_region region of the map found by bg_palette_by_x
+R 0A5C view_region_old
+R 0A5D bg_pal_new background palette set wanted for the region
+R 0A5E bg_pal_cur background palette set in use
+R 0A5F view_x left edge of the view in the world, 16 bit pixels
+R 0A60 view_x_lo low byte of view_x; read with view_x_frac as an 8.8 value
+R 0A61 view_x_frac
+R 0A62 view_y bottom edge of the view in the world, counts upwards
+R 0A63 view_y_lo low byte of view_y; read with view_y_frac as an 8.8 value
+R 0A64 view_y_frac
+R 0A65 drawn_right right edge of the tiles drawn in the background map (view_x+$140)
+R 0A67 drawn_right_frac
+R 0A68 drawn_top top edge of the tiles drawn in the background map (view_y+$110)
+R 0A6A drawn_top_frac
+R 0ACD col_cycle_state b7 = colour cycling records initialised
+R 0ACE col_cycle_recs 5 bytes each: flags (b7 used, b6/b5 inside the X range), step, timer, pointer to the record at $EDAC
+R 0B1A col_cycle_n number of colour cycling records
+R 0B20 stage_pal_done b7 = palette patch of stage_pal_patch done
+# ---- code and data
+H D013 Held item placement, continued: poses 3-$52 of the holder types 0, 1 (players) and 3. Reader: item_follow_holder $CE38; start: $CFD4.
+H D013 Record = holder pose (+2); entry of 3 bytes = item pose (b7 mirrored, $7F invisible), dx from the holder (negated when the item is
+H D013 mirrored), dz added to the holder's Z. Columns, picked through the offsets at $CF89: item types 0 barrel, 3 rock, 4 crate, 6 knife,
+H D013 7 bat, 5 dynamite, 14 whip. The hold poses $30/$31 are the two that show items 5 and 6 in the hand of the types 3, 8-$0A, $22, $23.
+D D013 690 fcb 21
+C D013 pose 03
+C D028 pose 04
+C D03D pose 05
+C D052 pose 06
+C D067 pose 07
+C D07C pose 08
+C D091 pose 09
+C D0A6 pose 0A: no item visible
+C D0BB pose 0B: no item visible
+C D0D0 pose 0C: no item visible
+C D0E5 pose 0D: no item visible
+C D0FA pose 0E: no item visible
+C D10F pose 0F
+C D124 pose 10
+C D139 pose 11: no item visible
+C D14E pose 12: no item visible
+C D163 pose 13: no item visible
+C D178 pose 14: no item visible
+C D18D pose 15: no item visible
+C D1A2 pose 16: no item visible
+C D1B7 pose 17
+C D1CC pose 18
+C D1E1 pose 19
+C D1F6 pose 1A
+C D20B pose 1B
+C D220 pose 1C: no item visible
+C D235 pose 1D: no item visible
+C D24A pose 1E
+C D25F pose 1F
+C D274 pose 20
+C D289 pose 21
+C D29E pose 22
+C D2B3 pose 23
+C D2C8 pose 24
+C D2DD pose 25
+C D2F2 pose 26
+C D307 pose 27
+C D31C pose 28
+C D331 pose 29
+C D346 pose 2A
+C D35B pose 2B
+C D370 pose 2C
+C D385 pose 2D: no item visible
+C D39A pose 2E
+C D3AF pose 2F
+C D3C4 pose 30
+C D3D9 pose 31
+C D3EE pose 32
+C D403 pose 33
+C D418 pose 34: no item visible
+C D42D pose 35: no item visible
+C D442 pose 36
+C D457 pose 37
+C D46C pose 38
+C D481 pose 39
+C D496 pose 3A
+C D4AB pose 3B
+C D4C0 pose 3C
+C D4D5 pose 3D: no item visible
+C D4EA pose 3E: no item visible
+C D4FF pose 3F: no item visible
+C D514 pose 40: no item visible
+C D529 pose 41: no item visible
+C D53E pose 42: no item visible
+C D553 pose 43: no item visible
+C D568 pose 44: no item visible
+C D57D pose 45: no item visible
+C D592 pose 46: no item visible
+C D5A7 pose 47: both hands, lifting or carrying
+C D5BC pose 48: both hands, lifting or carrying
+C D5D1 pose 49: both hands, lifting or carrying
+C D5E6 pose 4A: both hands, lifting or carrying
+C D5FB pose 4B: both hands, lifting or carrying
+C D610 pose 4C: both hands, lifting or carrying
+C D625 pose 4D: both hands, lifting or carrying
+C D63A pose 4E: both hands, lifting or carrying
+C D64F pose 4F: both hands, lifting or carrying
+C D664 pose 50: both hands, lifting or carrying
+C D679 pose 51: both hands, lifting or carrying
+C D68E pose 52: no item visible
+H D6A3 same for holder types 4-7, the big enemies: columns barrel, rock, crate; 12 records, record = pose - $47
+L D6A3 held_item_pos_type4
+D D6A3 6C fcb 9
+C D6A3 pose 47
+C D6AC pose 48
+C D6B5 pose 49
+C D6BE pose 4A
+C D6C7 pose 4B
+C D6D0 pose 4C
+C D6D9 pose 4D
+C D6E2 pose 4E
+C D6EB pose 4F
+C D6F4 pose 50
+C D6FD pose 51
+C D706 pose 52: no item visible
+H D70F same for holder types 8 and $22: columns knife, bat, dynamite; 83 poses
+L D70F held_item_pos_type8
+D D70F 2EB fcb 9
+C D70F pose 00
+C D718 pose 01
+C D721 pose 02
+C D72A pose 03
+C D733 pose 04
+C D73C pose 05
+C D745 pose 06
+C D74E pose 07
+C D757 pose 08
+C D760 pose 09
+C D769 pose 0A: no item visible
+C D772 pose 0B: no item visible
+C D77B pose 0C: no item visible
+C D784 pose 0D: no item visible
+C D78D pose 0E: no item visible
+C D796 pose 0F
+C D79F pose 10
+C D7A8 pose 11: no item visible
+C D7B1 pose 12: no item visible
+C D7BA pose 13: no item visible
+C D7C3 pose 14: no item visible
+C D7CC pose 15: no item visible
+C D7D5 pose 16: no item visible
+C D7DE pose 17
+C D7E7 pose 18
+C D7F0 pose 19
+C D7F9 pose 1A
+C D802 pose 1B
+C D80B pose 1C: no item visible
+C D814 pose 1D: no item visible
+C D81D pose 1E
+C D826 pose 1F
+C D82F pose 20
+C D838 pose 21
+C D841 pose 22
+C D84A pose 23
+C D853 pose 24
+C D85C pose 25
+C D865 pose 26
+C D86E pose 27
+C D877 pose 28
+C D880 pose 29
+C D889 pose 2A
+C D892 pose 2B
+C D89B pose 2C
+C D8A4 pose 2D: no item visible
+C D8AD pose 2E
+C D8B6 pose 2F
+C D8BF pose 30
+C D8C8 pose 31
+C D8D1 pose 32: no item visible
+C D8DA pose 33: no item visible
+C D8E3 pose 34: no item visible
+C D8EC pose 35: no item visible
+C D8F5 pose 36
+C D8FE pose 37
+C D907 pose 38
+C D910 pose 39
+C D919 pose 3A
+C D922 pose 3B
+C D92B pose 3C: no item visible
+C D934 pose 3D: no item visible
+C D93D pose 3E: no item visible
+C D946 pose 3F: no item visible
+C D94F pose 40: no item visible
+C D958 pose 41: no item visible
+C D961 pose 42: no item visible
+C D96A pose 43: no item visible
+C D973 pose 44: no item visible
+C D97C pose 45: no item visible
+C D985 pose 46: no item visible
+C D98E pose 47: no item visible
+C D997 pose 48: no item visible
+C D9A0 pose 49: no item visible
+C D9A9 pose 4A: no item visible
+C D9B2 pose 4B: no item visible
+C D9BB pose 4C: no item visible
+C D9C4 pose 4D: no item visible
+C D9CD pose 4E: no item visible
+C D9D6 pose 4F: no item visible
+C D9DF pose 50: no item visible
+C D9E8 pose 51: no item visible
+C D9F1 pose 52: no item visible
+H D9FA same for holder types 9 and $23: columns barrel, rock, crate, knife, bat, dynamite; 83 poses
+L D9FA held_item_pos_type9
+D D9FA 5D6 fcb 18
+C D9FA pose 00
+C DA0C pose 01
+C DA1E pose 02
+C DA30 pose 03
+C DA42 pose 04
+C DA54 pose 05
+C DA66 pose 06
+C DA78 pose 07
+C DA8A pose 08
+C DA9C pose 09
+C DAAE pose 0A: no item visible
+C DAC0 pose 0B: no item visible
+C DAD2 pose 0C: no item visible
+C DAE4 pose 0D: no item visible
+C DAF6 pose 0E: no item visible
+C DB08 pose 0F
+C DB1A pose 10
+C DB2C pose 11: no item visible
+C DB3E pose 12: no item visible
+C DB50 pose 13: no item visible
+C DB62 pose 14: no item visible
+C DB74 pose 15: no item visible
+C DB86 pose 16: no item visible
+C DB98 pose 17
+C DBAA pose 18
+C DBBC pose 19
+C DBCE pose 1A
+C DBE0 pose 1B
+C DBF2 pose 1C: no item visible
+C DC04 pose 1D: no item visible
+C DC16 pose 1E
+C DC28 pose 1F
+C DC3A pose 20
+C DC4C pose 21
+C DC5E pose 22
+C DC70 pose 23
+C DC82 pose 24
+C DC94 pose 25
+C DCA6 pose 26
+C DCB8 pose 27
+C DCCA pose 28
+C DCDC pose 29
+C DCEE pose 2A
+C DD00 pose 2B
+C DD12 pose 2C
+C DD24 pose 2D: no item visible
+C DD36 pose 2E
+C DD48 pose 2F
+C DD5A pose 30
+C DD6C pose 31
+C DD7E pose 32: no item visible
+C DD90 pose 33: no item visible
+C DDA2 pose 34: no item visible
+C DDB4 pose 35: no item visible
+C DDC6 pose 36
+C DDD8 pose 37
+C DDEA pose 38
+C DDFC pose 39
+C DE0E pose 3A
+C DE20 pose 3B
+C DE32 pose 3C: no item visible
+C DE44 pose 3D: no item visible
+C DE56 pose 3E: no item visible
+C DE68 pose 3F: no item visible
+C DE7A pose 40: no item visible
+C DE8C pose 41: no item visible
+C DE9E pose 42: no item visible
+C DEB0 pose 43: no item visible
+C DEC2 pose 44: no item visible
+C DED4 pose 45: no item visible
+C DEE6 pose 46: no item visible
+C DEF8 pose 47: both hands, lifting or carrying
+C DF0A pose 48: both hands, lifting or carrying
+C DF1C pose 49: both hands, lifting or carrying
+C DF2E pose 4A: both hands, lifting or carrying
+C DF40 pose 4B: both hands, lifting or carrying
+C DF52 pose 4C: both hands, lifting or carrying
+C DF64 pose 4D: both hands, lifting or carrying
+C DF76 pose 4E: both hands, lifting or carrying
+C DF88 pose 4F: both hands, lifting or carrying
+C DF9A pose 50: both hands, lifting or carrying
+C DFAC pose 51: both hands, lifting or carrying
+C DFBE pose 52: no item visible
+H DFD0 same for holder type $0A: whip only; 52 poses, continues at $E000
+L DFD0 held_item_pos_type10
+D DFD0 30 fcb 3
+C DFD0 pose 00
+C DFD3 pose 01
+C DFD6 pose 02
+C DFD9 pose 03
+C DFDC pose 04
+C DFDF pose 05
+C DFE2 pose 06
+C DFE5 pose 07
+C DFE8 pose 08
+C DFEB pose 09
+C DFEE pose 0A: no item visible
+C DFF1 pose 0B: no item visible
+C DFF4 pose 0C: no item visible
+C DFF7 pose 0D: no item visible
+C DFFA pose 0E: no item visible
+C DFFD pose 0F
+H E000 Rest of the table for holder type $0A, poses $10-$33. The ROM self test at $B893 sums $8000-$DFFF and uses this address as its end
+L E000 selftest_sum_end
+D E000 6C fcb 3
+C E000 pose 10
+C E003 pose 11: no item visible
+C E006 pose 12: no item visible
+C E009 pose 13: no item visible
+C E00C pose 14: no item visible
+C E00F pose 15: no item visible
+C E012 pose 16: no item visible
+C E015 pose 17: no item visible
+C E018 pose 18
+C E01B pose 19
+C E01E pose 1A
+C E021 pose 1B
+C E024 pose 1C: no item visible
+C E027 pose 1D: no item visible
+C E02A pose 1E
+C E02D pose 1F: no item visible
+C E030 pose 20
+C E033 pose 21
+C E036 pose 22: no item visible
+C E039 pose 23
+C E03C pose 24: no item visible
+C E03F pose 25: no item visible
+C E042 pose 26: no item visible
+C E045 pose 27
+C E048 pose 28
+C E04B pose 29
+C E04E pose 2A
+C E051 pose 2B
+C E054 pose 2C
+C E057 pose 2D: no item visible
+C E05A pose 2E
+C E05D pose 2F: no item visible
+C E060 pose 30
+C E063 pose 31
+C E066 pose 32
+C E069 pose 33
+D E06C 1 fcb
+C E06C equal to the low byte of its own address, like the bytes behind the other blocks ($F8F5, $F95A, $F9EC, $FAFB, $FBFC, $FD6C)
+D E06D 13 fcb
+# ---- scrolling
+S E080 scroll
+H E080 Set up the scrolling at the start of a mission ($82FC). Mission 0: clear and draw everything; mission 3: new start position and
+H E080 redraw; missions 1 and 2: keep the picture, the view walks on from the mission before. In: mission. Changes A, B, X, Y, U.
+L E080 stage_scroll_init
+C E083 mission 0-3 as index
+C E086 one routine per mission
+L E089 stage_scroll_init_tbl
+C E08B missions 1 and 2 continue on the same map
+H E091 mission 0: clear the background map and the scroll variables, then fall through
+L E091 scroll_init_mission0
+C E091 all tiles of the background map to 0
+C E094 also makes 0 the known palette set, view region and camera
+H E097 mission 3: the cave exit of mission 2 is not connected with the base on the map: jump to the start position, draw it, fall through
+L E097 scroll_init_mission3
+C E09A 20 columns of 17 tiles, tile by tile
+H E09D missions 1 and 2, and the common end: reset the scroll script in bank 0 (areas_init b0:4D9D)
+L E09D scroll_init_common
+H E0A1 view position = start position of the mission, copied to cam_x / cam_y. In: mission. Called for missions 0 and 3 only.
+L E0A1 view_set_start
+C E0A1 two bytes per mission: high byte of X, high byte of Y
+C E0A6 two bytes per entry
+C E0A9 high bytes only, all start positions are screen corners
+C E0AC the low byte of the word written here is cleared by $E0AF
+C E0AF low bytes and fractions 0
+C E0B2 view_x_lo, view_x_frac
+C E0B5 view_y_lo, view_y_frac
+C E0B8 the objects are placed after this
+H E0BC Draw the whole view at view_x / view_y and set the scroll registers. The picture is $140 x $110 pixels: the screen plus a margin,
+H E0BC so that tiles are complete before they become visible. Out: drawn_right, drawn_top.
+L E0BC view_draw_all
+C E0BF no vertical movement in this pass
+C E0C2 17 tile rows above the bottom edge
+C E0C5 end of the rows to draw, exclusive
+C E0CB keep the real position
+C E0CD start at the left edge ...
+C E0D0 ... and pretend a move of $140 pixels: 20 new columns
+C E0D6 draws from drawn_right to drawn_right + (view_next_x - view_x)
+C E0D9 right edge of what is drawn now, exclusive
+C E0E1 back to the real position
+C E0E4 at once, the main loop does not run yet
+H E0E8 Clear the scroll variables $0A41-$0A6A and cam_x / cam_y (start of mission 0)
+L E0E8 view_clear
+C E0ED one behind drawn_top_frac
+C E0F2 view 0 gives camera 0
+H E0F6 not referenced: view and camera to 0, request the register update
+L E0F6 view_home_unused
+C E0F6 no caller in any bank
+C E0F9 both coordinates 0
+C E103 registers with the next frame
+H E107 Scrolling, once per pass of the main loop ($83AF, opening scenes $8513, exit walk $861B): collect the wish of the players, apply the
+H E107 restrictions in a fixed order, move, draw the tiles that come into view, update cam_x / cam_y and the background palette.
+L E107 scroll_update
+C E107 set by the ending only
+C E10A b7 scene over, b6 fade to black over
+C E10E ending faded out: the staff roll moves the picture itself
+C E110 screen position of both players
+C E113 view_vx: what the players want
+C E116 view_vy: what the players want
+C E119 bank 0: next segment of the scroll script
+C E11C bank 0: segment may forbid or force horizontal movement
+C E128 distance of two players, boss of mission 1 gone
+C E12B view_next_x inside the limits of the map screens
+C E12E view_next_y inside the limits of the map screens
+C E131 bank 0: clamp the new X position to the segment
+C E134 new columns, view_x = view_next_x
+C E137 new rows, view_y = view_next_y
+C E13A the objects use cam_x / cam_y from the next pass on
+C E13D the NMI writes the registers together with the sprites of this pass
+C E140 other palette rows when a region of the map begins
+C E143 mission 2 section 4 only
+H E147 draw the new columns, then view_x = view_next_x
+L E147 view_commit_x
+C E147 also stores view_x itself when a column was drawn
+C E14A needed when the view stayed inside a tile
+C E150 the fraction is moved even inside one pixel
+H E157 draw the new rows, then view_y = view_next_y
+L E157 view_commit_y
+C E157 also stores view_y itself when a row was drawn
+C E160 the fraction is moved even inside one pixel
+H E167 Screen positions of both players for the scroll decision, also of a player who does not take part (his votes are skipped later)
+L E167 players_screen_pos
+C E167 X = player 1
+C E16D X = player 2
+H E174 Out: +$38/39 = screen X, +$3A/3B = screen Y of depth + height, counted upwards, both 8.8 pixels. In: X = player, cam_x / cam_y.
+H E174 Only the low bytes are used, so the result is modulo 256: enough because player_update keeps the player inside the picture.
+L E174 object_screen_pos
+C E174 low byte and fraction = 8.8
+C E176 negate the camera position
+C E17B -camera, 8.8
+C E17D X low byte
+C E17F X fraction
+C E181 X - camera
+C E186 same for Y
+C E18F depth, low byte
+C E191 depth fraction
+C E195 height, low byte
+C E197 height fraction
+C E199 depth and height both move the picture of an object up
+C E19B - camera
+H E1A1 Two players at the maximum distance: view speed 0. X limit 128, Y limit per mission. The compares are for EQUAL: from 129 pixels on
+H E1A1 scrolling is free again until both players are in opposite scroll bands (64 and 192), where their votes cancel out. $8CE9 keeps both
+H E1A1 between $30 and $C1, so nobody leaves the picture.
+L E1A1 scroll_stop_if_apart
+C E1A1 +0 not used, +2 Y limit
+C E1A3 b0 and b1 = players who joined
+C E1A7 only when both joined
+C E1AD limit of this mission
+C E1B0 word index
+C E1B5 keep it, D is needed
+C E1B9 X distance: p1_x - p2_x
+C E1BC whole pixels
+C E1C1 absolute value
+C E1C4 X distance exactly 128
+C E1C8 closer, or further apart: scrolling allowed
+C E1CA nobody is pushed out at the other side
+C E1D0 depth only, the height does not count
+C E1D8 absolute value
+C E1DB Y distance exactly at the limit of the mission
+C E1DE any other distance: scrolling allowed
+C E1E0 no vertical movement. Not seen in the runs: largest depth distance 84 in missions 0-2, 28 in mission 3
+H E1E9 Maximum depth distance of two players per mission in pixels
+L E1E9 player_max_dy
+D E1E9 8 fdb 4
+C E1E9 missions 0-2: 127, mission 3: 32 (its picture hardly moves up and down)
+H E1F1 Mission 2: vertical movement on the slopes in front of and behind the bridge is automatic: down to $128 at X $1000-$103F, up to $1E8 at
+H E1F1 X $12B0-$13FF. It replaces the wish of the players; the horizontal speed stays.
+L E1F1 scroll_mission2_auto_y
+C E1F1 mission number 2 = third mission
+C E1F5 other missions: nothing
+C E1F9 in front of the first slope
+C E1FF X $1000-$103F: going down
+C E205 X $1040-$12AF: the players decide
+C E20B X $12B0-$13FF: going up
+C E20F $1400 and more: the players decide
+C E211 never taken in the runs: mission 2 ends before X $1400
+C E213 the players have no say here
+C E21B low enough
+C E221 one pixel down
+C E224 no matter what the players want
+C E229 the players have no say here
+C E231 high enough
+C E237 one pixel up
+C E23A no matter what the players want
+H E23E Mission 2, section 4 (behind the first slope): no scrolling up while view_x < $1161; down is allowed
+L E23E scroll_mission2_no_up
+C E23E D = mission, section number
+C E246 other places: no restriction
+C E248 position before this pass
+C E24B from here on the path goes up again
+C E254 downwards: allowed
+C E256 up: stop
+H E25D Mission 3, two players: scroll down when one of them is less than 32 pixels above the bottom edge. Needed because the normal vote is
+H E25D skipped while somebody is in the air, and because opposite votes cancel out: the lower player must not leave the picture.
+L E25D scroll_mission3_down
+C E25F mission number 3 = last mission
+C E265 b0 and b1 both set
+C E269 one player alone: his own vote is enough
+C E26B Y+Z of player 1 relative to the camera
+C E271 depth + height - camera
+C E273 unsigned: also true for a player below the edge
+C E279 same for player 2
+C E281 player 2 is high enough as well
+C E287 one pixel down, whatever the other player wants
+H E28E cam_x / cam_y = view_x / view_y, with fractions. The view is the scroll state, the camera the copy used by all other code.
+L E28E cam_from_view
+C E293 fraction separately
+C E29D fraction separately
+H E2A3 view_vx from the screen positions of the players: +1, 0 or -1 pixel per pass. Out: view_vx, scroll_vote_p1/p2
+L E2A3 scroll_wish_x
+C E2A3 no votes so far
+C E2A9 the vote of a player who does not take part stays 0
+C E2AC player 1 first: his hold decides for both
+C E2AF a player in the hold with the other player decides alone
+C E2B2 carry: D is the decision
+C E2B4 same for player 2
+C E2BC normal case: every player votes
+C E2C3 vote into scroll_vote_p1
+C E2CD vote into scroll_vote_p2
+C E2D0 opposite wishes cancel out
+C E2D3 $0100, $FF00, 0, $0200 or $FE00
+C E2D6 sum 0: view stands still
+C E2D8 one wish only: use as it is; two equal ones are limited to one pixel
+C E2DC one player to the right
+C E2DE both the same way or one to the left
+C E2E1 $200 becomes $100
+C E2E6 $FE00 becomes $FF00
+C E2E9 used by the restrictions that follow
+H E2ED In: X = player, Y = his vote. Vote = right from screen X 192 on, left up to 64, 0 between. The position is kept at +2 (not read).
+L E2ED scroll_vote_x
+C E2EF not active: no vote
+C E2F3 screen X, 8.8
+C E2F6 a copy nobody reads
+C E2F8 192 pixels
+C E2FE 64 pixels
+C E304 in the middle: no wish
+C E309 one pixel per pass to the right
+C E30E one pixel per pass to the left
+C E311 +0 = the vote
+H E315 The two players hold each other (states $0A and $0C, partner +$2D is a player): the pair must stay near the middle.
+H E315 Out: carry set, D = +1 pixel from screen X 136 on, -1 up to 120; otherwise carry clear and the players vote.
+L E315 scroll_vote_hold
+C E315 state without b7 (initialised)
+C E31A state $0C: drawn as part of the partner
+C E31C hidden partner of a hold
+C E31E state $0A: grappling, holds the partner
+C E322 the other one of the pair
+C E326 type of the partner
+C E328 types 0 and 1 are the players
+C E32A an enemy holds or is held: normal votes
+C E32C screen X, 8.8
+C E32F 136 pixels
+C E333 right of the middle
+C E335 120 pixels
+C E339 left of the middle
+C E33B no decision
+C E33F to the right
+C E342 decided
+C E346 to the left
+C E349 decided
+H E34C view_vy from the heights of the players, same scheme as scroll_wish_x: +1 up, 0, -1 down. Out: view_vy
+L E34C scroll_wish_y
+C E34C no votes so far
+C E35C vote into scroll_vote_p1
+C E366 vote into scroll_vote_p2
+C E369 opposite wishes cancel out
+C E36C $0100, $FF00, 0, $0200 or $FE00
+C E371 one player up
+C E377 sign of the sum
+C E37A both up: one pixel only
+C E37F down
+C E382 used by the restrictions that follow
+H E386 In: X = player, Y = his vote: up from scroll_y_upper on, down up to scroll_y_lower, 0 between. The position is kept at +2 (not read).
+L E386 scroll_vote_y
+C E388 +0 upper limit, +2 lower limit
+C E38A not active: no vote
+C E390 mission 3 always looks at jumps
+C E394 b7 of both records
+C E397 b7 differs = one player only
+C E39A only one player: he may scroll while he is in the air
+C E39C somebody is in the air (b6 of +$15): no vote, the picture must not jump with him
+C E3A8 limits of the mission
+C E3AE upper limit of this mission
+C E3B0 +0 = upper limit
+C E3B8 lower limit of this mission
+C E3BA +2 = lower limit
+C E3BE screen Y of depth + height, 8.8, counted upwards
+C E3C1 a copy nobody reads
+C E3C3 above the band
+C E3C8 below the band
+C E3CD inside the band
+C E3D2 one pixel up
+C E3D7 one pixel down
+C E3DA +0 = the vote
+H E3E0 screen Y (8.8) from which the view moves up, per mission
+L E3E0 scroll_y_upper
+D E3E0 8 fdb 4
+C E3E0 missions 0-2: 160 pixels, mission 3: 80
+H E3E8 screen Y (8.8) up to which the view moves down, per mission
+L E3E8 scroll_y_lower
+D E3E8 8 fdb 4
+C E3E8 48 pixels in all missions
+H E3F0 view_next_x = view_x + view_vx, limited by the screen the view is in and by the one it enters (scroll_limits_tbl). In: view_vx 8.8.
+H E3F0 Stack: +0 new X (24 bit), +3/+5 max/min Y and +7/+9 min/max X of the current screen, +$0B..+$11 the same for the new screen
+L E3F0 view_move_x
+C E3F6 speed 0: position stays
+C E3FD low byte and fraction
+C E400 new low byte and fraction
+C E405 sign extension of the speed
+C E406 carry of the addition
+C E408 high byte
+C E40D negative: left of the world
+C E40F never below 0
+C E419 limits of the screen the lower left corner is in
+C E422 the record has low bytes only, the high byte is the one of the screen
+C E425 max Y
+C E427 +3 = max Y of the current screen
+C E429 min Y
+C E42B +5 = min Y
+C E430 min X
+C E432 +7 = min X
+C E434 max X
+C E436 +9 = max X
+C E438 same for the screen of the new position (often the same one)
+C E43D X unchanged, only its high byte counts
+C E443 max Y
+C E447 min Y
+C E44D min X
+C E451 max X
+C E456 direction
+C E45B high byte = number of the screen column
+C E45E still in the same screen column
+C E462 yes: stop at its right limit
+C E467 beyond: use the limit
+C E46B no: enter the new screen only inside its limits
+C E46D past its left limit: refused. Reversed test; harmless, all left limits are 0 and the view arrives exactly there
+C E472 the present height must be possible in the new screen as well
+C E475 above its upper limit
+C E47A below its lower limit
+C E47F entry allowed
+C E481 otherwise stop at the right limit of the current screen. Not seen in the runs: needs a height the next screen does not allow
+C E485 moving left
+C E488 still in the same screen column
+C E48C moving left: stop at the left limit
+C E48E beyond: use the limit
+C E495 new screen: same test as above with its right limit
+C E49D the present height must be possible in the new screen as well
+C E4A0 above its upper limit
+C E4A5 below its lower limit
+C E4AC entry refused: left limit of the current screen. Not seen in the runs: needs a way back to a screen with other height limits
+C E4B0 take the new position with fraction
+C E4B7 fraction only on this way
+C E4BC no movement: next = current
+C E4CA D = the limit, fraction 0
+H E4D6 view_next_y = view_y + view_vy, same scheme and same stack layout as view_move_x. In: view_vy 8.8, positive = up. Uses the old view_x.
+L E4D6 view_move_y
+C E4DC speed 0: position stays
+C E4E3 low byte and fraction
+C E4EB sign extension of the speed
+C E4EE high byte
+C E4F5 never below 0
+C E4FF limits of the current screen
+C E50B max Y
+C E50D +3 = max Y of the current screen
+C E50F min Y
+C E511 +5 = min Y
+C E516 min X
+C E518 +7 = min X
+C E51A max X
+C E51C +9 = max X
+C E51E screen of the new position
+C E528 max Y
+C E52C min Y
+C E533 min X
+C E537 max X
+C E53C direction
+C E53F down
+C E541 high byte = number of the screen row
+C E544 still in the same screen row
+C E548 moving up: stop at the upper limit
+C E54D beyond: use the limit
+C E551 up into the next screen, not seen in the runs: the view climbs at most to $1E8 / $265. Reversed test as at $E46D
+C E558 the present X must be possible in the new screen as well
+C E561 left of its left limit
+C E568 entry refused: upper limit of the current screen. Not seen in the runs, see $E551
+C E56C moving down
+C E56F still in the same screen row
+C E573 moving down: stop at the lower limit
+C E578 beyond: use the limit
+C E57C moving down into the next screen: refused above its upper limit
+C E583 the present X must be possible in the new screen as well
+C E58C left of its left limit
+C E593 entry refused: lower limit of the current screen. The normal case on the ground: the empty screens below refuse everything
+C E597 take the new position with fraction
+C E59E fraction only on this way
+C E5A3 no movement: next = current
+C E5B1 D = the limit, fraction 0
+# ---- tile drawing
+H E5BD Draw the tile columns that view_x -> view_next_x brings into the picture, all rows from view_y to drawn_top. Nothing to do inside one
+H E5BD tile. Moves view_x and drawn_right. All drawn ranges are first..end, end exclusive, in steps of 16 pixels.
+H E5BD Stack: +0/+2 first/end X, +4/+6 first/end Y, +8/+$0A current X/Y, +$0C video RAM address, +$0E map address, +$10 map bank
+L E5BD draw_columns
+C E5BD the map switches the ROM bank: remember the one of the caller
+C E5C4 tile column of the new left edge
+C E5CB tile column of the old left edge
+C E5CE compare whole tiles only
+C E5D3 same column: nothing new
+C E5DA direction
+C E5DE to the right or up to the tile border
+C E5E0 moving left: columns from the new to the old left edge
+C E5EC end = old left edge
+C E5F0 moving right: new columns start at the right edge drawn so far
+C E5F5 first = right edge drawn so far
+C E5FA end = right edge + movement, rounded up to a whole tile
+C E600 + 15 for the rounding
+C E607 bottom row
+C E60E end = top edge drawn so far
+C E615 X loop
+C E619 Y loop: from the bottom up
+C E61D new screen: work out both addresses from the position
+C E622 D = address in the background video RAM
+C E627 X = map word, A = its ROM bank
+C E62F loop over the rows inside one screen
+C E632 map data lies in bank 2 or 3
+C E635 X = map word
+C E637 tile word of the map
+C E639 D = tile word, X = video RAM
+C E63B colour and flip bits to their hardware places
+C E63E written during the picture; the tile is still outside of the screen
+C E642 next row
+C E649 top reached
+C E650 next tile up; a new screen starts when the low byte wraps
+C E651 $x00: other screen of the map, other quarter of the video RAM
+C E655 one row up in the map = 16 words back
+C E65C one row up in the video RAM: 16 words back
+C E660 no borrow: same page
+C E664 same step in the video RAM, across the 256 byte page
+C E667 stay in $3000-$37FF; without effect here, every quarter of the video RAM is left through $E61D
+C E66F next column
+C E674 last column done
+C E67B the drawn edge moves along with the view
+C E67E old tile column
+C E685 new tile column
+C E68A right edge + (new - old)
+C E698 already here, view_commit_x does it again for the case without a new tile
+C E6A6 bank of the caller
+H E6AA Draw the tile rows that view_y -> view_next_y brings into the picture, all columns from view_x to drawn_right. Moves view_y and
+H E6AA drawn_top. Runs after draw_columns, so view_x is the new one. Same stack layout as draw_columns.
+L E6AA draw_rows
+C E6AA remember the bank of the caller
+C E6B1 tile row of the new bottom edge
+C E6B8 tile row of the old bottom edge
+C E6C0 same row: nothing new
+C E6C7 direction
+C E6CB up
+C E6CD moving down: rows from the new to the old bottom edge
+C E6D9 end = old bottom edge
+C E6DD moving up: new rows start at the top edge drawn so far
+C E6E2 first = top edge drawn so far
+C E6E7 end = top edge + movement, rounded up to a whole tile
+C E6ED + 15 for the rounding
+C E6F4 left column
+C E6FB end = right edge drawn so far
+C E702 Y loop
+C E706 X loop: from left to right
+C E70A new screen: work out both addresses from the position
+C E70F D = address in the background video RAM
+C E714 X = map word, A = its ROM bank
+C E71C loop over the columns inside one screen
+C E722 X = map word
+C E724 tile word of the map
+C E726 D = tile word, X = video RAM
+C E728 colour and flip bits to their hardware places
+C E72B outside of the visible part
+C E72F next column
+C E736 right end reached
+C E739 this row is done
+C E73D next tile to the right; a new screen starts when the low byte wraps
+C E73E other screen of the map, other quarter of the video RAM
+C E742 one word on in the map
+C E749 column in the video RAM before the step
+C E74B one word on in the video RAM
+C E751 right end of the 16 columns: go to the other half of the video RAM
+C E755 never reached: behind column 15 of the video RAM the low byte of X is 0, so $E73E has already left for $E70A
+C E75F next row
+C E764 last row done
+C E76B the drawn edge moves along with the view
+C E76E old tile row
+C E775 new tile row
+C E77A top edge + (new - old)
+C E788 already here, view_commit_y does it again for the case without a new tile
+H E79A In: A/B = high bytes of a world X/Y. Out: X = the four scroll limits of that screen (max Y, min Y, min X, max X), A = first byte
+H E79A of the record, always 0 and not used. Empty parts of the map give record 0, whose limits refuse every movement into them.
+L E79A scroll_limits_get
+C E79A A = mission the screen belongs to, B = its number there
+C E7A1 table of that mission
+C E7A3 5 bytes per screen
+C E7A8 skip the unused byte
+H E7AB In: X/Y = world position. Out: X = address of the map word, A = its bank select bits. The bank is not switched.
+L E7AB map_address
+C E7B2 high bytes = screen
+C E7B9 number inside the mission to number in the map ROM
+C E7BC position again
+C E7BE position again, Y
+H E7C7 In: X/Y = world position, B = global screen number. Out: X = address of the map word, A = bank select bits
+L E7C7 map_address_in_screen
+C E7CE start of the screen in the ROM
+C E7D6 column 0-15 from the low byte of X
+C E7DC row from the low byte of Y
+C E7DE rows are stored from top to bottom, world Y counts upwards
+C E7DF row * 16
+C E7E3 row * 16 + column
+C E7E6 2 bytes per tile
+C E7EC bank select bits
+H E7F1 No caller: draw screen B as a whole into the video RAM quarter A (0-3). A test aid from before draw_columns / draw_rows.
+L E7F1 draw_screen_unused
+C E7F1 X keeps the two arguments
+C E801 Y = map words, A = bank bits
+C E809 quarter * $200
+C E80B quarters in the order of the video RAM, not of the picture
+C E810 256 tiles
+C E812 next map word
+C E821 redundant, bank_set_bits works out and stores the same value
+H E828 In: X/Y = world position. Out: D = address of the tile in the background video RAM. X and Y are kept. Also used for the tiles
+H E828 that the mission events change ($FE30).
+L E828 bg_vram_address
+C E831 high bytes = screen
+C E838 start of the quarter
+C E83B +4 = start of the quarter
+C E83D column * 2 = (X / 16) * 2
+C E843 the callers pass multiples of 16, so b0 stays clear
+C E848 row * 32, the top row comes first
+C E84B row * 16
+H E855 In: A/B = high bytes of a world X/Y. Out: D = offset of the 512 byte quarter of the video RAM that shows this screen
+L E855 bg_vram_quarter
+C E857 odd or even screen column
+C E85C odd or even screen row
+H E868 High byte of the offset, index = X bit 8 * 2 + Y bit 8. The video RAM holds 2 x 2 screens: $3000 upper left, $3200 upper right,
+H E868 $3400 lower left, $3600 lower right
+L E868 bg_quarter_tbl
+D E868 4 fcb
+C E868 even Y = lower half
+H E86C Not referenced; the bytes decode as PSHS X / LDD ,X / PULS X,PC: read the word at X
+D E86C 6 fcb
+H E872 In: A/B = high bytes of a world X/Y. Out: A = mission, B = screen number inside the mission (0 = empty). X is kept.
+L E872 world_map_get
+C E87D A = width 28, B = height 6
+C E87F the top row comes first
+C E882 row * width
+C E883 + column
+C E887 only A is used
+C E889 split mmmsssss
+C E88D mission bits down to b2-b0
+C E892 screen number
+H E898 In: A = mission, B = screen in the mission. Out: B = global screen number (index into screen_address_tbl)
+L E898 screen_number
+C E89D table of the mission
+H E8A4 In: B = global screen number. Out: A = bank select bits, Y = address of the 16 x 16 map words ($200 bytes)
+L E8A4 screen_address
+C E8AA word index
+C E8AE bank select bits
+C E8B0 page number * $200
+C E8B4 $200 bytes per screen
+C E8B7 Y = start of the block
+H E8BD No caller: D = word at the address returned by block_address, read after the bank has been put back
+L E8BD block_read_unused
+H E8C8 No caller but the routine above. Like map_address_in_screen, but for 16 bytes per tile: format of an older map
+L E8C8 block_address
+C E8DE column 0-15
+C E8E6 row, counted from the top
+C E8EB row * 16 + column
+C E8ED 16 bytes per item
+C E8F6 bank of the caller
+H E8FB In: A = bank select bits in b7-b5. Set the ROM bank, keep the other bits of the port (scroll high bits, flip, sprite CPU). A is lost.
+L E8FB bank_set_bits
+C E901 b7-b5 away
+C E905 always change the shadow first
+H E90B Called by the NMI: write the scroll registers when scroll_regs_request has asked for it
+L E90B scroll_regs_nmi
+C E90E b6 = request
+C E910 nothing to do
+C E912 X, Y and the two high bits
+C E918 done
+H E91E view_x / view_y to the scroll registers; Y is written as $100 - view_y because the hardware counts Y downwards
+L E91E scroll_regs_write
+C E921 X low byte
+C E924 X bit 8
+C E928 $100 - view_y
+C E92E Y bit 8
+C E930 Y low byte
+C E933 the same AND once more
+C E935 b0 = X bit 8, b1 = Y bit 8
+C E93A keep the bank and the other bits
+C E942 high bits and bank in one write
+H E946 Ask the NMI to write the scroll registers (nmi_enable b6). Called at the end of every scroll_update
+L E946 scroll_regs_request
+H E94F D = -D
+L E94F negate_d
+H E955 No caller: add the signed word D to the 24 bit value at Y
+L E955 add_24_unused
+C E959 low 16 bits; the carry survives PULS and SEX
+C E95B carry of the low word goes into the high byte
+C E95D sign extension of the high byte of D
+H E965 No function: saves and restores the registers. Only the stub $FDFF leads here, and nobody calls it
+L E965 dummy_e965
+H E969 No caller: D = D * 16
+L E969 shift_d_4_unused
+H E972 In: A/B = map word. Out: A = attribute for the video RAM, B unchanged. b7 flip, b6-b4 colour row, b2-b0 tile bits 10-8
+L E972 map_attr_convert
+C E974 split the attribute
+C E976 b2-b0: upper bits of the tile number
+C E97A b7 flip, b6-b4 palette row
+C E97C hardware: b6 flip, b5-b3 palette row
+H E982 Choose the background palette set by view_x (bg_region_tbl) and load it when it changes. Each step changes rows that no visible
+H E982 tile uses at that moment, so the exchange is not seen.
+L E982 bg_palette_by_x
+C E986 count the records that start at or before view_x
+C E992 first X of the record
+C E997 this record starts further right
+C E99B next record; the last one starts at $FFFF
+C E99F the last record that starts at or before view_x
+C E9A3 meant to skip when nothing changed, but X points to the record behind; the values never match, the next test does the job
+C E9A9 4 bytes per record
+C E9B0 palette set of the region
+C E9B7 already in use
+C E9BC queue the rows
+C E9C8 written only
+H E9CE Queue the background palette rows that differ between the sets bg_pal_cur and bg_pal_new; the NMI writes them. At most 8 of the 16
+H E9CE places of the row queue are needed.
+L E9CE bg_palette_change
+C E9D0 whole row of 16 colours, background plane ($1100)
+C E9D4 X = row pointers of the new set (16 bytes per set)
+C E9D8 set number * 16
+C E9DC shift through A and B: 16 bit
+C E9E5 Y = row pointers of the old set
+C E9E9 set number * 16
+C E9EE shift through A and B: 16 bit
+C E9F7 row 0-7
+C E9F9 row pointers of both sets
+C E9FB same row in both sets: nothing to do
+C EA00 tmp0 = the 16 colours
+C EA04 row number
+C EA06 bank 0 is always selected while the main loop scrolls
+C EA0D 8 rows
+# ---- world map tables
+H EA14 Regions of the world: first X (word), number of the region (not read), background palette set. The first X lies 4 pixels or more in
+H EA14 front of the screen that needs the new rows.
+L EA14 bg_region_tbl
+D EA14 30 fcb 4
+C EA14 mission 0: shop, garage
+C EA18 brick house begins to leave the picture, yard ahead
+C EA1C end of mission 0, gate of mission 1 ahead
+C EA20 mission 1
+C EA24 iron stairs are out of the picture
+C EA28 last screen of mission 1, first one of mission 2
+C EA2C door of the brick house ahead
+C EA30 stone wall and trees ahead
+C EA34 night sky ahead, brick house gone
+C EA38 mission 3
+C EA3C last hall: grey gate instead of the fires; set 10 is the title page
+C EA40 end mark
+H EA44 World map of all four missions: width, height in screens of 256 x 256 pixels, then one byte per screen, top row first.
+H EA44 b7-b5 = mission, b4-b0 = screen number in the mission, 0 = none (tile block 0, black)
+L EA44 world_map
+D EA44 2 fcb
+C EA44 28 x 6 screens
+D EA46 A8 fcb 28
+C EA46 Y 05xx
+C EA62 Y 04xx; mission 1 at X 06-08
+C EA7E Y 03xx; mission 0 at X 01-04, mission 1 at X 05-08
+C EA9A Y 02xx; mission 0, 1, 2 (X 09-14), 3 (X 1A, 1B)
+C EAB6 Y 01xx; mission 2 (X 08-14), mission 3 (X 15-1B)
+C EAD2 Y 00xx
+D EAEE 4 fcb
+C EAEE behind the last row, not used
+H EAF2 Start position per mission, high bytes of X and Y (the lower left corner of the view). Used for missions 0 and 3
+L EAF2 view_start_tbl
+D EAF2 8 fcb 2
+C EAF2 mission 0: $0000, $0200
+C EAF4 mission 1: never read, the view comes from mission 0
+C EAF6 mission 2: never read, the view comes down with the lift
+C EAF8 mission 3: $1500, $0100
+H EAFA Scroll limits per mission, 5 bytes per screen, index = number of the screen: unused, max Y, min Y, min X, max X of view_y / view_x.
+H EAFA Only low bytes, the high byte is that of the screen. The scroll areas (b0:4FBA) limit X further.
+L EAFA scroll_limits_tbl
+C EAFA 9 screens
+C EAFC 11 screens
+C EAFE 25 screens
+C EB00 9 screens
+L EB02 scroll_limits_m0
+D EB02 32 fcb 5
+C EB02 empty part of the map: limit $7F refuses every movement into it
+C EB07 screen 1 at 00xx,02xx: view_y up to $0200
+C EB0C screen 2 at 01xx,02xx: view_y up to $0210
+C EB11 screen 3 at 01xx,03xx: view_y up to $0300
+C EB16 screen 4 at 02xx,02xx: view_y up to $0210
+C EB1B screen 5 at 02xx,03xx: view_y up to $0300
+C EB20 screen 6 at 03xx,02xx: view_y up to $0210
+C EB25 screen 7 at 03xx,03xx: view_y up to $0300
+C EB2A screen 8 at 04xx,02xx: view_y up to $0210
+C EB2F screen 9 at 04xx,03xx: view_y up to $0300
+L EB34 scroll_limits_m1
+D EB34 3C fcb 5
+C EB34 empty part of the map: limit $7F refuses every movement into it
+C EB39 screen 1 at 05xx,02xx: view_y up to $0234
+C EB3E screen 2 at 05xx,03xx
+C EB43 screen 3 at 06xx,02xx: view_y up to $02D0
+C EB48 screen 4 at 06xx,03xx
+C EB4D screen 5 at 07xx,02xx: view_y up to $02D0
+C EB52 screen 6 at 07xx,03xx
+C EB57 screen 7 at 07xx,04xx
+C EB5C screen 8 at 08xx,02xx: view_y up to $02D0
+C EB61 screen 9 at 08xx,03xx
+C EB66 screen 10 at 08xx,04xx
+C EB6B screen 11 at 06xx,04xx
+L EB70 scroll_limits_m2
+D EB70 82 fcb 5
+C EB70 empty part of the map: limit $7F refuses every movement into it
+C EB75 screen 1 at 08xx,01xx: from $0180
+C EB7A screen 2 at 09xx,01xx: view_y up to $0180, from $0180
+C EB7F screen 3 at 09xx,02xx: from $0280
+C EB84 screen 4 at 0Axx,01xx: view_y up to $0180, from $0180
+C EB89 screen 5 at 0Axx,02xx: from $0280
+C EB8E screen 6 at 0Bxx,01xx: view_y up to $0180, from $0180
+C EB93 screen 7 at 0Bxx,02xx: from $0280
+C EB98 screen 8 at 0Cxx,01xx: view_y up to $0180, from $0180
+C EB9D screen 9 at 0Cxx,02xx: from $0280
+C EBA2 screen 10 at 0Dxx,01xx: view_y up to $0180, from $0180
+C EBA7 screen 11 at 0Dxx,02xx: from $0280
+C EBAC screen 12 at 0Exx,01xx: view_y up to $0180, from $0180
+C EBB1 screen 13 at 0Exx,02xx: from $0280
+C EBB6 screen 14 at 0Fxx,01xx: view_y up to $0180, from $0180
+C EBBB screen 15 at 0Fxx,02xx: from $0280
+C EBC0 screen 16 at 10xx,01xx: view_y up to $0180
+C EBC5 screen 17 at 10xx,02xx: from $0280
+C EBCA screen 18 at 11xx,01xx
+C EBCF screen 19 at 11xx,02xx: view_y up to $0200
+C EBD4 screen 20 at 12xx,01xx
+C EBD9 screen 21 at 12xx,02xx: view_y up to $0200, view_x up to $1288
+C EBDE screen 22 at 13xx,01xx: view_x up to $1388
+C EBE3 screen 23 at 13xx,02xx: view_y up to $0200
+C EBE8 screen 24 at 14xx,01xx: view_x up to $1400
+C EBED screen 25 at 14xx,02xx: view_y up to $0200, view_x up to $1400
+L EBF2 scroll_limits_m3
+D EBF2 32 fcb 5
+C EBF2 empty part of the map: limit $7F refuses every movement into it
+C EBF7 screen 1 at 15xx,01xx: view_y up to $0100
+C EBFC screen 2 at 16xx,01xx: view_y up to $0100
+C EC01 screen 3 at 17xx,01xx: view_y up to $0100
+C EC06 screen 4 at 18xx,01xx: view_y up to $0100
+C EC0B screen 5 at 19xx,01xx: view_y up to $0100
+C EC10 screen 6 at 1Axx,01xx: view_y up to $0157, view_x up to $1AB0
+C EC15 screen 7 at 1Axx,02xx: view_y up to $0200, view_x up to $1AB0
+C EC1A screen 8 at 1Bxx,01xx: view_x up to $1B00
+C EC1F screen 9 at 1Bxx,02xx: view_y up to $0200, view_x up to $1B00
+H EC24 Global screen number (index into screen_address_tbl) for the screens of each mission, index = number inside the mission
+L EC24 screen_number_tbl
+L EC2C screen_numbers_m0
+L EC36 screen_numbers_m1
+C EC36 10 blocks for 11 screens: entry 11 (sky above X 06xx) uses the empty block 0
+L EC42 screen_numbers_m2
+C EC42 entries 10 and 11 are exchanged
+C EC52 screens 16-25
+L EC5C screen_numbers_m3
+C EC5C entry 0 is wrong ($2C, the last block of mission 2) but never asked for: empty map bytes are 0 and count as mission 0
+H EC66 per global screen: bank select bits ($40 = bank 2, $60 = bank 3), page of $200 bytes from $4000 on
+L EC66 screen_address_tbl
+D EC66 80 fcb 16
+C EC66 blocks 0-7: empty, mission 0
+C EC76 blocks 8-F: mission 0, mission 1 from $0A on
+C EC86 blocks 10-17: mission 1, mission 2 from $14 on
+C EC96 blocks 18-1F: mission 2; end of bank 2
+C ECA6 blocks 20-27: mission 2
+C ECB6 blocks 28-2F: mission 2, mission 3 from $2D on
+C ECC6 blocks 30-37: mission 3 up to $35; 36 and above have no map data
+C ECD6 blocks 38-3F: not used, the ROM holds code there
+# ---- palette code
+S ECE6 palette
+H ECE6 Mission 1, once per pass (b0:4E07): moving conveyor belt of the warehouse. Three colours of background palette row 7 rotate.
+L ECE6 col_cycle_update
+C ECE6 b7 = records ready
+H ECF2 Build the RAM records from col_cycle_tbl. Done once per game: $82DA clears col_cycle_state
+L ECF2 col_cycle_init
+C ECF2 tested again, cannot be set here
+C ECF7 Y = table in the ROM, X = records in the RAM
+C ED02 end of the table
+C ED08 record in use
+C ED0C timer and step
+C ED10 address of the ROM record
+C ED13 count them
+C ED15 next record of 10 bytes
+C ED19 5 bytes per RAM record
+C ED1F 3
+H ED28 Run all colour cycling records whose X range contains cam_x
+L ED28 col_cycle_run
+C ED2B empty table
+C ED2D record number
+C ED34 not in use
+C ED36 sets b6 and b5
+C ED3B both range flags set: the camera is inside
+C ED3F outside of the range: the colour stays
+C ED41 inside the range: count
+C ED4A all records done
+H ED50 In: X = RAM record. b6 = cam_x at or behind the start, b5 = cam_x in front of the end
+L ED50 col_cycle_range
+C ED52 clear both flags
+C ED58 Y = ROM record
+C ED60 in front of the start
+C ED6A end X
+H ED77 In: X = RAM record. Count, take the next step every 16 passes and queue one colour
+L ED77 col_cycle_step
+C ED7E timer
+C ED80 passes per step
+C ED82 not yet
+C ED8A number of steps
+C ED8E back to the first colour
+C ED90 one colour, background plane
+C ED94 palette row
+C ED98 colour in the row
+C ED9F word index
+C EDA4 address of the colour
+C EDA7 written by the next NMI
+H EDAC records: first X, end X, frames per step, steps, palette row, colour number, pointer to the colours; ends with $FFFF
+L EDAC col_cycle_tbl
+D EDAC 4 fdb 2
+C EDAC camera $710-$88F: the belt is in or near the picture
+D EDB0 4 fcb 4
+C EDB0 16 passes, 3 steps, row 7, colour 13
+D EDB4 2 ptr
+D EDB6 4 fdb 2
+D EDBA 4 fcb 4
+C EDBA colour 14
+D EDBE 2 ptr
+D EDC0 4 fdb 2
+D EDC4 4 fcb 4
+C EDC4 colour 15
+D EDC8 2 ptr
+D EDCA 2 fdb
+C EDCA end of the table
+L EDCC col_cycle_colors_0
+D EDCC 6 fdb 3
+C EDCC colour 13: dark, middle, light
+L EDD2 col_cycle_colors_1
+D EDD2 6 fdb 3
+C EDD2 colour 14: one step ahead
+L EDD8 col_cycle_colors_2
+D EDD8 6 fdb 3
+C EDD8 colour 15: one step behind
+H EDDE Mission 2, section 4, once: replace sprite palette row 3 by stage_pal_patch_colors, so that the boss that comes out of the gate
+H EDDE (type 7, b0:560D) has a green skin. Written straight into the palette RAM, not through the queue.
+L EDDE stage_pal_patch
+C EDE3 enemies of mission 2, section 4
+C EDE7 any other section
+C EDE9 reached in section 4 only
+C EDEC already done
+C EDF1 sprite row 3
+C EDF5 16 colours
+C EDFB blue plane
+C EDFF green and red plane
+C EE08 done; cleared at the start of a mission (b0:4DD6)
+C EE0D the main loop runs this during the picture: one frame can show a mixture of old and new colours
+H EE10 16 colours in hardware order: green and red nibble, blue nibble. Skin greens, white, greys, red: a giant with green skin
+L EE10 stage_pal_patch_colors
+D EE10 20 fcb 8
+C EE10 colours 0-3: transparent, then three greens for the skin
+C EE18 colours 4-7: grey-green, two light tones, black
+C EE20 colours 8-11: dark grey, grey, blue-grey, red
+C EE28 colours 12-15: light green, dark green, grey, darkest green
+H EE30 Select palette set 0 everywhere and force a reload, then fall through. Called at power on and before every new screen ($80FD, $8166,
+H EE30 $82B5). Changes A, B, X, Y.
+L EE30 palette_sets_init
+C EE36 no set has the number $FF
+H EE3E Load the sprite, text and background palettes whose set number has changed. Called by every NMI that transfers a frame, and directly
+H EE3E at the start of a screen. In: pal_set_spr, pal_set_fg, pal_set_bg. During play only the sprite set changes this way.
+L EE3E palette_sets_load
+C EE46 same set as before
+C EE4A 8 rows of 16 colours, 16 bytes of pointers per set
+C EE4F sprite palette $1080
+C EE58 D = set * 16 + 2 * row; A = 0, taken from the product
+C EE5C next pointer
+C EE5E until all 8 pointers of the set are done
+C EE64 text palette, same scheme
+C EE66 same set
+C EE68 always equal during play, only set 0 exists
+C EE74 text palette $1000
+C EE80 8 pointers done
+C EE86 background palette, same scheme
+C EE88 same set
+C EE8A set of the start of mission 0, the title or the staff roll; the regions of the map use bg_palette_by_x
+C EE93 background palette $1100
+C EEA2 8 pointers done
+H EEAC In: U = 16 colour words $0GRB, Y = palette address. Out: Y + 16. Wait for the vertical blank, then copy one row. B and X are kept.
+L EEAC palette_row_copy
+C EEB3 b3 = vertical blank
+C EEB5 wait for it
+C EEB7 16 colours
+C EEBB one colour word
+C EEBD blue; the word is $0GRB
+C EEC1 shift by 4: A = GGGGRRRR
+C EEC9 green and red
+C EECB next word
+# ---- palette data
+H EED5 sprite palettes, 6 sets of 8 rows
+L EED5 pal_sets_spr
+D EED5 A ptr
+C EED5 set 0: mission 0; row 0: player 1, bat, knife
+C EED7 row 1: player 2, whip, bullets, the woman
+C EED9 row 2: enemies 4, 6, 8, 9: light skin
+C EEDB row 3: enemies 5, 7, $22, $23: dark skin
+C EEDD row 4: enemy $0A with the whip
+D EEDF 2 fdb
+C EEDF row 5: no palette: the loader reads RAM $0000-$001F as colours; no object of mission 0 uses the row
+D EEE1 54 ptr
+C EEE1 row 6: barrel, dynamite, doors
+C EEE3 row 7: breaking wall
+C EEE5 set 1: mission 1, also the exit walk of mission 0; row 0: player 1, bat, knife
+C EEE7 row 1: player 2, whip, bullets, the woman
+C EEE9 row 2: enemies 4, 6, 8, 9: light skin
+C EEEB row 3: enemies 5, 7, $22, $23: dark skin
+C EEED row 4: enemy $0A with the whip
+C EEEF row 5: enemy 3 (boss) and the lift door
+C EEF1 row 6: barrel, dynamite, doors
+C EEF3 row 7: crate, lift, belt roller
+C EEF5 set 2: mission 2, from the arrival of the lift on; row 0: player 1, bat, knife
+C EEF7 row 1: player 2, whip, bullets, the woman
+C EEF9 row 2: enemies 4, 6, 8, 9: light skin
+C EEFB row 3: enemies 5, 7, $22, $23: dark skin
+C EEFD row 4: enemy $0A with the whip
+C EEFF row 5: enemy 3
+C EF01 row 6: barrel, dynamite, doors
+C EF03 row 7: rock, splash, GO sign
+C EF05 set 3: mission 3, from the end of mission 2 on; row 0: player 1, bat, knife
+C EF07 row 1: player 2, whip, bullets, the woman
+C EF09 row 2: enemies 4, 6, 8, 9: light skin
+C EF0B row 3: enemies 5, 7, $22, $23: dark skin
+C EF0D row 4: last boss, type 2
+C EF0F row 5: enemy 3 that jumps from the ledge
+C EF11 row 6: barrel, dynamite, doors
+C EF13 row 7: stone beams, statues, breaking wall
+C EF15 set 4: title page; row 0: sprite part of the title
+C EF17 row 1: not used
+C EF19 row 2: not used
+C EF1B row 3: not used
+C EF1D row 4: not used
+C EF1F row 5: not used
+C EF21 row 6: not used
+C EF23 row 7: not used
+C EF25 set 5: opening scene of mission 0; row 0: player 1, bat, knife
+C EF27 row 1: player 2, whip, bullets, the woman
+C EF29 row 2: enemies 4, 6, 8, 9: light skin
+C EF2B row 3: enemies 5, 7, $22, $23: dark skin
+C EF2D row 4: last boss, type 2
+C EF2F row 5: nobody
+C EF31 row 6: barrel, dynamite, doors
+C EF33 row 7: wall next to the garage
+H EF35 Sprite palettes, 16 words $0GRB per row (green, red, blue nibble), colour 0 is transparent. Here: player 1, blond, blue clothes; bat, knife (row 0 in sets 0, 1, 2, 3, 5)
+L EF35 pal_spr_00
+D EF35 20 fdb 8
+H EF55 player 2, red clothes; whip, bullets, the woman (row 1 in sets 0, 1, 2, 3, 5)
+L EF55 pal_spr_01
+D EF55 20 fdb 8
+H EF75 last boss, yellow clothes (row 4 in sets 3, 5)
+L EF75 pal_spr_02
+D EF75 20 fdb 8
+H EF95 enemy type 3 as boss of mission 1, green clothes (row 5 in sets 1, 5)
+L EF95 pal_spr_03
+D EF95 20 fdb 8
+H EFB5 enemy type 3 of mission 3 (jumps from the ledge, b1:63B2), sand coloured clothes (row 5 in set 3)
+L EFB5 pal_spr_04
+D EFB5 20 fdb 8
+H EFD5 enemy type 3 of mission 2, dark skin, turquoise clothes (row 5 in set 2)
+L EFD5 pal_spr_05
+D EFD5 20 fdb 8
+H EFF5 enemies 4, 6, 8, 9: light skin, dark clothes (row 2 in set 0)
+L EFF5 pal_spr_06
+D EFF5 20 fdb 8
+H F015 the same enemies, light grey clothes (row 2 in sets 1, 5)
+L F015 pal_spr_07
+D F015 20 fdb 8
+H F035 the same enemies, dark red clothes (row 2 in set 2)
+L F035 pal_spr_08
+D F035 20 fdb 8
+H F055 the same enemies, blue clothes (row 2 in set 3)
+L F055 pal_spr_09
+D F055 20 fdb 8
+H F075 enemies 5, 7, $22, $23: dark skin, blue clothes (row 3 in set 0)
+L F075 pal_spr_10
+D F075 20 fdb 8
+H F095 the same enemies, teal clothes (row 3 in set 1)
+L F095 pal_spr_11
+D F095 20 fdb 8
+H F0B5 the same enemies, grey clothes; in section 4 replaced by $EE10 (row 3 in set 2)
+L F0B5 pal_spr_12
+D F0B5 20 fdb 8
+H F0D5 the same enemies, dark grey-green clothes (row 3 in set 3)
+L F0D5 pal_spr_13
+D F0D5 20 fdb 8
+H F0F5 the same enemies in the opening scene, violet clothes (row 3 in set 5)
+L F0F5 pal_spr_14
+D F0F5 20 fdb 8
+H F115 enemy $0A: light skin, violet suit (row 4 in sets 0, 1, 2)
+L F115 pal_spr_15
+D F115 20 fdb 8
+H F135 barrel, dynamite and doors, in every set but the title (row 6 in sets 0, 1, 2, 3, 5)
+L F135 pal_spr_16
+D F135 20 fdb 8
+H F155 brown bricks of the wall that breaks (row 7 in sets 0, 5)
+L F155 pal_spr_17
+D F155 20 fdb 8
+H F175 crate, lift, belt roller (row 7 in set 1)
+L F175 pal_spr_18
+D F175 20 fdb 8
+H F195 rock, splashing water, GO sign (row 7 in set 2)
+L F195 pal_spr_19
+D F195 20 fdb 8
+H F1B5 same words as pal_bg_31, not used (in no set)
+L F1B5 pal_spr_20
+D F1B5 20 fdb 8
+H F1D5 stone beams and statues of mission 3 (row 7 in set 3)
+L F1D5 pal_spr_21
+D F1D5 20 fdb 8
+H F1F5 sprite part of the title picture (row 0 in set 4)
+L F1F5 pal_spr_22
+D F1F5 20 fdb 8
+H F215 background palettes, 13 sets of 8 rows
+L F215 pal_sets_bg
+D F215 D0 ptr
+C F215 set 0: X $0000-$01FB, mission 0; row 0: street, bushes, posters
+C F217 row 1: house with the shop and the garage
+C F219 row 2: stone wall, earth
+C F21B row 3: sky and skyline
+C F21D row 4: brick house
+C F21F row 5: car poster
+C F221 row 6: shaded side of the brick house (from X $03C0)
+C F223 row 7: red car in the garage, second poster
+C F225 set 1: X $01FC-$03FB, mission 0; row 0: street
+C F227 row 1: iron fence and broken wall at the end
+C F229 row 2: yard, barrels in the background
+C F22B row 3: wall of the yard
+C F22D row 4: brick house
+C F22F row 5: car poster
+C F231 row 6: shaded side of the brick house
+C F233 row 7: poster of the brick house
+C F235 set 2: X $03FC-$04FB, mission 0; row 0: yellow and black gate of mission 1 (from X $0500)
+C F237 row 1: iron fence and broken wall, end of mission 0
+C F239 row 2: yard
+C F23B row 3: wall of the yard
+C F23D row 4: no visible tile
+C F23F row 5: green fence and hole of mission 1
+C F241 row 6: floor of mission 1
+C F243 row 7: no visible tile
+C F245 set 3: X $04FC-$079B, mission 1; row 0: yellow and black gate
+C F247 row 1: machines; colours 13-15 = lamps of the lift door (b0:5F2B)
+C F249 row 2: warehouse: walls, crates, ramp
+C F24B row 3: pipes
+C F24D row 4: red iron stairs
+C F24F row 5: green fence and hole in the wall
+C F251 row 6: floor at the entrance
+C F253 row 7: no visible tile
+C F255 set 4: X $079C-$07FB, mission 1; row 0: brick wall behind the warehouse
+C F257 row 1: machines, lamps of the lift door
+C F259 row 2: warehouse
+C F25B row 3: no visible tile
+C F25D row 4: red iron stairs
+C F25F row 5: no visible tile
+C F261 row 6: no visible tile
+C F263 row 7: dark side of the warehouse, conveyor belt (colours 13-15 rotate, $ED77)
+C F265 set 5: X $07FC-$088B, missions 1 and 2; row 0: brick wall behind the warehouse
+C F267 row 1: lamps of the lift door
+C F269 row 2: warehouse seen from outside
+C F26B row 3: no visible tile
+C F26D row 4: no visible tile
+C F26F row 5: sandy ground of mission 2
+C F271 row 6: brick house of mission 2 (from X $08D0)
+C F273 row 7: dark side of the warehouse, conveyor belt
+C F275 set 6: X $088C-$08FB, mission 2; row 0: brick wall next to the warehouse
+C F277 row 1: door of the brick house
+C F279 row 2: warehouse seen from outside
+C F27B row 3: no visible tile
+C F27D row 4: no visible tile
+C F27F row 5: sandy ground
+C F281 row 6: brick house
+C F283 row 7: dark side of the warehouse
+C F285 set 7: X $08FC-$09F3, mission 2; row 0: black parts above and below, rocks behind them
+C F287 row 1: door of the brick house
+C F289 row 2: stone wall with posters
+C F28B row 3: trees
+C F28D row 4: wooden bridge and water
+C F28F row 5: sandy ground
+C F291 row 6: brick house
+C F293 row 7: no visible tile
+C F295 set 8: X $09F4-$14FF, mission 2; row 0: rocks, iron bridge, cave
+C F297 row 1: night sky
+C F299 row 2: stone wall with posters
+C F29B row 3: trees and fence
+C F29D row 4: wooden bridge and water
+C F29F row 5: sandy ground, path on the rocks
+C F2A1 row 6: gate the boss comes out of (tiles from b0:5745)
+C F2A3 row 7: no visible tile
+C F2A5 set 9: X $1500-$196B, mission 3; row 0: stone: floor and walls of the halls
+C F2A7 row 1: golden mask at the entrance
+C F2A9 row 2: fires in the niches (moving, b4:7EB5)
+C F2AB row 3: statues and closed arches
+C F2AD row 4: spikes
+C F2AF row 5: red carpet
+C F2B1 row 6: golden dragon
+C F2B3 row 7: blue jewel of the dragon
+C F2B5 set 10: title page (b0:4ABF); row 0: title picture
+C F2B7 row 1: black
+C F2B9 row 2: black
+C F2BB row 3: black
+C F2BD row 4: black
+C F2BF row 5: black
+C F2C1 row 6: black
+C F2C3 row 7: black
+C F2C5 set 11: X $196C on, mission 3; row 0: stone: floor and walls
+C F2C7 row 1: as in set 9
+C F2C9 row 2: grey gate at the end (b0:5835), the only change against set 9
+C F2CB row 3: as in set 9
+C F2CD row 4: spikes
+C F2CF row 5: red carpet
+C F2D1 row 6: golden dragon
+C F2D3 row 7: blue jewel of the dragon
+C F2D5 set 12: staff roll (b3:75D0); row 0: white letters
+C F2D7 row 1: yellow letters
+C F2D9 row 2: light blue letters
+C F2DB row 3: black
+C F2DD row 4: black
+C F2DF row 5: black
+C F2E1 row 6: black
+C F2E3 row 7: black
+H F2E5 Background palettes, 16 words $0GRB per row. This one is black and fills the unused rows of the sprite set 4 and the background sets 10 and 12
+L F2E5 pal_blank
+D F2E5 20 fdb 8
+H F305 street of mission 0, door of mission 2 (row 0 in sets 0, 1, row 1 in sets 6, 7)
+L F305 pal_bg_01
+D F305 20 fdb 8
+H F325 house with the shop (row 1 in set 0)
+L F325 pal_bg_02
+D F325 20 fdb 8
+H F345 stone wall with posters (row 2 in sets 0, 7, 8)
+L F345 pal_bg_03
+D F345 20 fdb 8
+H F365 sky and skyline (row 3 in set 0)
+L F365 pal_bg_04
+D F365 20 fdb 8
+H F385 brick houses and brick walls (row 0 in sets 4, 5, 6, row 4 in sets 0, 1, 2, row 5 in set 4, row 6 in sets 5, 6, 7)
+L F385 pal_bg_05
+D F385 20 fdb 8
+H F3A5 poster of the brick house, mission 0 (row 7 in sets 1, 2)
+L F3A5 pal_bg_06
+D F3A5 20 fdb 8
+H F3C5 shaded side of the brick house (row 6 in sets 0, 1)
+L F3C5 pal_bg_07
+D F3C5 20 fdb 8
+H F3E5 car poster (row 5 in sets 0, 1)
+L F3E5 pal_bg_08
+D F3E5 20 fdb 8
+H F405 iron fence and broken wall (row 1 in sets 1, 2)
+L F405 pal_bg_09
+D F405 20 fdb 8
+H F425 yard at the end of mission 0 (row 2 in sets 1, 2)
+L F425 pal_bg_10
+D F425 20 fdb 8
+H F445 wall of the yard (row 3 in sets 1, 2)
+L F445 pal_bg_11
+D F445 20 fdb 8
+H F465 red car in the garage (row 7 in set 0)
+L F465 pal_bg_12
+D F465 20 fdb 8
+H F485 yellow and black gate (row 0 in sets 2, 3)
+L F485 pal_bg_13
+D F485 20 fdb 8
+H F4A5 machines (row 1 in sets 3, 4, 5)
+L F4A5 pal_bg_14
+D F4A5 20 fdb 8
+H F4C5 warehouse (row 2 in sets 3, 4, 5, 6)
+L F4C5 pal_bg_15
+D F4C5 20 fdb 8
+H F4E5 pipes (row 3 in set 3)
+L F4E5 pal_bg_16
+D F4E5 20 fdb 8
+H F505 red iron stairs (row 3 in sets 4, 5, 6, row 4 in set 3)
+L F505 pal_bg_17
+D F505 20 fdb 8
+H F525 green fence and hole in the wall (row 5 in sets 2, 3)
+L F525 pal_bg_18
+D F525 20 fdb 8
+H F545 floor at the entrance of mission 1 (row 6 in sets 2, 3)
+L F545 pal_bg_19
+D F545 20 fdb 8
+H F565 side of the warehouse, conveyor belt (row 6 in set 4, row 7 in sets 3, 4, 5, 6, 7, 8)
+L F565 pal_bg_20
+D F565 20 fdb 8
+H F585 rocks of mission 2 (row 0 in sets 7, 8)
+L F585 pal_bg_21
+D F585 20 fdb 8
+H F5A5 night sky (row 1 in set 8)
+L F5A5 pal_bg_22
+D F5A5 20 fdb 8
+H F5C5 trees (row 3 in sets 7, 8)
+L F5C5 pal_bg_23
+D F5C5 20 fdb 8
+H F5E5 wooden bridge, water (row 4 in sets 7, 8)
+L F5E5 pal_bg_24
+D F5E5 20 fdb 8
+H F605 sandy ground (row 4 in sets 4, 5, 6, row 5 in sets 5, 6, 7, 8)
+L F605 pal_bg_25
+D F605 20 fdb 8
+H F625 stone rooms of mission 3 (row 0 in sets 9, 11)
+L F625 pal_bg_26
+D F625 20 fdb 8
+H F645 golden mask (row 1 in sets 9, 11)
+L F645 pal_bg_27
+D F645 20 fdb 8
+H F665 fires (row 2 in set 9)
+L F665 pal_bg_28
+D F665 20 fdb 8
+H F685 statues and arches (row 3 in sets 9, 11)
+L F685 pal_bg_29
+D F685 20 fdb 8
+H F6A5 spikes (row 4 in sets 9, 11)
+L F6A5 pal_bg_30
+D F6A5 20 fdb 8
+H F6C5 red carpet (row 5 in sets 9, 11)
+L F6C5 pal_bg_31
+D F6C5 20 fdb 8
+H F6E5 golden dragon (row 6 in sets 9, 11)
+L F6E5 pal_bg_32
+D F6E5 20 fdb 8
+H F705 blue jewel of the dragon, differs from pal_bg_32 in colours 7 and 15 (row 7 in sets 9, 11)
+L F705 pal_bg_33
+D F705 20 fdb 8
+H F725 grey gate of the last hall (row 2 in set 11)
+L F725 pal_bg_34
+D F725 20 fdb 8
+H F745 title picture, same words as pal_spr_22 (row 0 in set 10)
+L F745 pal_bg_35
+D F745 20 fdb 8
+H F765 iron gate of the boss, mission 2 section 4 (row 6 in set 8)
+L F765 pal_bg_36
+D F765 20 fdb 8
+H F785 staff roll: white (row 0 in set 12)
+L F785 pal_bg_37
+D F785 20 fdb 8
+H F7A5 staff roll: yellow (row 1 in set 12)
+L F7A5 pal_bg_38
+D F7A5 20 fdb 8
+H F7C5 staff roll: light blue (row 2 in set 12)
+L F7C5 pal_bg_39
+D F7C5 20 fdb 8
+H F7E5 text palettes, one set of 8 rows
+L F7E5 pal_sets_fg
+D F7E5 10 ptr
+C F7E5 row 0: nearly all texts: score, credits, messages; clock, energy bar of player 2
+C F7E7 row 1: title letters, loaded in 6 steps of brightness by $FFB5
+C F7E9 row 2: pictures of the players in front of the lives
+C F7EB row 3: blinking sign (b5:726F)
+C F7ED row 4: letters while a name is entered (b3:6D75)
+C F7EF row 5: NAME of player 1 in the name entry (b5:62F5)
+C F7F1 row 6: energy bar of player 1
+C F7F3 row 7: title letters, same treatment as row 1
+H F7F5 Text palettes, 16 words $0GRB per row, colour 0 is transparent. Here: row 0, white letters, colour 10 red
+L F7F5 pal_fg_00
+D F7F5 20 fdb 8
+H F815 row 6: like row 0, but colour 10 is blue (energy bar of player 1)
+L F815 pal_fg_01
+D F815 20 fdb 8
+H F835 row 1: letters of the title, final brightness
+L F835 pal_fg_02
+D F835 20 fdb 8
+H F855 row 4: like row 0 with yellow letters
+L F855 pal_fg_03
+D F855 20 fdb 8
+H F875 row 5: like row 0 with red letters
+L F875 pal_fg_04
+D F875 20 fdb 8
+H F895 row 2: pictures of the two players
+L F895 pal_fg_05
+D F895 20 fdb 8
+H F8B5 row 3: the blinking sign
+L F8B5 pal_fg_06
+D F8B5 20 fdb 8
+H F8D5 row 7: letters of the title, same words as row 1
+L F8D5 pal_fg_07
+D F8D5 20 fdb 8
+H F8F5 end of the data; unused area
+D F8F5 1 fcb
+C F8F5 low byte of its own address, see $E06C
+D F8F6 A fcb
+# ---- call stubs
+S F900 stubs
+H F900 Call stubs. "_push/_pop": the bank of the caller is saved in one byte per target bank and restored; "_or": the current bank must be 0,
+H F900 because the bank bits are only added. A, B, X, Y, U and the carry reach the routine and come back unchanged, N and Z do not
+H F900 (bank1_pop and bank0_select_cc keep all flags).
+H F900 call b5:6ED3 through its vector b5:4096. From any bank, returns to it
+L F900 far_rank_add_p1
+H F90A call b5:6F1A through its vector b5:4099. From any bank, returns to it
+L F90A far_rank_add_p2
+C F90A not seen in the runs: only when player 2 goes on alone (b1:5738)
+H F914 call b5:6F61 through its vector b5:409C. From any bank, returns to it
+L F914 far_rank_add_nearer
+H F91E call b5:7011 through its vector b5:4084. From any bank, returns to it
+L F91E far_rank_assign_p1
+H F928 call b5:708A through its vector b5:4087. From any bank, returns to it
+L F928 far_rank_assign_p2
+C F928 not seen in the runs: only while player 1 is out (b1:584F)
+H F932 call b5:7103 through its vector b5:407B. From any bank, returns to it
+L F932 far_rank_assign_both
+H F93C call b5:6BE1 through its vector b5:4090. From any bank, returns to it
+L F93C far_enemy_face_target
+H F946 call b0:42D3 through its vector b0:401B. From any bank, returns to it
+L F946 far_score_add
+H F950 call b5:7103 through its vector b5:407E. From any bank, returns to it; no caller
+L F950 far_rank_assign_both_f950
+C F95A low byte of its own address, see $E06C
+H F960 call b5:68D0 through its vector b5:4069. From bank 0, returns to bank 0
+L F960 far_enemy_remove_far
+H F96A call b5:6945 through its vector b5:406F. From bank 0, returns to bank 0
+L F96A far_enemy_throw_item
+H F974 call b5:6ABD through its vector b5:408A. From bank 0, returns to bank 0
+L F974 far_type2_try_shot
+H F97E call b5:6B2B through its vector b5:408D. From bank 0, returns to bank 0
+L F97E far_enemies_leave
+H F988 call b1:5E19 through its vector b1:4012. From bank 0, returns to bank 0
+L F988 far_floor_probe
+H F992 call b5:66F1 through its vector b5:4063. From bank 0, returns to bank 0
+L F992 far_enemy_item_contact
+H F99C call b1:56F5 through its vector b1:4015. From bank 0, returns to bank 0
+L F99C far_enemies_measure
+H F9A6 call b5:6F7F through its vector b5:409F. From bank 0, returns to bank 0
+L F9A6 far_rank_sort_all
+H F9B0 call b1:57F6 through its vector b1:4018. From bank 0, returns to bank 0
+L F9B0 far_enemies_rank
+H F9BA call b1:519C through its vector b1:401B. From bank 0, returns to bank 0
+L F9BA far_enemies_seek_items
+H F9C4 call b1:4313 through its vector b1:401E. From bank 0, returns to bank 0
+L F9C4 far_enemy_state0_ai
+H F9CE call b1:4AF7 through its vector b1:4021. From bank 0, returns to bank 0
+L F9CE far_enemy_state6_hold
+C F9CE not seen in the runs: enemy state 6, holding a player
+H F9D8 call b1:4B7B through its vector b1:4024. From bank 0, returns to bank 0
+L F9D8 far_enemy_state10_ambush
+H F9E2 call b1:4C0E through its vector b1:4027. From bank 0, returns to bank 0
+L F9E2 far_enemy_state11_leap
+C F9EC low byte of its own address, see $E06C
+H FA00 call b5:6447 through its vector b5:4057. From any bank, returns to it
+L FA00 far_print_number
+H FA10 call b1:513E through its vector b1:403C. From any bank, returns to it; no caller
+L FA10 far_heading_reverse
+H FA1A call b1:5171 through its vector b1:4054. From any bank, returns to it
+L FA1A far_face_partner
+H FA24 call b1:529F through its vector b1:4051. From any bank, returns to it
+L FA24 far_obj_move_collide
+H FA2E call b1:530A through its vector b1:404E. From any bank, returns to it
+L FA2E far_obj_move_commit
+H FA38 call b1:4E4B through its vector b1:404B. From any bank, returns to it
+L FA38 far_climb_move
+H FA42 call b1:4F7E through its vector b1:4045. From any bank, returns to it; no caller
+L FA42 far_climb_step_top
+H FA4C call b1:4FFD through its vector b1:4048. From any bank, returns to it; no caller
+L FA4C far_climb_step_bottom
+H FA56 call b5:5829 through its vector b5:401B. From bank 0, returns to bank 0
+L FA56 far_stage_items_update
+H FA60 call b1:512B through its vector b1:403F. From any bank, returns to it
+L FA60 far_heading_to_target_x
+H FA70 call b5:6608 through its vector b5:405A. From bank 0, returns to bank 0
+L FA70 far_hud_draw_lives
+C FA70 not seen in the runs: extra life by score (b0:438E)
+H FA80 call b4:780C through its vector b4:7800. From bank 3, returns to bank 3
+L FA80 far_fade_update
+H FA8A Select bank 4. A kept
+C FA8E out with the old bank
+C FA90 bank bits 100
+H FAA0 call b1:6501 through its vector b1:409C. From bank 0, returns to bank 0; A is lost
+L FAA0 far_demo_input_read
+C FAA2 bank 1 without a subroutine
+C FAA6 A of the caller is lost
+C FAB0 bank 0
+H FAB8 call b1:6526 through its vector b1:409F. From bank 0, returns to bank 0; A is lost
+L FAB8 far_demo_input_write
+C FAB8 never reached: the recorder b0:4492 has no caller
+C FABA bank 1
+C FAC8 bank 0
+H FAD0 call b1:4466 through its vector b1:4042. From any bank, returns to it
+L FAD0 far_ai_walk
+H FADA call b5:725A through its vector b5:4093. From bank 0, returns to bank 0
+L FADA far_sign_draw
+H FAE4 call b5:6608 through its vector b5:405A. From bank 0, returns to bank 0
+L FAE4 far_hud_draw_lives_fae4
+C FAE4 not seen in the runs: start of the duel of the two players at the end of mission 3 ($B0BB)
+H FAEE call b5:735C through its vector b5:40C3. From bank 0, returns to bank 0
+L FAEE far_attack_prepare
+H FAF8 jump to b0:42D3 through its vector b0:401B; bank 0 must be selected
+L FAF8 far_score_add_faf8
+C FAFB low byte of its own address, see $E06C
+H FB00 call b4:4000. From any bank, returns to it; A is lost
+L FB00 far_col_map_check
+C FB02 bank of the caller
+C FB05 bank 4
+C FB0E the routine is the start of the bank, no vector
+C FB17 back to the bank of the caller, other bits as they are now
+H FB24 Save the bank in bank_save_0 and select bank 0. A kept. Not nestable: one save byte for all calls
+C FB28 one level only
+C FB2D bank 0
+H FB34 Back to the bank in bank_save_0. A and the carry kept. The old bank bits need no clearing, bank 0 has none
+C FB39 only the bank bits of the saved value
+H FB44 call b0:46E0 through its vector b0:4003. From any bank, returns to it
+L FB44 far_object_direction8
+H FB4E call b0:45D7 through its vector b0:4006. From any bank, returns to it
+L FB4E far_object_delta_xy
+H FB58 call b0:401E through its vector b0:4009. From any bank, returns to it
+L FB58 far_object_move
+H FB62 call b0:4804 through its vector b0:400C. From any bank, returns to it
+L FB62 far_ballistic_start
+H FB6C call b0:47DB through its vector b0:400F. From any bank, returns to it
+L FB6C far_speed_x_negate
+H FB76 call b0:45B1 through its vector b0:4012. From any bank, returns to it
+L FB76 far_random
+H FB80 call b0:46A3 through its vector b0:4015. From any bank, returns to it; no caller
+L FB80 far_object_on_screen
+H FB8A call b5:4DD9 through its vector b5:4006. From any bank, returns to it
+L FB8A far_enemy_attack_execute
+H FB94 call b5:510F through its vector b5:4009. From any bank, returns to it
+L FB94 far_enemy_attack_plan
+H FB9E call b5:6C1A through its vector b5:406C. From any bank, returns to it
+L FB9E far_enemy_try_ladder
+H FBA8 call b5:6D17 through its vector b5:40A2. From any bank, returns to it
+L FBA8 far_enemy_mode_f_check
+H FBC0 call b1:5C88 through its vector b1:4006. From bank 0, returns to bank 0
+L FBC0 far_floor_conveyor
+H FBCA call b1:5CEE through its vector b1:4009. From bank 0, returns to bank 0
+L FBCA far_floor_pit_4
+H FBD4 call b1:5DD0 through its vector b1:400C. From bank 0, returns to bank 0
+L FBD4 far_floor_pit_6
+H FBDE call b1:5DDA through its vector b1:400F. From bank 0, returns to bank 0
+L FBDE far_floor_hazard_5
+H FBE8 call b1:61BA through its vector b1:406F. From bank 0, returns to bank 0
+L FBE8 far_enemy_drop_behind
+H FBF2 call b5:43C3 through its vector b5:40C0. From bank 0, returns to bank 0
+L FBF2 far_enemy_type2_counter
+C FBFC low byte of its own address, see $E06C
+H FC00 call b1:5B90 through its vector b1:4039. From any bank, returns to it
+L FC00 far_target_faces_enemy
+H FC0A call b5:5217 through its vector b5:400C. From any bank, returns to it
+L FC0A far_chance_roll
+H FC14 call b5:6BE1 through its vector b5:4090. From any bank, returns to it
+L FC14 far_enemy_face_target_fc14
+H FC1E call b5:5277 through its vector b5:400F. From any bank, returns to it
+L FC1E far_walk_animate
+H FC28 Save the bank in bank_save_5 and select bank 5. A kept
+C FC2C one level only
+C FC31 bank bits 101
+H FC3A Back to the bank in bank_save_5. A and the carry kept
+C FC40 bank 0 in the shadow while the bits are put together
+C FC45 only the bank bits of the saved value
+H FC50 call b5:5FFF through its vector b5:4045. From bank 0, returns to bank 0
+L FC50 far_text_print
+H FC5A call b5:6084 through its vector b5:4048. From bank 0, returns to bank 0
+L FC5A far_hud_draw
+H FC64 call b5:606B through its vector b5:404B. From bank 0, returns to bank 0; no caller
+L FC64 far_text_put_char
+H FC6E call b5:6094 through its vector b5:404E. From bank 0, returns to bank 0; no caller
+L FC6E far_hud_draw_marks
+H FC78 call b5:6447 through its vector b5:4057. From bank 0, returns to bank 0
+L FC78 far_print_number_fc78
+H FC82 Select bank 5, from bank 0 only: the bits are added. A kept
+C FC86 bank bits 101
+H FC8F Select bank 0. A and the carry kept, N and Z not
+C FC93 bank bits 0
+H FCA0 call b5:5321 through its vector b5:4012. From bank 0, returns to bank 0
+L FCA0 far_players_place_start
+H FCAA call b5:53D6 through its vector b5:4018. From bank 0, returns to bank 0
+L FCAA far_player_respawn_place
+H FCB4 call b5:5391 through its vector b5:4015. From bank 0, returns to bank 0
+L FCB4 far_player_leave_screen
+H FCBE call b5:651B through its vector b5:4051. From bank 0, returns to bank 0
+L FCBE far_clock_init
+H FCC8 call b5:6568 through its vector b5:4054. From bank 0, returns to bank 0
+L FCC8 far_clock_update
+H FCD2 Two more restrictions of the scroll speed: stop at the maximum player distance; mission 1 when the boss is gone (stage_flags b7): no
+H FCD2 scrolling up, and down as long as cam_y >= $2B4, so that the picture comes back to the lift level for the exit walk
+L FCD2 scroll_restrict
+C FCD5 extended addressing, the only place for these variables
+C FCDA other missions: done
+C FCDF boss still there
+C FCE4 downwards is allowed
+C FCEF 692; the view stood at $0265 in the test runs, so $FCF5 was not reached. It needs a player high up on the crates or a ladder
+C FCF5 one pixel down. Not seen in the runs: the view was never higher than $265 in mission 1
+H FD00 jump to the stub for b1:5C88 through its vector b1:4006
+L FD00 far_floor_conveyor_fd00
+H FD03 jump to the stub for b1:5CEE through its vector b1:4009
+L FD03 far_floor_pit_4_fd03
+H FD06 jump to the stub for b1:5DD0 through its vector b1:400C
+L FD06 far_floor_pit_6_fd06
+H FD09 jump to the stub for b1:5DDA through its vector b1:400F
+L FD09 far_floor_hazard_5_fd09
+H FD0C jump to B9B0 in the fixed ROM
+L FD0C far_enemies_update
+H FD0F jump to the stub for b1:4313 through its vector b1:401E; no caller
+L FD0F far_enemy_state0_ai_fd0f
+H FD12 jump to the stub for b1:5E19 through its vector b1:4012
+L FD12 far_floor_probe_fd12
+H FD15 jump to BB82 in the fixed ROM
+L FD15 far_items_update
+H FD18 mission 3 only: call b5:68A2 through its vector b5:40AB. From bank 0, returns to bank 0; A is lost
+L FD18 far_object_bullet_contact
+C FD1A only the last boss shoots
+C FD27 bank 0 in both cases
+H FD30 call b5:7103 through its vector b5:407E. From bank 0, returns to bank 0; no caller
+L FD30 far_rank_assign_both_fd30
+H FD3A call b5:6D61 through its vector b5:40B7. From bank 0, returns to bank 0
+L FD3A far_enemy_remove_mission1
+H FD44 call b5:6E57 through its vector b5:40BD. From bank 0, returns to bank 0
+L FD44 far_enemy_remove_mission2
+H FD4E call b1:50A7 through its vector b1:4063. From bank 0, returns to bank 0
+L FD4E far_enemy_state13_walk_in
+H FD58 call b1:50A7 through its vector b1:4066. From bank 0, returns to bank 0
+L FD58 far_enemy_state13_walk_in_fd58
+H FD62 call b1:50A7 through its vector b1:4069. From bank 0, returns to bank 0
+L FD62 far_enemy_state13_walk_in_fd62
+C FD62 not seen in the runs: enemy state $15, the third variant of walking in
+C FD6C low byte of its own address, see $E06C
+H FD70 call b5:55A8 through its vector b5:4039. From bank 0, returns to bank 0
+L FD70 far_b5_nop_55a8
+H FD7A call b5:55A9 through its vector b5:403C. From bank 0, returns to bank 0
+L FD7A far_player_grab_from_behind
+H FD84 call b4:4000. From bank 0, returns to bank 0; A is lost on the way in
+L FD84 far_col_map_check_fd84
+C FD86 bank 4 added to bank 0
+H FDA0 Save the bank in bank_save_1 and select bank 1. A kept
+C FDA4 one level only
+C FDA9 bank bits 001
+H FDB2 Back to the bank in bank_save_1. A and all flags kept
+C FDBA bank of the caller
+C FDBF its bits into the shadow
+H FDC8 call b3:6FBF through its vector b3:6C12. From bank 5, returns to bank 5; A is lost
+L FDC8 far_bullet_spawn
+C FDC8 in the coverage runs the last boss did not fire (b5:77A5)
+C FDCC bank bits 011
+C FDDA back to bank 5, the only caller is there
+H FDF0 jump to EE30 in the fixed ROM
+L FDF0 far_palette_sets_init
+H FDF3 jump to EE3E in the fixed ROM
+L FDF3 far_palette_sets_load
+H FDF6 jump to E080 in the fixed ROM
+L FDF6 far_stage_scroll_init
+H FDF9 jump to E107 in the fixed ROM
+L FDF9 far_scroll_update
+H FDFC jump to E90B in the fixed ROM
+L FDFC far_scroll_regs_nmi
+H FDFF jump to E965 in the fixed ROM; no caller
+L FDFF far_dummy_e965
+H FE10 Jump to $4000 of whatever bank is selected; no caller
+H FE20 jump to 9022 in the fixed ROM
+L FE20 far_load_hitbox
+H FE23 jump to B77C in the fixed ROM
+L FE23 far_delay_frames
+H FE30 jump to E828 in the fixed ROM
+L FE30 far_bg_vram_address
+H FE33 jump to ECE6 in the fixed ROM
+L FE33 far_col_cycle_update
+H FE36 jump to EE3E in the fixed ROM
+L FE36 far_palette_sets_load_fe36
+H FE40 jump to A6CF in the fixed ROM
+L FE40 far_obj_state_knocked
+H FE43 jump to 9BEF in the fixed ROM
+L FE43 far_obj_state_hit
+H FE46 jump to 9C66 in the fixed ROM
+L FE46 far_obj_state_dazed
+H FE49 jump to 9CB8 in the fixed ROM
+L FE49 far_obj_state_get_up
+H FE4C jump to 9186 in the fixed ROM
+L FE4C far_obj_state_lying
+H FE4F jump to 9E87 in the fixed ROM
+L FE4F far_obj_state_grapple
+H FE52 jump to A2F7 in the fixed ROM
+L FE52 far_obj_state_fall_out
+H FE55 jump to A3A1 in the fixed ROM
+L FE55 far_obj_state_partner_hidden
+H FE58 jump to 9DEC in the fixed ROM
+L FE58 far_obj_state_pick_up
+H FE5B jump to A8DB in the fixed ROM
+H FE5B jump to A8DB in the fixed ROM
+L FE5B far_enemy_state8_attack
+C FE5B not seen in the runs: enemy state 8
+H FE5E jump to A8DB in the fixed ROM
+H FE5E jump to A8DB in the fixed ROM
+L FE5E far_enemy_state7_attack
+H FE61 jump to A418 in the fixed ROM
+L FE61 far_obj_state_lift_item
+H FE64 jump to A504 in the fixed ROM
+L FE64 far_state_begin
+H FE67 jump to A47E in the fixed ROM
+L FE67 far_obj_state_removed_by_terrain
+C FE67 not seen in the runs: enemy state $18, sinks in the water
+H FE80 jump to b0:401E; bank 0 must be selected
+L FE80 far_object_move_fe80
+H FE83 jump to b0:4652; bank 0 must be selected; no caller
+L FE83 far_object_angle_old
+H FE86 jump to b0:45B1; bank 0 must be selected
+L FE86 far_random_fe86
+H FE89 jump to b0:44DC; bank 0 must be selected
+L FE89 far_palette_queue_add
+H FE8C jump to b0:48B1; bank 0 must be selected; no caller
+L FE8C far_div16
+H FE8F jump to b0:46E0; bank 0 must be selected; no caller
+L FE8F far_object_direction8_fe8f
+H FE92 jump to b0:48EB; bank 0 must be selected; no caller
+L FE92 far_div16_8
+H FE95 jump to b0:41C9; bank 0 must be selected
+L FE95 far_clear_zp_tail
+H FE98 jump to b0:41E3; bank 0 must be selected
+L FE98 far_clear_fg_vram
+H FE9B jump to b0:41D6; bank 0 must be selected
+L FE9B far_clear_bg_vram
+H FE9E jump to b0:4213; bank 0 must be selected
+L FE9E far_clear_sprites
+H FEA1 jump to b0:42B4; bank 0 must be selected
+L FEA1 far_flip_screen_set
+H FEA4 jump to b0:4231; bank 0 must be selected
+L FEA4 far_copy_sprites
+H FEA7 jump to b0:4566; bank 0 must be selected
+L FEA7 far_palette_queue_flush
+H FEAA jump to b0:41BF; bank 0 must be selected
+L FEAA far_mem_clear
+H FEAD jump to b0:41F0; bank 0 must be selected
+L FEAD far_sprites_hide_rest
+H FEB0 jump to the stub for b5:5FFF through its vector b5:4045
+L FEB0 far_text_print_feb0
+H FEB3 jump to the stub for b5:6447 through its vector b5:4057
+L FEB3 far_print_number_feb3
+H FEB6 jump to b0:44CD; bank 0 must be selected
+L FEB6 far_sound_play
+H FEB9 jump to b0:4449; bank 0 must be selected
+L FEB9 far_input_read
+H FEBC jump to b0:4736; bank 0 must be selected; no caller
+L FEBC far_draw_list_add_old
+H FEBF jump to b0:45D7; bank 0 must be selected; no caller
+L FEBF far_object_delta_xy_febf
+H FEC2 jump to b0:47DB; bank 0 must be selected
+L FEC2 far_speed_x_negate_fec2
+H FEC5 jump to b0:681B; bank 0 must be selected
+L FEC5 far_hits_check
+H FEC8 jump to b0:6D64; bank 0 must be selected; no caller
+L FEC8 far_hits_thrown_enemy
+H FECB jump to b0:47E3; bank 0 must be selected; no caller
+L FECB far_speed_x_halve
+H FECE jump to b0:47E9; bank 0 must be selected; no caller
+L FECE far_speed_x_min_one
+H FED1 jump to b0:4804; bank 0 must be selected
+L FED1 far_ballistic_start_fed1
+H FED4 jump to b0:675D; bank 0 must be selected
+L FED4 far_damage_apply
+H FED7 jump to b0:5F85; bank 0 must be selected
+L FED7 far_enemies_spawn
+H FEDA jump to b0:5B1F; bank 0 must be selected; no caller
+L FEDA far_wall_holes_draw
+H FEDD jump to b0:588F; bank 0 must be selected; no caller
+L FEDD far_wall_event
+H FEE0 jump to b0:5C93; bank 0 must be selected; no caller
+L FEE0 far_lift_event
+H FEE3 jump to b0:4A6B; bank 0 must be selected
+L FEE3 far_title_draw
+H FEE6 jump to b0:51E5; bank 0 must be selected; no caller
+L FEE6 far_door_spawn_run
+H FEE9 jump to b0:4D9D; bank 0 must be selected
+L FEE9 far_areas_init
+H FEEC jump to b0:4E4B; bank 0 must be selected
+L FEEC far_area_advance
+H FEEF jump to b0:4E76; bank 0 must be selected
+L FEEF far_scroll_mode_apply
+H FEF2 jump to b0:4F80; bank 0 must be selected
+L FEF2 far_scroll_limit
+H FEF5 jump to b0:4DDD; bank 0 must be selected
+L FEF5 far_mission_events_run
+H FEF8 jump to b0:49A0; bank 0 must be selected
+L FEF8 far_title_sequence
+H FEFB jump to b0:46A3; bank 0 must be selected
+L FEFB far_object_on_screen_fefb
+H FEFE jump to the stub for b5:5FFF through its vector b5:4045; no caller
+L FEFE far_text_print_fefe
+H FF01 jump to b0:4242; bank 0 must be selected
+L FF01 far_msg_slots_run
+H FF04 jump to b0:488C; bank 0 must be selected; no caller
+L FF04 far_msg_slot_add_old
+H FF10 call b1:4100 through its vector b1:4000. From any bank, returns to it
+L FF10 far_draw_list_add
+H FF1A call b1:411E through its vector b1:4003. From any bank, returns to it
+L FF1A far_draw_list_send
+H FF24 bank0_push for the NMI: own save byte, because the NMI can interrupt a call through bank0_push
+C FF2B bank 0
+H FF34 Back to the bank the NMI has interrupted
+C FF38 other bits as they are now: the NMI may have changed the scroll bits
+C FF3F only the bank bits of the saved value
+H FF4A Select bank 3, from bank 0 only: the bits are added. A is lost
+H FF54 call b3:6C22 through its vector b3:6C03. From bank 0, returns to bank 0
+L FF54 far_name_entry_update
+C FF54 name entry: not seen in the runs, they keep the energy full and never end with a high score
+C FF5A shared end of two stubs
+H FF5E call b5:7203 through its vector b5:40A5. From bank 3, returns to bank 3
+L FF5E far_sign_update
+C FF64 saves two bytes
+H FF80 Select bank 4, from bank 0 only: the bits are added. A kept
+C FF84 bank bits 100
+H FF8D Select bank 5 from any bank. A kept
+C FF91 out with the old bank
+C FF93 bank bits 101
+H FF9C Select bank 3 from any bank. A kept
+C FFA0 out with the old bank
+C FFA2 bank bits 011
+H FFAB call b4:7D9D through its vector b4:7809. From bank 0, returns to bank 0
+L FFAB far_bg_anim_update
+H FFB5 call b4:7BBE through its vector b4:7803. From bank 0, returns to bank 0
+L FFB5 far_intro_palette_load
+H FFBF call b4:7BBE through its vector b4:7806. From bank 0, returns to bank 0; no caller
+L FFBF far_intro_palette_load_ffbf
+H FFC9 call b5:5FFF through its vector b5:4045. From bank 3, returns to bank 3
+L FFC9 far_text_print_ffc9
+C FFC9 not seen in the runs: name entry (b3:6C87) and closing message of the ending (b3:7405)
+H FFD3 call b0:4449 through its vector b0:4000. From bank 3, returns to bank 3
+L FFD3 far_input_read_ffd3
+C FFD3 not seen in the runs: name entry (b3:6E0F)
+H FFDD a single RTS, not referenced
+D FFDD 1 fcb
+D FFDE 2 fcb
+# ---- check sums and vectors
+H FFE0 ROM check sums, 8 bit: banks 0+1, banks 2+3, banks 4+5, $8000-$DFFF (compared at $B86F)
+L FFE0 rom_checksums
+D FFE0 4 fcb
+C FFE0 sums of the four parts; the self test ($B86F, $B8A0) reports a wrong one
+D FFE4 E fcb
+H FFF2 CPU vectors: SWI3, SWI2, FIRQ, IRQ, SWI, NMI, RESET
+L FFF2 cpu_vectors
+D FFF2 E ptr
+C FFF2 SWI3
+C FFF4 SWI2
+C FFF6 FIRQ: every 8 lines, coins
+C FFF8 IRQ: sprite CPU has finished
+C FFFA SWI
+C FFFC NMI: vertical blank
+C FFFE RESET

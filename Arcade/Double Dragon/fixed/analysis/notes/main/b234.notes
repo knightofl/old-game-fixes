@@ -1,0 +1,4023 @@
+# banks 2, 3, 4: map blocks, high score entry, ending, credits, map collision
+R 0B54 col_object object being tested
+R 0B56 col_list_ptr position in the list of map boxes; item record during the item test
+R 0B58 col_probe_n probe point being tested, 1-4
+R 0B59 col_move_dir direction of the move, 0 = none, 1 = Y up, clockwise to 8
+R 0B5A col_probe_x probe point X
+R 0B5C col_probe_edge probe X, less or plus Y for the slanted boxes
+R 0B62 col_box_x box X, less or plus Y for the slanted boxes
+R 0B66 col_box_h height of the bottom of the box
+R 0B68 col_dist_top distance from the probe to the top of the box; FF = side cannot be used
+R 0B69 col_dist_x0 distance to the low X side
+R 0B6A col_dist_y0 distance to the low Y side
+R 0B6B col_dist_x1 distance to the high X side
+R 0B6C col_dist_y1 distance to the high Y side
+R 0B6D col_dist_bottom distance to the bottom
+R 0E73 hiscore_tbl 5 entries of 6 bytes: score BCD 3, name 3
+R 0E76 hiscore_names name part of the first entry
+R 096B end_npc item record 16, the figure of the ending scene (b3:71ED)
+R 098C aux_effect item record 17, muzzle flash (b3:70F6) or effect of the ending scene (b3:7420)
+R 0ABC bg_anim_state b7 = animated background records set up (b4:7DAF)
+R 0ABD bg_anim_recs 2 records of 8 bytes, see b4:7DAF
+R 0B00 credits_row last tile row drawn by the staff roll
+R 0B11 fade_state final fade out: b7 started, b0 finished
+R 0B12 fade_timer
+R 0B13 fade_step
+R 0B14 credits_state b7 = staff roll started
+L b4:4000 col_map_check
+L b4:4079 col_bias_x
+D b4:4079 2 fdb 1
+L b4:407B col_bias_y
+D b4:407B 2 fdb 1
+L b4:407D col_bias_z
+D b4:407D 2 fdb 1
+H b4:407F col_move_dir from the signs of new - old: 0 none, 1 Y up, 2 Y and X up, 3 X up ... 8 Y up and X down
+L b4:407F col_get_move_dir
+L b4:40A6 col_dir_tbl
+D b4:40A6 9 fcb 3
+L b4:40AF col_test_map
+L b4:40E6 col_get_probe
+L b4:4130 col_lookahead
+D b4:4130 24 fdb 2
+L b4:4154 col_find_list
+H b4:41A1 Drops two return addresses: leaves col_find_list and its caller, back in col_map_check
+L b4:41A1 col_give_up
+L b4:41A7 col_load_box
+L b4:41E0 col_inside_box
+L b4:4251 col_respond
+L b4:4317 col_dir_reactions
+L b4:4329 col_is_zone
+L b4:433E col_zone_types
+L b4:4343 col_push_nearest
+L b4:4363 col_push_y_down
+L b4:43BE col_snap_ladder
+L b4:43EB col_ladder_tbl
+D b4:43EB 2 ptr
+D b4:43ED 2 fdb
+D b4:43EF 2 ptr
+D b4:43F1 2 fdb
+D b4:43F3 2 ptr
+D b4:43F5 2 fdb
+D b4:43F7 2 ptr
+D b4:43F9 2 fdb
+D b4:43FB 2 fdb
+L b4:43FD col_push_xy_low
+L b4:4406 col_push_x_down
+L b4:4427 col_push_x_low_y_high
+L b4:442F col_push_y_up
+L b4:4468 col_push_xy_high
+L b4:4470 col_push_x_up
+L b4:4491 col_push_x_high_y_low
+L b4:449A col_ramp
+L b4:44CA col_report
+L b4:44E7 col_report_tbl
+D b4:44E7 20 fcb 2
+L b4:4507 col_test_items
+L b4:453B col_item_tbl
+D b4:453B 1 fcb
+D b4:453C 4 ptr
+D b4:4540 1 fcb
+D b4:4541 4 ptr
+D b4:4545 1 fcb
+L b4:4546 col_test_item
+L b4:4565 col_load_item_box
+L b4:45AC col_test_item4
+L b4:45B9 col_item1_box
+D b4:45B9 6 fdb 3
+D b4:45BF 5 fcb 5
+L b4:45C4 col_item4_box
+D b4:45C4 6 fdb 3
+D b4:45CA 5 fcb 5
+L b4:45CF col_error_hang
+H b4:73E7 Leftover of an older build up to $77FF: not executed and not read
+D b4:73E7 419 fcb 16
+L b4:7800 b4_fade_update
+L b4:7803 b4_intro_palette
+L b4:7806 b4_intro_palette_2
+L b4:7809 b4_bg_anim_update
+L b4:7830 fade_tick
+L b4:7887 fade_rows
+D b4:7887 1 fcb
+D b4:7888 A fdb 5
+L b4:7892 fade_sets
+L b4:789E fade_set_1
+D b4:789E A0 fcb 16
+L b4:793E fade_set_2
+D b4:793E A0 fcb 16
+L b4:79DE fade_set_3
+D b4:79DE A0 fcb 16
+L b4:7A7E fade_set_4
+D b4:7A7E A0 fcb 16
+L b4:7B1E fade_set_5
+D b4:7B1E A0 fcb 16
+L b4:7C05 intro_pal_row1
+L b4:7C11 intro_pal_row7
+L b4:7C1D intro_pal_0
+D b4:7C1D 20 fdb 8
+L b4:7C3D intro_pal_1
+D b4:7C3D 20 fdb 8
+L b4:7C5D intro_pal_2
+D b4:7C5D 20 fdb 8
+L b4:7C7D intro_pal_3
+D b4:7C7D 20 fdb 8
+L b4:7C9D intro_pal_4
+D b4:7C9D 20 fdb 8
+L b4:7CBD intro_pal_5
+D b4:7CBD 20 fdb 8
+L b4:7CDD intro_pal_unused
+D b4:7CDD C0 fdb 8
+L b4:7DAF bg_anim_init
+L b4:7DE3 bg_anim_visible
+L b4:7E14 bg_anim_step
+L b4:7E3B bg_anim_draw
+L b4:7EA5 bg_anim_pos
+D b4:7EA5 8 fdb 2
+L b4:7EAD bg_anim_steps
+L b4:7EB5 bg_anim_tiles_0
+H b4:7EB5 tile words in video RAM format, 2 x 3 from the top left
+D b4:7EB5 C fdb 6
+L b4:7EC1 bg_anim_tiles_1
+D b4:7EC1 C fdb 6
+L b4:7ECD bg_anim_tiles_2
+D b4:7ECD C fdb 6
+L b4:7ED9 bg_anim_offsets
+D b4:7ED9 C fcb 2
+D b4:7EE5 11B fcb 16
+L b4:780C fade_update
+L b4:7BBE intro_palette_load
+L b4:7D9D bg_anim_update
+L b3:6C00 b3_hiscore_init
+L b3:6C03 b3_name_entry
+L b3:6C0F b3_bullet_update
+H b3:6C0F Vector: items of kind 0F and the muzzle flash
+L b3:6C12 b3_bullet_spawn
+L b3:6C15 b3_ending
+H b3:6C15 Vector: ending for one surviving player. B = 0 the scene is running, 1 it does not apply
+L b3:6C18 b3_end_npc
+H b3:6C18 Vector: figure of the ending scene, before the ending
+L b3:6C1B b3_markers
+H b3:6C1B Vector: markers above the players
+L b3:6C1E b3_hiscore_show
+H b3:6C1E Vector: high score screen
+L b3:6C67 name_entry_prompt
+L b3:6C8B name_entry_input
+L b3:6CDC name_entry_buttons
+L b3:6CEC name_entry_nop
+H b3:6CEC Other button combinations: nothing
+L b3:6CED name_entry_enter
+L b3:6D0C name_entry_delete
+L b3:6D49 name_entry_step
+H b3:6D49 change of the letter per direction 0-8: 3 = right +1, 7 = left -1
+L b3:6D59 name_entry_draw
+L b3:6D80 hiscore_insert
+L b3:6E0D name_entry_read
+L b3:6E39 stick_dir_tbl
+L b3:6E5A hiscore_draw
+L b3:6EC5 hiscore_title
+H b3:6EC5 letter codes, 21 = A, 3C = blank: "BEST SCORE"
+D b3:6EC5 A fcb 10
+L b3:6ECF big_letter_draw
+L b3:6EFA big_letter_tiles
+D b3:6EFA 84 fcb 4
+L b3:6F7E hiscore_scores
+H b3:6F7E Prints the number fields 09-0D (b5:6447), the five scores
+L b3:6FA1 hiscore_default
+D b3:6FA1 1E fcb 6
+L b3:7032 bullet_nop
+H b3:7032 Empty
+L b3:7033 bullet_move
+L b3:7097 bullet_animate
+L b3:70A7 bullet_anim_tbl
+D b3:70A7 6 ptr
+L b3:70AD bullet_anim_fly
+L b3:70B8 bullet_anim_wall
+L b3:70DF bullet_anim_end
+L b3:70F6 muzzle_flash_start
+L b3:712A muzzle_flash_update
+L b3:718E end_player_place
+L b3:71ED end_npc_update
+L b3:7209 end_npc_state_begin
+L b3:7229 end_npc_begin_tbl
+D b3:7229 10 ptr
+L b3:7239 end_npc_begin_nop
+H b3:7239 States 2, 4, 5, 7: nothing to prepare
+L b3:723A end_npc_begin_0
+L b3:7243 end_npc_begin_fall
+L b3:7267 end_npc_begin_walk
+L b3:7275 end_npc_move
+H b3:7275 Movement by angle and speed or fall (b0:4009)
+L b3:7279 end_npc_act
+L b3:7290 end_npc_act_tbl
+D b3:7290 10 ptr
+L b3:72A0 end_npc_wait
+L b3:72A5 end_npc_fall
+L b3:72B7 end_npc_land
+L b3:72E6 end_npc_walk
+L b3:7315 end_npc_stand
+L b3:7329 end_npc_together
+L b3:7387 end_npc_poses_p1
+D b3:7387 4 fcb 4
+L b3:738B end_npc_poses_p2
+D b3:738B 4 fcb 4
+L b3:738F end_npc_pose_times
+D b3:738F 4 fcb 4
+L b3:7393 end_npc_fall_away
+L b3:73A6 end_npc_finish
+L b3:7420 end_effect_update
+L b3:7444 end_effect_start
+L b3:746F end_effect_move
+L b3:748F end_effect_swing_tbl
+L b3:7493 end_effect_swing_right
+H b3:7493 Angle grows to 20, then the direction changes
+L b3:74A8 end_effect_swing_left
+H b3:74A8 Angle falls to E0, then the direction changes
+L b3:74BD end_effect_draw
+L b3:74F4 end_npc_appear
+L b3:7545 player_marker_draw
+L b3:7590 credits_update
+L b3:75CD credits_start
+L b3:75F5 credits_scroll
+L b3:7620 credits_scroll_write
+L b3:7637 credits_clear
+L b3:765A credits_draw_row
+L b3:7679 credits_vram_addr
+L b3:7691 credits_tile_addr
+L b3:76A6 credits_row_attr
+L b3:76C0 credits_pages
+D b3:76C0 9 fcb 9
+L b3:76C9 credits_attr_tbl
+H b3:76C9 per page: 16 attribute bytes, one per row
+D b3:76C9 12 ptr
+L b3:76DB credits_page_tbl
+H b3:76DB per page: 16 rows of 16 tile numbers. Letters: E4 = A ... without Q, V and X, attribute 05
+D b3:76DB 12 ptr
+L b3:7E5D b3_sound_play
+H b3:7E5D Sound A, silent in attract mode unless DIP switch 1 b2 is set
+H b3:7E6C Unused
+L b3:6C21 b3_vector_nop
+L b3:6C22 name_entry_update
+L b3:6E49 hiscore_show
+L b3:6F8C hiscore_init
+L b3:6FBF bullet_spawn
+L b3:700C bullets_update
+L b3:715E ending_update
+L b3:74E7 end_npc_ingame
+L b3:752B player_markers_update
+C b3:6C36 rank 5: not in the table
+C b3:6C3A finished: clear b5 and b4
+C b3:6C52 three letters
+C b3:6C58 every 256 frames
+C b3:6C62 give up after 5 periods
+C b3:6C87 prints text A (b5:5FFF)
+C b3:6CA0 the store has set the flags: this tests for stick centred, not for unchanged
+C b3:6CA8 one step per 8 frames
+C b3:6CBD below A: wrap to 3C (blank)
+C b3:6CC5 above the blank: wrap to A
+C b3:6CCE new button presses 0-7
+C b3:6D18 rank * 6
+C b3:6D42 erases the letter on the right
+C b3:6DAD score is higher than this entry
+C b3:6DBE new entry built in tmp0-tmp5: score and a blank name
+C b3:6DD8 swap it with every entry from the rank down
+C b3:6E0F b0:4000
+C b3:6E1B buttons pressed since the last call
+C b3:6E51 shows the screen for $FF + $40 frames
+C b3:6E65 screen position of the first name
+C b3:6E7B next entry 4 rows lower
+C b3:6EAC 3D = digit 1
+C b3:6FC8 b7 = slot in use
+C b3:6FD0 item kind
+C b3:6FE5 facing 00 right, 80 left
+C b3:6FED state: 0 = flies
+C b3:6FF6 object type 20
+C b3:701A item kind
+C b3:704B b0:4009, moves the object by +$0D angle and +$0E speed
+C b3:706E one probe 1 pixel ahead in X
+C b3:7075 col_map_check
+C b3:708C blocked in X: state 1
+C b3:7101 X distance 0, sign from the angle
+C b3:713E b1:4000, adds the object to the sprite list
+C b3:7180 b4:7800
+C b3:71A8 number of the player, selects the picture set
+C b3:71DE figure in state 5: the player is part of its picture, 7F = no picture
+C b3:71F7 $0B03 b7: scene over, only draw
+C b3:73CF top and bottom row
+C b3:7549 B = 1: first record
+C b3:7558 no picture
+C b3:759E fade_state b7 and b0
+C b3:75C8 no further mission: ends the exit sequence
+C b3:75D2 background palette set 0C
+C b3:7654 new attribute for column 11 of the first row: turns a superfluous dash behind STAFF into another tile
+C b4:405E col_out_x
+C b4:406F col_out_z
+C b4:4075 col_out_z
+C b4:40BC box record
+C b4:40D3 list ends with FFFF
+C b4:40EF $0B31 + $0D + 3 * (n - 1) = col_probes entry
+C b4:40F8 all three offsets 0: not used
+C b4:40FD col_out_x
+C b4:410B col_out_z
+C b4:4224 col_box_x, low byte
+C b4:4231 col_box_y, low byte
+C b4:423E col_box_h, low byte
+C b4:4289 already at the top: standing on it
+C b4:4297 col_out_z
+C b4:4299 col_out_z
+C b4:42A6 +$15 b6 of the object: keep the lookahead displacement in X
+C b4:42B2 col_out_x
+C b4:42B6 col_out_x
+C b4:42C2 types 1-3 are ordinary floor when stood on
+C b4:4301 moving along X
+C b4:43A3 one more pixel, clear of the box
+C b4:43B9 col_out_z
+C b4:43D4 col_out_x
+C b4:43E8 col_out_z
+C b4:4418 col_out_x
+C b4:445F col_out_z
+C b4:4482 col_out_x
+C b4:44BE col_out_z
+C b4:780F $0B03 b7: the ending scene has finished
+C b4:7816 already done
+C b4:787A green and red
+C b4:7BCD blue in the low nibble
+L b4:4800 col_block_tbl
+D b4:4800 20 fdb 8
+D b4:4820 50 ptr 8
+D b4:4870 10 fdb 8
+D b4:4880 54 ptr 8
+D b4:48D4 14 fdb 8
+D b4:48E8 8 ptr 8
+D b4:48F0 10 fdb 8
+D b4:4900 4 fdb 8
+D b4:4904 C ptr 8
+D b4:4910 4 fdb 8
+D b4:4914 10 ptr 8
+D b4:4924 5C fdb 8
+C b4:4820 X 0800, Y+height 01xx
+C b4:4822 X 0880, Y+height 01xx
+C b4:4824 X 0900, Y+height 01xx
+C b4:4826 X 0980, Y+height 01xx
+C b4:4828 X 0A00, Y+height 01xx
+C b4:482A X 0A80, Y+height 01xx
+C b4:482C X 0B00, Y+height 01xx
+C b4:482E X 0B80, Y+height 01xx
+C b4:4830 X 0C00, Y+height 01xx
+C b4:4832 X 0C80, Y+height 01xx
+C b4:4834 X 0D00, Y+height 01xx
+C b4:4836 X 0D80, Y+height 01xx
+C b4:4838 X 0E00, Y+height 01xx
+C b4:483A X 0E80, Y+height 01xx
+C b4:483C X 0F00, Y+height 01xx
+C b4:483E X 0F80, Y+height 01xx
+C b4:4840 X 1000, Y+height 01xx
+C b4:4842 X 1080, Y+height 01xx
+C b4:4844 X 1100, Y+height 01xx
+C b4:4846 X 1180, Y+height 01xx
+C b4:4848 X 1200, Y+height 01xx
+C b4:484A X 1280, Y+height 01xx
+C b4:484C X 1300, Y+height 01xx
+C b4:484E X 1380, Y+height 01xx
+C b4:4850 X 1400, Y+height 01xx
+C b4:4852 X 1480, Y+height 01xx
+C b4:4854 X 1500, Y+height 01xx
+C b4:4856 X 1580, Y+height 01xx
+C b4:4858 X 1600, Y+height 01xx
+C b4:485A X 1680, Y+height 01xx
+C b4:485C X 1700, Y+height 01xx
+C b4:485E X 1780, Y+height 01xx
+C b4:4860 X 1800, Y+height 01xx
+C b4:4862 X 1880, Y+height 01xx
+C b4:4864 X 1900, Y+height 01xx
+C b4:4866 X 1980, Y+height 01xx
+C b4:4868 X 1A00, Y+height 01xx
+C b4:486A X 1A80, Y+height 01xx
+C b4:486C X 1B00, Y+height 01xx
+C b4:486E X 1B80, Y+height 01xx
+C b4:4880 X 0000, Y+height 02xx
+C b4:4882 X 0080, Y+height 02xx
+C b4:4884 X 0100, Y+height 02xx
+C b4:4886 X 0180, Y+height 02xx
+C b4:4888 X 0200, Y+height 02xx
+C b4:488A X 0280, Y+height 02xx
+C b4:488C X 0300, Y+height 02xx
+C b4:488E X 0380, Y+height 02xx
+C b4:4890 X 0400, Y+height 02xx
+C b4:4892 X 0480, Y+height 02xx
+C b4:4894 X 0500, Y+height 02xx
+C b4:4896 X 0580, Y+height 02xx
+C b4:4898 X 0600, Y+height 02xx
+C b4:489A X 0680, Y+height 02xx
+C b4:489C X 0700, Y+height 02xx
+C b4:489E X 0780, Y+height 02xx
+C b4:48A0 X 0800, Y+height 02xx
+C b4:48A2 X 0880, Y+height 02xx
+C b4:48A4 X 0900, Y+height 02xx
+C b4:48A6 X 0980, Y+height 02xx
+C b4:48A8 X 0A00, Y+height 02xx
+C b4:48AA X 0A80, Y+height 02xx
+C b4:48AC X 0B00, Y+height 02xx
+C b4:48AE X 0B80, Y+height 02xx
+C b4:48B0 X 0C00, Y+height 02xx
+C b4:48B2 X 0C80, Y+height 02xx
+C b4:48B4 X 0D00, Y+height 02xx
+C b4:48B6 X 0D80, Y+height 02xx
+C b4:48B8 X 0E00, Y+height 02xx
+C b4:48BA X 0E80, Y+height 02xx
+C b4:48BC X 0F00, Y+height 02xx
+C b4:48BE X 0F80, Y+height 02xx
+C b4:48C0 X 1000, Y+height 02xx
+C b4:48C2 X 1080, Y+height 02xx
+C b4:48C4 X 1100, Y+height 02xx
+C b4:48C6 X 1180, Y+height 02xx
+C b4:48C8 X 1200, Y+height 02xx
+C b4:48CA X 1280, Y+height 02xx
+C b4:48CC X 1300, Y+height 02xx
+C b4:48CE X 1380, Y+height 02xx
+C b4:48D0 X 1400, Y+height 02xx
+C b4:48D2 X 1480, Y+height 02xx
+C b4:48E8 X 1A00, Y+height 02xx
+C b4:48EA X 1A80, Y+height 02xx
+C b4:48EC X 1B00, Y+height 02xx
+C b4:48EE X 1B80, Y+height 02xx
+C b4:4904 X 0100, Y+height 03xx
+C b4:4906 X 0180, Y+height 03xx
+C b4:4908 X 0200, Y+height 03xx
+C b4:490A X 0280, Y+height 03xx
+C b4:490C X 0300, Y+height 03xx
+C b4:490E X 0380, Y+height 03xx
+C b4:4914 X 0500, Y+height 03xx
+C b4:4916 X 0580, Y+height 03xx
+C b4:4918 X 0600, Y+height 03xx
+C b4:491A X 0680, Y+height 03xx
+C b4:491C X 0700, Y+height 03xx
+C b4:491E X 0780, Y+height 03xx
+C b4:4920 X 0800, Y+height 03xx
+C b4:4922 X 0880, Y+height 03xx
+L b4:58F4 col_grid_58F4
+H b4:58F4 X 0800-087F, Y+height 0100-01FF
+D b4:58F4 40 ptr 8
+L b4:5934 col_grid_5934
+H b4:5934 X 0880-08FF, Y+height 0100-01FF
+D b4:5934 40 ptr 8
+L b4:5974 col_grid_5974
+H b4:5974 X 0900-097F, Y+height 0100-01FF
+D b4:5974 40 ptr 8
+L b4:59B4 col_grid_59B4
+H b4:59B4 X 0980-09FF, Y+height 0100-01FF
+D b4:59B4 40 ptr 8
+L b4:5A74 col_grid_5A74
+H b4:5A74 X 0A00-0A7F, Y+height 0100-01FF
+D b4:5A74 40 ptr 8
+L b4:5AB4 col_grid_5AB4
+H b4:5AB4 X 0A80-0AFF, Y+height 0100-01FF
+D b4:5AB4 40 ptr 8
+L b4:5B74 col_grid_5B74
+H b4:5B74 X 0B00-0B7F, Y+height 0100-01FF
+D b4:5B74 40 ptr 8
+L b4:5BB4 col_grid_5BB4
+H b4:5BB4 X 0B80-0BFF, Y+height 0100-01FF
+D b4:5BB4 40 ptr 8
+L b4:5C74 col_grid_5C74
+H b4:5C74 X 0C00-0C7F, Y+height 0100-01FF
+D b4:5C74 40 ptr 8
+L b4:5CB4 col_grid_5CB4
+H b4:5CB4 X 0C80-0CFF, Y+height 0100-01FF
+D b4:5CB4 40 ptr 8
+L b4:5DF4 col_grid_5DF4
+H b4:5DF4 X 0D00-0D7F, Y+height 0100-01FF
+D b4:5DF4 40 ptr 8
+L b4:5E34 col_grid_5E34
+H b4:5E34 X 0D80-0DFF, Y+height 0100-01FF
+D b4:5E34 40 ptr 8
+L b4:5E74 col_grid_5E74
+H b4:5E74 X 0E00-0E7F, Y+height 0100-01FF
+D b4:5E74 40 ptr 8
+L b4:5EB4 col_grid_5EB4
+H b4:5EB4 X 0E80-0EFF, Y+height 0100-01FF
+D b4:5EB4 40 ptr 8
+L b4:5F74 col_grid_5F74
+H b4:5F74 X 0F00-0F7F, Y+height 0100-01FF
+D b4:5F74 40 ptr 8
+L b4:5FB4 col_grid_5FB4
+H b4:5FB4 X 0F80-0FFF, Y+height 0100-01FF
+D b4:5FB4 40 ptr 8
+L b4:6074 col_grid_6074
+H b4:6074 X 1000-107F, Y+height 0100-01FF
+D b4:6074 40 ptr 8
+L b4:60B4 col_grid_60B4
+H b4:60B4 X 1080-10FF, Y+height 0100-01FF
+D b4:60B4 40 ptr 8
+L b4:6174 col_grid_6174
+H b4:6174 X 1100-117F, Y+height 0100-01FF
+D b4:6174 40 ptr 8
+L b4:61B4 col_grid_61B4
+H b4:61B4 X 1180-11FF, Y+height 0100-01FF
+D b4:61B4 40 ptr 8
+L b4:6274 col_grid_6274
+H b4:6274 X 1200-127F, Y+height 0100-01FF
+D b4:6274 40 ptr 8
+L b4:62B4 col_grid_62B4
+H b4:62B4 X 1280-12FF, Y+height 0100-01FF
+D b4:62B4 40 ptr 8
+L b4:6374 col_grid_6374
+H b4:6374 X 1300-137F, Y+height 0100-01FF
+D b4:6374 40 ptr 8
+L b4:63B4 col_grid_63B4
+H b4:63B4 X 1380-13FF, Y+height 0100-01FF
+D b4:63B4 40 ptr 8
+L b4:6474 col_grid_6474
+H b4:6474 X 1400-147F, Y+height 0100-01FF
+D b4:6474 40 ptr 8
+L b4:64B4 col_grid_64B4
+H b4:64B4 X 1480-14FF, Y+height 0100-01FF
+D b4:64B4 40 ptr 8
+L b4:6BFB col_grid_6BFB
+H b4:6BFB X 1500-157F, Y+height 0100-01FF
+D b4:6BFB 40 ptr 8
+L b4:6C3B col_grid_6C3B
+H b4:6C3B X 1580-15FF, Y+height 0100-01FF
+D b4:6C3B 40 ptr 8
+L b4:6C7B col_grid_6C7B
+H b4:6C7B X 1600-167F, Y+height 0100-01FF
+D b4:6C7B 40 ptr 8
+L b4:6CBB col_grid_6CBB
+H b4:6CBB X 1680-16FF, Y+height 0100-01FF
+D b4:6CBB 40 ptr 8
+L b4:6CFB col_grid_6CFB
+H b4:6CFB X 1700-177F, Y+height 0100-01FF
+D b4:6CFB 40 ptr 8
+L b4:6D3B col_grid_6D3B
+H b4:6D3B X 1780-17FF, Y+height 0100-01FF
+D b4:6D3B 40 ptr 8
+L b4:6D7B col_grid_6D7B
+H b4:6D7B X 1800-187F, Y+height 0100-01FF
+D b4:6D7B 40 ptr 8
+L b4:6DBB col_grid_6DBB
+H b4:6DBB X 1880-18FF, Y+height 0100-01FF
+D b4:6DBB 40 ptr 8
+L b4:6DFB col_grid_6DFB
+H b4:6DFB X 1900-197F, Y+height 0100-01FF
+D b4:6DFB 40 ptr 8
+L b4:6E3B col_grid_6E3B
+H b4:6E3B X 1980-19FF, Y+height 0100-01FF
+D b4:6E3B 40 ptr 8
+L b4:6E7B col_grid_6E7B
+H b4:6E7B X 1A00-1A7F, Y+height 0100-01FF
+D b4:6E7B 40 ptr 8
+L b4:6EBB col_grid_6EBB
+H b4:6EBB X 1A80-1AFF, Y+height 0100-01FF
+D b4:6EBB 40 ptr 8
+L b4:6F7B col_grid_6F7B
+H b4:6F7B X 1B00-1B7F, Y+height 0100-01FF
+D b4:6F7B 40 ptr 8
+L b4:6FBB col_grid_6FBB
+H b4:6FBB X 1B80-1BFF, Y+height 0100-01FF
+D b4:6FBB 40 ptr 8
+L b4:4980 col_grid_4980
+H b4:4980 X 0000-007F, Y+height 0200-02FF
+D b4:4980 40 ptr 8
+L b4:49C0 col_grid_49C0
+H b4:49C0 X 0080-00FF, Y+height 0200-02FF
+D b4:49C0 40 ptr 8
+L b4:4A00 col_grid_4A00
+H b4:4A00 X 0100-017F, Y+height 0200-02FF
+D b4:4A00 40 ptr 8
+L b4:4A40 col_grid_4A40
+H b4:4A40 X 0180-01FF, Y+height 0200-02FF
+D b4:4A40 40 ptr 8
+L b4:4B00 col_grid_4B00
+H b4:4B00 X 0200-027F, Y+height 0200-02FF
+D b4:4B00 40 ptr 8
+L b4:4B40 col_grid_4B40
+H b4:4B40 X 0280-02FF, Y+height 0200-02FF
+D b4:4B40 40 ptr 8
+L b4:4C00 col_grid_4C00
+H b4:4C00 X 0300-037F, Y+height 0200-02FF
+D b4:4C00 40 ptr 8
+L b4:4C40 col_grid_4C40
+H b4:4C40 X 0380-03FF, Y+height 0200-02FF
+D b4:4C40 40 ptr 8
+L b4:4D00 col_grid_4D00
+H b4:4D00 X 0400-047F, Y+height 0200-02FF
+D b4:4D00 40 ptr 8
+L b4:4D40 col_grid_4D40
+H b4:4D40 X 0480-04FF, Y+height 0200-02FF
+D b4:4D40 40 ptr 8
+L b4:503B col_grid_503B
+H b4:503B X 0500-057F, Y+height 0200-02FF
+D b4:503B 40 ptr 8
+L b4:507B col_grid_507B
+H b4:507B X 0580-05FF, Y+height 0200-02FF
+D b4:507B 40 ptr 8
+L b4:513B col_grid_513B
+H b4:513B X 0600-067F, Y+height 0200-02FF
+D b4:513B 40 ptr 8
+L b4:517B col_grid_517B
+H b4:517B X 0680-06FF, Y+height 0200-02FF
+D b4:517B 40 ptr 8
+L b4:523B col_grid_523B
+H b4:523B X 0700-077F, Y+height 0200-02FF
+D b4:523B 40 ptr 8
+L b4:527B col_grid_527B
+H b4:527B X 0780-07FF, Y+height 0200-02FF
+D b4:527B 40 ptr 8
+L b4:533B col_grid_533B
+H b4:533B X 0800-087F, Y+height 0200-02FF
+D b4:533B 40 ptr 8
+L b4:537B col_grid_537B
+H b4:537B X 0880-08FF, Y+height 0200-02FF
+D b4:537B 40 ptr 8
+L b4:59F4 col_grid_59F4
+H b4:59F4 X 0900-097F, Y+height 0200-02FF
+D b4:59F4 40 ptr 8
+L b4:5A34 col_grid_5A34
+H b4:5A34 X 0980-09FF, Y+height 0200-02FF
+D b4:5A34 40 ptr 8
+L b4:5AF4 col_grid_5AF4
+H b4:5AF4 X 0A00-0A7F, Y+height 0200-02FF
+D b4:5AF4 40 ptr 8
+L b4:5B34 col_grid_5B34
+H b4:5B34 X 0A80-0AFF, Y+height 0200-02FF
+D b4:5B34 40 ptr 8
+L b4:5BF4 col_grid_5BF4
+H b4:5BF4 X 0B00-0B7F, Y+height 0200-02FF
+D b4:5BF4 40 ptr 8
+L b4:5C34 col_grid_5C34
+H b4:5C34 X 0B80-0BFF, Y+height 0200-02FF
+D b4:5C34 40 ptr 8
+L b4:5CF4 col_grid_5CF4
+H b4:5CF4 X 0C00-0C7F, Y+height 0200-02FF
+D b4:5CF4 40 ptr 8
+L b4:5D34 col_grid_5D34
+H b4:5D34 X 0C80-0CFF, Y+height 0200-02FF
+D b4:5D34 40 ptr 8
+L b4:5D74 col_grid_5D74
+H b4:5D74 X 0D00-0D7F, Y+height 0200-02FF
+D b4:5D74 40 ptr 8
+L b4:5DB4 col_grid_5DB4
+H b4:5DB4 X 0D80-0DFF, Y+height 0200-02FF
+D b4:5DB4 40 ptr 8
+L b4:5EF4 col_grid_5EF4
+H b4:5EF4 X 0E00-0E7F, Y+height 0200-02FF
+D b4:5EF4 40 ptr 8
+L b4:5F34 col_grid_5F34
+H b4:5F34 X 0E80-0EFF, Y+height 0200-02FF
+D b4:5F34 40 ptr 8
+L b4:5FF4 col_grid_5FF4
+H b4:5FF4 X 0F00-0F7F, Y+height 0200-02FF
+D b4:5FF4 40 ptr 8
+L b4:6034 col_grid_6034
+H b4:6034 X 0F80-0FFF, Y+height 0200-02FF
+D b4:6034 40 ptr 8
+L b4:60F4 col_grid_60F4
+H b4:60F4 X 1000-107F, Y+height 0200-02FF
+D b4:60F4 40 ptr 8
+L b4:6134 col_grid_6134
+H b4:6134 X 1080-10FF, Y+height 0200-02FF
+D b4:6134 40 ptr 8
+L b4:61F4 col_grid_61F4
+H b4:61F4 X 1100-117F, Y+height 0200-02FF
+D b4:61F4 40 ptr 8
+L b4:6234 col_grid_6234
+H b4:6234 X 1180-11FF, Y+height 0200-02FF
+D b4:6234 40 ptr 8
+L b4:62F4 col_grid_62F4
+H b4:62F4 X 1200-127F, Y+height 0200-02FF
+D b4:62F4 40 ptr 8
+L b4:6334 col_grid_6334
+H b4:6334 X 1280-12FF, Y+height 0200-02FF
+D b4:6334 40 ptr 8
+L b4:63F4 col_grid_63F4
+H b4:63F4 X 1300-137F, Y+height 0200-02FF
+D b4:63F4 40 ptr 8
+L b4:6434 col_grid_6434
+H b4:6434 X 1380-13FF, Y+height 0200-02FF
+D b4:6434 40 ptr 8
+L b4:64F4 col_grid_64F4
+H b4:64F4 X 1400-147F, Y+height 0200-02FF
+D b4:64F4 40 ptr 8
+L b4:6534 col_grid_6534
+H b4:6534 X 1480-14FF, Y+height 0200-02FF
+D b4:6534 40 ptr 8
+L b4:6EFB col_grid_6EFB
+H b4:6EFB X 1A00-1A7F, Y+height 0200-02FF
+D b4:6EFB 40 ptr 8
+L b4:6F3B col_grid_6F3B
+H b4:6F3B X 1A80-1AFF, Y+height 0200-02FF
+D b4:6F3B 40 ptr 8
+L b4:6FFB col_grid_6FFB
+H b4:6FFB X 1B00-1B7F, Y+height 0200-02FF
+D b4:6FFB 40 ptr 8
+L b4:703B col_grid_703B
+H b4:703B X 1B80-1BFF, Y+height 0200-02FF
+D b4:703B 40 ptr 8
+L b4:4A80 col_grid_4A80
+H b4:4A80 X 0100-017F, Y+height 0300-03FF
+D b4:4A80 40 ptr 8
+L b4:4AC0 col_grid_4AC0
+H b4:4AC0 X 0180-01FF, Y+height 0300-03FF
+D b4:4AC0 40 ptr 8
+L b4:4B80 col_grid_4B80
+H b4:4B80 X 0200-027F, Y+height 0300-03FF
+D b4:4B80 40 ptr 8
+L b4:4BC0 col_grid_4BC0
+H b4:4BC0 X 0280-02FF, Y+height 0300-03FF
+D b4:4BC0 40 ptr 8
+L b4:4C80 col_grid_4C80
+H b4:4C80 X 0300-037F, Y+height 0300-03FF
+D b4:4C80 40 ptr 8
+L b4:4CC0 col_grid_4CC0
+H b4:4CC0 X 0380-03FF, Y+height 0300-03FF
+D b4:4CC0 40 ptr 8
+L b4:50BB col_grid_50BB
+H b4:50BB X 0500-057F, Y+height 0300-03FF
+D b4:50BB 40 ptr 8
+L b4:50FB col_grid_50FB
+H b4:50FB X 0580-05FF, Y+height 0300-03FF
+D b4:50FB 40 ptr 8
+L b4:51BB col_grid_51BB
+H b4:51BB X 0600-067F, Y+height 0300-03FF
+D b4:51BB 40 ptr 8
+L b4:51FB col_grid_51FB
+H b4:51FB X 0680-06FF, Y+height 0300-03FF
+D b4:51FB 40 ptr 8
+L b4:52BB col_grid_52BB
+H b4:52BB X 0700-077F, Y+height 0300-03FF
+D b4:52BB 40 ptr 8
+L b4:52FB col_grid_52FB
+H b4:52FB X 0780-07FF, Y+height 0300-03FF
+D b4:52FB 40 ptr 8
+L b4:53BB col_grid_53BB
+H b4:53BB X 0800-087F, Y+height 0300-03FF
+D b4:53BB 40 ptr 8
+L b4:53FB col_grid_53FB
+H b4:53FB X 0880-08FF, Y+height 0300-03FF
+D b4:53FB 40 ptr 8
+L b4:4D80 col_list_4D80
+L b4:4D84 col_list_4D84
+L b4:4D8A col_list_4D8A
+L b4:4D8E col_list_4D8E
+L b4:4D94 col_list_4D94
+L b4:4D98 col_list_4D98
+L b4:4D9C col_list_4D9C
+L b4:4DA2 col_list_4DA2
+L b4:4DA6 col_list_4DA6
+L b4:4DAC col_list_4DAC
+L b4:4DB0 col_list_4DB0
+L b4:4DB4 col_list_4DB4
+L b4:4DBA col_list_4DBA
+L b4:4DBE col_list_4DBE
+L b4:4DC4 col_list_4DC4
+L b4:4DC8 col_list_4DC8
+L b4:4DCE col_list_4DCE
+L b4:4DD6 col_list_4DD6
+L b4:4DDC col_list_4DDC
+L b4:4DE4 col_list_4DE4
+L b4:4DE8 col_list_4DE8
+L b4:4DEE col_list_4DEE
+L b4:4DF2 col_list_4DF2
+L b4:4DF6 col_list_4DF6
+L b4:4DFA col_list_4DFA
+L b4:4E02 col_list_4E02
+L b4:4E0A col_list_4E0A
+L b4:4E10 col_list_4E10
+L b4:4E18 col_list_4E18
+L b4:4E1C col_list_4E1C
+L b4:4E22 col_list_4E22
+L b4:4E26 col_list_4E26
+L b4:4E2A col_list_4E2A
+L b4:4E30 col_list_4E30
+L b4:4E34 col_list_4E34
+L b4:4E3A col_list_4E3A
+L b4:4E3E col_list_4E3E
+L b4:4E44 col_list_4E44
+L b4:4E48 col_list_4E48
+L b4:4E4C col_list_4E4C
+L b4:4E50 col_list_4E50
+L b4:4E5A col_list_4E5A
+L b4:4E66 col_list_4E66
+L b4:4E70 col_list_4E70
+L b4:4E7C col_list_4E7C
+L b4:4E86 col_list_4E86
+L b4:4E8E col_list_4E8E
+L b4:4E92 col_list_4E92
+L b4:4E98 col_list_4E98
+L b4:4E9C col_list_4E9C
+L b4:4EA2 col_list_4EA2
+L b4:4EAA col_list_4EAA
+L b4:4EB0 col_list_4EB0
+L b4:4EB4 col_list_4EB4
+L b4:4EBA col_list_4EBA
+L b4:4EBE col_list_4EBE
+L b4:4EC2 col_list_4EC2
+L b4:4EC6 col_list_4EC6
+L b4:4ECC col_list_4ECC
+L b4:4ED0 col_list_4ED0
+L b4:4ED6 col_list_4ED6
+L b4:4EDA col_list_4EDA
+L b4:4EE0 col_list_4EE0
+L b4:4EE8 col_list_4EE8
+L b4:4EEE col_list_4EEE
+L b4:4EF2 col_list_4EF2
+L b4:4EF8 col_list_4EF8
+L b4:543B col_list_543B
+L b4:5441 col_list_5441
+L b4:544B col_list_544B
+L b4:5455 col_list_5455
+L b4:545D col_list_545D
+L b4:5467 col_list_5467
+L b4:546B col_list_546B
+L b4:5471 col_list_5471
+L b4:5475 col_list_5475
+L b4:5479 col_list_5479
+L b4:5481 col_list_5481
+L b4:5489 col_list_5489
+L b4:548F col_list_548F
+L b4:5497 col_list_5497
+L b4:549D col_list_549D
+L b4:54A5 col_list_54A5
+L b4:54AB col_list_54AB
+L b4:54B3 col_list_54B3
+L b4:54B9 col_list_54B9
+L b4:54C1 col_list_54C1
+L b4:54C5 col_list_54C5
+L b4:54C9 col_list_54C9
+L b4:54D3 col_list_54D3
+L b4:54DF col_list_54DF
+L b4:54ED col_list_54ED
+L b4:54F9 col_list_54F9
+L b4:5505 col_list_5505
+L b4:550D col_list_550D
+L b4:5517 col_list_5517
+L b4:551D col_list_551D
+L b4:5523 col_list_5523
+L b4:5527 col_list_5527
+L b4:552B col_list_552B
+L b4:5531 col_list_5531
+L b4:5539 col_list_5539
+L b4:5543 col_list_5543
+L b4:554F col_list_554F
+L b4:5559 col_list_5559
+L b4:5561 col_list_5561
+L b4:5567 col_list_5567
+L b4:556B col_list_556B
+L b4:556F col_list_556F
+L b4:5575 col_list_5575
+L b4:557D col_list_557D
+L b4:5583 col_list_5583
+L b4:558B col_list_558B
+L b4:5595 col_list_5595
+L b4:559D col_list_559D
+L b4:55A5 col_list_55A5
+L b4:55AB col_list_55AB
+L b4:55B1 col_list_55B1
+L b4:55B5 col_list_55B5
+L b4:55B9 col_list_55B9
+L b4:55BF col_list_55BF
+L b4:55C7 col_list_55C7
+L b4:55D1 col_list_55D1
+L b4:55D9 col_list_55D9
+L b4:55E3 col_list_55E3
+L b4:55EB col_list_55EB
+L b4:55F1 col_list_55F1
+L b4:55FB col_list_55FB
+L b4:5603 col_list_5603
+L b4:5607 col_list_5607
+L b4:5611 col_list_5611
+L b4:561B col_list_561B
+L b4:5623 col_list_5623
+L b4:562F col_list_562F
+L b4:5639 col_list_5639
+L b4:5643 col_list_5643
+L b4:564D col_list_564D
+L b4:5653 col_list_5653
+L b4:5657 col_list_5657
+L b4:565D col_list_565D
+L b4:5665 col_list_5665
+L b4:566D col_list_566D
+L b4:5677 col_list_5677
+L b4:567F col_list_567F
+L b4:5687 col_list_5687
+L b4:568D col_list_568D
+L b4:5695 col_list_5695
+L b4:569B col_list_569B
+L b4:56A3 col_list_56A3
+L b4:56A9 col_list_56A9
+L b4:56B1 col_list_56B1
+L b4:56BB col_list_56BB
+L b4:56C7 col_list_56C7
+L b4:56D1 col_list_56D1
+L b4:56D7 col_list_56D7
+L b4:56E1 col_list_56E1
+L b4:56E5 col_list_56E5
+L b4:56EB col_list_56EB
+L b4:6574 col_list_6574
+L b4:657A col_list_657A
+L b4:657E col_list_657E
+L b4:6584 col_list_6584
+L b4:658C col_list_658C
+L b4:6592 col_list_6592
+L b4:6596 col_list_6596
+L b4:659C col_list_659C
+L b4:65A0 col_list_65A0
+L b4:65A6 col_list_65A6
+L b4:65AA col_list_65AA
+L b4:65B0 col_list_65B0
+L b4:65B4 col_list_65B4
+L b4:65BA col_list_65BA
+L b4:65BE col_list_65BE
+L b4:65C4 col_list_65C4
+L b4:65C8 col_list_65C8
+L b4:65CC col_list_65CC
+L b4:65D2 col_list_65D2
+L b4:65D6 col_list_65D6
+L b4:65DC col_list_65DC
+L b4:65E0 col_list_65E0
+L b4:65E6 col_list_65E6
+L b4:65EA col_list_65EA
+L b4:65F0 col_list_65F0
+L b4:65F4 col_list_65F4
+L b4:65F8 col_list_65F8
+L b4:6600 col_list_6600
+L b4:660C col_list_660C
+L b4:661A col_list_661A
+L b4:6622 col_list_6622
+L b4:6626 col_list_6626
+L b4:662C col_list_662C
+L b4:6632 col_list_6632
+L b4:663A col_list_663A
+L b4:6644 col_list_6644
+L b4:664A col_list_664A
+L b4:6650 col_list_6650
+L b4:6656 col_list_6656
+L b4:665E col_list_665E
+L b4:6662 col_list_6662
+L b4:666A col_list_666A
+L b4:666C col_list_666C
+L b4:6672 col_list_6672
+L b4:6678 col_list_6678
+L b4:6680 col_list_6680
+L b4:6688 col_list_6688
+L b4:6692 col_list_6692
+L b4:669A col_list_669A
+L b4:66A4 col_list_66A4
+L b4:66AA col_list_66AA
+L b4:66B0 col_list_66B0
+L b4:66B8 col_list_66B8
+L b4:66BC col_list_66BC
+L b4:66C2 col_list_66C2
+L b4:66C8 col_list_66C8
+L b4:66CC col_list_66CC
+L b4:66D2 col_list_66D2
+L b4:66D6 col_list_66D6
+L b4:66DA col_list_66DA
+L b4:66DE col_list_66DE
+L b4:66E4 col_list_66E4
+L b4:66EC col_list_66EC
+L b4:66F8 col_list_66F8
+L b4:6700 col_list_6700
+L b4:6706 col_list_6706
+L b4:670E col_list_670E
+L b4:6712 col_list_6712
+L b4:6718 col_list_6718
+L b4:671C col_list_671C
+L b4:6722 col_list_6722
+L b4:6726 col_list_6726
+L b4:672C col_list_672C
+L b4:6732 col_list_6732
+L b4:673A col_list_673A
+L b4:6742 col_list_6742
+L b4:6746 col_list_6746
+L b4:674C col_list_674C
+L b4:6754 col_list_6754
+L b4:6758 col_list_6758
+L b4:675E col_list_675E
+L b4:6766 col_list_6766
+L b4:6770 col_list_6770
+L b4:6776 col_list_6776
+L b4:677A col_list_677A
+L b4:6780 col_list_6780
+L b4:6786 col_list_6786
+L b4:678A col_list_678A
+L b4:6790 col_list_6790
+L b4:6798 col_list_6798
+L b4:679E col_list_679E
+L b4:67A2 col_list_67A2
+L b4:67A8 col_list_67A8
+L b4:67AC col_list_67AC
+L b4:67B2 col_list_67B2
+L b4:67B6 col_list_67B6
+L b4:67BC col_list_67BC
+L b4:67C2 col_list_67C2
+L b4:67C6 col_list_67C6
+L b4:67CA col_list_67CA
+L b4:67D0 col_list_67D0
+L b4:67D4 col_list_67D4
+L b4:67E0 col_list_67E0
+L b4:67EA col_list_67EA
+L b4:67F2 col_list_67F2
+L b4:67F8 col_list_67F8
+L b4:67FC col_list_67FC
+L b4:6800 col_list_6800
+L b4:680A col_list_680A
+L b4:6816 col_list_6816
+L b4:681C col_list_681C
+L b4:6824 col_list_6824
+L b4:682A col_list_682A
+L b4:682E col_list_682E
+L b4:6834 col_list_6834
+L b4:6838 col_list_6838
+L b4:683E col_list_683E
+L b4:6846 col_list_6846
+L b4:684C col_list_684C
+L b4:6850 col_list_6850
+L b4:6854 col_list_6854
+L b4:685A col_list_685A
+L b4:685E col_list_685E
+L b4:6868 col_list_6868
+L b4:6870 col_list_6870
+L b4:687A col_list_687A
+L b4:6886 col_list_6886
+L b4:688A col_list_688A
+L b4:688E col_list_688E
+L b4:6892 col_list_6892
+L b4:689C col_list_689C
+L b4:68A4 col_list_68A4
+L b4:68AE col_list_68AE
+L b4:68B2 col_list_68B2
+L b4:68B8 col_list_68B8
+L b4:68C0 col_list_68C0
+L b4:68C6 col_list_68C6
+L b4:68CE col_list_68CE
+L b4:68D4 col_list_68D4
+L b4:68D8 col_list_68D8
+L b4:68DE col_list_68DE
+L b4:68E6 col_list_68E6
+L b4:68F0 col_list_68F0
+L b4:68F8 col_list_68F8
+L b4:68FE col_list_68FE
+L b4:6902 col_list_6902
+L b4:6908 col_list_6908
+L b4:690C col_list_690C
+L b4:6912 col_list_6912
+L b4:6916 col_list_6916
+L b4:707B col_list_707B
+L b4:7081 col_list_7081
+L b4:7089 col_list_7089
+L b4:708F col_list_708F
+L b4:7093 col_list_7093
+L b4:7099 col_list_7099
+L b4:70A1 col_list_70A1
+L b4:70AB col_list_70AB
+L b4:70B3 col_list_70B3
+L b4:70B7 col_list_70B7
+L b4:70BD col_list_70BD
+L b4:70C3 col_list_70C3
+L b4:70CB col_list_70CB
+L b4:70CF col_list_70CF
+L b4:70D5 col_list_70D5
+L b4:70DB col_list_70DB
+L b4:70E3 col_list_70E3
+L b4:70E7 col_list_70E7
+L b4:70ED col_list_70ED
+L b4:70F1 col_list_70F1
+L b4:70F7 col_list_70F7
+L b4:70FF col_list_70FF
+L b4:7105 col_list_7105
+L b4:710D col_list_710D
+L b4:7111 col_list_7111
+L b4:7117 col_list_7117
+L b4:711D col_list_711D
+L b4:7121 col_list_7121
+L b4:7127 col_list_7127
+L b4:712B col_list_712B
+L b4:7131 col_list_7131
+L b4:7135 col_list_7135
+L b4:7139 col_list_7139
+L b4:713F col_list_713F
+L b4:7147 col_list_7147
+L b4:714D col_list_714D
+L b4:7151 col_list_7151
+L b4:7157 col_list_7157
+L b4:715B col_list_715B
+L b4:715F col_list_715F
+L b4:7165 col_list_7165
+L b4:7169 col_list_7169
+L b4:716D col_list_716D
+L b4:7171 col_list_7171
+L b4:7177 col_list_7177
+L b4:717B col_list_717B
+L b4:717F col_list_717F
+L b4:7185 col_list_7185
+L b4:718F col_list_718F
+L b4:7197 col_list_7197
+L b4:719D col_list_719D
+L b4:71A1 col_list_71A1
+L b4:71A5 col_list_71A5
+L b4:71AD col_list_71AD
+L b4:71B9 col_list_71B9
+L b4:71C5 col_list_71C5
+L b4:71C9 col_list_71C9
+L b4:71CF col_list_71CF
+L b4:71D3 col_list_71D3
+L b4:71DD col_list_71DD
+L b4:71E7 col_list_71E7
+L b4:71F1 col_list_71F1
+L b4:71FB col_list_71FB
+L b4:7201 col_list_7201
+L b4:7205 col_list_7205
+L b4:720B col_list_720B
+L b4:7213 col_list_7213
+L b4:7219 col_list_7219
+L b4:7221 col_list_7221
+L b4:7227 col_list_7227
+L b4:722D col_list_722D
+L b4:7233 col_list_7233
+L b4:723B col_list_723B
+L b4:723F col_list_723F
+D b4:4D80 2 ptr 1
+D b4:4D84 4 ptr 1
+D b4:4D8A 2 ptr 1
+D b4:4D8E 4 ptr 1
+D b4:4D94 2 ptr 1
+D b4:4D98 2 ptr 1
+D b4:4D9C 4 ptr 1
+D b4:4DA2 2 ptr 1
+D b4:4DA6 4 ptr 1
+D b4:4DAC 2 ptr 1
+D b4:4DB0 2 ptr 1
+D b4:4DB4 4 ptr 1
+D b4:4DBA 2 ptr 1
+D b4:4DBE 4 ptr 1
+D b4:4DC4 2 ptr 1
+D b4:4DC8 4 ptr 1
+D b4:4DCE 6 ptr 1
+D b4:4DD6 4 ptr 1
+D b4:4DDC 6 ptr 1
+D b4:4DE4 2 ptr 1
+D b4:4DE8 4 ptr 1
+D b4:4DEE 2 ptr 1
+D b4:4DF2 2 ptr 1
+D b4:4DF6 2 ptr 1
+D b4:4DFA 6 ptr 1
+D b4:4E02 6 ptr 1
+D b4:4E0A 4 ptr 1
+D b4:4E10 6 ptr 1
+D b4:4E18 2 ptr 1
+D b4:4E1C 4 ptr 1
+D b4:4E22 2 ptr 1
+D b4:4E26 2 ptr 1
+D b4:4E2A 4 ptr 1
+D b4:4E30 2 ptr 1
+D b4:4E34 4 ptr 1
+D b4:4E3A 2 ptr 1
+D b4:4E3E 4 ptr 1
+D b4:4E44 2 ptr 1
+D b4:4E48 2 ptr 1
+D b4:4E4C 2 ptr 1
+D b4:4E50 8 ptr 1
+D b4:4E5A A ptr 1
+D b4:4E66 8 ptr 1
+D b4:4E70 A ptr 1
+D b4:4E7C 8 ptr 1
+D b4:4E86 6 ptr 1
+D b4:4E8E 2 ptr 1
+D b4:4E92 4 ptr 1
+D b4:4E98 2 ptr 1
+D b4:4E9C 4 ptr 1
+D b4:4EA2 6 ptr 1
+D b4:4EAA 4 ptr 1
+D b4:4EB0 2 ptr 1
+D b4:4EB4 4 ptr 1
+D b4:4EBA 2 ptr 1
+D b4:4EBE 2 ptr 1
+D b4:4EC2 2 ptr 1
+D b4:4EC6 4 ptr 1
+D b4:4ECC 2 ptr 1
+D b4:4ED0 4 ptr 1
+D b4:4ED6 2 ptr 1
+D b4:4EDA 4 ptr 1
+D b4:4EE0 6 ptr 1
+D b4:4EE8 4 ptr 1
+D b4:4EEE 2 ptr 1
+D b4:4EF2 4 ptr 1
+D b4:4EF8 2 ptr 1
+D b4:543B 4 ptr 1
+D b4:5441 8 ptr 1
+D b4:544B 8 ptr 1
+D b4:5455 6 ptr 1
+D b4:545D 8 ptr 1
+D b4:5467 2 ptr 1
+D b4:546B 4 ptr 1
+D b4:5471 2 ptr 1
+D b4:5475 2 ptr 1
+D b4:5479 6 ptr 1
+D b4:5481 6 ptr 1
+D b4:5489 4 ptr 1
+D b4:548F 6 ptr 1
+D b4:5497 4 ptr 1
+D b4:549D 6 ptr 1
+D b4:54A5 4 ptr 1
+D b4:54AB 6 ptr 1
+D b4:54B3 4 ptr 1
+D b4:54B9 6 ptr 1
+D b4:54C1 2 ptr 1
+D b4:54C5 2 ptr 1
+D b4:54C9 8 ptr 1
+D b4:54D3 A ptr 1
+D b4:54DF C ptr 1
+D b4:54ED A ptr 1
+D b4:54F9 A ptr 1
+D b4:5505 6 ptr 1
+D b4:550D 8 ptr 1
+D b4:5517 4 ptr 1
+D b4:551D 4 ptr 1
+D b4:5523 2 ptr 1
+D b4:5527 2 ptr 1
+D b4:552B 4 ptr 1
+D b4:5531 6 ptr 1
+D b4:5539 8 ptr 1
+D b4:5543 A ptr 1
+D b4:554F 8 ptr 1
+D b4:5559 6 ptr 1
+D b4:5561 4 ptr 1
+D b4:5567 2 ptr 1
+D b4:556B 2 ptr 1
+D b4:556F 4 ptr 1
+D b4:5575 6 ptr 1
+D b4:557D 4 ptr 1
+D b4:5583 6 ptr 1
+D b4:558B 8 ptr 1
+D b4:5595 6 ptr 1
+D b4:559D 6 ptr 1
+D b4:55A5 4 ptr 1
+D b4:55AB 4 ptr 1
+D b4:55B1 2 ptr 1
+D b4:55B5 2 ptr 1
+D b4:55B9 4 ptr 1
+D b4:55BF 6 ptr 1
+D b4:55C7 8 ptr 1
+D b4:55D1 6 ptr 1
+D b4:55D9 8 ptr 1
+D b4:55E3 6 ptr 1
+D b4:55EB 4 ptr 1
+D b4:55F1 8 ptr 1
+D b4:55FB 6 ptr 1
+D b4:5603 2 ptr 1
+D b4:5607 8 ptr 1
+D b4:5611 8 ptr 1
+D b4:561B 6 ptr 1
+D b4:5623 A ptr 1
+D b4:562F 8 ptr 1
+D b4:5639 8 ptr 1
+D b4:5643 8 ptr 1
+D b4:564D 4 ptr 1
+D b4:5653 2 ptr 1
+D b4:5657 4 ptr 1
+D b4:565D 6 ptr 1
+D b4:5665 6 ptr 1
+D b4:566D 8 ptr 1
+D b4:5677 6 ptr 1
+D b4:567F 6 ptr 1
+D b4:5687 4 ptr 1
+D b4:568D 6 ptr 1
+D b4:5695 4 ptr 1
+D b4:569B 6 ptr 1
+D b4:56A3 4 ptr 1
+D b4:56A9 6 ptr 1
+D b4:56B1 8 ptr 1
+D b4:56BB A ptr 1
+D b4:56C7 8 ptr 1
+D b4:56D1 4 ptr 1
+D b4:56D7 8 ptr 1
+D b4:56E1 2 ptr 1
+D b4:56E5 4 ptr 1
+D b4:56EB 2 ptr 1
+D b4:6574 4 ptr 1
+D b4:657A 2 ptr 1
+D b4:657E 4 ptr 1
+D b4:6584 6 ptr 1
+D b4:658C 4 ptr 1
+D b4:6592 2 ptr 1
+D b4:6596 4 ptr 1
+D b4:659C 2 ptr 1
+D b4:65A0 4 ptr 1
+D b4:65A6 2 ptr 1
+D b4:65AA 4 ptr 1
+D b4:65B0 2 ptr 1
+D b4:65B4 4 ptr 1
+D b4:65BA 2 ptr 1
+D b4:65BE 4 ptr 1
+D b4:65C4 2 ptr 1
+D b4:65C8 2 ptr 1
+D b4:65CC 4 ptr 1
+D b4:65D2 2 ptr 1
+D b4:65D6 4 ptr 1
+D b4:65DC 2 ptr 1
+D b4:65E0 4 ptr 1
+D b4:65E6 2 ptr 1
+D b4:65EA 4 ptr 1
+D b4:65F0 2 ptr 1
+D b4:65F4 2 ptr 1
+D b4:65F8 6 ptr 1
+D b4:6600 A ptr 1
+D b4:660C C ptr 1
+D b4:661A 6 ptr 1
+D b4:6622 2 ptr 1
+D b4:6626 4 ptr 1
+D b4:662C 4 ptr 1
+D b4:6632 6 ptr 1
+D b4:663A 8 ptr 1
+D b4:6644 4 ptr 1
+D b4:664A 4 ptr 1
+D b4:6650 4 ptr 1
+D b4:6656 6 ptr 1
+D b4:665E 2 ptr 1
+D b4:6662 6 ptr 1
+D b4:666A 2 ptr 1
+D b4:666C 4 ptr 1
+D b4:6672 4 ptr 1
+D b4:6678 6 ptr 1
+D b4:6680 6 ptr 1
+D b4:6688 8 ptr 1
+D b4:6692 6 ptr 1
+D b4:669A 8 ptr 1
+D b4:66A4 4 ptr 1
+D b4:66AA 4 ptr 1
+D b4:66B0 6 ptr 1
+D b4:66B8 2 ptr 1
+D b4:66BC 4 ptr 1
+D b4:66C2 4 ptr 1
+D b4:66C8 2 ptr 1
+D b4:66CC 4 ptr 1
+D b4:66D2 2 ptr 1
+D b4:66D6 2 ptr 1
+D b4:66DA 2 ptr 1
+D b4:66DE 4 ptr 1
+D b4:66E4 6 ptr 1
+D b4:66EC A ptr 1
+D b4:66F8 6 ptr 1
+D b4:6700 4 ptr 1
+D b4:6706 6 ptr 1
+D b4:670E 2 ptr 1
+D b4:6712 4 ptr 1
+D b4:6718 2 ptr 1
+D b4:671C 4 ptr 1
+D b4:6722 2 ptr 1
+D b4:6726 4 ptr 1
+D b4:672C 4 ptr 1
+D b4:6732 6 ptr 1
+D b4:673A 6 ptr 1
+D b4:6742 2 ptr 1
+D b4:6746 4 ptr 1
+D b4:674C 6 ptr 1
+D b4:6754 2 ptr 1
+D b4:6758 4 ptr 1
+D b4:675E 6 ptr 1
+D b4:6766 8 ptr 1
+D b4:6770 4 ptr 1
+D b4:6776 2 ptr 1
+D b4:677A 4 ptr 1
+D b4:6780 4 ptr 1
+D b4:6786 2 ptr 1
+D b4:678A 4 ptr 1
+D b4:6790 6 ptr 1
+D b4:6798 4 ptr 1
+D b4:679E 2 ptr 1
+D b4:67A2 4 ptr 1
+D b4:67A8 2 ptr 1
+D b4:67AC 4 ptr 1
+D b4:67B2 2 ptr 1
+D b4:67B6 4 ptr 1
+D b4:67BC 4 ptr 1
+D b4:67C2 2 ptr 1
+D b4:67C6 2 ptr 1
+D b4:67CA 4 ptr 1
+D b4:67D0 2 ptr 1
+D b4:67D4 A ptr 1
+D b4:67E0 8 ptr 1
+D b4:67EA 6 ptr 1
+D b4:67F2 4 ptr 1
+D b4:67F8 2 ptr 1
+D b4:67FC 2 ptr 1
+D b4:6800 8 ptr 1
+D b4:680A A ptr 1
+D b4:6816 4 ptr 1
+D b4:681C 6 ptr 1
+D b4:6824 4 ptr 1
+D b4:682A 2 ptr 1
+D b4:682E 4 ptr 1
+D b4:6834 2 ptr 1
+D b4:6838 4 ptr 1
+D b4:683E 6 ptr 1
+D b4:6846 4 ptr 1
+D b4:684C 2 ptr 1
+D b4:6850 2 ptr 1
+D b4:6854 4 ptr 1
+D b4:685A 2 ptr 1
+D b4:685E 8 ptr 1
+D b4:6868 6 ptr 1
+D b4:6870 8 ptr 1
+D b4:687A A ptr 1
+D b4:6886 2 ptr 1
+D b4:688A 2 ptr 1
+D b4:688E 2 ptr 1
+D b4:6892 8 ptr 1
+D b4:689C 6 ptr 1
+D b4:68A4 8 ptr 1
+D b4:68AE 2 ptr 1
+D b4:68B2 4 ptr 1
+D b4:68B8 6 ptr 1
+D b4:68C0 4 ptr 1
+D b4:68C6 6 ptr 1
+D b4:68CE 4 ptr 1
+D b4:68D4 2 ptr 1
+D b4:68D8 4 ptr 1
+D b4:68DE 6 ptr 1
+D b4:68E6 8 ptr 1
+D b4:68F0 6 ptr 1
+D b4:68F8 4 ptr 1
+D b4:68FE 2 ptr 1
+D b4:6902 4 ptr 1
+D b4:6908 2 ptr 1
+D b4:690C 4 ptr 1
+D b4:6912 2 ptr 1
+D b4:6916 2 ptr 1
+D b4:707B 4 ptr 1
+D b4:7081 6 ptr 1
+D b4:7089 4 ptr 1
+D b4:708F 2 ptr 1
+D b4:7093 4 ptr 1
+D b4:7099 6 ptr 1
+D b4:70A1 8 ptr 1
+D b4:70AB 6 ptr 1
+D b4:70B3 2 ptr 1
+D b4:70B7 4 ptr 1
+D b4:70BD 4 ptr 1
+D b4:70C3 6 ptr 1
+D b4:70CB 2 ptr 1
+D b4:70CF 4 ptr 1
+D b4:70D5 4 ptr 1
+D b4:70DB 6 ptr 1
+D b4:70E3 2 ptr 1
+D b4:70E7 4 ptr 1
+D b4:70ED 2 ptr 1
+D b4:70F1 4 ptr 1
+D b4:70F7 6 ptr 1
+D b4:70FF 4 ptr 1
+D b4:7105 6 ptr 1
+D b4:710D 2 ptr 1
+D b4:7111 4 ptr 1
+D b4:7117 4 ptr 1
+D b4:711D 2 ptr 1
+D b4:7121 4 ptr 1
+D b4:7127 2 ptr 1
+D b4:712B 4 ptr 1
+D b4:7131 2 ptr 1
+D b4:7135 2 ptr 1
+D b4:7139 4 ptr 1
+D b4:713F 6 ptr 1
+D b4:7147 4 ptr 1
+D b4:714D 2 ptr 1
+D b4:7151 4 ptr 1
+D b4:7157 2 ptr 1
+D b4:715B 2 ptr 1
+D b4:715F 4 ptr 1
+D b4:7165 2 ptr 1
+D b4:7169 2 ptr 1
+D b4:716D 2 ptr 1
+D b4:7171 4 ptr 1
+D b4:7177 2 ptr 1
+D b4:717B 2 ptr 1
+D b4:717F 4 ptr 1
+D b4:7185 8 ptr 1
+D b4:718F 6 ptr 1
+D b4:7197 4 ptr 1
+D b4:719D 2 ptr 1
+D b4:71A1 2 ptr 1
+D b4:71A5 6 ptr 1
+D b4:71AD A ptr 1
+D b4:71B9 A ptr 1
+D b4:71C5 2 ptr 1
+D b4:71C9 4 ptr 1
+D b4:71CF 2 ptr 1
+D b4:71D3 8 ptr 1
+D b4:71DD 8 ptr 1
+D b4:71E7 8 ptr 1
+D b4:71F1 8 ptr 1
+D b4:71FB 4 ptr 1
+D b4:7201 2 ptr 1
+D b4:7205 4 ptr 1
+D b4:720B 6 ptr 1
+D b4:7213 4 ptr 1
+D b4:7219 6 ptr 1
+D b4:7221 4 ptr 1
+D b4:7227 4 ptr 1
+D b4:722D 4 ptr 1
+D b4:7233 6 ptr 1
+D b4:723B 2 ptr 1
+D b4:723F 4 ptr 1
+D b4:4D82 2 fdb 1
+D b4:4D88 2 fdb 1
+D b4:4D8C 2 fdb 1
+D b4:4D92 2 fdb 1
+D b4:4D96 2 fdb 1
+D b4:4D9A 2 fdb 1
+D b4:4DA0 2 fdb 1
+D b4:4DA4 2 fdb 1
+D b4:4DAA 2 fdb 1
+D b4:4DAE 2 fdb 1
+D b4:4DB2 2 fdb 1
+D b4:4DB8 2 fdb 1
+D b4:4DBC 2 fdb 1
+D b4:4DC2 2 fdb 1
+D b4:4DC6 2 fdb 1
+D b4:4DCC 2 fdb 1
+D b4:4DD4 2 fdb 1
+D b4:4DDA 2 fdb 1
+D b4:4DE2 2 fdb 1
+D b4:4DE6 2 fdb 1
+D b4:4DEC 2 fdb 1
+D b4:4DF0 2 fdb 1
+D b4:4DF4 2 fdb 1
+D b4:4DF8 2 fdb 1
+D b4:4E00 2 fdb 1
+D b4:4E08 2 fdb 1
+D b4:4E0E 2 fdb 1
+D b4:4E16 2 fdb 1
+D b4:4E1A 2 fdb 1
+D b4:4E20 2 fdb 1
+D b4:4E24 2 fdb 1
+D b4:4E28 2 fdb 1
+D b4:4E2E 2 fdb 1
+D b4:4E32 2 fdb 1
+D b4:4E38 2 fdb 1
+D b4:4E3C 2 fdb 1
+D b4:4E42 2 fdb 1
+D b4:4E46 2 fdb 1
+D b4:4E4A 2 fdb 1
+D b4:4E4E 2 fdb 1
+D b4:4E58 2 fdb 1
+D b4:4E64 2 fdb 1
+D b4:4E6E 2 fdb 1
+D b4:4E7A 2 fdb 1
+D b4:4E84 2 fdb 1
+D b4:4E8C 2 fdb 1
+D b4:4E90 2 fdb 1
+D b4:4E96 2 fdb 1
+D b4:4E9A 2 fdb 1
+D b4:4EA0 2 fdb 1
+D b4:4EA8 2 fdb 1
+D b4:4EAE 2 fdb 1
+D b4:4EB2 2 fdb 1
+D b4:4EB8 2 fdb 1
+D b4:4EBC 2 fdb 1
+D b4:4EC0 2 fdb 1
+D b4:4EC4 2 fdb 1
+D b4:4ECA 2 fdb 1
+D b4:4ECE 2 fdb 1
+D b4:4ED4 2 fdb 1
+D b4:4ED8 2 fdb 1
+D b4:4EDE 2 fdb 1
+D b4:4EE6 2 fdb 1
+D b4:4EEC 2 fdb 1
+D b4:4EF0 2 fdb 1
+D b4:4EF6 2 fdb 1
+D b4:4EFA 2 fdb 1
+D b4:543F 2 fdb 1
+D b4:5449 2 fdb 1
+D b4:5453 2 fdb 1
+D b4:545B 2 fdb 1
+D b4:5465 2 fdb 1
+D b4:5469 2 fdb 1
+D b4:546F 2 fdb 1
+D b4:5473 2 fdb 1
+D b4:5477 2 fdb 1
+D b4:547F 2 fdb 1
+D b4:5487 2 fdb 1
+D b4:548D 2 fdb 1
+D b4:5495 2 fdb 1
+D b4:549B 2 fdb 1
+D b4:54A3 2 fdb 1
+D b4:54A9 2 fdb 1
+D b4:54B1 2 fdb 1
+D b4:54B7 2 fdb 1
+D b4:54BF 2 fdb 1
+D b4:54C3 2 fdb 1
+D b4:54C7 2 fdb 1
+D b4:54D1 2 fdb 1
+D b4:54DD 2 fdb 1
+D b4:54EB 2 fdb 1
+D b4:54F7 2 fdb 1
+D b4:5503 2 fdb 1
+D b4:550B 2 fdb 1
+D b4:5515 2 fdb 1
+D b4:551B 2 fdb 1
+D b4:5521 2 fdb 1
+D b4:5525 2 fdb 1
+D b4:5529 2 fdb 1
+D b4:552F 2 fdb 1
+D b4:5537 2 fdb 1
+D b4:5541 2 fdb 1
+D b4:554D 2 fdb 1
+D b4:5557 2 fdb 1
+D b4:555F 2 fdb 1
+D b4:5565 2 fdb 1
+D b4:5569 2 fdb 1
+D b4:556D 2 fdb 1
+D b4:5573 2 fdb 1
+D b4:557B 2 fdb 1
+D b4:5581 2 fdb 1
+D b4:5589 2 fdb 1
+D b4:5593 2 fdb 1
+D b4:559B 2 fdb 1
+D b4:55A3 2 fdb 1
+D b4:55A9 2 fdb 1
+D b4:55AF 2 fdb 1
+D b4:55B3 2 fdb 1
+D b4:55B7 2 fdb 1
+D b4:55BD 2 fdb 1
+D b4:55C5 2 fdb 1
+D b4:55CF 2 fdb 1
+D b4:55D7 2 fdb 1
+D b4:55E1 2 fdb 1
+D b4:55E9 2 fdb 1
+D b4:55EF 2 fdb 1
+D b4:55F9 2 fdb 1
+D b4:5601 2 fdb 1
+D b4:5605 2 fdb 1
+D b4:560F 2 fdb 1
+D b4:5619 2 fdb 1
+D b4:5621 2 fdb 1
+D b4:562D 2 fdb 1
+D b4:5637 2 fdb 1
+D b4:5641 2 fdb 1
+D b4:564B 2 fdb 1
+D b4:5651 2 fdb 1
+D b4:5655 2 fdb 1
+D b4:565B 2 fdb 1
+D b4:5663 2 fdb 1
+D b4:566B 2 fdb 1
+D b4:5675 2 fdb 1
+D b4:567D 2 fdb 1
+D b4:5685 2 fdb 1
+D b4:568B 2 fdb 1
+D b4:5693 2 fdb 1
+D b4:5699 2 fdb 1
+D b4:56A1 2 fdb 1
+D b4:56A7 2 fdb 1
+D b4:56AF 2 fdb 1
+D b4:56B9 2 fdb 1
+D b4:56C5 2 fdb 1
+D b4:56CF 2 fdb 1
+D b4:56D5 2 fdb 1
+D b4:56DF 2 fdb 1
+D b4:56E3 2 fdb 1
+D b4:56E9 2 fdb 1
+D b4:56ED 2 fdb 1
+D b4:6578 2 fdb 1
+D b4:657C 2 fdb 1
+D b4:6582 2 fdb 1
+D b4:658A 2 fdb 1
+D b4:6590 2 fdb 1
+D b4:6594 2 fdb 1
+D b4:659A 2 fdb 1
+D b4:659E 2 fdb 1
+D b4:65A4 2 fdb 1
+D b4:65A8 2 fdb 1
+D b4:65AE 2 fdb 1
+D b4:65B2 2 fdb 1
+D b4:65B8 2 fdb 1
+D b4:65BC 2 fdb 1
+D b4:65C2 2 fdb 1
+D b4:65C6 2 fdb 1
+D b4:65CA 2 fdb 1
+D b4:65D0 2 fdb 1
+D b4:65D4 2 fdb 1
+D b4:65DA 2 fdb 1
+D b4:65DE 2 fdb 1
+D b4:65E4 2 fdb 1
+D b4:65E8 2 fdb 1
+D b4:65EE 2 fdb 1
+D b4:65F2 2 fdb 1
+D b4:65F6 2 fdb 1
+D b4:65FE 2 fdb 1
+D b4:660A 2 fdb 1
+D b4:6618 2 fdb 1
+D b4:6620 2 fdb 1
+D b4:6624 2 fdb 1
+D b4:662A 2 fdb 1
+D b4:6630 2 fdb 1
+D b4:6638 2 fdb 1
+D b4:6642 2 fdb 1
+D b4:6648 2 fdb 1
+D b4:664E 2 fdb 1
+D b4:6654 2 fdb 1
+D b4:665C 2 fdb 1
+D b4:6660 2 fdb 1
+D b4:6668 2 fdb 1
+D b4:6670 2 fdb 1
+D b4:6676 2 fdb 1
+D b4:667E 2 fdb 1
+D b4:6686 2 fdb 1
+D b4:6690 2 fdb 1
+D b4:6698 2 fdb 1
+D b4:66A2 2 fdb 1
+D b4:66A8 2 fdb 1
+D b4:66AE 2 fdb 1
+D b4:66B6 2 fdb 1
+D b4:66BA 2 fdb 1
+D b4:66C0 2 fdb 1
+D b4:66C6 2 fdb 1
+D b4:66CA 2 fdb 1
+D b4:66D0 2 fdb 1
+D b4:66D4 2 fdb 1
+D b4:66D8 2 fdb 1
+D b4:66DC 2 fdb 1
+D b4:66E2 2 fdb 1
+D b4:66EA 2 fdb 1
+D b4:66F6 2 fdb 1
+D b4:66FE 2 fdb 1
+D b4:6704 2 fdb 1
+D b4:670C 2 fdb 1
+D b4:6710 2 fdb 1
+D b4:6716 2 fdb 1
+D b4:671A 2 fdb 1
+D b4:6720 2 fdb 1
+D b4:6724 2 fdb 1
+D b4:672A 2 fdb 1
+D b4:6730 2 fdb 1
+D b4:6738 2 fdb 1
+D b4:6740 2 fdb 1
+D b4:6744 2 fdb 1
+D b4:674A 2 fdb 1
+D b4:6752 2 fdb 1
+D b4:6756 2 fdb 1
+D b4:675C 2 fdb 1
+D b4:6764 2 fdb 1
+D b4:676E 2 fdb 1
+D b4:6774 2 fdb 1
+D b4:6778 2 fdb 1
+D b4:677E 2 fdb 1
+D b4:6784 2 fdb 1
+D b4:6788 2 fdb 1
+D b4:678E 2 fdb 1
+D b4:6796 2 fdb 1
+D b4:679C 2 fdb 1
+D b4:67A0 2 fdb 1
+D b4:67A6 2 fdb 1
+D b4:67AA 2 fdb 1
+D b4:67B0 2 fdb 1
+D b4:67B4 2 fdb 1
+D b4:67BA 2 fdb 1
+D b4:67C0 2 fdb 1
+D b4:67C4 2 fdb 1
+D b4:67C8 2 fdb 1
+D b4:67CE 2 fdb 1
+D b4:67D2 2 fdb 1
+D b4:67DE 2 fdb 1
+D b4:67E8 2 fdb 1
+D b4:67F0 2 fdb 1
+D b4:67F6 2 fdb 1
+D b4:67FA 2 fdb 1
+D b4:67FE 2 fdb 1
+D b4:6808 2 fdb 1
+D b4:6814 2 fdb 1
+D b4:681A 2 fdb 1
+D b4:6822 2 fdb 1
+D b4:6828 2 fdb 1
+D b4:682C 2 fdb 1
+D b4:6832 2 fdb 1
+D b4:6836 2 fdb 1
+D b4:683C 2 fdb 1
+D b4:6844 2 fdb 1
+D b4:684A 2 fdb 1
+D b4:684E 2 fdb 1
+D b4:6852 2 fdb 1
+D b4:6858 2 fdb 1
+D b4:685C 2 fdb 1
+D b4:6866 2 fdb 1
+D b4:686E 2 fdb 1
+D b4:6878 2 fdb 1
+D b4:6884 2 fdb 1
+D b4:6888 2 fdb 1
+D b4:688C 2 fdb 1
+D b4:6890 2 fdb 1
+D b4:689A 2 fdb 1
+D b4:68A2 2 fdb 1
+D b4:68AC 2 fdb 1
+D b4:68B0 2 fdb 1
+D b4:68B6 2 fdb 1
+D b4:68BE 2 fdb 1
+D b4:68C4 2 fdb 1
+D b4:68CC 2 fdb 1
+D b4:68D2 2 fdb 1
+D b4:68D6 2 fdb 1
+D b4:68DC 2 fdb 1
+D b4:68E4 2 fdb 1
+D b4:68EE 2 fdb 1
+D b4:68F6 2 fdb 1
+D b4:68FC 2 fdb 1
+D b4:6900 2 fdb 1
+D b4:6906 2 fdb 1
+D b4:690A 2 fdb 1
+D b4:6910 2 fdb 1
+D b4:6914 2 fdb 1
+D b4:6918 2 fdb 1
+D b4:707F 2 fdb 1
+D b4:7087 2 fdb 1
+D b4:708D 2 fdb 1
+D b4:7091 2 fdb 1
+D b4:7097 2 fdb 1
+D b4:709F 2 fdb 1
+D b4:70A9 2 fdb 1
+D b4:70B1 2 fdb 1
+D b4:70B5 2 fdb 1
+D b4:70BB 2 fdb 1
+D b4:70C1 2 fdb 1
+D b4:70C9 2 fdb 1
+D b4:70CD 2 fdb 1
+D b4:70D3 2 fdb 1
+D b4:70D9 2 fdb 1
+D b4:70E1 2 fdb 1
+D b4:70E5 2 fdb 1
+D b4:70EB 2 fdb 1
+D b4:70EF 2 fdb 1
+D b4:70F5 2 fdb 1
+D b4:70FD 2 fdb 1
+D b4:7103 2 fdb 1
+D b4:710B 2 fdb 1
+D b4:710F 2 fdb 1
+D b4:7115 2 fdb 1
+D b4:711B 2 fdb 1
+D b4:711F 2 fdb 1
+D b4:7125 2 fdb 1
+D b4:7129 2 fdb 1
+D b4:712F 2 fdb 1
+D b4:7133 2 fdb 1
+D b4:7137 2 fdb 1
+D b4:713D 2 fdb 1
+D b4:7145 2 fdb 1
+D b4:714B 2 fdb 1
+D b4:714F 2 fdb 1
+D b4:7155 2 fdb 1
+D b4:7159 2 fdb 1
+D b4:715D 2 fdb 1
+D b4:7163 2 fdb 1
+D b4:7167 2 fdb 1
+D b4:716B 2 fdb 1
+D b4:716F 2 fdb 1
+D b4:7175 2 fdb 1
+D b4:7179 2 fdb 1
+D b4:717D 2 fdb 1
+D b4:7183 2 fdb 1
+D b4:718D 2 fdb 1
+D b4:7195 2 fdb 1
+D b4:719B 2 fdb 1
+D b4:719F 2 fdb 1
+D b4:71A3 2 fdb 1
+D b4:71AB 2 fdb 1
+D b4:71B7 2 fdb 1
+D b4:71C3 2 fdb 1
+D b4:71C7 2 fdb 1
+D b4:71CD 2 fdb 1
+D b4:71D1 2 fdb 1
+D b4:71DB 2 fdb 1
+D b4:71E5 2 fdb 1
+D b4:71EF 2 fdb 1
+D b4:71F9 2 fdb 1
+D b4:71FF 2 fdb 1
+D b4:7203 2 fdb 1
+D b4:7209 2 fdb 1
+D b4:7211 2 fdb 1
+D b4:7217 2 fdb 1
+D b4:721F 2 fdb 1
+D b4:7225 2 fdb 1
+D b4:722B 2 fdb 1
+D b4:7231 2 fdb 1
+D b4:7239 2 fdb 1
+D b4:723D 2 fdb 1
+D b4:7243 2 fdb 1
+L b4:4EFC col_box_4EFC
+D b4:4EFC 6 fdb 3
+D b4:4F02 5 fcb 5
+C b4:4EFC X 0000 Y 0100 height 00F0
+C b4:4F02 256 x 16 x 255, upright, type 0
+L b4:4F07 col_box_4F07
+D b4:4F07 6 fdb 3
+D b4:4F0D 5 fcb 5
+C b4:4F07 X 0000 Y 0100 height 00F0
+C b4:4F0D 256 x 80 x 16, upright, type 0
+L b4:4F12 col_box_4F12
+D b4:4F12 6 fdb 3
+D b4:4F18 5 fcb 5
+C b4:4F12 X 0000 Y 0140 height 00F0
+C b4:4F18 256 x 16 x 208, upright, type 0
+L b4:4F1D col_box_4F1D
+D b4:4F1D 6 fdb 3
+D b4:4F23 5 fcb 5
+C b4:4F1D X 0100 Y 0100 height 00F0
+C b4:4F23 256 x 16 x 255, upright, type 0
+L b4:4F28 col_box_4F28
+D b4:4F28 6 fdb 3
+D b4:4F2E 5 fcb 5
+C b4:4F28 X 0100 Y 0100 height 00F0
+C b4:4F2E 256 x 80 x 16, upright, type 0
+L b4:4F33 col_box_4F33
+D b4:4F33 6 fdb 3
+D b4:4F39 5 fcb 5
+C b4:4F33 X 00F0 Y 0140 height 00F0
+C b4:4F39 240 x 32 x 208, slant X-Y, type 0
+L b4:4F3E col_box_4F3E
+D b4:4F3E 6 fdb 3
+D b4:4F44 5 fcb 5
+C b4:4F3E X 01D0 Y 0140 height 00F0
+C b4:4F44 48 x 32 x 128, slant X-Y, type 0
+L b4:4F49 col_box_4F49
+D b4:4F49 6 fdb 3
+D b4:4F4F 5 fcb 5
+C b4:4F49 X 01E0 Y 0150 height 0160
+C b4:4F4F 32 x 16 x 80, upright, type 0
+L b4:4F54 col_box_4F54
+D b4:4F54 6 fdb 3
+D b4:4F5A 5 fcb 5
+C b4:4F54 X 0100 Y 0150 height 01B0
+C b4:4F5A 256 x 16 x 255, upright, type 0
+L b4:4F5F col_box_4F5F
+D b4:4F5F 6 fdb 3
+D b4:4F65 5 fcb 5
+C b4:4F5F X 0200 Y 0100 height 00F0
+C b4:4F65 256 x 16 x 255, upright, type 0
+L b4:4F6A col_box_4F6A
+D b4:4F6A 6 fdb 3
+D b4:4F70 5 fcb 5
+C b4:4F6A X 0200 Y 0100 height 00F0
+C b4:4F70 256 x 80 x 16, upright, type 0
+L b4:4F75 col_box_4F75
+D b4:4F75 6 fdb 3
+D b4:4F7B 5 fcb 5
+C b4:4F75 X 0200 Y 0140 height 00F0
+C b4:4F7B 20 x 32 x 128, upright, type 1
+L b4:4F80 col_box_4F80
+D b4:4F80 6 fdb 3
+D b4:4F86 5 fcb 5
+C b4:4F80 X 0214 Y 0140 height 00F0
+C b4:4F86 236 x 32 x 128, upright, type 0
+L b4:4F8B col_box_4F8B
+D b4:4F8B 6 fdb 3
+D b4:4F91 5 fcb 5
+C b4:4F8B X 0200 Y 0150 height 0160
+C b4:4F91 256 x 16 x 80, upright, type 0
+L b4:4F96 col_box_4F96
+D b4:4F96 6 fdb 3
+D b4:4F9C 5 fcb 5
+C b4:4F96 X 0200 Y 0130 height 016F
+C b4:4F9C 20 x 16 x 1, upright, type F
+L b4:4FA1 col_box_4FA1
+D b4:4FA1 6 fdb 3
+D b4:4FA7 5 fcb 5
+C b4:4FA1 X 0200 Y 0150 height 01B0
+C b4:4FA7 256 x 16 x 255, upright, type 0
+L b4:4FAC col_box_4FAC
+D b4:4FAC 6 fdb 3
+D b4:4FB2 5 fcb 5
+C b4:4FAC X 0300 Y 0100 height 00F0
+C b4:4FB2 256 x 16 x 255, upright, type 0
+L b4:4FB7 col_box_4FB7
+D b4:4FB7 6 fdb 3
+D b4:4FBD 5 fcb 5
+C b4:4FB7 X 0300 Y 0100 height 00F0
+C b4:4FBD 256 x 144 x 16, upright, type 0
+L b4:4FC2 col_box_4FC2
+D b4:4FC2 6 fdb 3
+D b4:4FC8 5 fcb 5
+C b4:4FC2 X 02F0 Y 0140 height 00F0
+C b4:4FC8 36 x 32 x 128, slant X-Y, type 1
+L b4:4FCD col_box_4FCD
+D b4:4FCD 6 fdb 3
+D b4:4FD3 5 fcb 5
+C b4:4FCD X 0314 Y 0140 height 00F0
+C b4:4FD3 44 x 8 x 128, slant X-Y, type 0
+L b4:4FD8 col_box_4FD8
+D b4:4FD8 6 fdb 3
+D b4:4FDE 5 fcb 5
+C b4:4FD8 X 031C Y 0148 height 00F0
+C b4:4FDE 60 x 24 x 128, slant X-Y, type 0
+L b4:4FE3 col_box_4FE3
+D b4:4FE3 6 fdb 3
+D b4:4FE9 5 fcb 5
+C b4:4FE3 X 02F0 Y 0150 height 00F0
+C b4:4FE9 208 x 64 x 192, slant X-Y, type 0
+L b4:4FEE col_box_4FEE
+D b4:4FEE 6 fdb 3
+D b4:4FF4 5 fcb 5
+C b4:4FEE X 03D0 Y 0170 height 00F0
+C b4:4FF4 48 x 16 x 255, upright, type 0
+L b4:4FF9 col_box_4FF9
+D b4:4FF9 6 fdb 3
+D b4:4FFF 5 fcb 5
+C b4:4FF9 X 0300 Y 0130 height 016F
+C b4:4FFF 20 x 16 x 1, upright, type F
+L b4:5004 col_box_5004
+D b4:5004 6 fdb 3
+D b4:500A 5 fcb 5
+C b4:5004 X 0300 Y 0150 height 01B0
+C b4:500A 256 x 16 x 255, upright, type 0
+L b4:500F col_box_500F
+D b4:500F 6 fdb 3
+D b4:5015 5 fcb 5
+C b4:500F X 0400 Y 0100 height 00F0
+C b4:5015 256 x 16 x 255, upright, type 0
+L b4:501A col_box_501A
+D b4:501A 6 fdb 3
+D b4:5020 5 fcb 5
+C b4:501A X 0400 Y 0100 height 00F0
+C b4:5020 256 x 144 x 16, upright, type 0
+L b4:5025 col_box_5025
+D b4:5025 6 fdb 3
+D b4:502B 5 fcb 5
+C b4:5025 X 0400 Y 0170 height 00F0
+C b4:502B 240 x 16 x 255, upright, type 0
+L b4:5030 col_box_5030
+D b4:5030 6 fdb 3
+D b4:5036 5 fcb 5
+C b4:5030 X 0500 Y 0150 height 00F0
+C b4:5036 16 x 64 x 255, slant X+Y, type 0
+L b4:56EF col_box_56EF
+D b4:56EF 6 fdb 3
+D b4:56F5 5 fcb 5
+C b4:56EF X 0500 Y 0100 height 00F0
+C b4:56F5 256 x 16 x 255, upright, type 0
+L b4:56FA col_box_56FA
+D b4:56FA 6 fdb 3
+D b4:5700 5 fcb 5
+C b4:56FA X 0500 Y 0100 height 00F0
+C b4:5700 236 x 96 x 16, upright, type 0
+L b4:5705 col_box_5705
+D b4:5705 6 fdb 3
+D b4:570B 5 fcb 5
+C b4:5705 X 05E0 Y 0100 height 00F0
+C b4:570B 48 x 36 x 16, slant X+Y, type 0
+L b4:5710 col_box_5710
+D b4:5710 6 fdb 3
+D b4:5716 5 fcb 5
+C b4:5710 X 0500 Y 0150 height 00F0
+C b4:5716 40 x 32 x 192, upright, type 0
+L b4:571B col_box_571B
+D b4:571B 6 fdb 3
+D b4:5721 5 fcb 5
+C b4:571B X 0520 Y 0150 height 00F0
+C b4:5721 32 x 32 x 128, upright, type 0
+L b4:5726 col_box_5726
+D b4:5726 6 fdb 3
+D b4:572C 5 fcb 5
+C b4:5726 X 0540 Y 0150 height 00F0
+C b4:572C 128 x 32 x 128, upright, type 2
+L b4:5731 col_box_5731
+D b4:5731 6 fdb 3
+D b4:5737 5 fcb 5
+C b4:5731 X 0510 Y 0160 height 0160
+C b4:5737 240 x 16 x 255, upright, type 0
+L b4:573C col_box_573C
+D b4:573C 6 fdb 3
+D b4:5742 5 fcb 5
+C b4:573C X 05C0 Y 0150 height 00F0
+C b4:5742 80 x 32 x 128, slant X+Y, type 0
+L b4:5747 col_box_5747
+D b4:5747 6 fdb 3
+D b4:574D 5 fcb 5
+C b4:5747 X 05E0 Y 0130 height 00F0
+C b4:574D 112 x 48 x 64, slant X+Y, type 0
+L b4:5752 col_box_5752
+D b4:5752 6 fdb 3
+D b4:5758 5 fcb 5
+C b4:5752 X 0540 Y 0140 height 016F
+C b4:5758 128 x 16 x 1, upright, type F
+L b4:575D col_box_575D
+D b4:575D 6 fdb 3
+D b4:5763 5 fcb 5
+C b4:575D X 0500 Y 0160 height 01A0
+C b4:5763 256 x 16 x 255, upright, type 0
+L b4:5768 col_box_5768
+D b4:5768 6 fdb 3
+D b4:576E 5 fcb 5
+C b4:5768 X 0670 Y 0100 height 0100
+C b4:576E 240 x 96 x 96, slant X+Y, type 0
+L b4:5773 col_box_5773
+D b4:5773 6 fdb 3
+D b4:5779 5 fcb 5
+C b4:5773 X 0610 Y 0150 height 0120
+C b4:5779 16 x 8 x 144, slant X+Y, type 1
+L b4:577E col_box_577E
+D b4:577E 6 fdb 3
+D b4:5784 5 fcb 5
+C b4:577E X 0620 Y 0150 height 0120
+C b4:5784 96 x 255 x 255, slant X+Y, type 0
+L b4:5789 col_box_5789
+D b4:5789 6 fdb 3
+D b4:578F 5 fcb 5
+C b4:5789 X 0680 Y 014C height 0150
+C b4:578F 132 x 255 x 255, slant X+Y, type 0
+L b4:5794 col_box_5794
+D b4:5794 6 fdb 3
+D b4:579A 5 fcb 5
+C b4:5794 X 069C Y 0130 height 0150
+C b4:579A 164 x 44 x 36, slant X+Y, type 0
+L b4:579F col_box_579F
+D b4:579F 6 fdb 3
+D b4:57A5 5 fcb 5
+C b4:579F X 06E0 Y 0120 height 0150
+C b4:57A5 96 x 16 x 36, slant X+Y, type 0
+L b4:57AA col_box_57AA
+D b4:57AA 6 fdb 3
+D b4:57B0 5 fcb 5
+C b4:57AA X 06EC Y 0130 height 0150
+C b4:57B0 68 x 32 x 84, slant X+Y, type 0
+L b4:57B5 col_box_57B5
+D b4:57B5 6 fdb 3
+D b4:57BB 5 fcb 5
+C b4:57B5 X 0608 Y 0158 height 0160
+C b4:57BB 16 x 255 x 72, slant X+Y, type 0
+L b4:57C0 col_box_57C0
+D b4:57C0 6 fdb 3
+D b4:57C6 5 fcb 5
+C b4:57C0 X 0600 Y 0150 height 0168
+C b4:57C6 16 x 1 x 8, slant X+Y, type 0
+L b4:57CB col_box_57CB
+D b4:57CB 6 fdb 3
+D b4:57D1 5 fcb 5
+C b4:57CB X 0618 Y 0140 height 0130
+C b4:57D1 16 x 16 x 128, slant X+Y, type 0
+L b4:57E1 col_box_57E1
+D b4:57E1 6 fdb 3
+D b4:57E7 5 fcb 5
+C b4:57E1 X 0600 Y 014C height 01B4
+C b4:57E7 256 x 16 x 255, upright, type 0
+L b4:57EC col_box_57EC
+D b4:57EC 6 fdb 3
+D b4:57F2 5 fcb 5
+C b4:57EC X 0700 Y 00F0 height 00F0, in no list
+C b4:57F2 256 x 16 x 255, upright, type 0
+L b4:57F7 col_box_57F7
+D b4:57F7 6 fdb 3
+D b4:57FD 5 fcb 5
+C b4:57F7 X 0710 Y 0110 height 0150
+C b4:57FD 64 x 16 x 36, slant X+Y, type 0
+L b4:5802 col_box_5802
+D b4:5802 6 fdb 3
+D b4:5808 5 fcb 5
+C b4:5802 X 0750 Y 0100 height 00F0
+C b4:5808 176 x 96 x 208, slant X+Y, type 0
+L b4:580D col_box_580D
+D b4:580D 6 fdb 3
+D b4:5813 5 fcb 5
+C b4:580D X 0780 Y 0100 height 00F0
+C b4:5813 255 x 96 x 208, slant X+Y, type 0
+L b4:5818 col_box_5818
+D b4:5818 6 fdb 3
+D b4:581E 5 fcb 5
+C b4:5818 X 0738 Y 0140 height 01B0
+C b4:581E 88 x 32 x 64, slant X+Y, type A
+L b4:5823 col_box_5823
+D b4:5823 6 fdb 3
+D b4:5829 5 fcb 5
+C b4:5823 X 0750 Y 0140 height 01B0
+C b4:5829 48 x 32 x 88, slant X+Y, type A
+L b4:582E col_box_582E
+D b4:582E 6 fdb 3
+D b4:5834 5 fcb 5
+C b4:582E X 0768 Y 0140 height 01B0
+C b4:5834 40 x 32 x 112, slant X+Y, type A
+L b4:5839 col_box_5839
+D b4:5839 6 fdb 3
+D b4:583F 5 fcb 5
+C b4:5839 X 0780 Y 0140 height 01B0
+C b4:583F 37 x 32 x 144, slant X+Y, type 0
+L b4:5844 col_box_5844
+D b4:5844 6 fdb 3
+D b4:584A 5 fcb 5
+C b4:5844 X 07A5 Y 0140 height 01B0
+C b4:584A 19 x 32 x 144, slant X+Y, type 1
+L b4:584F col_box_584F
+D b4:584F 6 fdb 3
+D b4:5855 5 fcb 5
+C b4:584F X 07B8 Y 0140 height 01B0
+C b4:5855 184 x 32 x 144, slant X+Y, type 0
+L b4:585A col_box_585A
+D b4:585A 6 fdb 3
+D b4:5860 5 fcb 5
+C b4:585A X 0700 Y 0150 height 01B0
+C b4:5860 256 x 16 x 255, upright, type 0
+L b4:5865 col_box_5865
+D b4:5865 6 fdb 3
+D b4:586B 5 fcb 5
+C b4:5865 X 07A5 Y 0130 height 023F
+C b4:586B 19 x 16 x 1, upright, type F
+L b4:5870 col_box_5870
+D b4:5870 6 fdb 3
+D b4:5876 5 fcb 5
+C b4:5870 X 0800 Y 0100 height 00F0
+C b4:5876 192 x 32 x 208, slant X+Y, type 0
+L b4:587B col_box_587B
+D b4:587B 6 fdb 3
+D b4:5881 5 fcb 5
+C b4:587B X 0830 Y 0120 height 01B0
+C b4:5881 88 x 16 x 32, slant X+Y, type 9
+L b4:5886 col_box_5886
+D b4:5886 6 fdb 3
+D b4:588C 5 fcb 5
+C b4:5886 X 0800 Y 0120 height 00F0
+C b4:588C 128 x 48 x 208, slant X+Y, type 0
+L b4:5891 col_box_5891
+D b4:5891 6 fdb 3
+D b4:5897 5 fcb 5
+C b4:5891 X 08C0 Y 00E0 height 01A0
+C b4:5897 80 x 64 x 160, slant X+Y, type 8
+L b4:589C col_box_589C
+D b4:589C 6 fdb 3
+D b4:58A2 5 fcb 5
+C b4:589C X 08D0 Y 00E0 height 00F0
+C b4:58A2 64 x 64 x 176, slant X+Y, type 0
+L b4:58A7 col_box_58A7
+D b4:58A7 6 fdb 3
+D b4:58AD 5 fcb 5
+C b4:58A7 X 0800 Y 00F0 height 00F0
+C b4:58AD 255 x 32 x 16, upright, type 0
+L b4:58B2 col_box_58B2
+D b4:58B2 6 fdb 3
+D b4:58B8 5 fcb 5
+C b4:58B2 X 0888 Y 0120 height 0190
+C b4:58B8 48 x 16 x 65, slant X+Y, type 4
+L b4:58BD col_box_58BD
+D b4:58BD 6 fdb 3
+D b4:58C3 5 fcb 5
+C b4:58BD X 0828 Y 0130 height 01B0
+C b4:58C3 88 x 32 x 64, slant X+Y, type A
+L b4:58C8 col_box_58C8
+D b4:58C8 6 fdb 3
+D b4:58CE 5 fcb 5
+C b4:58C8 X 0840 Y 0130 height 01E0
+C b4:58CE 64 x 32 x 40, slant X+Y, type A
+L b4:58D3 col_box_58D3
+D b4:58D3 6 fdb 3
+D b4:58D9 5 fcb 5
+C b4:58D3 X 0858 Y 0130 height 01F8
+C b4:58D9 40 x 32 x 40, slant X+Y, type A
+L b4:58DE col_box_58DE
+D b4:58DE 6 fdb 3
+D b4:58E4 5 fcb 5
+C b4:58DE X 0800 Y 0150 height 01B0
+C b4:58E4 255 x 255 x 255, upright, type 0
+L b4:58E9 col_box_58E9
+D b4:58E9 6 fdb 3
+D b4:58EF 5 fcb 5
+C b4:58E9 X 0880 Y 0120 height 0200
+C b4:58EF 255 x 255 x 255, slant X+Y, type 0
+L b4:691A col_box_691A
+D b4:691A 6 fdb 3
+D b4:6920 5 fcb 5
+C b4:691A X 0800 Y 0080 height 00F0
+C b4:6920 256 x 16 x 255, upright, type 0
+L b4:6925 col_box_6925
+D b4:6925 6 fdb 3
+D b4:692B 5 fcb 5
+C b4:6925 X 0800 Y 0080 height 00F0
+C b4:692B 256 x 255 x 16, upright, type 0
+L b4:6930 col_box_6930
+D b4:6930 6 fdb 3
+D b4:6936 5 fcb 5
+C b4:6930 X 08D0 Y 00E0 height 00F0
+C b4:6936 64 x 64 x 255, slant X+Y, type 0
+L b4:693B col_box_693B
+D b4:693B 6 fdb 3
+D b4:6941 5 fcb 5
+C b4:693B X 0800 Y 0100 height FFF0
+C b4:6941 255 x 255 x 255, upright, type 0
+L b4:6946 col_box_6946
+D b4:6946 6 fdb 3
+D b4:694C 5 fcb 5
+C b4:6946 X 0900 Y 0080 height 00F0
+C b4:694C 256 x 16 x 255, upright, type 0
+L b4:6951 col_box_6951
+D b4:6951 6 fdb 3
+D b4:6957 5 fcb 5
+C b4:6951 X 0900 Y 0080 height 00F0
+C b4:6957 256 x 255 x 16, upright, type 0
+L b4:695C col_box_695C
+D b4:695C 6 fdb 3
+D b4:6962 5 fcb 5
+C b4:695C X 0900 Y 00E0 height 00F0
+C b4:6962 256 x 255 x 255, upright, type 0
+L b4:6967 col_box_6967
+D b4:6967 6 fdb 3
+D b4:696D 5 fcb 5
+C b4:6967 X 0A00 Y 0080 height 00F0
+C b4:696D 256 x 16 x 255, upright, type 0
+L b4:6972 col_box_6972
+D b4:6972 6 fdb 3
+D b4:6978 5 fcb 5
+C b4:6972 X 0A00 Y 0080 height 00F0
+C b4:6978 256 x 255 x 16, upright, type 0
+L b4:697D col_box_697D
+D b4:697D 6 fdb 3
+D b4:6983 5 fcb 5
+C b4:697D X 0A00 Y 00E0 height 00F0
+C b4:6983 256 x 255 x 255, upright, type 0
+L b4:6988 col_box_6988
+D b4:6988 6 fdb 3
+D b4:698E 5 fcb 5
+C b4:6988 X 0B00 Y 0080 height 00F0
+C b4:698E 256 x 16 x 255, upright, type 0
+L b4:6993 col_box_6993
+D b4:6993 6 fdb 3
+D b4:6999 5 fcb 5
+C b4:6993 X 0B00 Y 0080 height 00F0
+C b4:6999 256 x 255 x 16, upright, type 0
+L b4:699E col_box_699E
+D b4:699E 6 fdb 3
+D b4:69A4 5 fcb 5
+C b4:699E X 0BCC Y 0090 height 00C0
+C b4:69A4 24 x 16 x 65, upright, type 4
+L b4:69A9 col_box_69A9
+D b4:69A9 6 fdb 3
+D b4:69AF 5 fcb 5
+C b4:69A9 X 0B00 Y 00E0 height 00F0
+C b4:69AF 256 x 255 x 255, upright, type 0
+L b4:69B4 col_box_69B4
+D b4:69B4 6 fdb 3
+D b4:69BA 5 fcb 5
+C b4:69B4 X 0B08 Y 00D0 height 00F0
+C b4:69BA 48 x 40 x 32, upright, type 0
+L b4:69BF col_box_69BF
+D b4:69BF 6 fdb 3
+D b4:69C5 5 fcb 5
+C b4:69BF X 0B10 Y 00D0 height 00F0
+C b4:69C5 32 x 40 x 48, upright, type 0
+L b4:69CA col_box_69CA
+D b4:69CA 6 fdb 3
+D b4:69D0 5 fcb 5
+C b4:69CA X 0B68 Y 00D0 height 00F0
+C b4:69D0 48 x 40 x 32, upright, type 0
+L b4:69D5 col_box_69D5
+D b4:69D5 6 fdb 3
+D b4:69DB 5 fcb 5
+C b4:69D5 X 0B70 Y 00D0 height 00F0
+C b4:69DB 32 x 40 x 48, upright, type 0
+L b4:69E0 col_box_69E0
+D b4:69E0 6 fdb 3
+D b4:69E6 5 fcb 5
+C b4:69E0 X 0C00 Y 0098 height 00D8
+C b4:69E6 64 x 16 x 255, upright, type 0
+L b4:69EB col_box_69EB
+D b4:69EB 6 fdb 3
+D b4:69F1 5 fcb 5
+C b4:69EB X 0BC8 Y 0080 height 00D8
+C b4:69F1 56 x 56 x 40, slant X-Y, type 0
+L b4:69F6 col_box_69F6
+D b4:69F6 6 fdb 3
+D b4:69FC 5 fcb 5
+C b4:69F6 X 0C48 Y 00B8 height 00D8
+C b4:69FC 160 x 40 x 40, slant X-Y, type 0
+L b4:6A01 col_box_6A01
+D b4:6A01 6 fdb 3
+D b4:6A07 5 fcb 5
+C b4:6A01 X 0C60 Y 00D0 height 00D8
+C b4:6A07 176 x 255 x 255, upright, type 0
+L b4:6A0C col_box_6A0C
+D b4:6A0C 6 fdb 3
+D b4:6A12 5 fcb 5
+C b4:6A0C X 0C30 Y 00B0 height 00D8
+C b4:6A12 60 x 8 x 56, slant X-Y, type 0
+L b4:6A17 col_box_6A17
+D b4:6A17 6 fdb 3
+D b4:6A1D 5 fcb 5
+C b4:6A17 X 0C00 Y 0058 height 00A8
+C b4:6A1D 256 x 255 x 64, upright, type 5
+L b4:6A22 col_box_6A22
+D b4:6A22 6 fdb 3
+D b4:6A28 5 fcb 5
+C b4:6A22 X 0C00 Y 00E0 height 00F0
+C b4:6A28 112 x 255 x 255, upright, type 0
+L b4:6A2D col_box_6A2D
+D b4:6A2D 6 fdb 3
+D b4:6A33 5 fcb 5
+C b4:6A2D X 0C00 Y 00B8 height 00D8
+C b4:6A33 112 x 56 x 40, upright, type 0
+L b4:6A38 col_box_6A38
+D b4:6A38 6 fdb 3
+D b4:6A3E 5 fcb 5
+C b4:6A38 X 0D60 Y 0080 height 00F0
+C b4:6A3E 160 x 16 x 255, upright, type 0
+L b4:6A43 col_box_6A43
+D b4:6A43 6 fdb 3
+D b4:6A49 5 fcb 5
+C b4:6A43 X 0D14 Y 00B8 height 00D8
+C b4:6A49 255 x 255 x 40, upright, type 0
+L b4:6A4E col_box_6A4E
+D b4:6A4E 6 fdb 3
+D b4:6A54 5 fcb 5
+C b4:6A4E X 0D70 Y 0058 height 00A8
+C b4:6A54 255 x 96 x 88, upright, type 0
+L b4:6A59 col_box_6A59
+D b4:6A59 6 fdb 3
+D b4:6A5F 5 fcb 5
+C b4:6A59 X 0D00 Y 00D0 height 00D8
+C b4:6A5F 256 x 255 x 255, upright, type 0
+L b4:6A64 col_box_6A64
+D b4:6A64 6 fdb 3
+D b4:6A6A 5 fcb 5
+C b4:6A64 X 0D50 Y 00B0 height 00D8
+C b4:6A6A 40 x 8 x 56, upright, type 0
+L b4:6A6F col_box_6A6F
+D b4:6A6F 6 fdb 3
+D b4:6A75 5 fcb 5
+C b4:6A6F X 0D00 Y 0058 height 00A8
+C b4:6A75 128 x 136 x 64, upright, type 5
+L b4:6A7A col_box_6A7A
+D b4:6A7A 6 fdb 3
+D b4:6A80 5 fcb 5
+C b4:6A7A X 0E00 Y 0080 height 00F0
+C b4:6A80 256 x 16 x 255, upright, type 0
+L b4:6A85 col_box_6A85
+D b4:6A85 6 fdb 3
+D b4:6A8B 5 fcb 5
+C b4:6A85 X 0E00 Y 0080 height 00F0
+C b4:6A8B 256 x 255 x 16, upright, type 0
+L b4:6A90 col_box_6A90
+D b4:6A90 6 fdb 3
+D b4:6A96 5 fcb 5
+C b4:6A90 X 0E1C Y 0090 height 00C0
+C b4:6A96 32 x 16 x 65, upright, type 4
+L b4:6A9B col_box_6A9B
+D b4:6A9B 6 fdb 3
+D b4:6AA1 5 fcb 5
+C b4:6A9B X 0E00 Y 00D0 height 00F0
+C b4:6AA1 88 x 255 x 255, upright, type 0
+L b4:6AA6 col_box_6AA6
+D b4:6AA6 6 fdb 3
+D b4:6AAC 5 fcb 5
+C b4:6AA6 X 0E48 Y 00C0 height 00F0
+C b4:6AAC 255 x 255 x 255, upright, type 0
+L b4:6AB1 col_box_6AB1
+D b4:6AB1 6 fdb 3
+D b4:6AB7 5 fcb 5
+C b4:6AB1 X 0E88 Y 00B0 height 00F0
+C b4:6AB7 48 x 40 x 32, upright, type 0
+L b4:6ABC col_box_6ABC
+D b4:6ABC 6 fdb 3
+D b4:6AC2 5 fcb 5
+C b4:6ABC X 0E90 Y 00B0 height 00F0
+C b4:6AC2 32 x 40 x 48, upright, type 0
+L b4:6AC7 col_box_6AC7
+D b4:6AC7 6 fdb 3
+D b4:6ACD 5 fcb 5
+C b4:6AC7 X 0F00 Y 0080 height 00F0
+C b4:6ACD 256 x 16 x 255, upright, type 0
+L b4:6AD2 col_box_6AD2
+D b4:6AD2 6 fdb 3
+D b4:6AD8 5 fcb 5
+C b4:6AD2 X 0F00 Y 0080 height 00F0
+C b4:6AD8 256 x 255 x 16, upright, type 0
+L b4:6ADD col_box_6ADD
+D b4:6ADD 6 fdb 3
+D b4:6AE3 5 fcb 5
+C b4:6ADD X 0EF0 Y 00C0 height 00F0
+C b4:6AE3 48 x 255 x 255, slant X-Y, type 0
+L b4:6AE8 col_box_6AE8
+D b4:6AE8 6 fdb 3
+D b4:6AEE 5 fcb 5
+C b4:6AE8 X 0F20 Y 00D0 height 00F0
+C b4:6AEE 255 x 255 x 255, upright, type 0
+L b4:6AF3 col_box_6AF3
+D b4:6AF3 6 fdb 3
+D b4:6AF9 5 fcb 5
+C b4:6AF3 X 1000 Y 0070 height 0090
+C b4:6AF9 256 x 255 x 112, upright, type 0
+L b4:6AFE col_box_6AFE
+D b4:6AFE 6 fdb 3
+D b4:6B04 5 fcb 5
+C b4:6AFE X 0FF0 Y 00D0 height 00F0
+C b4:6B04 160 x 32 x 255, slant X-Y, type 0
+L b4:6B09 col_box_6B09
+D b4:6B09 6 fdb 3
+D b4:6B0F 5 fcb 5
+C b4:6B09 X 1090 Y 00E0 height 00F0
+C b4:6B0F 32 x 32 x 255, slant X-Y, type 0
+L b4:6B14 col_box_6B14
+D b4:6B14 6 fdb 3
+D b4:6B1A 5 fcb 5
+C b4:6B14 X 10B0 Y 00F0 height 00F0
+C b4:6B1A 32 x 255 x 255, slant X-Y, type 0
+L b4:6B1F col_box_6B1F
+D b4:6B1F 6 fdb 3
+D b4:6B25 5 fcb 5
+C b4:6B1F X 10D0 Y 0100 height 00F0
+C b4:6B25 48 x 255 x 255, upright, type 0
+L b4:6B2A col_box_6B2A
+D b4:6B2A 6 fdb 3
+D b4:6B30 5 fcb 5
+C b4:6B2A X 1010 Y 0070 height 0050
+C b4:6B30 232 x 255 x 176, slant X-Y, type 0
+L b4:6B35 col_box_6B35
+D b4:6B35 6 fdb 3
+D b4:6B3B 5 fcb 5
+C b4:6B35 X 1128 Y 00B0 height 0050
+C b4:6B3B 255 x 64 x 64, slant X-Y, type 0
+L b4:6B40 col_box_6B40
+D b4:6B40 6 fdb 3
+D b4:6B46 5 fcb 5
+C b4:6B40 X 1150 Y 00E0 height 0080
+C b4:6B46 255 x 255 x 255, upright, type 0
+L b4:6B4B col_box_6B4B
+D b4:6B4B 6 fdb 3
+D b4:6B51 5 fcb 5
+C b4:6B4B X 1100 Y 0110 height 00F0
+C b4:6B51 128 x 255 x 255, slant X-Y, type 0
+L b4:6B56 col_box_6B56
+D b4:6B56 6 fdb 3
+D b4:6B5C 5 fcb 5
+C b4:6B56 X 1240 Y 00B0 height 0050
+C b4:6B5C 144 x 64 x 64, slant X-Y, type 0
+L b4:6B61 col_box_6B61
+D b4:6B61 6 fdb 3
+D b4:6B67 5 fcb 5
+C b4:6B61 X 1200 Y 00E0 height 0080
+C b4:6B67 136 x 16 x 48, upright, type 0
+L b4:6B6C col_box_6B6C
+D b4:6B6C 6 fdb 3
+D b4:6B72 5 fcb 5
+C b4:6B6C X 1288 Y 00E0 height 0080
+C b4:6B72 40 x 48 x 176, upright, type 0
+L b4:6B77 col_box_6B77
+D b4:6B77 6 fdb 3
+D b4:6B7D 5 fcb 5
+C b4:6B77 X 12E0 Y 00E0 height 0080
+C b4:6B7D 48 x 48 x 176, upright, type 0
+L b4:6B82 col_box_6B82
+D b4:6B82 6 fdb 3
+D b4:6B88 5 fcb 5
+C b4:6B82 X 12B0 Y 00E0 height 0080
+C b4:6B88 48 x 48 x 176, upright, type 3
+L b4:6B8D col_box_6B8D
+D b4:6B8D 6 fdb 3
+D b4:6B93 5 fcb 5
+C b4:6B8D X 1200 Y 00B0 height 0050
+C b4:6B93 128 x 64 x 64, upright, type 0
+L b4:6B98 col_box_6B98
+D b4:6B98 6 fdb 3
+D b4:6B9E 5 fcb 5
+C b4:6B98 X 12B0 Y 00D0 height 012F
+C b4:6B9E 48 x 16 x 1, upright, type F
+L b4:6BA3 col_box_6BA3
+D b4:6BA3 6 fdb 3
+D b4:6BA9 5 fcb 5
+C b4:6BA3 X 1288 Y 0100 height 0100
+C b4:6BA9 255 x 255 x 255, upright, type 0
+L b4:6BAE col_box_6BAE
+D b4:6BAE 6 fdb 3
+D b4:6BB4 5 fcb 5
+C b4:6BAE X 1300 Y 00E0 height 0040
+C b4:6BB4 256 x 255 x 240, upright, type 0
+L b4:6BB9 col_box_6BB9
+D b4:6BB9 6 fdb 3
+D b4:6BBF 5 fcb 5
+C b4:6BB9 X 12F0 Y 0100 height 0120
+C b4:6BBF 64 x 255 x 255, slant X-Y, type 0
+L b4:6BC4 col_box_6BC4
+D b4:6BC4 6 fdb 3
+D b4:6BCA 5 fcb 5
+C b4:6BC4 X 1348 Y 0128 height 0120
+C b4:6BCA 88 x 255 x 255, slant X-Y, type 0
+L b4:6BCF col_box_6BCF
+D b4:6BCF 6 fdb 3
+D b4:6BD5 5 fcb 5
+C b4:6BCF X 1398 Y 0130 height 0120
+C b4:6BD5 255 x 255 x 255, upright, type 0
+L b4:6BDA col_box_6BDA
+D b4:6BDA 6 fdb 3
+D b4:6BE0 5 fcb 5
+C b4:6BDA X 1330 Y 0110 height 0120
+C b4:6BE0 80 x 40 x 48, slant X-Y, type 0
+L b4:6BE5 col_box_6BE5
+D b4:6BE5 6 fdb 3
+D b4:6BEB 5 fcb 5
+C b4:6BE5 X 1380 Y 00E0 height 00A0
+C b4:6BEB 144 x 96 x 144, slant X-Y, type 0
+L b4:6BF0 col_box_6BF0
+D b4:6BF0 6 fdb 3
+D b4:6BF6 5 fcb 5
+C b4:6BF0 X 1400 Y 0130 height 00D0
+C b4:6BF6 255 x 255 x 255, upright, type 0
+L b4:7245 col_box_7245
+D b4:7245 6 fdb 3
+D b4:724B 5 fcb 5
+C b4:7245 X 1500 Y 0000 height 00F0
+C b4:724B 256 x 16 x 255, upright, type 0
+L b4:7250 col_box_7250
+D b4:7250 6 fdb 3
+D b4:7256 5 fcb 5
+C b4:7250 X 1500 Y 0000 height 00F0
+C b4:7256 256 x 112 x 16, upright, type 0
+L b4:725B col_box_725B
+D b4:725B 6 fdb 3
+D b4:7261 5 fcb 5
+C b4:725B X 14F0 Y 0050 height 00F0
+C b4:7261 16 x 32 x 255, slant X-Y, type 0
+L b4:7266 col_box_7266
+D b4:7266 6 fdb 3
+D b4:726C 5 fcb 5
+C b4:7266 X 1500 Y 0060 height 00F0
+C b4:726C 192 x 16 x 255, upright, type 0
+L b4:7271 col_box_7271
+D b4:7271 6 fdb 3
+D b4:7277 5 fcb 5
+C b4:7271 X 15D0 Y 0040 height 00F0
+C b4:7277 255 x 48 x 255, slant X+Y, type 0
+L b4:727C col_box_727C
+D b4:727C 6 fdb 3
+D b4:7282 5 fcb 5
+C b4:727C X 1600 Y 0000 height 00F0
+C b4:7282 256 x 16 x 255, upright, type 0
+L b4:7287 col_box_7287
+D b4:7287 6 fdb 3
+D b4:728D 5 fcb 5
+C b4:7287 X 1600 Y 0000 height 00F0
+C b4:728D 256 x 80 x 16, upright, type 0
+L b4:7292 col_box_7292
+D b4:7292 6 fdb 3
+D b4:7298 5 fcb 5
+C b4:7292 X 1600 Y 0040 height 00F0
+C b4:7298 256 x 16 x 255, upright, type 0
+L b4:729D col_box_729D
+D b4:729D 6 fdb 3
+D b4:72A3 5 fcb 5
+C b4:729D X 1700 Y 0000 height 00F0
+C b4:72A3 256 x 16 x 255, upright, type 0
+L b4:72A8 col_box_72A8
+D b4:72A8 6 fdb 3
+D b4:72AE 5 fcb 5
+C b4:72A8 X 1700 Y 0030 height 00D0
+C b4:72AE 256 x 64 x 48, upright, type 0
+L b4:72B3 col_box_72B3
+D b4:72B3 6 fdb 3
+D b4:72B9 5 fcb 5
+C b4:72B3 X 1700 Y 0040 height 00F0
+C b4:72B9 256 x 48 x 255, upright, type D
+L b4:72BE col_box_72BE
+D b4:72BE 6 fdb 3
+D b4:72C4 5 fcb 5
+C b4:72BE X 16D0 Y 0000 height 00D0
+C b4:72C4 48 x 48 x 48, slant X-Y, type 0
+L b4:72C9 col_box_72C9
+D b4:72C9 6 fdb 3
+D b4:72CF 5 fcb 5
+C b4:72C9 X 1700 Y FFF0 height 00E0
+C b4:72CF 256 x 48 x 16, upright, type 6
+L b4:72D4 col_box_72D4
+D b4:72D4 6 fdb 3
+D b4:72DA 5 fcb 5
+C b4:72D4 X 1800 Y 0060 height 00F0
+C b4:72DA 256 x 16 x 255, upright, type 0
+L b4:72DF col_box_72DF
+D b4:72DF 6 fdb 3
+D b4:72E5 5 fcb 5
+C b4:72DF X 1800 Y 0040 height 00F0
+C b4:72E5 224 x 48 x 255, upright, type D
+L b4:72EA col_box_72EA
+D b4:72EA 6 fdb 3
+D b4:72F0 5 fcb 5
+C b4:72EA X 1800 Y 0030 height 00D0
+C b4:72F0 128 x 64 x 48, upright, type 0
+L b4:72F5 col_box_72F5
+D b4:72F5 6 fdb 3
+D b4:72FB 5 fcb 5
+C b4:72F5 X 1840 Y 0030 height 00D0
+C b4:72FB 176 x 64 x 48, slant X-Y, type 0
+L b4:7300 col_box_7300
+D b4:7300 6 fdb 3
+D b4:7306 5 fcb 5
+C b4:7300 X 1800 Y 0010 height 00E0
+C b4:7306 256 x 48 x 16, upright, type 6
+L b4:730B col_box_730B
+D b4:730B 6 fdb 3
+D b4:7311 5 fcb 5
+C b4:730B X 1900 Y 0040 height 00C0
+C b4:7311 256 x 48 x 64, upright, type 0
+L b4:7316 col_box_7316
+D b4:7316 6 fdb 3
+D b4:731C 5 fcb 5
+C b4:7316 X 1900 Y 0060 height 00F0
+C b4:731C 256 x 16 x 255, upright, type 0
+L b4:7321 col_box_7321
+D b4:7321 6 fdb 3
+D b4:7327 5 fcb 5
+C b4:7321 X 1900 Y 0010 height 00E0
+C b4:7327 256 x 48 x 16, upright, type 6
+L b4:732C col_box_732C
+D b4:732C 6 fdb 3
+D b4:7332 5 fcb 5
+C b4:732C X 1A00 Y 0010 height 00E0
+C b4:7332 256 x 48 x 16, upright, type 6
+L b4:7337 col_box_7337
+D b4:7337 6 fdb 3
+D b4:733D 5 fcb 5
+C b4:7337 X 1A00 Y 0040 height 00C0
+C b4:733D 256 x 128 x 64, upright, type 0
+L b4:7342 col_box_7342
+D b4:7342 6 fdb 3
+D b4:7348 5 fcb 5
+C b4:7342 X 1A40 Y 00B0 height 00E0
+C b4:7348 128 x 48 x 255, upright, type 0
+L b4:734D col_box_734D
+D b4:734D 6 fdb 3
+D b4:7353 5 fcb 5
+C b4:734D X 1910 Y 0060 height 00F0
+C b4:7353 240 x 96 x 255, slant X-Y, type 0
+L b4:7358 col_box_7358
+D b4:7358 6 fdb 3
+D b4:735E 5 fcb 5
+C b4:7358 X 1A20 Y 0080 height 00C0
+C b4:735E 32 x 48 x 65, slant X-Y, type 7
+L b4:7363 col_box_7363
+D b4:7363 6 fdb 3
+D b4:7369 5 fcb 5
+C b4:7363 X 1AF0 Y 00B0 height 00E0
+C b4:7369 128 x 16 x 255, upright, type 0
+L b4:736E col_box_736E
+D b4:736E 6 fdb 3
+D b4:7374 5 fcb 5
+C b4:736E X 1AC0 Y 00B0 height 00D0
+C b4:7374 48 x 16 x 48, upright, type 0
+L b4:7379 col_box_7379
+D b4:7379 6 fdb 3
+D b4:737F 5 fcb 5
+C b4:7379 X 1AC0 Y 00B0 height 00D0
+C b4:737F 160 x 48 x 32, upright, type 0
+L b4:7384 col_box_7384
+D b4:7384 6 fdb 3
+D b4:738A 5 fcb 5
+C b4:7384 X 1AC0 Y 00D0 height 00B0
+C b4:738A 176 x 16 x 255, upright, type 0
+L b4:738F col_box_738F
+D b4:738F 6 fdb 3
+D b4:7395 5 fcb 5
+C b4:738F X 1A00 Y 00D0 height 0120
+C b4:7395 256 x 16 x 255, upright, type 0
+L b4:739A col_box_739A
+D b4:739A 6 fdb 3
+D b4:73A0 5 fcb 5
+C b4:739A X 1B00 Y 0010 height 00E0
+C b4:73A0 192 x 48 x 16, upright, type 6
+L b4:73A5 col_box_73A5
+D b4:73A5 6 fdb 3
+D b4:73AB 5 fcb 5
+C b4:73A5 X 1B00 Y 0040 height 00C0
+C b4:73AB 192 x 128 x 64, upright, type 0
+L b4:73B0 col_box_73B0
+D b4:73B0 6 fdb 3
+D b4:73B6 5 fcb 5
+C b4:73B0 X 1BC0 Y 0050 height 00F0
+C b4:73B6 16 x 112 x 255, slant X+Y, type 0
+L b4:73BB col_box_73BB
+D b4:73BB 6 fdb 3
+D b4:73C1 5 fcb 5
+C b4:73BB X 1BB0 Y 0010 height 00E0
+C b4:73C1 80 x 96 x 255, upright, type 0
+L b4:73C6 col_box_73C6
+D b4:73C6 6 fdb 3
+D b4:73CC 5 fcb 5
+C b4:73C6 X 1B80 Y 0088 height 0150
+C b4:73CC 255 x 24 x 16, slant X+Y, type 0
+L b4:73D1 col_box_73D1
+D b4:73D1 6 fdb 3
+D b4:73D7 5 fcb 5
+C b4:73D1 X 1B40 Y 00A0 height 0150
+C b4:73D7 255 x 32 x 255, slant X+Y, type 0
+L b4:73DC col_box_73DC
+D b4:73DC 6 fdb 3
+D b4:73E2 5 fcb 5
+C b4:73DC X 1B00 Y 00B0 height 0150
+C b4:73E2 64 x 16 x 255, upright, type 0
+L b2:6000 map_m1_x07_y4
+D b2:6000 200 fdb 16
+L b2:6600 map_m1_x08_y4
+D b2:6600 200 fdb 16
+L b2:4600 map_m0_x01_y3
+D b2:4600 200 fdb 16
+L b2:4A00 map_m0_x02_y3
+D b2:4A00 200 fdb 16
+L b2:4E00 map_m0_x03_y3
+D b2:4E00 200 fdb 16
+L b2:5200 map_m0_x04_y3
+D b2:5200 200 fdb 16
+L b2:5600 map_m1_x05_y3
+D b2:5600 200 fdb 16
+L b2:5A00 map_m1_x06_y3
+D b2:5A00 200 fdb 16
+L b2:5E00 map_m1_x07_y3
+D b2:5E00 200 fdb 16
+L b2:6400 map_m1_x08_y3
+D b2:6400 200 fdb 16
+L b2:4200 map_m0_x00_y2
+D b2:4200 200 fdb 16
+L b2:4400 map_m0_x01_y2
+D b2:4400 200 fdb 16
+L b2:4800 map_m0_x02_y2
+D b2:4800 200 fdb 16
+L b2:4C00 map_m0_x03_y2
+D b2:4C00 200 fdb 16
+L b2:5000 map_m0_x04_y2
+D b2:5000 200 fdb 16
+L b2:5400 map_m1_x05_y2
+D b2:5400 200 fdb 16
+L b2:5800 map_m1_x06_y2
+D b2:5800 200 fdb 16
+L b2:5C00 map_m1_x07_y2
+D b2:5C00 200 fdb 16
+L b2:6200 map_m1_x08_y2
+D b2:6200 200 fdb 16
+L b2:6C00 map_m2_x09_y2
+D b2:6C00 200 fdb 16
+L b2:7000 map_m2_x0A_y2
+D b2:7000 200 fdb 16
+L b2:7400 map_m2_x0B_y2
+D b2:7400 200 fdb 16
+L b2:7800 map_m2_x0C_y2
+D b2:7800 200 fdb 16
+L b2:7A00 map_m2_x0D_y2
+D b2:7A00 200 fdb 16
+L b3:4000 map_m2_x0E_y2
+D b3:4000 200 fdb 16
+L b3:4400 map_m2_x0F_y2
+D b3:4400 200 fdb 16
+L b3:4800 map_m2_x10_y2
+D b3:4800 200 fdb 16
+L b3:4C00 map_m2_x11_y2
+D b3:4C00 200 fdb 16
+L b3:5000 map_m2_x12_y2
+D b3:5000 200 fdb 16
+L b3:5400 map_m2_x13_y2
+D b3:5400 200 fdb 16
+L b3:5800 map_m2_x14_y2
+D b3:5800 200 fdb 16
+L b3:6600 map_m3_x1A_y2
+D b3:6600 200 fdb 16
+L b3:6A00 map_m3_x1B_y2
+D b3:6A00 200 fdb 16
+L b2:6800 map_m2_x08_y1
+D b2:6800 200 fdb 16
+L b2:6A00 map_m2_x09_y1
+D b2:6A00 200 fdb 16
+L b2:6E00 map_m2_x0A_y1
+D b2:6E00 200 fdb 16
+L b2:7200 map_m2_x0B_y1
+D b2:7200 200 fdb 16
+L b2:7600 map_m2_x0C_y1
+D b2:7600 200 fdb 16
+L b2:7C00 map_m2_x0D_y1
+D b2:7C00 200 fdb 16
+L b2:7E00 map_m2_x0E_y1
+D b2:7E00 200 fdb 16
+L b3:4200 map_m2_x0F_y1
+D b3:4200 200 fdb 16
+L b3:4600 map_m2_x10_y1
+D b3:4600 200 fdb 16
+L b3:4A00 map_m2_x11_y1
+D b3:4A00 200 fdb 16
+L b3:4E00 map_m2_x12_y1
+D b3:4E00 200 fdb 16
+L b3:5200 map_m2_x13_y1
+D b3:5200 200 fdb 16
+L b3:5600 map_m2_x14_y1
+D b3:5600 200 fdb 16
+L b3:5A00 map_m3_x15_y1
+D b3:5A00 200 fdb 16
+L b3:5C00 map_m3_x16_y1
+D b3:5C00 200 fdb 16
+L b3:5E00 map_m3_x17_y1
+D b3:5E00 200 fdb 16
+L b3:6000 map_m3_x18_y1
+D b3:6000 200 fdb 16
+L b3:6200 map_m3_x19_y1
+D b3:6200 200 fdb 16
+L b3:6400 map_m3_x1A_y1
+D b3:6400 200 fdb 16
+L b3:6800 map_m3_x1B_y1
+D b3:6800 200 fdb 16
+L b2:4000 map_block_empty
+D b2:4000 200 fdb 16
+L b3:76ED credits_attr_1
+D b3:76ED 10 fcb 16
+L b3:775D credits_page_1
+D b3:775D 100 fcb 16
+C b3:775D heading graphics
+C b3:77CD heading graphics
+C b3:77DD "YOSHI KISHI"
+L b3:76FD credits_attr_2
+D b3:76FD 10 fcb 16
+L b3:785D credits_page_2
+D b3:785D 100 fcb 16
+C b3:785D heading graphics
+C b3:786D "HIROSHI SATOH"
+C b3:789D "TOMOYASU KOGA"
+C b3:78CD "NARI NISHIMURA"
+C b3:78FD "HIDESHI KANEDA"
+C b3:793D heading graphics
+C b3:794D "KOJI OGATA"
+L b3:770D credits_attr_3
+D b3:770D 10 fcb 16
+L b3:795D credits_page_3
+D b3:795D 100 fcb 16
+C b3:797D heading graphics
+C b3:798D "KOJI KAI"
+C b3:79BD heading graphics
+C b3:79CD "KAZU YAMANE"
+C b3:79FD heading graphics
+C b3:7A0D "KENICHI MORI"
+C b3:7A3D heading graphics
+C b3:7A4D "KUMIKO MUKAI"
+L b3:771D credits_attr_4
+D b3:771D 10 fcb 16
+L b3:7A5D credits_page_4
+D b3:7A5D 100 fcb 16
+C b3:7A6D "MIZUHO YAMA"
+C b3:7A8D "AKEMI TASAKI"
+C b3:7AAD "MISAE NAKAYA"
+C b3:7ACD "MASAO SHIROTO"
+C b3:7AED heading graphics
+C b3:7AFD "MUTUMI MATU"
+C b3:7B1D "MICHIKO OHATA"
+C b3:7B3D "SAWAKO NOTOMI"
+L b3:772D credits_attr_5
+D b3:772D 10 fcb 16
+L b3:7B5D credits_page_5
+D b3:7B5D 100 fcb 16
+C b3:7B5D "MAYUMI HIRAI"
+C b3:7BED heading graphics
+C b3:7BFD "SHINICHI SAITO"
+L b3:773D credits_attr_6
+D b3:773D 10 fcb 16
+L b3:7C5D credits_page_6
+D b3:7C5D 100 fcb 16
+C b3:7CBD "PRESENTED"
+C b3:7CDD "BY"
+C b3:7CFD TECHNOS JAPA and 3 logo tiles
+L b3:774D credits_attr_7
+D b3:774D 10 fcb 16
+L b3:7D5D credits_page_7
+D b3:7D5D 100 fcb 16
+C b3:7DCD "THE END"
+R 0B4E col_out_x result: corrected position, X
+R 0B52 col_out_z result: corrected height; Y + Z while the collision code runs
+R 0B4D col_floor result: b7-b4 = probe 1-4 stands on a solid surface, b3-b0 = probe 1-4 at a climbable front
+R 0B3E col_probes 4 probe points of 3 bytes: X, Y, height offset from the object, signed; all 0 = not used
+R 0B3F col_probes_y
+R 0B41 col_probe2
+R 0B44 col_probe3
+R 0B47 col_probe4
+R 0B5D col_probe_edge_lo
+R 0B5F col_probe_y_lo
+R 0B61 col_probe_h_lo
+R 0B63 col_box_x_lo
+R 0B65 col_box_y_lo
+R 0B67 col_box_h_lo
+R 0B5E col_probe_y probe point Y (depth)
+R 0B60 col_probe_h probe point height above the ground plane, less 1
+R 0B64 col_box_y front side of the box
+R 0B6E col_n_ramp count of type F contacts, never read
+R 0B6F col_n_top count of floor contacts, never read
+R 0B70 col_n_side count of side contacts, never read
+R 0B71 col_n_climb count of climbable contacts, never read
+R 0B03 ending_flags b7 pair scene over, b6 fade to black over, b0 frame and message drawn
+R 0AF6 title_step_n step of the title sequence
+H b4:4000 Map collision: keeps a moved object out of the solid boxes of the map and says what it stands on or touches.
+H b4:4000 In: X = object, col_old_* and col_new_* = position before and after the move, col_facing, col_probes (12 bytes from load_hitbox,
+H b4:4000 per pose; nearly all poses have one probe at the feet, climbing poses one at height 1 and one at 40). Out: col_out_x/y/z = corrected position; col_surface = type of the last special box touched (0 = none, list at $4251);
+H b4:4000 col_floor, col_floor2 = support per probe; col_blocked = side that stopped the move last: 1 going +X, 4 going -X, 2 going +Y, 8 going -Y.
+H b4:4000 Axes: X to the right, Y = depth into the picture, Z = height; ground is at Z $0100. On screen a point is at Y + Z, so the box lists
+H b4:4000 are sorted by Y + Z, and Z is kept as Y + Z between $4028 and $4075. Called for every moving player, enemy and item, once per frame.
+C b4:4002 U = result block for the whole call, used at $44E2
+C b4:4005 direct page $0B: col_* below are reached with short addresses
+C b4:4009 no special surface touched yet
+C b4:400B not stopped by a side
+C b4:400D no support by surface types 8-C
+C b4:400F no support by ordinary floor
+C b4:4011 four counters that nobody reads (left from testing)
+C b4:4019 kept for the type tests that look at the object
+C b4:4020 old height Z becomes Y + Z
+C b4:4028 new height Z becomes Y + Z
+C b4:402C sets the flags only: 00 = faces right
+C b4:402E probe offsets are stored for facing right
+C b4:4030 facing left: mirror the X offset of the four probes
+C b4:4038 direction 0-8, selects the lookahead
+C b4:403D the point tested is 2 right of and 6 behind the object position
+C b4:4040 from here on col_out_* is the working position
+C b4:4049 Y + Z
+C b4:4051 bias Y and bias height: the height itself is not moved
+C b4:4053 solid boxes of the map
+C b4:4056 lift and crates, with the position the map test left
+C b4:4059 take the bias out again
+C b4:4060 same for the depth
+C b4:4067 and for Y + Z
+C b4:4071 result Y + Z less result Y = height above the ground plane
+H b4:4079 constant offset between the object position and the point tested: X + 2
+H b4:407B Y + 6
+H b4:407D height + 0
+C b4:407F each row = one sign of the move in Y, each column = one sign in X
+C b4:4088 not moved to the right
+C b4:408A moved right: third column
+C b4:408E moved left: first column
+C b4:4090 X unchanged: middle column
+C b4:4092 now the depth
+C b4:4097 not moved to the front
+C b4:4099 moved to the front (Y smaller): third row
+C b4:409D moved to the back: first row
+C b4:409F Y unchanged: middle row
+C b4:40A1 1-8 clockwise from "to the back", 0 = no move
+H b4:40A6 rows: to the back, same depth, to the front; columns: left, same, right
+C b4:40A6 back: back left, back, back right
+C b4:40A9 left, none, right
+C b4:40AC front left, front, front right
+H b4:40AF Tests the four probe points against every map box listed for their 8 line strip of the map.
+H b4:40AF Each contact corrects col_out_* at once, so later boxes and probes work with the corrected position.
+C b4:40AF probes are numbered from 1
+C b4:40B6 0 = no such probe for this pose
+C b4:40B9 leaves the whole loop when the map has no boxes there
+C b4:40C1 position of the box
+C b4:40C7 0 = probe outside
+C b4:40CA push out, support or zone
+C b4:40CD next box of the list
+C b4:40DF next probe
+C b4:40E1 4 probes done
+H b4:40E6 Position of probe col_probe_n = working position + offset + a few pixels ahead in the direction of the move.
+H b4:40E6 Out: A = FF and col_probe_x/y/h, or A = 0: this probe is not used. The step ahead (6 in X, 4 in Y) makes the object stop
+H b4:40E6 before it touches a wall; it is not part of the result.
+C b4:40E9 3 bytes per probe
+C b4:40F1 X = offsets of the probe less 0: X offset, Y offset, height offset
+C b4:40FA offsets are signed bytes
+C b4:4101 depth
+C b4:4108 height
+C b4:410D Y + Z less Y = height above the ground plane
+C b4:410F the pixel below the feet: standing on a floor that ends at $0100 gives $00FF, inside the floor box
+C b4:4114 step ahead for the direction
+C b4:4119 4 bytes per direction
+C b4:4120 left of the map
+C b4:4122 not below X = 0. Never seen: the camera limits keep players and enemies right of it
+C b4:4127 the height is not changed with the depth: the probe moves over the ground
+C b4:412D probe is valid
+H b4:4130 step ahead in X and Y for col_move_dir 0-8: 6 pixels across, 4 in depth
+C b4:4130 no move
+C b4:4134 to the back
+C b4:4138 back right
+C b4:413C right
+C b4:4140 front right
+C b4:4144 to the front
+C b4:4148 front left
+C b4:414C left
+C b4:4150 back left
+H b4:4154 Finds the box list for the probe: grid = col_block_tbl[(Y + height) / 256 - 1][X / 128], list = grid[(Y + height) / 8 & 31].
+H b4:4154 Out: col_list_ptr. The whole map test is given up when there is no grid, or when the object (not the probe) is outside the
+H b4:4154 map: X from $2000, Y + Z below $0100 or from $0400. The limits are tested after the table read; the bad pointer is not used then.
+H b4:4154 Objects falling below the map get there with a negative Y + height and read far outside of the table; it only changes the time needed.
+C b4:4154 height of the probe in the picture = Y + height
+C b4:4158 high byte * 128 = one row of 64 words
+C b4:415D X / 128 = column
+C b4:415F X bit 7 into the high byte
+C b4:4162 * 2: words
+P b4:4167 b4 =4800
+C b4:4167 col_block_tbl less one row: there is no row for Y + height 00xx
+C b4:416C 0: no boxes in this part of the map
+C b4:4170 does not come back
+C b4:4173 (Y + height) & $FF
+C b4:4178 / 8: strip of 8 lines
+C b4:417B * 2: words
+C b4:417E X = entry of the grid, Y = list
+C b4:4183 col_test_map walks this pointer along the list
+C b4:418B new X from $2000: right of the last mission
+C b4:418F not reached: the last scroll area ends before that
+C b4:4192 high byte of new Y + Z
+C b4:4194 0 = fallen below the map
+C b4:4199 above the map
+C b4:41A1 return address into col_find_list
+C b4:41A4 return address into col_test_map: its loop over the probes ends, too
+C b4:41A3 no function
+H b4:41A7 Position of box Y (list record) into col_box_*, and the X of the probe in the same terms.
+H b4:41A7 The left and right sides of a box can lean like the edges in the picture: with X - Y (or X + Y) in place of X
+H b4:41A7 a leaning side becomes a constant, and the test stays a simple comparison. In: Y = box. Out: col_box_x/y/h, col_probe_edge.
+C b4:41A7 front side
+C b4:41AB the record holds Y + height, as seen in the picture
+C b4:41AF height of the bottom above the ground plane
+C b4:41B1 form in b7-b6
+C b4:41B7 form 1, 2 or 3
+C b4:41B9 form 0: sides run to the right with the depth, X - Y is constant along them
+C b4:41BF the probe in the same measure
+C b4:41C7 forms 2 and 3: upright
+C b4:41C9 form 1: sides run to the left with the depth, X + Y is constant
+C b4:41D7 upright: plain X
+H b4:41E0 Tests whether the probe is inside the box and how far it is from each of the six sides.
+H b4:41E0 In: Y = box, col_box_*, col_probe_*. Out: A = FF inside, 0 outside; col_dist_* (0 = on that side, valid only when inside).
+C b4:41E1 height, 0 = 256
+C b4:41E5 no box in the ROM has height 0
+C b4:41E6 4,S = size in height
+C b4:41E9 size in depth, 0 = 256
+C b4:41ED no box in the ROM has depth 0
+C b4:41EE 2,S = size in depth
+C b4:41F1 size in X, 0 = 256: used by the long floors
+C b4:41F6 0,S = size in X
+C b4:41FA box starts right of the probe
+C b4:4201 box ends left of it
+C b4:4208 same for the depth
+C b4:4216 same for the height
+C b4:4222 inside, so the low bytes are enough for the distances
+C b4:4228 last column of the box, 0 - 1 = 255 for size 256
+C b4:422F depth: distance to the front and to the back side
+C b4:4235 last line in depth
+C b4:423C height: distance to the bottom and to the top
+C b4:4242 0 = the feet are exactly on the top
+C b4:424D outside
+C b4:424E three size words
+H b4:4251 Reaction to a contact. In: Y = box, col_dist_*, col_object. Box byte +A = sides that count: b0 top, b1 low X, b2 front (low Y),
+H b4:4251 b3 high X, b4 back (high Y), b5 bottom. Box byte +9 low nibble = surface type; what it is on the screen:
+H b4:4251 0 = floor, wall, kerb: solid. 1 = ladder: climbed up and down only (missions 1, 2). 2 = wire fence: also sideways (mission 2).
+H b4:4251 3 = rock face behind the bridge (mission 3), climbed like the fence. 4 = hole to fall into: end of the conveyor belt (mission 2),
+H b4:4251 the two holes in the forest path (mission 3). 5 = water under the broken bridge (mission 3). 6 = pit in front of the walk of
+H b4:4251 mission 4. 7 = trap door at the left wall of the throne room (mission 4), no floor effect on persons, items fall in (b4:426E). 8 = top of the lift (item) and the wall behind the belt's
+H b4:4251 end. 9 = conveyor belt. A = steps of the stacked boxes in the factory (mission 2), objects that land on it bounce. B = top of a crate (item kind 4).
+H b4:4251 C, E = not used by any box. D = front of the statue walk (mission 4), lets enemies pass. F = upper edge of a ladder or rock face.
+H b4:4251 Types 1-3 are climbable at the front side and ordinary floor on top; 4-7 are zones that only set col_surface.
+C b4:4251 six sides, in the order of the bits and of col_dist_top ... col_dist_bottom
+C b4:425B side does not count: distance FF, so that it is never the nearest
+C b4:4264 types 4-7
+C b4:4268 0 = something solid
+C b4:428D a side is nearer: push out sideways
+C b4:4290 top, 3 sides, back and bottom compared
+C b4:4294 lift the object to the top
+C b4:429D and the probe with it, for the boxes that follow
+C b4:42A3 standing on the box
+C b4:42A8 on the ground already
+C b4:42AA landing from a jump or fall: the step ahead becomes part of the position, so the object ends up well over the box
+C b4:42B8 the probe, too
+C b4:42BE A = surface type for the report
+C b4:42C6 report type 0 = ordinary floor
+C b4:42CA test counter
+C b4:42CE nearest side is not the top
+C b4:42D4 not the upper edge of a ladder
+C b4:42DB type E: not reached, no box has this type
+C b4:42E1 stops players only
+C b4:42E3 type 2 and up = enemy
+C b4:42ED solid for everybody
+C b4:42F1 players are always stopped
+C b4:42F7 depth of an enemy
+C b4:42F9 from depth $48 on (behind the first 8 lines) the enemy is pushed as well
+C b4:42FF in the first 8 lines he may go on along X
+C b4:4303 to the right
+C b4:4305 to the left
+C b4:4309 solid: out through the nearest side
+C b4:430E not reached: no path leads here. An older version: one reaction per direction of the move
+H b4:4317 reaction per col_move_dir 0-7; used only by the unreachable code at $430E, and direction 8 is missing
+H b4:4329 Looks the type of box Y up in the list of zone types. Out: A = type, B = FF for a zone (4-7), 0 for a solid box
+C b4:4329 list of the zone types
+C b4:432E low nibble = type
+C b4:4330 FF ends the list and is the result as well
+C b4:4334 found: B is still FF
+C b4:433C solid
+H b4:4343 Pushes the object out through the nearest of the four upright sides. On a tie the order is left, front, right, back.
+H b4:4343 In: col_dist_* (FF = side that does not count). A box where no side counts never comes here: its type is a zone.
+C b4:4346 distance to the left side
+C b4:434C the front is nearer
+C b4:4351 compare the best so far with the right side
+C b4:4355 the right side is nearer
+C b4:435A and with the back
+C b4:435E the back is nearer
+C b4:4361 the push routine returns to col_respond
+H b4:4363 Out through the front (low Y): the object came from the front and wanted to go back.
+H b4:4363 Types 1-3: this is the climbable front. The object is lined up and reported at a ladder, not as blocked.
+C b4:4364 distance to the front
+C b4:4366 FF = this side does not count
+C b4:436A not reached: the nearest side was chosen, FF cannot win
+C b4:436D 0,S = way back
+C b4:436F the ladder beside the striped wall of mission 2 (X $0618)
+C b4:4375 is not felt by objects that fly or fall
+C b4:437D no push
+C b4:4381 surface type
+C b4:4383 0: plain wall
+C b4:4385 8 and up: a wall as well
+C b4:4389 types 1-3 climbable
+C b4:438B col_surface = type, front bit in col_floor
+C b4:438E line up with the ladder
+C b4:4391 this box reports $0F in place of 1: marks it for the player code ($8DC2)
+C b4:439B col_surface was 1
+C b4:439D wall: blocked going to the back
+C b4:439F bit for +Y; an earlier contact is overwritten
+C b4:43A9 working position to the front by that much
+C b4:43B5 Y + Z changes with Y: the height stays
+H b4:43BE Contact with a climbable front. In: Y = box. The boxes in col_ladder_tbl are narrow ladders: X is set to the middle of the ladder.
+H b4:43BE The step ahead in Y (direction of the move) is added, as the push back that follows is counted from the probe.
+C b4:43BE list of ladders
+C b4:43CB end of the list: fence or rock face, X stays
+C b4:43D2 middle of the ladder
+C b4:43D6 step ahead of this direction
+C b4:43DE only the depth
+C b4:43E4 Y + Z with it
+H b4:43EB ladders: box, X the climber is set to; ends with FFFF
+C b4:43EB mission 1, left ladder of the building
+C b4:43EF mission 1, right ladder of the building
+C b4:43F3 mission 2, ladder in the factory
+C b4:43F7 mission 2, narrow ladder right of the striped wall
+H b4:43FD Not reached (only in col_dir_reactions): the nearer of left and front side
+C b4:43FD unreachable: called from $430E only
+H b4:4406 Out through the left side (low X): object moved to the right into the box
+C b4:4407 distance to the left side
+C b4:440D not reached, FF is never the nearest
+C b4:4410 one pixel clear of the box
+C b4:4414 working X to the left
+C b4:441A probe as well, for the boxes that follow
+C b4:4420 blocked going +X
+H b4:4427 Not reached (only in col_dir_reactions): the nearer of left and back side
+C b4:4427 unreachable: called from $430E only
+H b4:442F Out through the back (high Y): object moved to the front into the box; the front edge of all floors is made of such boxes
+C b4:4435 not reached, FF is never the nearest
+C b4:4438 box in front of the ladder beside the striped wall, mission 2
+C b4:443E players and enemies in a jump pass (seen in play: jump kick from the ladder)
+C b4:4446 no push
+C b4:4449 one pixel clear of the box
+C b4:444F to the back
+C b4:445B Y + Z with it: the height stays
+C b4:4463 blocked going -Y
+H b4:4468 Not reached (only in col_dir_reactions): the nearer of right and back side
+C b4:4468 unreachable: called from $430E only
+H b4:4470 Out through the right side (high X): object moved to the left into the box
+C b4:4477 not reached, FF is never the nearest
+C b4:447A one pixel clear of the box
+C b4:447E working X to the right
+C b4:4484 probe as well
+C b4:448A blocked going -X
+H b4:4491 Not reached (only in col_dir_reactions): the nearer of right and front side
+C b4:4491 unreachable: called from $430E only
+H b4:449A Type F, a layer 1 pixel thick at the upper edge of a ladder, fence or rock face, in front of it: somebody who steps over the edge
+H b4:449A from above comes into it. He is put 1 pixel back and 1 pixel lower per frame, that is onto the climbable front below.
+C b4:449C this side must count, all type F boxes have it (+A = $10)
+C b4:44A0 not reached
+C b4:44A4 constant 1; the distance is not used
+C b4:44AB depth + 1
+C b4:44B1 probe the same
+C b4:44B7 Y + Z: + 1 for the depth, - 1 for the height
+C b4:44C0 probe 1 lower
+H b4:44CA Reports a contact of type A: col_surface = A (if not 0) and the bit of the probe in col_floor or col_floor2.
+H b4:44CA In: A = type 0-F, U = col_surface, col_probe_n.
+C b4:44CD the last special surface wins
+C b4:44D2 2 bytes per type
+C b4:44D5 bit of probe 1
+C b4:44D7 probe 1: as it is
+C b4:44DC one bit to the right for each further probe
+C b4:44E0 offset of the result byte
+H b4:44E7 per type: offset of the result byte from col_surface, bit of probe 1
+C b4:44E7 0 ordinary floor: col_floor b7-b4
+C b4:44E9 1-3 climbable front: col_floor b3-b0
+C b4:44EF 4-7 zones: nothing to report here
+C b4:44F7 8-C special surface: col_floor2 b7-b4, tested by the callers next to col_floor
+C b4:4501 D-F: type only, no support bit
+H b4:4507 Tests the object against the items that act as obstacles: the lift of mission 2 (kind 1) and boxes (kind 4).
+H b4:4507 In: col_object, working position. The item record takes the place of the box list pointer.
+C b4:4507 16 item records
+C b4:4510 b7 = item in use
+C b4:4514 item kind
+C b4:4522 end of the table: no obstacle
+C b4:4528 box of the kind
+C b4:452B test routine of the kind
+C b4:4530 next item record, $21 bytes
+H b4:453B 5 bytes per kind: item kind, routine, box relative to the item; ends with FF
+C b4:453B kind 1 = lift
+C b4:4540 kind 4 = crate
+H b4:4546 The four probes against the box of one item. In: Y = box, col_list_ptr = item record
+C b4:4546 from the first probe
+C b4:454D probe not used
+C b4:4550 box to the place of the item
+C b4:4557 not inside
+C b4:4559 the same reactions as for map boxes
+C b4:4560 4 probes done
+H b4:4565 Same as col_load_box, for a box relative to the item. In: Y = box, col_list_ptr = item record
+C b4:4565 X = item
+C b4:4567 item Y + front side of the box
+C b4:456D item Z + bottom; the record holds a plain height, not Y + height
+C b4:4571 the subtraction and the addition cancel out
+C b4:4577 form as in col_load_box
+C b4:457F form 0: not reached, the two item boxes have form 1 and form 2
+C b4:4591 form 1: X + Y (lift)
+C b4:4599 probe in the same measure
+C b4:45A1 upright (crate)
+C b4:45A7 plain X
+H b4:45AC Item kind 4 (crate): an obstacle only while it stands (state 0), not when it is lifted, thrown or broken
+C b4:45AE state without its b7
+C b4:45B3 carried, flying or broken
+H b4:45B9 box of the lift: X, Y, height relative to the item
+C b4:45B9 X - 12, Y - 28, height - 16
+C b4:45BF 72 wide, 26 deep, 16 high; form 1, type 8; only the top counts
+H b4:45C4 box of a crate
+C b4:45CA 24 wide, 16 deep, 24 high; upright, type B; all sides but the bottom count
+H b4:45CF Error trap for a push through a side that does not count. Writes 25 32 32 (E, R, R in the letter code of the text) into the
+H b4:45CF shared RAM at $21D0 and hangs. The caller's return address is in X, for a debugger. No push routine can be entered with FF.
+C b4:45CF never executed: FF is never the nearest side, and a box without any upright side is a zone, a ladder edge or has a near top
+C b4:45D1 address behind the call
+C b4:45D3 the text codes of E and R
+C b4:45DE endless loop
+H b4:45E4 Leftover of an older build up to $47FF: not executed and not read
+H b4:4800 LIVE DATA to $73E6: the boxes of the map collision, in four groups (missions 1-4), each group = grids, lists, boxes.
+H b4:4800 How a position becomes boxes: v = Y + height of the probe. Row v / 256 (1-3) and column X / 128 give the pointer to a grid here,
+H b4:4800 the grid gives one list for each strip of 8 lines of v, the list names the boxes that can matter there.
+H b4:4800 col_block_tbl: 3 rows (v = 01xx, 02xx, 03xx) of 64 pointers, one per 128 pixels of X; 0 = no boxes here.
+H b4:4800 col_grid_xxxx: 32 pointers to lists, entry = (v & $FF) / 8.
+H b4:4800 col_list_xxxx: pointers to boxes, ends with FFFF; 382 lists for 100 grids. The order matters: each push changes the position for the next.
+H b4:4800 col_box_xxxx, 11 bytes, 179 boxes:
+H b4:4800   +0 word X of the left side at the front, +2 word Y of the front side, +4 word Y + height of the bottom,
+H b4:4800   +6 size in X, +7 size in depth, +8 size in height (0 = 256; only +6 has that),
+H b4:4800   +9 b7-b6 form: 0 = left and right side run to the right with the depth (45 degrees), 1 = to the left, 2 = upright, 3 not used;
+H b4:4800      b5-b4 always 0; b3-b0 surface type 0-F, meaning of each at $4251 (used: 0-A, D, F),
+H b4:4800   +A sides that push out or carry: b0 top, b1 left, b2 front, b3 right, b4 back, b5 bottom (no box has b5).
+H b4:4800 Typical: $01 = floor (top $0100 = street level), $04 = house wall behind the street, $10 = front limit of the walk, $00 = zone.
+H b4:4800 The boxes are the shapes seen in the picture: a wall box is drawn at Y + height, so its bottom line is the foot of the wall on the screen.
+H b4:7800 Vector: fade to black in the ending, called once per frame of the ending scene (b3:7180)
+H b4:7803 Vector: colours of the title letters for step $0AF8, called from b0:49DC and b0:49F7
+H b4:7806 Vector: same as $7803; its bank call stub at $FFBF has no caller
+C b4:7806 never executed: no caller
+H b4:7809 Vector: the two fires in the wall niches at the start of mission 4
+H b4:780C Fade to black at the end of the ending: waits until the pair scene is over (ending_flags b7), then one step every 32 frames.
+H b4:780C fade_state: b7 = started, b0 = finished. Out: ending_flags b6 when finished.
+C b4:7811 b7 of ending_flags is the sign: scene still running
+C b4:7818 finished
+C b4:781C running
+C b4:781E first frame: start with step 0
+H b4:7830 One frame of the fade: every 32 frames the next darker set of the five palette rows 0, 2, 5, 6, 7 of the background.
+H b4:7830 The first call of step n loads set n (1-5); set 0 is never loaded. After 6 * 32 frames ending_flags b6 = fade finished.
+C b4:7836 32 frames per step
+C b4:783A next step
+C b4:7843 step 6: all sets shown
+C b4:784A fade finished
+C b4:7852 lets the staff roll start (b3:7590)
+C b4:7859 X = colours of the step
+C b4:7866 5 rows
+C b4:786A palette address of the row
+C b4:7870 16 colours per row
+C b4:7874 A = green and red, B = blue
+C b4:7876 blue half of the palette, $200 above
+C b4:7882 next row
+H b4:7887 number of rows, then their palette addresses ($1100 = background row 0, $10 per row)
+H b4:7892 colour sets for steps 0-5: 5 rows of 16 colours, 2 bytes per colour: green * 16 + red, blue. Step 0 is not used: the step is
+H b4:7892 counted up before the first load
+H b4:789E step 1 = 1/6 darker than the normal colours; per row the 16 colours of rows 0, 2, 5, 6, 7
+H b4:7BBE Loads the colours of the title letters for brightness step $0AF8 (0-5) into the palette rows $1010 and $1070, straight into
+H b4:7BBE the palette RAM. Used for the fade in of the title (b0:49CE), one step every 12 frames.
+C b4:7BBE row 1
+C b4:7BC1 step
+C b4:7BCB 0GRB: A = green, B = red and blue
+C b4:7BD1 shift D left by 4: A = green * 16 + red
+C b4:7BD9 green and red half of the palette
+C b4:7BDB 16 colours
+C b4:7BE1 the same for row 7 with its own table, which names the same colours
+C b4:7BF4 shift D left by 4
+C b4:7BFE 16 colours
+H b4:7C11 colours of row 7: the same six rows as above
+H b4:7C1D 16 colours as words 0GRB, one row per step: dark brown in step 0 to the full yellow and white of the title in step 5
+H b4:7CDD Six more rows in the same format, violet to pink; no reference in the program. Same order as intro_pal_0 to 5, so probably the
+H b4:7CDD first colours of row 7
+H b4:7D9D Animated fires in the background of mission 4, once per frame while mission 4 runs. bg_anim_state b7 = records set up.
+C b4:7D9D sets the records up when the camera is there
+C b4:7DA3 not yet
+C b4:7DA5 which of the two are in the view
+H b4:7DAF Once, from cam_x $1500 on (the start of mission 4): sets up the two animated objects, each 2 x 3 tiles.
+H b4:7DAF Record, 8 bytes: +0 b7 used, b6 = left edge not right of the view, b5 = right edge not left of the view;
+H b4:7DAF +1 word X, +3 word Y (lower edge), +5 frame counter, +6 animation step 0-3, +7 width $20
+C b4:7DB1 left limit of mission 4
+C b4:7DBA already done
+C b4:7DBC X = record, Y = positions
+C b4:7DC3 in use
+C b4:7DC7 X of the object
+C b4:7DCB Y of the object
+C b4:7DCF width in pixels
+C b4:7DD5 end of the 2 records
+C b4:7DDA done
+H b4:7DE3 Sets b6 and b5 of the records from cam_x; both set = object at least partly in the view
+C b4:7DE8 clear b6 and b5
+C b4:7DEC distance from the left side of the view, unsigned: also false when the object starts left of it
+C b4:7DF4 more than 256 pixels
+C b4:7DF8 left edge inside the view
+C b4:7DFC right edge = X + width
+C b4:7E04 already scrolled out on the left
+C b4:7E08 right edge not passed
+C b4:7E0E 2 records
+H b4:7E14 Objects with both bits set: next animation step every 5 frames, 4 steps (pictures 0, 1, 2, 1)
+C b4:7E19 0 when both visibility bits are set
+C b4:7E1D not fully in the view: the picture stands still
+C b4:7E1F frame counter
+C b4:7E23 5 frames per step
+C b4:7E29 next step, 0-3 for ever
+C b4:7E35 2 records
+H b4:7E3B On even frames writes the 6 tiles of the current step of each object into the background video RAM.
+H b4:7E3B Locals: 0,S X and 2,S Y of the tile, 4,S video address, 6,S position in the tile list. tmp0 = tile 0-5, tmp1 = record.
+C b4:7E3F odd frames: nothing, half the work is enough
+C b4:7E48 left edge in the view; b5 is not tested, but an object left of the view fails this one as well
+C b4:7E4C first tile
+C b4:7E52 animation step
+C b4:7E58 list of 6 tile words
+C b4:7E5B offset of this tile
+C b4:7E61 2 bytes per tile
+C b4:7E64 low bytes of two words; X and Y are at most $20
+C b4:7E68 their high bytes
+C b4:7E6C X of the tile in the world
+C b4:7E72 Y of the tile
+C b4:7E78 X is needed for the call
+C b4:7E7F in X, Y = world position; out D = video address
+C b4:7E84 back to the record
+C b4:7E89 tile word, attribute first
+C b4:7E91 into the video RAM
+C b4:7E97 6 tiles
+C b4:7E9D 2 records
+H b4:7EA5 X, Y of the two fires in the niches
+C b4:7EA5 left niche
+C b4:7EA9 right niche
+H b4:7EAD tile list per step: to and fro
+H b4:7ED9 X and Y offset of the 6 tiles, top row first (Y counts upwards)
+H b4:7EE5 Leftover data, no reference found: 6 byte boxes and a pointer table for $7E6F-$7FD5 that does not fit this build
+R 0A63 view_y_lo low byte of view_y
+H b3:6C00 Vector: high score table to its start values, once after power on ($80B4 region of the start code)
+H b3:6C03 Vector: high score name entry for player X, while bit 5 of the player status is set; followed by three empty vectors
+C b3:6C06 no caller
+H b3:6C12 Vector: new bullet, from the attack of enemy type 2 with the machine gun (b5:77A5)
+H b3:6C22 Name entry of a player who is out of the game. Not in the coverage logs, whose players have endless lives; checked with a forced
+H b3:6C22 end. Called once per frame by player_out ($8723); in a one player game all_players_out ($8863) calls it a second time in the same
+H b3:6C22 frame, so all times below are halved there. In: X = player. Player status +$4C: b5 = score still to be
+H b3:6C22 checked (set when he loses his last life, $A35B), b4 = entry in progress; both cleared at the end.
+H b3:6C22 Player fields used here: +$13 letter code ($21 = A ... $3A = Z, $3B dot, $3C blank), +$14 letters entered, +$15 repeat counter,
+H b3:6C22 +$16 timeout, +$17 b7 = prompt shown, +$31 rank 0-4, +$47 last direction
+C b3:6C27 no
+C b3:6C2E already on the way
+C b3:6C30 first call: find the rank, make room in the table
+C b3:6C38 0-4: in the table
+C b3:6C3F and b5
+C b3:6C46 prompt on the first call only
+C b3:6C49 stick and buttons
+C b3:6C4C letter under the cursor
+C b3:6C5C one period of 256 frames over
+C b3:6C64 5 periods: 1280 frames, about 21 seconds; 3 periods in a one player game
+H b3:6C67 Once per entry (b7 of +$17): first letter A, counters cleared, prompt text 1B (player 1) or 1C (player 2)
+C b3:6C6A already done
+C b3:6C71 letter A
+C b3:6C76 no letter entered
+C b3:6C79 repeat counter
+C b3:6C7C timeout
+C b3:6C81 player 1
+H b3:6C8B Stick right/left: next/previous letter, one step per 8 calls while it is held; buttons enter or delete. In: X = player
+C b3:6C90 complete
+C b3:6C94 +$40, +$43, +$45 of the player
+C b3:6C97 direction 0-8
+C b3:6CA2 held: count frames
+C b3:6CAC centred, or 8 frames held: do a step
+C b3:6CB4 +1, -1 or 0 by direction
+C b3:6CBB new letter code
+C b3:6CC1 blank
+C b3:6CC9 A
+C b3:6CD3 jump table by button combination
+H b3:6CDC routine by new button presses: b0 button 1, b1 button 2, b2 button 3
+C b3:6CDC none
+C b3:6CDE button 1
+C b3:6CE0 button 2
+C b3:6CE2 1 and 2
+C b3:6CE4 button 3
+C b3:6CE6 combinations with button 3
+H b3:6CED Buttons 1 or 3: letter into the table entry of the player, next position, letter back to A
+C b3:6CED rank * 6 = offset of the entry
+C b3:6CF9 Y = name in the entry
+C b3:6CFB position 0-2
+C b3:6D01 letter into the table
+C b3:6D06 next one starts with A
+H b3:6D0C Button 2: one position back; does nothing at the first position
+C b3:6D0C nothing entered yet
+C b3:6D11 back
+C b3:6D25 blank
+C b3:6D29 cursor letter A again
+C b3:6D2E screen position of the name: player 1
+C b3:6D37 player 2
+C b3:6D3B the position that was the cursor
+C b3:6D44 empty tile
+H b3:6D59 Shows the current letter at the cursor, row 4 of the text layer: player 1 column 7, player 2 column 27
+C b3:6D5E complete: no cursor
+C b3:6D66 player 1
+C b3:6D6F 2 bytes per tile
+C b3:6D75 colour 4
+C b3:6D79 the letter code is the tile number
+H b3:6D80 Finds the rank of the player (+$31) and moves the lower entries down; rank 5 = not good enough. In: X = player.
+H b3:6D80 A score equal to an entry comes behind it. The new entry has a blank name.
+C b3:6D82 b4: entry in progress
+C b3:6D8A no prompt yet
+C b3:6D8D start with the best entry
+C b3:6D90 rank * 6 bytes
+C b3:6D9E entry less score, 3 bytes BCD, low byte first
+C b3:6DA8 high byte
+C b3:6DAF next entry
+C b3:6DB9 not in the table
+C b3:6DBB score of the player
+C b3:6DC2 3 bytes
+C b3:6DCD behind it the name
+C b3:6DD1 blank
+C b3:6DDD entry number * 6
+C b3:6DE9 tmp0
+C b3:6DED old entry to the stack, new one into the table
+C b3:6DF6 6 bytes
+C b3:6DFA the old entry becomes the one to insert at the next place
+C b3:6E03 next lower entry
+C b3:6E07 the fifth one drops out
+H b3:6E0D Reads the stick and buttons of cur_player into the player record: +$43 buttons held, +$44 the same for the next call,
+H b3:6E0D +$40 newly pressed (b0-b2), +$45 direction 0-8 (1 = up, clockwise)
+C b3:6E12 b6-b4 = buttons 3-1
+C b3:6E19 0,S = buttons
+C b3:6E1E changed and down now
+C b3:6E20 to b2-b0
+C b3:6E27 remember for the next call
+C b3:6E2C b3-b0 = stick
+C b3:6E34 direction
+H b3:6E39 stick bits b0 down, b1 up, b2 left, b3 right to direction 0-8 (1 = up, clockwise); 0 also for impossible combinations
+H b3:6E49 High score page of the attract mode: draws it and waits; the caller clears the screen
+C b3:6E4C scores as numbers
+H b3:6E5A Names of the five entries, the title and the ranks 1-5 in letters of 2 x 2 tiles.
+H b3:6E5A Locals: 0,S = letter in the name, 1,S = entry; X = screen address, U = name
+C b3:6E5C 15 bytes, two are used
+C b3:6E68 letter number
+C b3:6E6C code $21 = A becomes letter 0
+C b3:6E71 2 tiles to the right
+C b3:6E77 3 letters
+C b3:6E7F next entry of the table
+C b3:6E87 5 entries
+C b3:6E8D row 4, column 7
+C b3:6E94 "BEST SCORE"
+C b3:6E9D 2 tiles to the right
+C b3:6EA3 10 letters
+C b3:6EA9 row 10, column 6: ranks
+C b3:6EB5 4 rows lower
+C b3:6EBD 5 ranks
+H b3:6ECF Letter B (0 = A, table order below) in 2 x 2 tiles at X, colour set 3, tile numbers $300 + table byte
+C b3:6ED5 4 tiles per letter
+C b3:6EDA attribute: colour 3, tile number bits 8-9 = 3
+C b3:6EE0 row below
+C b3:6EE6 top left
+C b3:6EEA top right
+C b3:6EEE bottom left
+C b3:6EF3 bottom right
+H b3:6EFA tiles of a letter: top left, top right, bottom left, bottom right. A-Z, dot, blank, digits 1-5
+C b3:6EFA A
+C b3:6F2E N
+C b3:6F5E Z
+C b3:6F62 dot
+C b3:6F66 blank
+C b3:6F6A 1
+C b3:6F7A 5
+C b3:6F82 score of the entry A - 9
+H b3:6F8C Copies the default table to RAM and sets the best score shown at the top to 20000
+C b3:6F9C high byte of the BCD score 020000
+H b3:6FA1 score BCD, three letter codes: 20000 points each
+C b3:6FA1 GLF
+C b3:6FA7 PRM
+C b3:6FAD LDS
+C b3:6FB3 JJM
+C b3:6FB9 TJL
+H b3:6FBF New bullet (item of kind $0F) in the first free item record, with its muzzle flash. All 16 records in use: no bullet.
+H b3:6FBF In: tmp0 X, tmp2 Y, tmp4 Z, tmp6 movement angle ($40 = right, $C0 = left). Only caller: machine gun of enemy type 2, b5:77A5
+C b3:6FC1 16 item records
+C b3:6FCC active, movement mode 1: angle and speed
+C b3:6FD5 position of the muzzle
+C b3:6FE1 angle
+C b3:6FE9 speed $30, 3 times that of a walking enemy ($10, b1:4AA9)
+C b3:6FF0 frame counter and picture step
+C b3:6FFC state 2, not used by the bullet code
+C b3:7004 next record
+H b3:700C Once per frame in mission 4: moves and animates the bullets, then the muzzle flash
+C b3:700E 16 item records
+C b3:7015 not in use
+C b3:701E empty routine
+C b3:7021 fly, stop at walls
+C b3:7024 picture, end of the bullet
+C b3:702D record 17, on its own
+H b3:7033 Moves a flying bullet and tests it against the map with a single probe. In: X = item. Item +$31 b1-b0 = 0: it flies
+C b3:703A has hit something
+C b3:703C old position for the collision test
+C b3:704E new position
+C b3:7062 probes: only the first one is used
+C b3:7078 bullet again
+C b3:707A corrected position
+C b3:7090 has hit the map
+H b3:7097 Item +$2 (picture) for the state in +$31: 0 flies, 1 has hit the map, 2 has hit an object (set at b5:68CC)
+C b3:709D state
+C b3:70A3 X = item
+H b3:70AD Flying: picture 0, b7 = mirrored for the right-hand angles
+C b3:70B1 angle $C0: to the left, as drawn
+H b3:70B8 Has hit a wall: pictures 7 and 8, 4 frames each, then the item is freed
+C b3:70BA picture step 0 or 1
+C b3:70C5 frame counter
+C b3:70CB 4 frames
+C b3:70CF next picture
+C b3:70DA second picture
+C b3:70DC back at step 0: both shown, record free
+H b3:70DF Has hit a player or enemy: picture 2 for 4 frames, then the item is freed
+C b3:70E3 to the right: mirrored
+C b3:70E9 frame counter
+C b3:70EF 4 frames
+C b3:70F3 record free
+H b3:70F6 Muzzle flash in record 17 at the position in tmp0-tmp5; while an older one is still shown nothing happens
+C b3:70FB in use
+C b3:7103 direction of the shot
+C b3:7107 left: distance reversed (it is 0 anyway)
+C b3:7109 X
+C b3:710D Y
+C b3:7111 Z
+C b3:7115 facing 0 = right
+C b3:711B left
+C b3:711F object type $20 for the picture set of the items
+C b3:7123 frame counter, picture step
+H b3:712A Muzzle flash: pictures 3-6, 2 frames each, then the record is free
+C b3:712F not in use
+C b3:7131 picture 3 + step
+C b3:7138 left
+C b3:7147 2 frames per picture
+C b3:714E next picture
+C b3:7154 4 pictures
+C b3:715B record free
+H b3:715E Ending for one surviving player, once per frame of the stage end loop. Runs in mission 4 when only one player is left and the exit
+H b3:715E sequence is at step 2 (the player has walked to his place). Out: B = 0 the scene is running, 1 it does not apply.
+H b3:715E Order: the woman falls, lands, walks to the player, both embrace, a heart rises, closing message, fade to black, staff roll.
+C b3:7164 only in mission 4
+C b3:716C both players left: they fight each other first
+C b3:716E step without its b7
+C b3:7175 still walking
+C b3:7177 player at his place
+C b3:717A the woman
+C b3:717D the heart
+C b3:7186 the caller leaves the players and enemies alone
+C b3:718A not the ending
+H b3:718E Puts the surviving player at his place in the scene, once per frame, until the fade is over (ending_flags b6).
+H b3:718E Object type $1F has the pictures of the ending; +$13 = 0 or 1 selects the clothes of player 1 or 2 where a picture shows both.
+C b3:7193 screen is black
+C b3:7199 value not used
+C b3:71A2 player 1 alive
+C b3:71A7 player 2
+C b3:71AF the same for the embrace pictures
+C b3:71B2 object type
+C b3:71B8 movement mode 1 with speed 0
+C b3:71BE X $1AD2
+C b3:71C3 depth
+C b3:71C8 on the ground
+C b3:71CD speed 0
+C b3:71CF picture $14 = player 1 waiting, $15 = player 2
+C b3:71D9 state of the woman
+C b3:71E6 not held by anybody
+H b3:71ED Updates and draws the woman of the ending (record 16) until ending_flags b6 (fade finished).
+C b3:71F5 screen is black
+C b3:71FD not created yet
+H b3:7209 First frame of a new state (+$1B b7 clear): preparation of the state, counters cleared. In: X = record
+C b3:720C state already running
+C b3:7213 active, movement mode 1
+C b3:7217 speed 0
+C b3:7219 state number
+C b3:7220 may change mode and speed
+C b3:7222 frame counter, picture step
+H b3:723A State 0: no effect, b0 of +$31 of this record is not read
+H b3:7243 States 1 and 6: start falling from rest. Movement mode 2: each frame the speed grows by the word at +$0D = $0020, 1/8 pixel
+C b3:7247 movement mode 2 = free fall
+C b3:724B speed in X
+C b3:7250 speed in Z
+C b3:7253 gravity
+C b3:7258 which of the two states
+H b3:7267 State 3: walks right with speed 4 (measured: 1/2 pixel per pass), sound 06 (music of the ending)
+C b3:726B angle: to the right
+H b3:7279 Action of the state in +$1B, then the figure is drawn as object type $1F
+C b3:7279 state number
+C b3:7283 X = record
+C b3:7285 picture set of the ending
+H b3:7290 the scene runs 0, 1, 2, 3, 4, 5, 7
+C b3:7290 0 hangs on ropes at the wall
+C b3:7292 1 falls
+C b3:7294 2 lands
+C b3:7296 3 walks to the player
+C b3:7298 4 stands in front of him
+C b3:729A 5 embrace
+C b3:729C 6 falls out of the picture: never set
+C b3:729E 7 scene over
+H b3:72A0 State 0: picture 0, waits, hanging at the wall; state 1 is set by the exit sequence ($B0F0)
+H b3:72A5 State 1: picture 1 until the height is below $0100
+C b3:72AB floor level
+C b3:72B1 landed
+H b3:72B7 State 2: picture 2 (on the floor) for 17 frames, picture 9 (standing) for 9 frames, then she walks
+C b3:72BC first picture
+C b3:72C2 frame counter
+C b3:72C5 time of the first picture
+C b3:72CC time of the second one
+C b3:72D3 time over
+C b3:72DE second picture now
+C b3:72E0 both shown: walk
+H b3:72E6 State 3: pictures 8-$B, 16 frames each, until X = $1AC0 next to the player
+C b3:72E8 picture step 0-3
+C b3:72ED frame counter
+C b3:72F3 16 frames per picture
+C b3:7300 4 pictures
+C b3:7307 X of the figure
+C b3:730F arrived
+H b3:7315 State 4: stands still for 32 frames
+C b3:7319 frame counter
+C b3:7323 embrace
+H b3:7329 State 5: four pictures of both together, 32, 32, 255 and 32 frames; the player himself is not drawn (b3:71DE).
+H b3:7329 Sound $9A at frame 20 of the second picture, $FE (music off) at frame 16 of the third
+C b3:732C second picture
+C b3:7333 frame 20
+C b3:733F third picture
+C b3:7346 frame 16
+C b3:734F pictures for player 1
+C b3:7356 +$13: number of the player
+C b3:735C picture of the step
+C b3:7363 frame counter
+C b3:736A time of the step
+C b3:7374 next picture
+C b3:737D 4 pictures
+C b3:7381 scene over
+H b3:7387 pictures with player 1
+H b3:738B the same with player 2
+H b3:738F frames per picture; the heart rises during the third
+H b3:7393 State 6: falls until the height is below $0100, then the record is freed. Never executed: nothing sets state 6. Together with
+H b3:7393 the trap door (map box type 7) it is the rest of another ending in which the woman drops through the floor.
+C b3:739D still above the floor
+C b3:73A1 record free
+H b3:73A6 State 7: after 128 frames, once: ending_flags b7 and b0 (scene over), frame of tile $62 around the text layer, text $1E, items cleared
+C b3:73AD already done
+C b3:73B1 frame counter
+C b3:73B9 128 frames
+C b3:73BE starts the fade (b4:7811)
+C b3:73C3 text layer
+C b3:73C8 up to the end of the video RAM
+C b3:73CD loop counter on the stack
+C b3:73D3 row 1 from column 1; the last tile lands in column 0 of row 2, part of the left side
+C b3:73D6 row 30
+C b3:73DA attribute 0, tile $62
+C b3:73E1 32 tiles
+C b3:73E8 column 31
+C b3:73F0 same tile
+C b3:73F7 next row
+C b3:73FD 32 rows
+C b3:7410 free all 16 item records
+H b3:7420 The heart that rises above the pair while the third picture of the embrace is shown
+C b3:7439 sets it up on the first call
+H b3:7444 First call: X + $10, Z + $40 from the figure. In: X = record 17, Y = woman. +$31 b7 = set up, b0 = swing direction
+C b3:7449 already set up
+C b3:7450 X
+C b3:7457 same depth
+C b3:745E above the heads
+C b3:7465 active, movement mode 1
+C b3:746B angle 0 = straight up
+H b3:746F Speed 4, angle swings between $E0 (up left) and $20 (up right), 2 per frame: the heart rises and sways
+C b3:7475 object_move
+C b3:7478 2 per frame
+C b3:747D direction of the swing
+C b3:7481 back
+C b3:7482 new angle
+C b3:748A limit of this direction
+C b3:7495 still on the left half
+C b3:7497 limit up right
+C b3:749F swing to the left from now on
+C b3:74AA still on the right half
+C b3:74AC limit up left
+C b3:74B4 swing to the right from now on
+H b3:74BD Heart: pictures $16 and $17, 8 frames each, object type $1F
+C b3:74C3 picture $16 + step
+C b3:74CA not held by anybody
+C b3:74D0 frame counter
+C b3:74D6 8 frames
+C b3:74E0 the other picture
+H b3:74E7 Once per frame while mission 4 is played: the woman at the wall, long before the ending
+C b3:74EB other missions
+H b3:74F4 Creates her at X $1A38, Y $0078, Z $0130 when cam_x reaches $1900
+C b3:74F9 scene over
+C b3:7500 already there
+C b3:7506 tested by the caller as well
+C b3:750A throne room comes into the view
+C b3:7512 active
+C b3:7516 X
+C b3:751B depth
+C b3:7520 48 pixels above the floor
+C b3:7525 state 0: hangs
+H b3:752B Markers 1P and 2P above the players (records 18 and 19). They are switched on when a player enters (b5:541B)
+C b3:752E X = marker, Y = player
+C b3:7532 B = 1: player 1, 0: player 2
+C b3:7536 off
+C b3:753B record sizes of items and players
+H b3:7545 Marker "1P" (picture $18) or "2P" ($19), 72 pixels above the player; blinks 8 times, 4 frames on and 4 off, and frees itself.
+H b3:7545 In: X = marker record, Y = player, B = 1 for player 1
+C b3:754D player 2
+C b3:7551 odd steps: dark
+C b3:755C picture set of the ending, holds the markers as well
+C b3:7560 follows the player
+C b3:7568 $48 above his feet
+C b3:7572 frame counter
+C b3:7578 4 frames per step
+C b3:7585 16 steps
+C b3:758C marker off
+H b3:7590 Staff roll, once per frame after the fade is finished (ending_flags b7 and b6, fade_state b7 and b0)
+C b3:75A5 already started
+C b3:75B2 0.75 pixel per frame
+C b3:75B8 end of the text: 1792 pixels, about 2400 frames
+C b3:75C3 exit sequence over
+H b3:75CD Start: clears the layers, background colours of the staff roll, scroll position 0
+C b3:75D4 scroll position
+C b3:75DD hardware scroll registers
+C b3:75E7 bit 8 of both scroll positions
+C b3:75EE rows up to here are drawn by credits_clear
+H b3:75F5 0.75 pixel per frame; draws the next tile row when it comes into range below the picture
+C b3:75F5 low byte and fraction
+C b3:75F8 + $C0/256 pixel
+C b3:75FE carry into the high byte
+C b3:7606 hardware scroll
+C b3:7609 288 pixels ahead of the scroll position, one row at a time
+C b3:760F row = 16 pixels
+C b3:7611 the same row as before
+C b3:7617 argument of credits_draw_row
+H b3:7620 Scroll position to the hardware: view_y, X scroll 0
+C b3:7622 b1-b0 of the bank register = bit 8 of Y and X scroll
+C b3:7629 bit 8 of view_y
+C b3:762E keep the shadow up to date
+C b3:7633 low byte
+H b3:7637 Clears $1800-$37FF (text layer, shared RAM, sprites, background) and draws the first two rows
+C b3:763D word by word
+C b3:7644 first row of page 1: STAFF
+C b3:764C second row
+H b3:765A Draws one row of 16 tiles. In: tmp0 = scroll position of the row, a multiple of 16. view_x is only the column counter here
+C b3:765A 4 bytes, not used
+C b3:765C Y = video address
+C b3:765F X = tile numbers
+C b3:7662 A = attribute, the same for the whole row
+C b3:7665 column
+C b3:7668 tile number
+C b3:7672 16 columns
+H b3:7679 Out: Y = $3000 + (bit 8 of the position) * $400 + row * $20
+C b3:7679 the background is 2 pages high in this use, 256 pixels each
+C b3:767D * 4: high byte of $400
+C b3:7685 row * 16 in the low byte
+C b3:768A * 2: 32 bytes per row
+C b3:768C + page
+H b3:7691 Out: X = tile numbers of the row: page of the high byte, 16 bytes per row
+C b3:7694 page number 0-8
+C b3:7699 its 256 tiles
+C b3:769F row * 16
+H b3:76A6 Out: A = attribute of the row; X kept
+C b3:76AB page number 0-8
+C b3:76B0 its 16 attributes
+C b3:76B5 row number
+H b3:76C0 text page for the high byte of the scroll position; page 0 = page 1 = first page, 8 is never reached
+C b3:6C25 score of this player still to be checked
+C b3:6C33 rank
+C b3:6C54 done
+C b3:6C5A frame_count is not started at 0 for the entry, so the first period may be short
+C b3:6C6E prompt is shown now
+C b3:6C86 player 2: text 1C
+C b3:6CAE counter back to 0
+C b3:6CD1 three buttons
+C b3:6D03 next position
+C b3:6D14 rank * 6 = offset of the entry, as at $6CED
+C b3:6DA0 score of the player: +$49 high byte ... +$4B low byte
+C b3:6DD3 three blanks
+C b3:6E14 $70: only the buttons
+C b3:6E61 letter 0
+C b3:6E63 entry 0
+C b3:6EDC the same attribute for the 4 tiles
+C b3:6F8E from the ROM table to $0E73
+C b3:7043 depth and height the same way
+C b3:7070 X + 1; mirrored for the left by col_facing
+C b3:7082 depth, height
+C b3:70A2 pointer table
+C b3:70D5 0 -> 1 -> 0
+C b3:7141 frame counter
+C b3:7168 joined players
+C b3:7191 b6
+C b3:71D7 picture without the woman
+C b3:71E2 not drawn
+C b3:71F9 end of the scene: the last picture stays
+C b3:7202 movement for the states 1 and 3
+C b3:723D b0 of +$31
+C b3:72D9 0 -> 1 -> 0
+C b3:72FD next picture
+C b3:7337 sound $9A
+C b3:734A music off
+C b3:7370 shown long enough
+C b3:7397 height
+C b3:73E5 column 0. X is not restored afterwards
+C b3:7435 the heart comes with this picture only
+C b3:743C moves it
+C b3:7471 speed 4 = 1/2 pixel per pass (measured)
+C b3:749B stay at the limit for this frame
+C b3:74B0 stay at the limit for this frame
+C b3:74DD 0 -> 1 -> 0
+C b3:74F0 state 0: only draws her
+C b3:7538 follow the player and blink
+C b3:757F next step
+C b3:75A7 once: prepare the screen
+C b3:75BE hold the last picture (THE END) for 255 frames
+C b3:75D7 word: high and low byte
+C b3:7619 remember it as drawn
+C b3:7647 position 256 = the row at the lower edge of the first picture
+C b3:7676 give the 4 bytes back
+C b3:767B bit 8 of the position: which of the two pages
+C b3:7698 table of pointers
+C b3:76B7 bits 7-4 = row
+C b3:7E5F in a game: always
+C b3:7E66 off: silent
+C b3:7E68 the sound CPU is told
+C b3:741F X = $2000 here in the frame that draws the frame of tiles, not the record: b3:7285-728C then write into the shared RAM
+C b3:7287 b3:73A6 has destroyed X once: writes $2001
+C b3:7289 not held by anybody; $2016 in that frame
+C b3:728C list of things to draw; the woman is missing for that one frame
+H b3:6C06 Three spare vectors, no caller
+H b3:6C21 Target of the spare vectors
+H b2:6000 map block 10: mission 2, world X 0700-07FF, Y + height 0400-04FF: factory: upper wall
+H b2:6600 map block 13: mission 2, world X 0800-08FF, Y + height 0400-04FF: factory: upper wall
+H b2:4600 map block 03: mission 1, world X 0100-01FF, Y + height 0300-03FF: sky and skyline
+H b2:4A00 map block 05: mission 1, world X 0200-02FF, Y + height 0300-03FF: upper wall of the brick house, windows
+H b2:4E00 map block 07: mission 1, world X 0300-03FF, Y + height 0300-03FF: upper wall of the brick house, poster
+H b2:5200 map block 09: mission 1, world X 0400-04FF, Y + height 0300-03FF: the shutter, windows
+H b2:5600 map block 0B: mission 2, world X 0500-05FF, Y + height 0300-03FF: striped wall above the fence
+H b2:5A00 map block 0D: mission 2, world X 0600-06FF, Y + height 0300-03FF: wall with ventilation machines above the pipes
+H b2:5E00 map block 0F: mission 2, world X 0700-07FF, Y + height 0300-03FF: factory: stacked boxes on the left, ladder, door, upper platform
+H b2:6400 map block 12: mission 2, world X 0800-08FF, Y + height 0300-03FF: factory: stacked boxes on the right, conveyor belt with the hole at its end
+H b2:4200 map block 01: mission 1, world X 0000-00FF, Y + height 0200-02FF: street: garage with the red roller door (the player's car) and a shop door
+H b2:4400 map block 02: mission 1, world X 0100-01FF, Y + height 0200-02FF: street: broken wall with machines in front, skyline behind
+H b2:4800 map block 04: mission 1, world X 0200-02FF, Y + height 0200-02FF: street: brick house with door, billboard and the left ladder
+H b2:4C00 map block 06: mission 1, world X 0300-03FF, Y + height 0200-02FF: street: brick house, right ladder, corner to the back street
+H b2:5000 map block 08: mission 1, world X 0400-04FF, Y + height 0200-02FF: back street: stacked barrels in front of a shutter
+H b2:5400 map block 0A: mission 2, world X 0500-05FF, Y + height 0200-02FF: yard with the wire fence (climbable) and a low concrete block
+H b2:5800 map block 0C: mission 2, world X 0600-06FF, Y + height 0200-02FF: ladder right of the striped wall, pipes, red corrugated roof with raised parts
+H b2:5C00 map block 0E: mission 2, world X 0700-07FF, Y + height 0200-02FF: red roof (left), front of the factory platform with a shutter
+H b2:6200 map block 11: mission 2, world X 0800-08FF, Y + height 0200-02FF: front of the platform, column on which the lift runs
+H b2:6C00 map block 16: mission 3, world X 0900-09FF, Y + height 0200-02FF: brick wall, two windows
+H b2:7000 map block 18: mission 3, world X 0A00-0AFF, Y + height 0200-02FF: tree tops
+H b2:7400 map block 1A: mission 3, world X 0B00-0BFF, Y + height 0200-02FF: tree tops
+H b2:7800 map block 1C: mission 3, world X 0C00-0CFF, Y + height 0200-02FF: trees behind the bridge
+H b2:7A00 map block 1D: mission 3, world X 0D00-0DFF, Y + height 0200-02FF: trees behind the bridge
+H b3:4000 map block 20: mission 3, world X 0E00-0EFF, Y + height 0200-02FF: trees, edge of the forest
+H b3:4400 map block 22: mission 3, world X 0F00-0FFF, Y + height 0200-02FF: night sky over the sea, rocks
+H b3:4800 map block 24: mission 3, world X 1000-10FF, Y + height 0200-02FF: rock face
+H b3:4C00 map block 26: mission 3, world X 1100-11FF, Y + height 0200-02FF: rock face, sky
+H b3:5000 map block 28: mission 3, world X 1200-12FF, Y + height 0200-02FF: sky, right rock face with the climbable part, ledge
+H b3:5400 map block 2A: mission 3, world X 1300-13FF, Y + height 0200-02FF: ledge that leads up to the cave entrance
+H b3:5800 map block 2C: mission 3, world X 1400-14FF, Y + height 0200-02FF: rock right of the cave
+H b3:6600 map block 33: mission 4, world X 1A00-1AFF, Y + height 0200-02FF: throne room: back wall with the dragon picture
+H b3:6A00 map block 35: mission 4, world X 1B00-1BFF, Y + height 0200-02FF: throne room: wall on the right
+H b2:6800 map block 14: mission 3, world X 0800-08FF, Y + height 0100-01FF: wall of the factory from outside, start of the path
+H b2:6A00 map block 15: mission 3, world X 0900-09FF, Y + height 0100-01FF: brick wall with a door
+H b2:6E00 map block 17: mission 3, world X 0A00-0AFF, Y + height 0100-01FF: broken wall, start of the forest
+H b2:7200 map block 19: mission 3, world X 0B00-0BFF, Y + height 0100-01FF: forest path, two tree stumps as obstacles, first hole
+H b2:7600 map block 1B: mission 3, world X 0C00-0CFF, Y + height 0100-01FF: wooden bridge over the river, left half, broken in the middle
+H b2:7C00 map block 1E: mission 3, world X 0D00-0DFF, Y + height 0100-01FF: bridge, right half, bank
+H b2:7E00 map block 1F: mission 3, world X 0E00-0EFF, Y + height 0100-01FF: forest path, tree stump, second hole
+H b3:4200 map block 21: mission 3, world X 0F00-0FFF, Y + height 0100-01FF: end of the forest: wooden fence, first rocks
+H b3:4600 map block 23: mission 3, world X 1000-10FF, Y + height 0100-01FF: path to the right and up between the rocks, slab of rock below it
+H b3:4A00 map block 25: mission 3, world X 1100-11FF, Y + height 0100-01FF: rocks, left end of the iron bridge
+H b3:4E00 map block 27: mission 3, world X 1200-12FF, Y + height 0100-01FF: iron bridge, moon
+H b3:5200 map block 29: mission 3, world X 1300-13FF, Y + height 0100-01FF: rock below the ledge
+H b3:5600 map block 2B: mission 3, world X 1400-14FF, Y + height 0100-01FF: rock below the cave
+H b3:5A00 map block 2D: mission 4, world X 1500-15FF, Y + height 0100-01FF: gate in the shape of a mouth, stone floor
+H b3:5C00 map block 2E: mission 4, world X 1600-16FF, Y + height 0100-01FF: hall: golden dragon picture between two niches with the animated fires
+H b3:5E00 map block 2F: mission 4, world X 1700-17FF, Y + height 0100-01FF: hall: statues with spears at the wall, walk with the pit in front
+H b3:6000 map block 30: mission 4, world X 1800-18FF, Y + height 0100-01FF: the same, right part
+H b3:6200 map block 31: mission 4, world X 1900-19FF, Y + height 0100-01FF: passage: plain wall, pit in front of the walk
+H b3:6400 map block 32: mission 4, world X 1A00-1AFF, Y + height 0100-01FF: throne room: red carpet, left part; trap door zone at the left wall
+H b3:6800 map block 34: mission 4, world X 1B00-1BFF, Y + height 0100-01FF: throne room: red carpet, right part
+H b2:4000 Bank 2 holds map blocks 00-1F, bank 3 blocks 20-35 ($4000-$6BFF). Nothing in the two areas is code.
+H b2:4000 A block is one screen of the background: 16 x 16 tiles of 16 x 16 pixels, 256 x 256 pixels of the world; one listing line =
+H b2:4000 one row of 16 tiles from left to right, top row first. The background has no other data: collision is separate (b4:4800).
+H b2:4000 Tile word (attribute byte, tile number byte): b15 mirror X,
+H b2:4000 b14-b12 colour set 0-7 of the current background palette set, b11 always 0, b10-b8 + b7-b0 tile number 0-$7FF.
+H b2:4000 map_attr_convert ($E972) turns the attribute byte into the video RAM format: b6 mirror X, b5-b3 colour, b2-b0 tile number.
+H b2:4000 The world: X to the right, second axis Y + height, counted upwards; missions 1-4 lie side by side from X 0000 to 1BFF.
+H b2:4000 Block for a position: world_map_get ($E872) reads the 28 x 6 byte map at $EA46 with the high bytes of X and Y + height (top row =
+H b2:4000 05xx); b7-b5 = mission, b4-b0 = index into the list of that mission at $EC24, which gives the block number. screen_address ($E8A4)
+H b2:4000 reads the bank bits ($40 = bank 2, $60 = bank 3) and the page from $EC66: address = $4000 + page * $200.
+H b2:4000 Rows and columns of tiles are copied to bg_vram while scrolling, at $E5BD (columns) and $E6AA (rows).
+H b2:4000 Block 00 is empty; it is also used for the unused cells of the map.
+C b4:4258 b0 set: contact through this side counts
+C b4:426A only the trap door needs the test below
+C b4:426E switch of type 7. Closed when b7, b6, b0 are all 0 or all 1. Only b3:7261 was meant to open it, but $0AF8 is also lift_enemies + 3 (b0:5D3D)
+C b4:4273 all 0, as after the start of a game: closed, no contact
+C b4:4277 all 1: closed too. In play $B3 (enemy record $04B3, stored by b0:5D3D in mission 2) gives $81 here = open
+C b4:427D zone: report the type, no push, no support. For type 7 only items ($CD0A) and the walk test of enemies (b1:475E) react to it
+C b4:4282 look for the nearest side, start with the top
+C b4:428B top at most as far as side A: keep it
+C b4:42E7 type D lets enemies pass
+C b4:43C4 look for this box in the list
+C b4:451C compare the kind of the item with the table
+C b3:6C22 b5 = this player still has to enter a name
+C b3:7089 b3-b0 = stopped by a wall
+C b3:7429 state 5 (embrace) uses other pictures
+C b3:7432 picture 3 of the walk
+C b3:7595 b7 = scene over and screen black
+C b3:7017 choose by kind
+C b3:759C fade_state: wait until the fade has started and finished
+C b3:70BF to the right: picture as stored
+C b3:70C1 to the left: mirrored. Not in the logs, the boss always stood on the left when he shot
+C b3:71A4 player 2 is the survivor: not in the logs, player 1 won every time
+C b3:71D6 the other picture for player 2, not in the logs (see b3:71A4)
+C b3:7358 not in the logs: only when player 2 is the survivor
+C b3:7261 state 6: opens the trap door zone (map box type 7, b4:7358). State 6 is never set (b3:7393); in play the zone is opened by a leftover of mission 2 instead (b4:4277)
+C b3:7E61 not in the logs: the callers in this bank run only while a game is on

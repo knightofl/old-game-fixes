@@ -1,0 +1,1065 @@
+C B001 step number, b7 (step initialised) taken off
+C B003 2 bytes per pointer
+C B004 A * 2 + Y: step routine of this section
+L B006 exit_m2_rts
+H B006 Unused RTS behind the jump
+C B006 RTS, never reached
+# main fixed ROM B000-BFFF: stage exit walk, stage intro, self test, enemy loop, item loop, item types 0 and 4
+R 0E2D stage_end_phase stage exit sequence: b3-0 step, b7 step initialised, FF = sequence over
+R 0E2E stage_end_ready b0/b1 = player 1/2 has reached the target of the step (or is out of the game)
+R 0E30 intro_ready b0/b1 = player 1/2 has finished the intro walk (or is not playing)
+R 0E2F intro_door_n door panels opened in the mission 0 intro, players start walking at 5
+R 0E31 intro_door_hold not 0: the garage door stays shut
+L B007 exit_m2_tbl
+D B007 4 ptr 1
+H B007 mission 2: step table per section (0, 1), used by the indirect jump at $B004
+C B007 section 0: steps $AF16, $AF16, $AF22, $AF4C
+C B009 section 1: steps $B017, $B039
+L B00B exit_m2_s0_steps
+H B00B mission 2 section 0 (the bridge): walk to X $10BA, walk to the back, text, leave
+L B013 exit_m2_s1_steps
+H B013 mission 2 section 1 (the gate): walk to the gate, then through it
+L B017 exit_m2_s1_step0
+H B017 Mission 2 section 1, exit step 0: walk to the gate at X $13B7/$13D7, then have it opened.
+H B017 gate_flags: b0 open, b6 moving, b7 start request (b0:5614 animates it and toggles b0 at the end)
+C B017 sprite palette set 3 = mission 3, the boss's hall
+C B01B only on the first frame of the step
+C B01E C set = both have arrived
+C B021 not all players there yet
+C B026 b0 = the gate is open
+C B028 open: next step, walk through
+C B02A b6 = it is moving
+C B02C still opening: wait
+C B02E closed and at rest: b7 asks for the movement
+L B039 exit_m2_s1_step1
+H B039 Mission 2 section 1, exit step 1: both walk up through the gate without collision ($B289), get invisible, the gate closes, next mission
+C B03F still walking
+C B041 pose $7F is never drawn (test at b1:4111); both stay invisible until the next mission places them
+C B043 player 1 pose
+C B046 player 2 pose
+C B049 player 1 speed 0
+C B04C player 2 speed 0
+C B054 b0 clear: the gate has closed behind them, done
+C B056 b6 = it is closing
+C B05A open and at rest: ask for the movement again, this time it closes
+C B061 status 0: players may join again
+C B069 $FF: the main loop leaves the stage end sequence
+C B06F on to mission 3
+L B074 exit_mission3
+H B074 Stage exit of mission 3: two players still in the game must fight each other, a single one gets the ending
+C B074 b0/b1 = player 1/2 is in the game; the bit goes when a player is out (b1:42C1)
+C B07A one player left: ending
+C B080 step, b7 = initialised
+C B088 RTS, never reached
+L B089 exit_m3_2p_steps
+D B089 4 ptr 1
+H B089 exit steps, mission 3 with both players
+L B08D exit_m3_2p_step1
+H B08D Exit step 1 with two players: each walks to his side, then the duel begins in section 1 of the mission
+C B08F message $0F: LET'S FIGHT 1PLAYER VS 2PLAYER, erased at $8689
+C B095 player 1 to X $1AB8, player 2 to $1AFA
+C B098 not all players there yet
+C B0A2 $FF: end of the sequence, back to the main loop
+C B0A8 section 1 = the duel
+C B0AA no spare lives in the duel
+C B0B0 $40 = full energy
+C B0B8 restart the mission clock
+C B0BB redraw the lives digits
+C B0BE player 1 faces right
+C B0C3 player 2 faces left, towards player 1
+L B0C7 exit_mission3_1p
+H B0C7 One player: walk to the woman, then the ending
+C B0CE step 0 not begun yet: only on the very first frame
+C B0D2 requests the next scroll area, here the last one (b0:4E4B)
+C B0DA RTS, never reached
+L B0DB exit_m3_1p_steps
+D B0DB 6 ptr 1
+H B0DB exit steps, mission 3 with one player; in step 2 bank 3 $715E runs the ending scene
+L B0E1 exit_m3_1p_step1
+H B0E1 Exit step 1 with one player: walk to the target, then step 2 (ending_update runs the scene) and let the woman (record $096B) come down from the wall
+C B0E4 both to X $1AD4, depth $77
+C B0E7 still walking
+C B0E9 step 2: ending_update at b3:715E takes over
+C B0F0 woman, state 1: falls from the wall (b3:72A0)
+C B0F2 state 1 of the ending object
+L B0F5 exit_step_nop
+H B0F5 Exit step 2 of mission 3: nothing to do here, the scene runs in bank 3
+L B0F6 exit_step_begin
+H B0F6 First frame of an exit step: mark it initialised and give both players walking speed $10 (2 pixels per call). Changes A, B
+C B0F9 already initialised
+C B100 walking speed
+C B105 b6 of +$15 = in the air: do not touch the flight
+C B109 player 1 walks
+C B10F the same for player 2
+C B113 player 2 walks
+L B117 exit_step_next
+H B117 Go to the next exit step: clears the initialised bit and the arrival flags
+C B11A b7 off = the new step is not initialised
+C B11C next step
+C B120 nobody has arrived yet
+L B124 exit_players_walk
+H B124 Move both players to the targets of the exit step. Out: carry set when both have arrived.
+H B124 A carried item is dropped first
+C B12A +$21 = type of the held item, 0 = empty hands
+C B12C let the item go, returns Y = item record
+C B12F item state 1 = knocked loose; it flies off
+C B131 item state 1 = flying away
+C B134 player 1
+C B136 player 1 walks
+C B139 $5E = size of a player record: player 2
+C B13C the same for player 2: hands empty
+C B144 item state 1
+C B14B player 2 walks
+C B151 both flags needed
+C B153 both bits set
+C B157 carry clear: not yet
+C B15A carry set: both arrived
+L B15D exit_player_walk
+H B15D One player of the exit walk. In: X player, cur_player. Sets his bit in stage_end_ready when he is within 4 pixels of the target.
+H B15D The walk runs on every second frame; the player is queued for drawing on every frame
+C B15F record active
+C B161 lives; record not in use
+C B164 no lives left: counts as arrived
+C B168 has lives left: take one and bring him back into the game
+C B16D odd frames only
+C B173 the controls are read, but the walk does not use them
+C B176 state, b7 = initialised
+C B179 B keeps b7
+C B17F state 0 = stand and walk: do the scripted walk
+C B181 state 5 = lying on the floor
+C B183 get up at once instead of waiting
+C B18A any other state is played to its end first
+C B18C an airborne player may leave the picture
+C B192 state 4 = getting up
+C B19B b7 set: walk already begun
+C B19D mark the state initialised, clear step and timer
+C B1A2 motion mode 1 = direction and speed
+C B1A8 animation timer: next picture at once
+C B1AD speed $10 = 2 pixels per call, 1 pixel per frame
+C B1AF set once per step; cleared on arrival
+C B1B1 table index = mission * 4 + player * 2
+C B1B9 mission * 4
+C B1BB player 2 uses the second pointer
+C B1C3 missions 0 and 1: done
+C B1C5 mission 3
+C B1C9 mission 2 section 0 uses entries 10/11
+C B1CB section 1 keeps entries 4 and 5
+C B1CD +12 bytes: entries 10/11
+C B1D5 both players in the game: entries 6/7
+C B1D9 +4 bytes: entries 8/9, one player
+C B1DB target list of this mission and player
+C B1DE exit step selects a 4 byte target record
+C B1E1 step number
+C B1E3 * 4 = one record
+C B1E9 +$37: picture sequence of b5:5277, 0 = front view, 1 = back view
+C B1EC Y = axis byte
+C B1EE turn towards the target
+C B1F1 walk animation
+C B1F4 move
+C B1F9 high nibble: ground below the first probe point
+C B1FE there is ground
+C B200 or a surface of kind 8-$0C
+C B207 walked off an edge: state $11 = fall, no jump kick. Not seen in play: the exit paths have ground everywhere
+C B20C X position
+C B210 axis: 0 = X, 1 = Y
+C B212 axis 0 = X
+C B214 axis 1: Y, the depth
+C B218 mission 2 section 0 step 0 only needs the target to be passed
+C B21A only mission 2 section 0 ...
+C B227 ... step 0
+C B229 target X
+C B22B target minus position
+C B22D not passed yet
+C B22F passed: arrived, however far beyond
+C B231 target coordinate
+C B235 distance to the target; negative: make it positive
+C B237 negative
+C B239 0 - difference
+C B23E distance below 4 pixels = arrived
+C B242 still too far
+C B244 set the arrival bit of this player
+C B246 1 = player 1, 2 = player 2
+C B24A his arrival bit
+C B24D stop
+C B24F queue the record for drawing
+C B254 no lives: this player counts as arrived
+C B25A his arrival bit
+L B25E exit_walk_steer
+H B25E Turn player X to the target record at Y (axis byte, coordinate): facing and direction, bank 1 $5E55
+L B268 exit_walk_move
+H B268 Move player X one step: with collision, or freely where the table says so. Changes A, B, Y
+C B26E 6 bytes per mission
+C B276 step number
+C B27A 0 = with collision
+C B27C free movement
+C B27F pretend that there is ground
+C B285 normal player movement with collision
+L B289 exit_free_move_tbl
+D B289 1E fcb 6
+H B289 6 bytes per mission, index exit step: $FF = move without collision (only mission 2 step 1)
+C B295 mission 2, step 1: through the back of the bridge and through the gate
+L B2A7 exit_target_tbl
+D B2A7 18 ptr 2
+H B2A7 Target lists by mission and player; the index is computed at $B1B1
+C B2A7 mission 0, player 1
+C B2A9 mission 0, player 2
+C B2AB mission 1
+C B2AF mission 2, section 1
+C B2B3 mission 3, both players
+C B2B7 mission 3, one player
+C B2BB mission 2, section 0
+L B2BF exit_target_m0_p1
+D B2BF C fcb 4
+H B2BF Target record: picture sequence, axis (0 = X, 1 = Y), target word; one record per exit step
+C B2BF step 0: to the depth $10D
+C B2C3 step 1: X $4C0
+C B2C7 step 2: X $540
+L B2CB exit_target_m0_p2
+D B2CB C fcb 4
+L B2D7 exit_target_m1_p1
+D B2D7 18 fcb 4
+C B2D7 step 0: depth $10B
+C B2DB step 1: X $841, the lift
+C B2DF step 2: depth $EE, onto the lift
+C B2E3 step 3: riding, no walk
+C B2E7 step 4: depth $A0, off the lift
+C B2EB step 5: X $898
+L B2EF exit_target_m1_p2
+D B2EF 18 fcb 4
+L B307 exit_target_m2_s1_p1
+D B307 8 fcb 4
+C B307 step 0: X $13B7, in front of the gate
+C B30B step 1: depth $130, through the gate
+L B30F exit_target_m2_s1_p2
+D B30F 8 fcb 4
+L B317 exit_target_m3_2p_p1
+D B317 8 fcb 4
+C B317 step 0: X $1AB8
+C B31B step 1: depth $65
+L B31F exit_target_m3_2p_p2
+D B31F 8 fcb 4
+L B327 exit_target_m3_1p_p1
+D B327 8 fcb 4
+C B327 step 0: X $1AD4, the middle
+C B32B step 1: depth $77
+L B32F exit_target_m3_1p_p2
+D B32F 8 fcb 4
+L B337 exit_target_m2_s0_p1
+D B337 10 fcb 4
+C B337 step 0: past X $10BA
+C B33B step 1: depth $D9, without collision
+C B33F step 2: X $1122
+C B343 step 3: X $1146
+L B347 exit_target_m2_s0_p2
+D B347 10 fcb 4
+S B357 stage_intro
+L B357 intro_players_init
+H B357 Place the players for the walk-in at the start of missions 0 and 3. Called once from mission_intro
+C B35A player 1
+C B361 player 2 only in a two player game
+C B363 record of player 2
+L B36C intro_player_init
+H B36C Bank 1 $61D5: start position, full energy $40 and state 0 for player X; after mission 0 only if he is still active
+L B376 intro_players_walk
+H B376 One frame of the walk-in for both players
+C B37B player 1
+C B383 player 2
+L B387 intro_player_walk
+H B387 Walk player X into the scene: first along the depth, then to the right. Sets his bit in intro_ready at the end.
+H B387 Heading: $00 = +Y (away from the viewer), $40 = +X, $80 = -Y (towards the viewer), $C0 = -X
+C B389 not in the game: counts as arrived
+C B38F mission 0: wait until all five door panels are open
+C B394 door not open yet: stand still
+C B396 mission 0: out of the garage, straight towards the viewer
+C B39A mission 3: player 2 slightly to the left ...
+C B3A2 ... player 1 slightly to the right
+C B3A6 speed 8 = 1 pixel per frame
+C B3A8 cleared when he has arrived
+C B3AC 0 = mission 0, 1 = mission 3
+C B3B4 MISSION 1 or MISSION 4; erased at $8544
+C B3BD 0 or 2
+C B3C1 table offset = (mission & 2) * 3
+C B3C2 table row = 6 bytes
+C B3C8 still above the Y limit: keep walking
+C B3CD depth still at or above the limit: go on
+C B3CF then to the right
+C B3D5 second or third word of the row
+C B3DD target not reached
+C B3DF speed 0; the bit is set again on every further frame
+C B3E1 bit of this player: 1 or 2
+C B3EA move without collision
+C B3EF animation at half speed
+C B3F3 walk animation on every second frame
+C B3F6 queue for drawing
+C B3FA same bit for a player who is not there
+L B404 intro_message_tbl
+D B404 2 fcb 2
+H B404 message number for mission 0 / 3 (index mission & 1)
+L B406 intro_walk_limits
+D B406 C fdb 3
+H B406 Y limit, X target of player 1, X target of player 2; rows for mission 0 and mission 3
+C B406 mission 0
+C B40C mission 3
+L B412 intro_door_init
+H B412 Bank 1 $6246: garage door from five item records (type $14 at X $3E); sets intro_door_hold. Mission 0 only
+L B41C intro_door_update
+H B41C Bank 1 $6281: open the door panel by panel once intro_door_hold is 0, and draw it
+L B426 intro_kidnap_update
+H B426 Opening scene of mission 0: a man punches the woman and carries her off, three others follow. Called on every pass of mission_intro.
+H B426 Runs while pal_set_spr is not 0 (the scene has its own palette set 5). Enemy record 0 = woman, 1 = the man, 2-4 = followers
+C B42A only in mission 0
+C B42C scene over
+C B430 the woman
+C B433 the man who punches her
+C B439 far enough to the right: end of the scene
+L B43E intro_victim
+H B43E The woman, enemy record 0. States: 0 stands, 1 is hit, 4 is lifted, 5 is carried off
+L B451 intro_victim_init
+H B451 First frame of the scene: position ($78,$120,$100), state 0, type $1F
+C B456 b7 of +$31 = placed
+C B45B X
+C B460 depth
+C B465 height $100 = the ground
+C B46F type $1F: picture set of the woman, also used by the ending
+L B474 intro_victim_trigger
+H B474 She stands until the man's fist is out (his state 3, step 2), then she is hit
+C B479 only while she stands
+C B47D state of the man (+$1B of record 1), b7 off
+C B482 3 = punching
+C B486 his step (+$18 of record 1)
+C B489 step 2 = the third picture of the punch
+C B48D state 1 = hit
+C B492 sound $99, her scream
+L B498 intro_victim_state_begin
+H B498 First frame of a state: clear the timers; speed 8 while carried (state 5), else 0
+C B49B b7 = already initialised
+C B4A2 timer and step
+C B4AA active, motion mode 1
+C B4B2 state number
+C B4B8 8 = 1 pixel per frame, the walking speed of the men
+L B4BD intro_victim_move
+H B4BD Apply direction and speed (b0:4023)
+L B4C1 intro_victim_state
+H B4C1 State dispatch, then queue the record for drawing
+C B4C4 state number without b7
+C B4CD draw her
+L B4D1 intro_victim_state_tbl
+D B4D5 4 fdb 2
+D B4D9 4 ptr 2
+H B4D1 state routines 0-5; states 2 and 3 are never set
+C B4D9 states 4 and 5
+L B4DD intro_victim_stand
+H B4DD State 0: standing
+C B4DD picture 8 = standing
+L B4E2 intro_victim_hit
+H B4E2 State 1: pictures 1 (9 frames) and 2 ($15 frames), then state 4
+C B4E2 pictures 1 and 2
+C B4E9 time in this picture
+C B4EC limit of the first picture
+C B4EE step 0 or 1
+C B4F3 limit of the second one
+C B4F8 not above the limit yet: one frame more than the number
+C B4FA next picture
+C B500 step
+C B503 both shown
+C B507 state 4: he takes her over the shoulder
+L B50D intro_victim_lift
+H B50D State 4: picture 3 for $10 frames, then state 5
+C B50D picture 3: both figures in one
+C B514 frames in this state
+C B517 16 frames
+C B51B state 5 = carried off
+C B520 heading $40 = to the right
+L B525 intro_victim_carried
+H B525 State 5: pictures 4-7, 8 frames each, with a footstep on every second one. The man is part of these pictures and not drawn himself
+C B525 picture 4 + step
+C B52F frames in this picture
+C B532 8 frames per picture
+C B536 next picture
+C B53C step
+C B53F steps 1 and 3: a foot touches the ground
+C B543 sound $92 = footstep
+C B54B 4 pictures
+L B553 intro_attacker
+H B553 The man who punches her, enemy record 1. Skipped in the woman's states 4 and 5, whose pictures show him too.
+H B553 States: 2 walks in from the right, 0 stands, 3 punches
+C B553 victim state (+$1B of record 0)
+C B558 4 = lifts her
+C B55C 5 = carries her
+C B560 record 1
+L B570 intro_attacker_init
+H B570 First frame: position ($A0,$120,$100), type 8, state 2, heading $C0 (to the left)
+C B575 b7 of +$31 = placed
+C B57A X
+C B57F same depth as the woman
+C B589 state 2 = walks
+C B58E type 8
+C B592 heading $C0 = -X
+L B597 intro_attacker_state_begin
+H B597 First frame of a state: clear the timers; speed 8 in state 2 (walking), else 0
+C B59C mark the state initialised
+C B5A1 stands
+C B5A9 active, motion mode 1
+C B5B1 state number
+C B5B7 walks: 1 pixel per frame
+L B5BC intro_attacker_move
+H B5BC Apply direction and speed
+L B5C0 intro_attacker_state
+H B5C0 State dispatch, then queue the record for drawing
+C B5C3 state number without b7
+L B5D0 intro_attacker_state_tbl
+D B5D2 2 fdb 1
+D B5D4 4 ptr 2
+D B5D8 4 fdb 2
+H B5D0 states 0, 2 and 3 exist
+C B5D4 states 2 and 3
+L B5DC intro_attacker_wait
+H B5DC State 0: stand for $10 frames, then punch
+C B5DC $84 = pose 4 mirrored, looks to the left
+C B5E3 frames in this state
+C B5E6 16 frames
+C B5EA state 3 = punch
+L B5F0 intro_attacker_walk
+H B5F0 State 2: poses 4-7 mirrored, 8 frames each, until X is $90 pixels or less from the left edge; then state 0
+C B5F0 mirrored pose 4 + step
+C B5FA frames in this picture
+C B5FD 8 frames per picture
+C B604 end of steps 0 and 2
+C B608 sound $92 = footstep
+C B60D next picture
+C B613 step
+C B616 4 pictures
+C B61A never reached: he has only 16 pixels = 16 frames to walk
+C B61D X of the place where he stops
+C B627 state 0 = stands
+L B62D intro_attacker_punch
+H B62D State 3: the punch, 3 pictures of 8 frames, then he stands. The woman reacts to step 2
+C B62D pose by step
+C B63B frames by step
+C B642 frames in this picture
+C B649 next picture
+C B64F step
+C B652 the third one: contact
+C B656 sound $80 = blow
+L B65C intro_attacker_punch_pose
+D B65C 8 fcb 8
+H B65C Poses of the punch: $AC, $AD, $AE, then standing; b7 = mirrored
+L B664 intro_attacker_punch_time
+D B664 8 fcb 8
+H B664 frames per pose
+L B66C intro_followers
+H B66C Three followers, enemy records 2-4; B = index 0-2. All registers kept
+C B66F record 2
+C B681 next record, $55 bytes
+L B68B intro_follower_init
+H B68B First frame: position and type from the table, state 0 (stands)
+C B692 b7 of +$31 = placed
+C B697 1,S = saved B = follower index
+C B699 * 5 = one table row
+C B6A3 X
+C B6A7 depth
+C B6AB type
+C B6AF height $100 = the ground
+L B6BB intro_follower_tbl
+D B6BB F fcb 5
+H B6BB One row per follower: X word, depth word, type
+L B6CA intro_follower_trigger
+H B6CA When the carried woman is past the middle of the picture (cam_x + $A0) the followers walk after her; past cam_x + $E0 the garage door may open
+C B6D1 walks already
+C B6D7 $A0 = 160 pixels from the left edge
+C B6DE she is not there yet
+C B6E0 heading $40 = to the right
+C B6E4 state 2 = walks
+C B6E9 door released already
+C B6F0 $E0 = 224 pixels
+C B6F9 the garage door may open, the players come out
+L B6FE intro_follower_state_begin
+H B6FE First frame of a state: clear the timers; speed 8 in state 2 (walking), else 0
+C B705 mark the state initialised
+C B70A stands
+C B712 active, motion mode 1
+C B71A state number
+C B720 walks: 1 pixel per frame
+L B726 intro_follower_move
+H B726 Apply direction and speed
+L B72D intro_follower_animate
+H B72D Pose $84 while standing, poses 4-7 of 8 frames each while walking (state 2); draw
+C B72F $84 = pose 4 mirrored, looks to the left
+C B738 2 = walks
+C B73C pose 4 + step, looks to the right
+C B746 frames in this picture
+C B749 8 frames per picture
+C B74D next picture
+C B753 step
+C B756 4 pictures
+C B75D draw
+L B762 intro_kidnap_end
+H B762 When the woman reaches X $110, beyond the right edge: clear enemy records 0-5 and end the scene.
+C B765 $110 = 272 pixels, 16 beyond the edge
+C B76B 6 records, only 5 are used
+C B771 enemies + 6 * $55
+C B777 palette set 0 = the normal one of mission 0; also the mark that the scene is over
+S B77C selftest
+H B77C Wait A frames. In: A frames. Out: A = 0, B kept
+C B77E one VBLANK pulse per turn
+C B780 and its end, so one frame per turn
+L B787 delay_frames_saved
+H B787 Same as delay_frames but keeps all registers. No caller: left over
+C B787 no code refers to this routine
+C B789 one VBLANK pulse per turn
+C B78D counts the A on the stack
+H B793 Wait until the VBLANK input (IO_EXTRA b3) is 0. Changes B
+H B79B Wait until the VBLANK input is 1. Changes B
+D B7A3 5 fcb 5
+H B7A3 Five bytes nobody refers to; as code: TST <$53 / BNE back to the TST / RTS, a wait for zero in $53, which this program never uses
+L B7A8 wait_frame
+H B7A8 Wait one frame, B kept. No caller: left over
+C B7A8 no code refers to this routine
+L B7B0 b3_item0f_update
+H B7B0 Bank 3 $700C: move and draw the bullets (item kind $0F) of the last boss, mission 3 only
+C B7B2 b6, b5: bank 3
+C B7BC back to bank 0
+L B7C0 b3_ending_update
+H B7C0 Bank 3 $715E: the ending, active in mission 3 with one player at exit step 2. Out: B = 0 when active, 1 when not
+C B7C2 bank 3
+C B7CC the flags survive the bank change; B is the result
+L B7D3 b3_ending_object_update
+H B7D3 Bank 3 $74E7: the woman in the last hall (record $096B): places her when cam_x reaches $1900, then updates her
+C B7D5 bank 3
+L B7E3 b5_item0f_hit
+H B7E3 Bank 5 $68A2: object X touched by a bullet (item kind $0F): reaction and loss of energy. The flags on return are those of the bank restore, not a result of the routine
+H B7E3 The only caller is the jump attack of enemy type 3 ($AC1D), which is planned in mission 1 only (b5:4609), where there are no bullets
+C B7E3 not seen in play: that attack is hardly ever chosen
+C B7E9 keep the result flags
+L B7F0 b3_player_markers
+H B7F0 Bank 3 $752B: the blinking markers above the players at the start of a mission (records $09AD and $09CE)
+C B7F2 bank 3
+C B7FE bank 0
+L B806 b5_attack_wait
+H B806 Bank 5 $7537: enemy X waits before its attack, +$3F counts down. Out: carry set = attack now, clear = wait or the target has left
+C B80C keep the carry
+L B813 selftest
+H B813 Power-on test: work RAM 0000-0FFF, the three ROMs of the bank window, the fixed ROM, the sprite CPU. Entered by a jump from reset.
+H B813 The results are only printed: the game starts with bad RAM or ROM all the same, only a wrong answer of the sprite CPU stops it
+C B813 U keeps $3A/$3B because the RAM test destroys them
+C B815 first byte of the work RAM
+C B81C 4 patterns per byte: $AA, $99, $44, $00, so the RAM is clear afterwards
+C B81E write four patterns to each byte and read them back
+C B820 write ...
+C B822 ... and read back
+C B824 a wrong value read back
+C B828 next pattern
+C B82B next byte
+C B82D end of the work RAM
+C B832 0 = OK, 1 = ERROR
+C B836 only with a bad RAM chip
+C B838 screen line 0
+C B83A put bank_shadow back
+C B83C sets b2 of the bank register again, the RAM test has cleared its shadow
+C B83F line 0: WORK RAM
+C B842 tmp2 = ROM number 0-2
+C B846 bank 0
+C B84A sum of this ROM
+C B84C tmp1 = bank inside this ROM, two of $4000 bytes
+C B84E bank window $4000-$7FFF
+C B856 8 bit sum of the whole ROM
+C B85A keep the sum
+N B85C
+C B85C end of the window
+C B863 bank number is in b7-b5
+C B865 next bank
+C B86B both banks of this ROM
+C B86F expected sums, one byte per ROM (at $FFE0)
+C B877 sum as expected
+C B87B only with a bad ROM
+C B87F OK
+C B881 the line number is the ROM number + 1
+C B885 lines 1-3: ROM 1 to ROM 3
+C B88A three ROMs
+C B88E fixed ROM, 8000-DFFF only
+C B891 the sum starts again
+C B899 $E000: the second half with the sums at $FFE0 is not tested
+C B89E OK
+C B8A6 expected sum of the fixed ROM
+C B8AA only with a bad ROM
+C B8AE line 4: ROM 4
+C B8B1 reset the answer flag
+C B8B6 halt the sprite CPU
+C B8BD wait until it is halted (IO_EXTRA b4 = 0)
+C B8C2 not halted yet
+C B8C4 let it run again
+C B8C6 and let it run again
+C B8CD wait until it runs again
+C B8D0 b4 = 1: it runs
+C B8D4 NMI to the sprite CPU
+C B8D7 no time limit: a dead sprite CPU stops the program here without a message
+C B8DC halt it to read the shared RAM
+C B8DF first byte of the shared RAM
+C B8E2 the sprite CPU leaves $84 in the shared RAM when it is fine
+C B8E6 only when the sprite CPU found a fault in its own test; forced: ERROR is printed
+C B8E8 result 1 = ERROR
+C B8ED failed: stop here
+C B8F0 line 5: 63701 OK
+C B8F7 128 frames = about 2 seconds
+C B8FC stack for the main program is set by reset; U as at $8015
+C B901 bank 0
+C B908 second half of the initialisation
+L B90B selftest_ram_patterns
+D B90B 5 fcb 5
+H B90B 5 test patterns, only the first four are used
+L B910 selftest_print
+H B910 Print line A (0-5) of the test screen and behind it OK (B = 0) or ERROR (B = 1). Changes A, B, X, Y, $0E, $0F
+C B910 result
+C B912 line
+C B919 text record
+C B91C first word = address in the FG VRAM
+C B91E next character
+C B922 attribute 4, character code = ASCII - $20
+C B924 the character set begins with the space
+C B926 store and advance one cell
+C B92A result column, one line per $80 bytes
+C B92D lines left
+C B931 one line down
+C B93D 0 = OK, 1 = ERROR
+C B943 next character
+C B945 end of the text
+C B947 attribute 4
+C B94B character cell: attribute, code
+L B950 selftest_text_tbl
+D B950 C ptr 1
+H B950 text lines: VRAM address word, characters, 0
+L B95C selftest_txt_ram
+D B95C 2 fdb 1
+D B95E 9 str
+C B95E WORK RAM
+L B967 selftest_txt_rom1
+D B967 2 fdb 1
+D B969 6 str
+C B969 ROM 1
+L B96F selftest_txt_rom2
+D B96F 2 fdb 1
+D B971 6 str
+C B971 ROM 2
+L B977 selftest_txt_rom3
+D B977 2 fdb 1
+D B979 6 str
+C B979 ROM 3
+L B97F selftest_txt_rom4
+D B97F 2 fdb 1
+D B981 6 str
+C B981 ROM 4
+L B987 selftest_txt_63701
+D B987 2 fdb 1
+D B989 6 str
+C B989 63701
+L B98F selftest_result_tbl
+D B98F 4 ptr 1
+L B993 selftest_txt_ok
+D B993 3 str
+C B993 OK
+L B996 selftest_txt_error
+D B996 6 str
+C B996 ERROR
+D B99C 2 fcb 2
+C B99C two stray bytes nobody refers to
+D B99E 12 fcb 8
+C B99E unused, $FF fill
+S B9B0 enemies
+L B9B0 enemies_update
+H B9B0 One pass for the 9 enemy records ($55 bytes each, not $5E like the players). In mission play and during the stage exit.
+H B9B0 Even passes measure the distances; every 32 passes the ranks and the item seekers are chosen anew; then each enemy in turn
+C B9B4 odd pass: no group decisions
+C B9B6 distance of every enemy to both players (b1:56F5)
+C B9BD 15 of 16 even passes: done
+C B9BF sort the distance lists (b5:6F7F)
+C B9C2 give out the ranks: who attacks, who waits (b1:57F6)
+C B9C5 send idle enemies to items on the floor (b1:519C)
+C B9C8 first enemy
+C B9D0 b7 clear: record not in use
+C B9D4 distance values of the player this enemy is after
+C B9DC state $0B = falls out of the picture: updated on every pass, always
+C B9E2 mission 3 ...
+C B9E6 mission 3 with area_no set: no test of the screen position
+C B9E8 ... beyond area 0: the scripted entries of the last fight stand outside the picture
+C B9EC $130 = 304 pixels, 48 beyond the right edge
+C B9EF not beyond that line
+C B9F2 near enough: update
+C B9F9 b7 clear = the boss is still there: enemies far to the right are not updated, only checked for removal
+C B9FB boss gone, exit sequence not begun: let them come
+C BA00 every enemy runs in every second pass (its number and the pass are of different parity)
+C BA03 carry clear: not its turn
+C BA0A empty hands
+C BA0C +$41 = record of the carried item
+C BA10 the item looks the same way
+C BA14 update sequence of the mission
+C BA1A 2 bytes per pointer
+L BA1D enemy_mission_tbl
+D BA1D 8 ptr 1
+H BA1D enemy update by mission 0-3
+L BA25 enemy_update_m0
+H BA25 Mission 0: thrown items that hit, state routine, throw a carried item
+C BA25 a moving item hits the enemy (b5:66F1)
+C BA2B knife or dynamite in the hand: start the throw (b5:6945)
+L BA31 enemy_update_m1
+H BA31 Mission 1: as mission 0, with removal of enemies left behind the lift, the conveyor belts and the pits at their ends
+C BA31 removes X left of $600 once the lift is done (b5:6D61)
+C BA37 moving floor: carried 1 pixel to the right (b1:5C88)
+C BA3D hole: X falls (b1:5CEE)
+L BA46 enemy_update_m2
+H BA46 Mission 2: as mission 0, with removal of enemies left behind, the holes of the bridge and the water below
+C BA46 b5:6E57
+C BA4F holes in the bridge (b1:5CEE)
+C BA55 water: X sinks (b1:5DDA)
+L BA5B enemy_update_m3
+H BA5B Mission 3: as mission 0, with the reinforcement of the last fight, the boss's gun, and the drop at the front edge
+C BA5E puts new enemies on the ledge in area 1 (b1:6376)
+C BA67 type 2, the last boss: fires when the target is in line (b5:6ABD)
+C BA6A removes enemies left behind X $1906 (b1:61BA)
+C BA6D type 2 answers move 8 of the player (b5:43C3)
+C BA70 the drop along the front edge (b1:5DD0)
+C BA73 may have been removed by now
+C BA75 gone
+C BA77 sets b6 (in play) once it is inside the picture; removes a record only when b7 and b6 are both set and it is below the picture (b5:68D0)
+C BA7A carry set = not on the screen
+C BA7F queue for drawing
+C BA85 drop the hit flags of this frame, keep b2 and b3
+C BA8A next record; this is also where unused records join
+C BA93 nine enemies
+C BA95 more records left
+C BA99 after the end of the boss: free the waiting enemies, the others drop what they carry (b5:6B2B)
+L BA9D enemy_target_load
+H BA9D Bank 1 $5BFD: target of enemy X: pointer in $0E4B, distances in $0E48/$0E49, side in $0E4A
+L BAA7 enemy_state_run
+H BAA7 Take the damage, start a new decision if idle, run the state routine of enemy X, then probe the floor for the pit checks of the caller
+C BAA9 record free
+C BAAB flag b6 = in play; without it no decisions are made
+C BAAF carry out a pending hit (b0:675D): may set the reaction state
+C BAB5 b7 of +$39 = this rank has been acted on; the ranking clears it every 32 passes
+C BABE busy: only state 0 (idle) can be left for a new decision
+C BAC0 b7 of the state cleared: state 0 starts again and decides anew
+C BAC8 acted on
+C BACD state number
+C BAD7 the state routine may free the record
+C BAD9 kind of floor below X (b1:5E19)
+L BADD enemy_state_tbl
+D BADD 38 ptr 4
+H BADD enemy states 0-$1B; the FE40-FE67 entries jump into the fixed ROM, most of them to routines of the player table at $8B30
+C BADD states 0-3: idle and AI, knocked down, hit, dazed
+C BAE5 states 4-7: get up, lying, holds a player, attack
+C BAED states 8-$0B: attack, held, grapple, falls out of the picture
+C BAF5 states $0C-$0F: hidden in a pair, picks up an item; $0E and $0F: no code sets them
+C BAFD states $10-$13: ambush, leap, ladder or fence, walk in
+C BB05 states $14-$17: walk in (two more), lifts a heavy item, shakes
+C BB0D states $18-$1B: sinks in water, entry of the last boss, two of the reinforcement
+L BB15 enemy_frame_gate
+H BB15 Bank 1 $5E91: carry set when enemy X is updated in this frame
+C BB1B carry = result
+L BB22 enemy_state12
+H BB22 State $12, bank 1 $4D90: on a ladder or fence, phase in +$37
+L BB2C enemy_state17
+H BB2C State $17, bank 1 $5061: entrance pause: poses $20/$21 in turn, 8 calls each, then state 0. Seen at the enemies that break out of walls; the boss of mission 2 goes through it without showing the poses
+L BB36 enemy_state19
+H BB36 State $19, bank 1 $54FF: entrance of the last boss in 7 steps
+H BB40 Select bank 1; A kept
+C BB44 b5 = bank 1, only right when bank 0 was selected
+H BB4D Select bank 0; A and the flags kept
+C BB51 clears b7-b5 = bank 0
+L BB5A b1_nop_61d4
+H BB5A Bank 1 $61D4, which is only an RTS. No caller: left over
+C BB5A no code refers to this routine
+L BB64 enemy_reinforce_m3
+H BB64 Bank 1 $6376: mission 3 with area_no 1: put a new enemy into a free record, in state $1A
+L BB6E enemy_state1a
+H BB6E State $1A, bank 1 $63DD: reinforcement of the last fight walks along the ledge to X $1B80, then state $1B
+L BB78 enemy_state1b
+H BB78 State $1B, bank 1 $6411: jumps down from the ledge
+S BB82 items
+L BB82 items_update
+H BB82 One pass for the 16 item records ($21 bytes): a carried item without holder is freed, routine by kind, drawing, removal outside the picture
+C BB82 loop index on the stack
+C BB8B record free
+C BB91 records with an even number on odd passes, the others on even ones
+C BB93 each item is updated on every second frame
+C BB95 not its turn: only draw
+C BB9A kind $0E and kinds 3-7 can be carried; kind 0 too, but it is not checked here (kind < 3)
+C BBA0 kinds 1 and 2, but also kind 0
+C BBA4 kinds 8 and up
+C BBA6 b7 of +$16 = carried
+C BBA9 +$16 b7: bound to an owner
+C BBAB +$1F = record of the owner
+C BBAF +$21 = item code in the hand of the holder
+C BBB2 the owner has nothing in hand any more: remove the item
+C BBB4 safety net, never seen in play: the routines that empty a hand also release or free the item
+C BBB9 not carried
+C BBBC no holder
+C BBC1 A = kind
+C BBC7 2 bytes per pointer
+C BBCD not on the screen
+C BBCF queue for drawing
+C BBD2 free it when it is far outside the picture (b5:6A1B)
+C BBD5 next record
+C BBDC 16 records
+C BBE2 player 1 on even passes, 2 on odd ones
+C BBE4 the player of this frame
+C BBE6 mission 3: start the spears of the hall
+L BBEC item_type_tbl
+D BBEC 28 ptr 4
+H BBEC Item kinds 0-$13: 0 oil drum, 1 lift, 2 animated part of mission 1, 3 rock, 4 box, 5 dynamite, 6 knife, 7 bat, 8 short flash,
+H BBEC 9 ambusher, $0A wall that breaks, $0B trap, $0C and $0D doors, $0E whip, $0F bullet, $10-$13 only a picture
+L BC14 item_update_b5
+H BC14 Item types that are handled in bank 5
+C BC1A item kind
+C BC23 back to bank 0
+L BC27 item_type_tbl_b5
+D BC27 28 ptr 4 b5
+H BC27 bank 5 vectors by type; the table at $BBEC sends only types 1, 2, 8-$0D and $0F here, the other entries are unused
+L BC4F item_range_check
+H BC4F Bank 5 $6A1B: compares the item position with the camera and the limits of the mission
+C BC55 runs on into the RTS below
+L BC58 item_nop
+H BC58 Item types $10-$13: nothing to do
+L BC59 b5_trap_choose
+H BC59 Bank 5 $5709: in mission 3 requests the trap that is nearest to cur_player, at most once in 32 passes
+L BC63 item0_update
+H BC63 Item kind 0 (oil drum), one update every second pass: first frame of a state, movement, state routine, choice of the next state.
+H BC63 States: 0 carried, 1 knocked loose, 2 thrown, 5 at rest, 6 rolls, 7 rebound from a wall, 8 rolls on, 9 on a conveyor belt,
+H BC63 $0A into a pit, $0B over an edge, $0C sinks in water, $0D-$0F bounces 1-3, $12 removed, $13 kicked. The states are changed at $CBC1
+C BC68 move, collision with the map
+C BC6E next state from the collision result
+L BC73 item0_state_begin
+H BC73 First frame of a state: b7 = initialised, run the set-up, clear the timers
+C BC76 already initialised
+C BC7D state number
+C BC84 set-up routine
+C BC86 step and timer start at 0
+L BC8D item0_begin_tbl
+D BC8D 28 ptr 4
+H BC8D state set-up routines, states 0-$13
+L BCB5 item0_begin_none
+H BCB5 States 3, 4, $10, $11
+C BCB5 never run: these states belong to dynamite (3, 4, $10) and knife (3, $11)
+L BCB6 item0_begin_stop
+H BCB6 States 0 and $0C: motion mode 1, speed 0
+C BCBA low nibble of +0 = motion mode for b0:401E: 1 = heading and speed, 2 = velocity with gravity
+L BCC1 item0_begin_eject
+H BCC1 State 1: ballistic flight, parameter set 0
+C BCC1 launch entry 0: X 2.00, up 6.00, gravity 0.50
+C BCC3 sets motion mode 2 and the speeds, X speed by facing
+L BCC7 item0_begin_throw
+H BCC7 State 2 (thrown by its owner): ballistic flight, parameter set 1
+C BCC7 launch entry 1: X 3.50, up 2.25, gravity 1.00
+L BCCD item0_begin_rest
+H BCCD State 5: stop
+L BCD1 item0_begin_slide
+H BCD1 State 6: move along the heading with speed $10
+C BCD1 forget who threw it
+C BCD6 motion mode 1
+C BCDC speed $10 = 2 pixels per update, 1 per frame
+L BCE1 item0_begin_rebound
+H BCE1 State 7: turn round, X speed $200 less. Only a negative result becomes $100: a speed of $200-$2FF comes out as 0-$FF (same in the
+H BCE1 other kinds). In the air after a throw ($380) this gives 1.50 pixels per update. Not seen in play: no drum was thrown against a wall
+C BCE3 ,S = 1 when it was moving to the left
+C BCEC the absolute X speed
+C BCEE keep it for the subtraction
+C BCF4 loses 2.00 pixels per update
+C BCF9 slower than 2.00: 1.00
+C BCFC new speed, still positive
+C BD00 it moved to the left: positive now
+C BD02 it was moving to the right: now to the left
+C BD05 negate
+C BD0D turn the picture round too
+L BD12 item0_begin_roll
+H BD12 State 8: rolls on after landing; kind 0 bounces instead (states $0D-$0F), so it is never set for it
+L BD16 item0_begin_carried
+H BD16 State 9: a conveyor belt (floor kind 9) moves it to the right, 2 pixels per update
+C BD1A motion mode 1
+C BD22 heading $40 = +X
+L BD27 item0_begin_fall
+H BD27 State $0A: over a pit (floor kind 4 or 7): launch entry $11, to the right and down. Freed at once in mission 1 ($CD1E), so only
+H BD27 the holes of the bridge in mission 2 can lead here
+L BD2D item0_begin_edge
+H BD2D State $0B: rolled over an edge: straight fall, launch entry $10
+L BD33 item0_begin_bounce1
+H BD33 State $0D: first floor contact: sound, vertical speed reversed and reduced by $600
+C BD33 sound $84, an oil drum hits the floor
+C BD35 only here; the later bounces are silent
+C BD3B +$11 = vertical speed, 1/256 pixel
+C BD41 6.00 of the speed is lost
+C BD44 what is left of it now points upwards
+L BD48 item0_begin_bounce2
+H BD48 State $0E: second floor contact, 5.00 lost
+C BD54 7.25 in, 2.25 out, for instance
+L BD58 item0_begin_bounce3
+H BD58 State $0F: third floor contact, 1.00 lost
+C BD64 slower than 1.00 on arrival: the item goes on downwards and the next contact follows at once
+L BD68 item0_begin_fall2
+H BD68 State $12: set at $CD1B, but the record is freed in the same moment, so this is never run
+L BD6E item0_begin_fast_slide
+H BD6E State $13: kicked by a player ($97A2): rolls along the heading with speed $30 = 6 pixels per update.
+H BD6E The RTS is missing: it runs on into item0_state_run and does one update more than it should (kinds 3 and 4 have the RTS)
+C BD72 motion mode 1
+C BD78 no RTS: runs on into item0_state_run
+L BD7A item0_state_run
+H BD7A State routine sets the picture; b7 of the picture is turned when the item faces left. In: X item
+C BD7D state number
+C BD88 faces right
+C BD8A turn b7 of the picture
+C BD8C mirror
+L BD91 item0_state_tbl
+D BD91 28 ptr 4
+H BD91 state routines, states 0-$13
+L BDB9 item0_state_none
+H BDB9 States 3, 4, $10, $11
+L BDBA item0_held
+H BDBA State 0: placed at the hand of the owner, by the pose of the owner
+C BDBA position and picture by holder type and pose ($CE38)
+L BDBE item0_ejected
+H BDBE State 1: spins, 4 updates per picture; the third picture stays until the floor is reached
+C BDBE picture by step
+C BDC9 updates in this step
+C BDCC updates by step
+C BDD8 not over yet
+C BDDA next step
+L BDE1 item0_ejected_pose
+D BDE1 4 fcb 4
+L BDE5 item0_ejected_time
+D BDE5 4 fcb 4
+H BDE5 updates per pose
+L BDE9 item0_thrown
+H BDE9 State 2: as state 1
+C BDE9 picture by step
+C BDF4 updates in this step
+C BDF7 updates by step
+C BE03 not over yet
+C BE05 next step
+L BE0C item0_thrown_pose
+D BE0C 4 fcb 4
+L BE10 item0_thrown_time
+D BE10 4 fcb 4
+L BE14 item0_rest
+H BE14 State 5: lies on the floor, pose 5
+C BE14 picture 5 = lying
+L BE19 item0_slide
+H BE19 States 6 and $13: rolls and loses speed, then state 5. From speed $10 this takes about 32 passes, from $30 96
+C BE1B still rolling
+C BE1D standing still: at rest. The picture is not stored again, so a drum facing left flips for this update (bug)
+C BE26 friction only in 4 of 8 passes, that is in 2 of 4 updates
+C BE2C friction: 2 less while bit 2 of the frame counter is set
+C BE2E goes down to exactly 0
+C BE30 three pictures of 4 updates in turn
+C BE3B updates in this picture
+C BE43 not over yet
+C BE45 next picture
+C BE4E 3 pictures
+L BE56 item0_slide_pose
+D BE56 4 fcb 4
+H BE56 only the first three are used
+L BE5A item0_rebound
+H BE5A State 7: tumbles back, 3 updates per picture. Not seen in play: a drum was never thrown against a wall
+C BE5E picture by step
+C BE65 updates in this step
+C BE68 updates by step
+C BE74 not over yet
+C BE76 next step
+L BE7D item0_rebound_pose
+D BE7D 6 fcb 6
+L BE83 item0_rebound_time
+D BE83 6 fcb 6
+L BE89 item0_roll
+H BE89 State 8: five pictures, 2 updates each, then state 6. Never run for kind 0, see $BD12
+C BE8D picture by step
+C BE94 updates in this picture
+C BE9C 2 updates
+C BE9E next picture
+C BEA7 5 pictures
+C BEAB state 6 = rolls
+L BEB1 item0_roll_pose
+D BEB1 5 fcb 5
+L BEB6 item0_carried
+H BEB6 States 9 and $0A: pose 5
+C BEB6 picture 5 = lying
+L BEBB item0_edge
+H BEBB State $0B: pose 5
+C BEBB picture 5 = lying
+L BEC0 item_vanish
+H BEC0 State $0C of all item kinds that can be carried: sinks in the water of mission 2: type $16 (splash), pictures 0-2, 2 updates each, then
+H BEC0 the record is freed. Only the counter of loose knives is corrected; the counters of kinds 0, 3, 4 and 5 stay one too high (bug).
+H BEC0 No item fell into the water in play; seen forced only
+C BEC0 type $16 = splash
+C BEC6 picture 0 + step
+C BECB updates in this picture
+C BED1 2 updates
+C BED5 next picture
+C BEDE 3 pictures
+L BEEF item0_bounce1
+H BEEF State $0D: picture $0A for 4 updates, then 5 until the next floor contact
+C BEEF picture by step
+C BEFA updates in this step
+C BEFD updates by step
+C BF09 not over yet
+C BF0B next step
+L BF12 item0_bounce1_pose
+D BF12 3 fcb 3
+L BF15 item0_bounce1_time
+D BF15 3 fcb 3
+L BF18 item0_bounce2
+H BF18 State $0E: picture 7 for 4 updates, then 5 until the next floor contact
+C BF18 picture by step
+C BF23 updates in this step
+C BF26 updates by step
+C BF32 not over yet
+C BF34 next step
+L BF3B item0_bounce2_pose
+D BF3B 3 fcb 3
+L BF3E item0_bounce2_time
+D BF3E 3 fcb 3
+L BF41 item0_bounce3
+H BF41 State $0F: picture 7 until the floor contact, then state 6
+C BF41 picture by step
+C BF4C updates in this step
+C BF4F updates by step
+C BF5B not over yet
+C BF5D next step
+L BF64 item0_bounce3_pose
+D BF64 4 fcb 4
+L BF68 item0_bounce3_time
+D BF68 4 fcb 4
+L BF6C item0_fall_gone
+H BF6C State $12: picture 5 for 4 updates, then freed. Never run, see $BD68
+C BF76 4 updates
+L BF7D item4_update
+H BF7D Item kind 4 (box): same structure and state numbers as kind 0
+C BF82 move, collision with the map
+C BF85 picture of the state
+C BF88 next state from the collision result
+L BF8D item4_state_begin
+H BF8D First frame of a state: b7 = initialised, run the set-up, clear the timers
+C BF90 already initialised
+C BF97 state number
+C BF9E set-up routine
+C BFA0 step and timer start at 0
+L BFA7 item4_begin_tbl
+D BFA7 28 ptr 4
+H BFA7 state set-up routines, states 0-$13
+L BFCF item4_begin_none
+H BFCF States 3, 4, $10, $11
+C BFCF never run: states of dynamite and knife
+L BFD0 item4_begin_stop
+H BFD0 States 0 and $0C: motion mode 1, speed 0
+C BFD4 motion mode 1
+L BFDB item4_begin_eject
+H BFDB State 1, knocked loose: ballistic flight, parameter set 3
+C BFDB launch entry 3: X 2.00, up 6.00, gravity 0.50
+L BFE1 item4_begin_throw
+H BFE1 State 2, thrown by its owner: ballistic flight, parameter set 4
+C BFE1 launch entry 4: X 3.50, up 2.00, gravity 1.00
+L BFE7 item4_begin_rest
+H BFE7 State 5: stop
+L BFEB item4_begin_slide
+H BFEB State 6: move along the heading with speed $10
+C BFEF motion mode 1
+C BFF3 speed $10 = 2 pixels per update
+L BFF8 item4_begin_rebound
+H BFF8 State 7: turn round, X speed $200 less, as at $BCE1; continues at $C000
+C BFFA ,S = 1 when it moved to the left
+C BFFE it moves to the right
