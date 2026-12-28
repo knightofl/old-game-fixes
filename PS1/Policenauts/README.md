@@ -92,7 +92,7 @@ ISO, CHD and other formats must be converted to `.bin` first.
 
 Patch by **ManiacMansion**.
 
-Fonts: [Galmuri](https://github.com/quiple/galmuri), Nanum Gothic and Nanum Myeongjo, all under the SIL Open Font License 1.1. See [`licenses/`](./licenses/).
+Fonts: [Galmuri](https://github.com/quiple/galmuri), Nanum Gothic and Nanum Myeongjo, all under the SIL Open Font License 1.1.
 
 ## Disclaimer
 
@@ -193,7 +193,7 @@ ISO, CHD 등 다른 형식은 먼저 `.bin`으로 변환해야 합니다.
 
 패치 제작: **ManiacMansion**
 
-글꼴: [갈무리](https://github.com/quiple/galmuri), 나눔고딕, 나눔명조 (모두 SIL Open Font License 1.1). 전문은 [`licenses/`](./licenses/)에 있습니다.
+글꼴: [갈무리](https://github.com/quiple/galmuri), 나눔고딕, 나눔명조 (모두 SIL Open Font License 1.1).
 
 ## 저작권 및 면책 안내
 
