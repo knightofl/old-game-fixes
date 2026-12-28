@@ -1,0 +1,20 @@
+C lost, LEA: 68F1 LEAX <$20,X
+C lost, bump: 68F1 LEAX <$20,X
+C lost, LEA: 6907 LEAX <$20,X
+C lost, bump: 6907 LEAX <$20,X
+mixed carry at return: 690D RTS 
+C lost, LEA: B0FF LEAX <$40,X
+C lost, bump: B0FF LEAX <$40,X
+mixed carry at return: B106 RTS 
+C lost, LEA: A835 LEAU A,U
+C lost, pointer load: A837 LDX ,U++
+C lost, bump: A837 LDX ,U++
+C lost, pointer store: A839 STX ,Y
+C lost, pointer load: A83F LDX ,U++
+C lost, bump: A83F LDX ,U++
+C lost, pointer store: A841 STX ,Y
+C lost, pointer load: A847 LDX ,U++
+C lost, bump: A847 LDX ,U++
+C lost, pointer store: A849 STX ,Y
+C lost, pointer load: A84F LDX ,U
+C lost, pointer store: A851 STX ,Y
