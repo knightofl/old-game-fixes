@@ -1,0 +1,448 @@
+# Range $74B4-$8F91: round/enemy init helpers, player character, held item, player attacks.
+# Static reading of the listing only. "?" in a comment marks a guess.
+S 74B4 player
+
+# ---------------------------------------------------------------- RAM: player object
+# Sprite record layout ($20 bytes): +0 on, +4 X, +6 Y, +8 code, +9 attribute.
+R 3100 pl_body_on player lower body sprite record ($3100); non-zero = active
+R 3101 pl_damage damage units taken 0..3; the next hit (or 4th unit) is fatal
+R 3102 pl_item_timer non-zero while a power-up item is held; counts down every 2nd frame
+R 3103 pl_low_energy_done set once when the low-energy sound has been requested
+R 3104 pl_x screen-horizontal position, 16 bit (pixel.fraction)
+R 3106 pl_y height (grows upward), 16 bit (pixel.fraction)
+R 3108 pl_body_code
+R 3109 pl_body_attr
+R 310A pl_anim_ptr
+R 310C pl_anim_delay
+R 310D pl_facing 0 = right, 2 = left
+R 310E pl_item_lag non-zero after a swing: the item stays behind until the player is 16 pixels away
+R 310F item_phase flying item object: 0 none, 1 release, 2 flying, 3 expired, 4 leaving, 5 thrown
+R 3110 pl_dead set to 1 when the last damage unit is reached during a fall
+R 3111 pl_knock_left 1 = attacker is to the right, knock the player leftwards
+R 3112 pl_act_phase kick already used in this jump / fall-and-recover phase
+R 3113 pl_airborne
+R 3114 pl_jump_req jump button latched
+R 3115 pl_kick_req kick button latched
+R 3116 pl_walk_start non-zero = (re)start the walk animation
+R 3119 pl_act_timer frame countdown of the current action
+R 311A pl_action action state, index into dat_C1B7 / dat_C1CD (word table)
+R 311B pl_floor_y height of the floor the action started from ($20 lowest .. $A0 highest)
+R 311C pl_vel_y vertical velocity for jump / drop / fall, 16 bit
+R 311E pl_vel_y_up vertical velocity for the jump to the floor above, 16 bit
+R 3120 pl_upper_on player upper body sprite record
+R 3124 pl_upper_x
+R 3126 pl_upper_y
+R 3128 pl_upper_code
+R 3129 pl_upper_attr
+R 3130 combo_timer $10 frames after a hit; a further hit in this window scores more
+R 3131 combo_hit
+R 3133 special_hit_count hits on the first enemy; 2 releases the fly-by bonus
+R 3134 flyby_active
+R 3140 pl_limb_on third player sprite record (kicking foot / extra part)
+R 3144 pl_limb_x
+R 3146 pl_limb_y
+R 3148 pl_limb_code
+R 3149 pl_limb_attr
+R 3152 shot_loop_count
+R 3154 shot_fire_req
+R 3155 attack_source what is hit-testing: 1 kick, 2 item, 3 fired shots
+R 3156 attack_source_count objects still to test against the boss
+R 3158 pl_hit_grace frames before enemy contact is enabled again
+R 3159 item_throw_timer lifetime of item type 1, counts down every 2nd frame
+R 315C clear_damage_saved damage count when the round was cleared
+R 315D pl_hit_by_shot set by the boss flame ($B262) and by $B067: forces a knock-down fall instead of a stagger
+R 3160 item_on item / weapon / shot 1 sprite record
+R 3161 hit_test_mode 2 = test with the item sprite, else with the foot
+R 3163 item_mode effect of the held item: 1 thrown, 2 shoots, 3 orbits
+R 3164 item_x
+R 3166 item_y
+R 3168 item_code
+R 3169 item_attr
+R 316F orbit_started
+R 3170 item_vel_y vertical velocity of the flying item, 16 bit
+R 3172 last_hit_xy X,Y of the last enemy hit
+R 3175 item_type 1..3 (4 wraps to 1)
+R 3178 pl_item_walk_speed X step per frame while holding item type 1 ($0180)
+R 317C orbit_angle
+R 317D orbit_quadrant
+R 317E orbit_radius
+R 317F shot1_dir
+R 3180 shot2_on second shot sprite record
+R 319F shot2_dir
+
+# ---------------------------------------------------------------- RAM: round / effects
+R 2A38 ctrl_play current player's control bits (bit0 L, 1 R, 2 U, 3 D, 4 kick, 5 jump)
+R 2A39 ctrl_play_old previous frame's control bits
+R 2A87 enemies_left
+R 2A98 boss_round 0 = normal, 1 = boss present, 2 = boss defeated
+R 2A9B flyby_state 0 = not yet, 1 = crossing, 2 = used up this round
+R 2AB9 stage_x2 stage layout number times 2 (index for word tables)
+R 2AC2 round_end_flag non-zero stops hit tests; 1 = player down, 2 = time over
+R 2AD0 camera_x horizontal scroll position of the stage
+R 2AD2 camera_target_x player X used by the scroll code
+R 3031 clear_timer countdown of the round-clear sequence
+R 3032 contact_lock non-zero = enemies cannot hit the player
+R 303F assign_all_slots non-zero = assign enemy type/attribute to inactive slots too
+R 303B spawn_dir_cycle
+R 3050 spawner_records two 11-byte records, enemy entrance doors
+R 3068 hurry_active time warning banner running; hit popups are suppressed
+R 32A1 boss_state
+R 32B4 boss_hit_count
+R 32E0 flyby_sprite bonus object, left half
+R 3300 flyby_sprite2 bonus object, right half
+R 33C0 popup_score_sprite
+R 33E0 popup_fx_sprite
+
+# ---------------------------------------------------------------- round init
+L 74B4 round_init_layout1
+H 74B4 ---- round_init_layout1: dat_C138 entry for stage_x2 = 2 only.
+H 74B4 Presets byte pairs ($80,$40) ($50,$40) ($20,$40) at $3048/$304B/$304E (never read back at runtime), then common init.
+H 74B4 Purpose unknown: no reader in the listing and none at runtime.
+L 74CB round_init_enemies
+H 74CB ---- round_init_enemies: place the on-screen enemies at round start.
+H 74CB Up to 5 enemies (3 in a boss round), limited by enemies_left. Each enemy is $40 bytes
+H 74CB (two sprite records, X register = base+$10), starting at base $31A0.
+C 74D1 boss round: set up the boss
+C 74E9 (X, Y) start position per enemy
+C 74FD activate both sprite records
+C 751E first enemy is marked (+$14 = 7): hitting it releases the item
+C 7535 assign second per-type attribute, then fall into type assignment
+
+L 7538 assign_enemy_types
+H 7538 ---- assign_enemy_types: distribute enemy types over the active slots.
+H 7538 Difficulty record (sub_9D4F) byte 0 selects an 8-byte count list in dat_E185:
+H 7538 entry n = how many enemies get type n (stored at slot +$12).
+C 755B include inactive slots when assign_all_slots is set
+
+L 7577 assign_enemy_attr2
+H 7577 ---- assign_enemy_attr2: same scheme with difficulty record byte 1 and 7-byte
+H 7577 lists in dat_E1D5; stores at slot +$13. That byte is the attack style ($9325).
+
+L 75B6 enemy_slot_reset
+H 75B6 ---- enemy_slot_reset: (re)initialise the enemy at X (both sprite records) at Y=$20.
+H 75B6 Called from the spawner code at $A4A4.
+C 75D4 the first enemy slot keeps the item-carrier mark
+C 75E0 cycle through four initial direction pairs (dat_C14C)
+
+L 75F4 init_spawner_records
+H 75F4 ---- init_spawner_records: fill the two records at $3050 from the per-stage table dat_C154
+H 75F4 (per record: VRAM address at +3, byte at +6, word at +7).
+
+# ---------------------------------------------------------------- per-frame player update
+L 7613 player_frame_extra
+H 7613 ---- player_frame_extra: player_update plus the calls to sub_90AF and loc_A3F7.
+
+L 761C player_update
+H 761C ---- player_update: per-frame player entry. Handles energy bar, item object, action state
+H 761C machine and the fly-by bonus object.
+C 7623 walk speed while holding the thrown-type item
+C 762C one damage unit left: flash the player's colour
+C 7657 fly-by bonus: skipped when dp_9A set or already used
+C 7666 needs two hits on the first enemy
+C 766D spawn bonus object at the left edge, at player height + 8
+C 7699 score task (4) index 5
+L 76A2 flyby_move
+C 76A9 move right until X > $E8
+L 76B6 flyby_end
+
+L 76D4 flyby_collect
+H 76D4 ---- flyby_collect: player attack touched the bonus object; show score sprite, add points once.
+C 76EA score task (4) index 7
+
+L 76F0 player_energy_and_item
+H 76F0 ---- player_energy_and_item: low-energy sound, energy bar, then item / action handling.
+C 76FB pl_damage = 3 (one unit left), only once
+C 7707 per-stage sound request (dat_C195)
+L 770B energy_bar_draw
+H 770B ---- energy bar: one colour-RAM cell per damage unit from $3A23 upward (step -$20);
+H 770B the newest one blinks with play tick bit 3.
+C 773C fourth cell
+L 773F player_item_check
+C 7743 item about to run low: restart walk animation
+C 7749 holding an item
+
+C 774C no item object in play
+L 775D item_object_update
+C 775F X = item object ($3160 record + velocity and type)
+L 7778 item_launch
+H 7778 ---- item_launch: (item_phase 1 or 3) toss the item upward from the enemy that was hit;
+H 7778 types 2/3 and an expired item start from the player instead.
+C 777B weaker toss on the top floor
+L 77B2 item_launch_type
+C 77C8 sprite code per item type
+L 77E6 item_fly
+H 77E6 ---- item_fly: move the airborne item (vertical velocity with gravity $30, sideways drift).
+C 7800 phases below 4 drift 1 pixel per frame
+C 7814 phase 4 (expired) leaves at 2 pixels per frame
+L 783C item_thrown_move
+C 783C thrown item's lifetime
+C 7841 ran out: drop it (item_phase 3)
+C 7868 thrown item hits enemies
+L 786D item_offscreen_check
+L 787D item_lost
+C 787D a missed item comes back as the next type
+L 7891 item_catch_test
+C 7896 can only be caught while falling (negative velocity)
+C 78B0 type 2 catch while staggered cancels the stagger pose and unlocks contact
+C 78D0 type 1: hold $90, throw lifetime $90
+C 78E0 other types: hold $60
+C 78F1 pick-up sound
+L 78F4 item_done
+C 78FB idle: preset jump velocities and remember the floor height
+C 7902 jump velocity 3.0
+C 7907 floor-up velocity 5.5
+
+# ---------------------------------------------------------------- hit tests
+L 7910 attack_test_foot
+L 7915 attack_test_enemies
+H 7915 ---- attack_test_enemies: test the player's foot (limb record) or item sprite against
+H 7915 the enemy records (step $20; 17 records, or 6 in a boss round, then the boss test).
+H 7915 A hit writes the reaction flags to record byte +$18 (from record base): bit7 kick,
+H 7915 bit6 item, bit5 knock to the left.
+L 794A foot_scan_loop
+C 7950 |dx| < 14
+C 7982 hit
+L 7984 item_scan_loop
+C 798A |dx| < 14, then |dy| < 14
+C 797C already reacting
+L 79BA item_hit
+L 79DA foot_hit
+L 79F7 hit_apply
+C 79F7 holding an item: item-hit flags
+C 79FB item object already in play
+C 7A0B the first enemy's two records
+C 7A19 release the item
+C 7A30 kick, facing right
+C 7A34 kick, facing left
+C 7A3E combo window
+L 7A5B hit_apply_item
+L 7A80 hit_score_popup
+H 7A80 ---- hit_score_popup: remember the hit position and choose the score index:
+H 7A80 1 normal, 4 airborne hit, 6 second hit inside the combo window.
+L 7AA1 award_points_at
+H 7AA1 ---- award_points_at: A = score index, U = X:Y. Shows the point value and impact sprites,
+H 7AA1 then posts score task (4) with index A+1. Also used by the boss code ($9FF7).
+C 7AC9 sprite code of the point value
+C 7AE0 second sprite: impact flash beside the hit
+
+L 7B0E damage_popup
+H 7B0E ---- damage_popup: sprite above the player chosen by pl_damage (dat_C1AE), $30 frames.
+
+# ---------------------------------------------------------------- round clear
+L 7B38 round_clear_sequence
+H 7B38 ---- round_clear_sequence: (jumped to from $6A86 / $A64D) pose the player, turn each
+H 7B38 remaining energy unit into a bonus (one per 16 frames, score index 7), then show the
+H 7B38 victory sprites; clear_timer counts down from $D0.
+C 7B47 first frame: set up
+L 7B7E clear_bonus_tick
+C 7B8F recolour the used cells of the energy bar
+C 7BAA consume one energy unit
+C 7BC1 score task (4) index 7
+L 7BC7 clear_victory
+C 7BD6 no bonus sprites when only one unit was left
+L 7C07 clear_victory_pose
+C 7C18 pose already set
+C 7C9A jingle at clear_timer $A0
+
+L 7C9E shot_test_enemies
+H 7C9E ---- shot_test_enemies: hit test of the orbiting item / fired shot 1 ($3160), then fired
+H 7C9E shot 2 ($3180), against the enemy records (|dx| < 11, dy -8..+7).
+C 7CFD mode 3 has no second shot
+C 7D7B shooting mode: the shot disappears on a hit (the orbiting item, mode 3, stays)
+
+L 7D8C boss_hit_test
+H 7D8C ---- boss_hit_test: test the current attack (attack_source) against the records from $3260
+H 7D8C (|dx| < 10, |dy| < 10).
+C 7D8F boss already reacting / beaten
+L 7DC6 boss_test_source
+C 7DFA first five records are the boss itself
+C 7E2A count boss hits
+C 7E30 fifth hit defeats the boss
+C 7E3D boss_round = defeated
+C 7E74 boss hit score index 6
+L 7E79 boss_part_hit
+H 7E79 Hit on one of the other records in the boss scan: flag it ($C0) and score index 4.
+
+# ---------------------------------------------------------------- player action machine
+L 7E9E player_step
+L 7EA4 player_control
+H 7EA4 ---- player_control: orbit item (mode 3), fired shots (mode 2), then read the newly pressed
+H 7EA4 controls and dispatch the action state (pl_action via dat_C1B7).
+C 7EB9 start the orbit once
+C 7ED9 orbit motion around the player
+L 7EE4 shots_update
+C 7EFB two shots: record $3160 goes left, $3180 goes right
+C 7F1C shot sound
+C 7F62 left edge
+L 7F73 player_input
+C 7F9A newly pressed = current AND NOT previous
+C 7FBB button 2 = jump
+C 7FC3 button 1 = kick
+
+L 7FCF act_idle_walk
+H 7FCF ---- action 0: standing / walking on a floor.
+C 7FD1 up
+C 7FD5 down
+C 7FE1 right
+L 8000 try_floor_up
+C 8002 no floor above the top one
+L 8008 try_floor_down
+C 800A no floor below the bottom one
+
+L 8024 act_floor_up
+H 8024 ---- action 1: jump up to the floor above (velocity 5.5, gravity $38).
+L 8044 floor_up_move
+C 808D look for a floor under the player while descending
+C 8099 kick pressed and not yet used: continue it on the ground
+
+L 80CE act_floor_down
+H 80CE ---- action 2: hop and drop to the floor below (velocity 1.0, gravity $30).
+L 80F0 floor_down_move
+C 8137 still near the starting floor
+C 8143 releasing down early cancels the drop
+C 8173 branch to the next instruction (no effect)
+
+L 81C4 act_walk_right
+H 81C4 ---- action 4: move right 1.5 pixels per frame (also steers a jump).
+C 81D5 right limit
+L 81CF walk_right_move
+L 81E8 act_walk_left
+H 81E8 ---- action 5: move left 1.5 pixels per frame (also steers a jump).
+C 81FB left limit
+L 81F3 walk_left_move
+L 820C walk_anim
+L 8224 walk_floor_check
+C 8228 walked off a floor edge: tumble
+L 8243 walk_end
+
+L 825B act_jump
+H 825B ---- action 3/7: jump (velocity 3.0, gravity $28), steerable with left/right.
+L 8280 jump_move
+L 82C1 jump_integrate
+C 82E2 landing test
+L 831D jump_kick_check
+L 8322 jump_kick
+H 8322 ---- kick while airborne: timer $13; foot extends at $10..4 and is hit-tested; one per jump.
+C 832B shooting item: use the normal kick (fires)
+C 8363 extended pose
+L 83A0 jump_kick_retract
+
+L 83E7 act_kick
+H 83E7 ---- action 6: kick: timer $0C; foot extends at $0A..4 and is hit-tested. In item_mode 2
+H 83E7 the kick button instead requests a pair of shots.
+C 83FB request shots
+C 8409 remember facing per shot
+L 841A kick_ground
+C 842E kick sound
+C 8448 extended pose
+C 8489 hit test with the foot
+L 8491 kick_retract
+C 84CB back to standing pose
+
+L 84D4 act_tumble
+H 84D4 ---- action 8: tumble after leaving a floor (walk-off or knocked off): hang $30 frames
+H 84D4 with an effect animation, fall (action 9), then recover; landing costs one damage unit.
+C 84EA no enemy contact while tumbling
+L 854F act_fall
+H 854F ---- action 9: fall until a floor at or below the starting one is found.
+L 8558 fall_start
+L 8576 fall_landed
+C 857E landing sound
+C 8581 phase 2 = recovering
+C 8587 landing damage
+L 858C tumble_wait
+C 858C out of energy: die
+L 859B tumble_anim
+L 85B2 fall_move
+L 85EB tumble_recovered
+C 8620 short grace period
+
+L 8626 player_take_hit
+H 8626 ---- player_take_hit: enemy or projectile touched the player (called from $99C6, $9A82,
+H 8626 $B088, $B265; callers clear pl_action first).
+C 862C forced knock-down: fall instead of stagger
+L 863D player_take_hit_check
+C 863F holding an item
+C 8644 last unit: die
+C 865F hit sound
+C 8662 one damage unit
+L 866D act_hit_stagger
+H 866D ---- action 10: stagger: knocked sideways 3 pixels per frame for 8 frames, then blink
+H 866D for 8 frames and recover.
+L 8681 knock_right
+L 86A4 knock_left
+C 86C5 knocked off the floor: tumble
+L 86D6 stagger_tick
+
+L 8723 player_die
+H 8723 ---- player_die: set round_end_flag = 1 and clear item and contact lock.
+C 872E defeated-boss state reset
+
+# ---------------------------------------------------------------- item held
+L 8737 player_step_with_item
+H 8737 ---- item held: types 2 and 3 use the normal action table; type 1 is carried as a weapon
+H 8737 with its own action table dat_C1CD.
+L 8744 item_mode_shoot
+L 874C item_mode_orbit
+L 8754 item_mode_carry
+C 876A lagging item position still valid
+L 8772 item_follow_right
+L 8786 item_follow_left
+L 879B item_blink
+H 879B ---- item_blink: in the last $20 units of pl_item_timer flash the item every 4th frame.
+C 87A1 same load twice
+C 87A6 ORB #0 has no effect
+
+L 87C8 item_action_dispatch
+H 87C8 ---- item_action_dispatch: latch newly pressed controls and dispatch pl_action via dat_C1CD.
+H 87C8 The states mirror dat_C1B7.
+
+L 8803 itm_idle_walk
+L 8834 itm_try_floor_up
+L 883C itm_try_floor_down
+L 8858 itm_floor_up
+L 888A itm_floor_up_move
+L 88E4 itm_floor_down
+L 8904 itm_floor_down_move
+L 89A2 itm_walk_right
+H 89A2 ---- carried item trails behind the player; pl_walk_start freezes it for up to $10 pixels.
+L 89B6 itm_walk_right_move
+L 89EC itm_walk_left
+L 8A00 itm_walk_left_move
+L 8A42 itm_walk_floor_check
+L 8A80 itm_jump
+L 8B1A itm_jump_attack
+H 8B1A ---- weapon swing while airborne (timer $19), one per jump.
+C 8B28 swing sound
+C 8B4F hit test with the item sprite
+
+L 8C34 itm_swing
+H 8C34 ---- action 6 with item: swing (timer $0A); item type 1 is then thrown.
+C 8CC5 throw: item leaves the player's hand
+C 8CCD thrown
+C 8CD2 item_phase 5
+
+L 8CD6 itm_tumble
+H 8CD6 ---- tumbling loses the carried item (item_phase 3), then continues as act_tumble.
+L 8CDF itm_tumble_unused
+H 8CDF ---- unreferenced item-carrying variant of act_tumble (preceded by a JMP, no reference found).
+
+L 8D6A itm_fall
+L 8D73 itm_fall_start
+L 8DA4 itm_fall_landed
+C 8DB5 landing damage
+L 8DBA itm_tumble_wait
+L 8DC9 itm_tumble_anim
+L 8DE2 itm_fall_move
+L 8E1B itm_tumble_recovered
+
+L 8E61 player_take_hit_item
+H 8E61 ---- player_take_hit for a held item (item_mode 2 uses the normal path).
+L 8E82 itm_take_hit_check
+L 8EAE itm_hit_stagger
+L 8EC2 itm_knock_right
+L 8EEF itm_knock_left
+L 8F2B itm_stagger_tick
+L 8F78 player_die_item
+C 8F8D unreachable (no reference found)
+C 8F90 unreachable (no reference found)

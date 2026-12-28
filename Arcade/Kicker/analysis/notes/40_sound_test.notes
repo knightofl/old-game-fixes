@@ -1,0 +1,557 @@
+# Range $A75C-$BA3A: NMI sound driver, sound requests, late gameplay routines, test mode, reset/self-test
+S A75C sound
+
+# ---- sound RAM -----------------------------------------------------------
+R 2830 snd_cmd          command byte handed from IRQ to NMI
+R 2831 snd_cmd_pending  non-zero = snd_cmd not yet consumed by the NMI
+R 2832 snd_period       16 bit tone period of the current note (shifted while being written)
+R 2834 snd_period_lo    scratch: low nibble of the period
+R 2835 snd_period2      16 bit period for the second oscillator of the effect voice
+R 2837 snd_period2_lo   scratch
+R 2838 snd_sfx_active       effect slot: request/playing flag (written as a 16 bit pair with sfx_ready)
+R 2839 sfx_ready        effect slot: 0 = track must be initialised (or voice silenced)
+R 283A snd_music_active     music slot: request/playing flag
+R 283B music_ready      music slot: 0 = tracks must be initialised (or voices silenced)
+R 2844 snd_voice        1 = effect voice, 2..5 = music voices (selects chip and channel)
+R 2846 snd_cmd_copy     command being decoded
+R 2847 snd_att_nibble   scratch: attenuation nibble
+R 284C trk_sfx          effect track record, $15 bytes
+R 2859 trk_sfx_noise    offset $D of trk_sfx: non-zero = effect uses the noise channel
+R 2877 trk_music0       music track record, $15 bytes (voice 2)
+R 288C trk_music1       voice 3
+R 28A1 trk_music2       voice 4
+R 28B6 trk_music3       voice 5, its end also ends the whole music
+R 28F6 snd_sfx_id       index into sfx_stream_table
+R 28F7 snd_music_id     index into music_stream_table
+R 28F8 snd_byte         current stream byte
+R 28FA snd_music_mode   0 while the effect track is processed, 2 for music tracks
+
+# ---- NMI -----------------------------------------------------------------
+H A75C ---- nmi_handler: sound driver tick.
+H A75C NMI enable is dropped on entry and restored on exit (no re-entry). Reads a pending command,
+H A75C then advances the effect track (voice 1) and the four music tracks (voices 2..5).
+H A75C Track record ($15 bytes, X): +0 note ticks left ($FF = ended), +1 tempo prescaler,
+H A75C +2 stream pointer, +4 pitch table, +6 volume set by stream, +7 current volume,
+H A75C +8 envelope mode, +9 detune, +$A tempo reload, +$B second pitch table (effect voice),
+H A75C +$D noise flag, +$11/+$12 loop counter/active, +$13 subroutine return pointer.
+C A765 take a pending command
+C A768 A = snd_sfx_active, B = sfx_ready
+C A773 effect track: plain mode (no durations or envelope)
+C A781 non-zero = the track has ended
+L A78B sfx_silence_voice
+C A78B no effect wanted: mute its channels once
+L A793 nmi_music_slot
+C A793 A = snd_music_active, B = music_ready
+C A79E envelope / duration mode for music
+C A7CD only the result of the 4th track is tested
+L A7D7 music_silence_voices
+L A7DF nmi_exit
+C A7DF re-enable NMI
+L A7E9 sfx_init_track
+C A7EC copy the initial record (11 words)
+C A7FC stream pointer = sfx_stream_table[snd_sfx_id]
+L A815 music_init_tracks
+C A818 copy four initial records ($2A words)
+C A828 music_stream_table entry = four stream pointers
+L A85B track_tick_if_live
+H A85B ---- X = track record. Returns A = $FF if the track has ended, else runs one tick and returns 0.
+
+L A866 silence_sfx_channels
+H A866 ---- mute the effect voice: SN2 tone 0, SN1 tone 2 and SN1 noise. Returns A = 0.
+H A866 The MUL pairs here and below only waste time between PSG writes.
+C A866 SN2 tone 0 off
+C A870 SN1 tone 2 off
+C A87A SN1 noise off
+L A884 silence_music_channels
+H A884 ---- mute the four music voices: SN2 tone 1, 2 (and SN2 noise) and SN1 tone 0, 1. Returns A = 0.
+
+L A8B6 psg_write_period
+H A8B6 ---- write 16 bit period D to the tone channel of snd_voice (latch byte, then high bits).
+H A8B6 Voices 2,3 = SN2 channels 1,2; voices 4,5 = SN1 channels 0,1; voice 1 handled at A925.
+C A8B9 voice number -> channel bits of the latch byte
+C A8C0 voices 4,5 fold back to 1,2
+C A8F3 second byte = period bits 4..9
+L A920 sfx_detune_period2
+L A925 sfx_write_period
+H A925 ---- effect voice pitch: SN2 tone 0 plus SN1 tone 2 as a second oscillator.
+H A925 With the noise flag set only SN1 tone 2 is written (it then clocks the noise generator).
+C A925 test for a noise effect
+C A940 test for a separate pitch table of the second oscillator
+C A952 add the track detune to the low byte (no carry)
+L A968 sfx_period2_same
+C A968 no second table: same period value on SN1 tone 2 (one octave lower, slower chip clock)
+L A9B6 sfx_write_noise_clock
+L A9E1 psg_volume_noise
+H A9E1 ---- effect voice volume when it is a noise effect: SN1 noise attenuation. B = level 0..15.
+L A9F7 psg_volume_sfx
+H A9F7 ---- effect voice volume: SN2 tone 0 and SN1 tone 2 (or noise, see A9E1). B = level 0..15.
+L AA25 psg_set_volume
+H AA25 ---- set the volume of snd_voice. B = level, 0 = silent, 15 = loudest.
+C AA35 level -> attenuation
+C AA2D voices 4,5 fold back to SN1 channels 0,1
+L AA60 volume_to_atten
+H AA60 level 0..15 -> attenuation latch byte for channel 0 volume ($9F..$90); channel bits are ORed in
+D AA60 10 fcb 16
+
+L AA70 track_tick
+H AA70 ---- one NMI tick of the track record at X.
+H AA70 Stream byte: bits 7..5 = length code (note lasts 2^(code-1) units), bits 4..0 = pitch 1..30,
+H AA70 0 = rest, $1F = command selected by the top 3 bits (table AB04).
+H AA70 Exceptions: $10 = noise control, other values below $1F = set volume.
+H AA70 The effect track ignores the length code and reads one item per tempo period.
+C AA70 tempo prescaler
+C AA78 envelope only for music
+C AA7D mode 1 = no decay, 2 = decay every unit, other = every second unit
+L AA8D envelope_decay
+L AA9A track_count_note
+C AA9A return while the note is still sounding
+L AA9E track_fetch
+C AAA6 rest
+C AAAC command byte
+C AAB1 noise control
+C AAB5 length code 0: volume
+L AAC0 cmd_noise_control
+C AAC0 next byte = SN noise register value, or 0 to switch noise off
+C AAD7 SN1 tone 2 is muted while it clocks the noise
+L AAE1 cmd_noise_off
+L AAEF track_command
+C AAEF command index = top three bits
+L AB04 snd_cmd_table
+D AB04 10 ptr
+L AB14 sndcmd_set_pitch_table
+H AB14 ---- command $1F nn: track pitch table = pitch_table_ptrs[nn] (transposition)
+L AB1F track_next_item
+L AB29 sndcmd_set_tempo
+H AB29 ---- command $3F nn: NMIs per time unit; also mutes SN2 tone 0 (noise track) or SN1 noise
+L AB3E tempo_mute_noise
+L AB48 sndcmd_set_envelope
+H AB48 ---- command $7F nn: envelope mode
+L AB4F sndcmd_set_detune
+H AB4F ---- command $9F nn: detune added to the low byte of each period
+L AB56 sndcmd_set_volume
+H AB56 ---- command $5F nn: volume (level 0..15)
+L AB5F sndcmd_goto_unused
+H AB5F ---- jump to a new stream pointer. No reference found (not in snd_cmd_table): apparently dead.
+L AB67 sndcmd_flow
+H AB67 ---- command $BF op: op $20 aaaa = call, $30 = return (one level),
+H AB67 other op = repeat count, followed by target: jump back that many times; 0 = jump forever.
+C AB6D call
+C AB71 return
+C AB73 test for a repeat already running
+C AB7D count 0: endless loop
+L AB84 flow_loop_again
+L AB88 flow_jump
+L AB8F flow_loop_done
+L AB99 flow_call
+L ABA5 flow_return
+L ABAD sndcmd_set_pitch_table2
+H ABAD ---- command $DF nn: second pitch table of the effect voice (0 = none)
+L ABB6 pitch_table2_lookup
+L ABBC pitch_table2_store
+L ABC1 sndcmd_end
+H ABC1 ---- command $FF: end of stream; mute and mark the track ended
+C ABC5 $FF in the tick counter = ended
+L ABCA track_rest
+L ABD9 track_note
+C ABDE music notes take a duration from the length code
+C ABE9 period from the track pitch table
+C ABF3 music: detune
+L ABFA note_write_period
+C AC00 restart the envelope
+L AC0F note_add_detune
+L AC14 set_note_length
+H AC14 ---- ticks = 2^(code-1) from bits 7..5 of snd_byte (code 0 would give 0, i.e. 256 ticks)
+L AC21 note_length_shift
+L AC22 note_length_count
+
+L AC28 pitch_table_ptrs
+H AC28 50 pointers, entry n = period_table + 4*n, i.e. each step transposes by two entries.
+H AC28 Only the first 50 point inside period_table; the highest index found in the streams is 45.
+D AC28 64 ptr
+H AC8C entries 50..99 of the pointer table: they point past period_table (not referenced by any stream)
+D AC8C 64 fdb 8
+L ACF0 period_table
+H ACF0 100 tone periods (big endian). Semitone steps at first; $AD7E onward is a second run.
+D ACF0 C8 fdb 8
+L ADB8 trk_sfx_init
+H ADB8 initial track records, $15 bytes each. Only the first 22 bytes are copied for the effect.
+D ADB8 2A fcb 21
+L ADE2 trk_music_init
+H ADE2 four initial music records are copied ($54 bytes); the remaining 42 bytes are not referenced
+D ADE2 7E fcb 21
+
+# ---- request queue -------------------------------------------------------
+H AE60 ---- queue the command string at U only if sound is wanted now:
+H AE60 service switch on, or demo sounds on (dp_42), or a credited game running.
+C AE62 DSW3 bit 2 = service mode
+C AE66 demo sounds DIP
+H AE6E ---- append command string at U to snd_queue; the last byte has bit 7 set.
+L AE71 snd_request_copy
+L AE85 snd_request_last
+L AE93 snd_request_done
+L AE96 snd_request_skip
+H AE97 ---- once per IRQ: hand one queued command to the NMI driver
+L AEA6 snd_queue_to_nmi_end
+H AEA7 ---- B = next queued command; carry set if the queue is empty
+L AEB7 snd_queue_pop_store
+L AEBB snd_queue_empty
+
+H AEBD ---- request stubs, 6 bytes each (LDU string, JMP). The sound check steps through AEC3..AF9B.
+H AEBD Command codes: 0 = stop all, $01-$17 effect, $20+n tempo of the music, $40+n music n.
+L AEBD snd_stop_all
+L AEC3 snd_sfx_05
+L AEC9 snd_sfx_12
+L AECF snd_sfx_07
+L AED5 snd_stop_sfx_01
+C AED8 unconditional: ignores the demo sound setting
+L AEDB snd_sfx_03
+L AEE1 snd_stop_sfx_02
+L AEE7 snd_sfx_0a
+L AEED snd_sfx_06
+L AEF3 snd_sfx_09
+L AEF9 snd_sfx_10
+L AEFF snd_sfx_0b
+L AF05 snd_sfx_07_b
+L AF0B snd_sfx_0e
+L AF11 snd_sfx_0d
+L AF17 snd_sfx_15
+L AF1D snd_sfx_16
+L AF23 snd_sfx_08
+L AF29 snd_sfx_04
+L AF2F snd_sfx_0c
+L AF35 snd_sfx_14
+L AF3B snd_sfx_0f
+L AF41 snd_sfx_17
+L AF47 snd_music_09
+L AF4D snd_stop_music_08
+L AF53 snd_stop_music_06
+L AF59 snd_music_0d
+L AF5F snd_music_04
+L AF65 snd_music_0a
+L AF6B snd_music_0f
+L AF71 snd_music_0e
+L AF77 snd_music_0c
+L AF7D snd_music_01
+L AF83 snd_music_0a_tempo7
+L AF89 snd_music_0f_tempo7
+L AF8F snd_music_0e_tempo4
+L AF95 snd_music_0c_tempo7
+L AF9B snd_music_01_tempo6
+
+# ---- gameplay checks run once per frame ----------------------------------
+# Object records are addressed with X = record + $10: -$10 active, -$F state, -$C coordinate
+# (x, compared with pl_x), -$A height (compared with pl_y), -3 facing.
+S AFA1 stage_hazards
+H AFA1 ---- per-frame stage logic (called from the in-game loop at $685E)
+L AFA1 update_stage_hazards
+L AFC1 check_round_clear
+H AFC1 ---- round clear: stage_phase set, enemies_left = 0 and boss_round != 1 -> clear_timer = 0, sub_state = 5
+L AFD6 check_round_clear_end
+H AFD7 ---- floor / platform test for the object at X. Returns carry set and A = platform level
+H AFD7 when the object is at most 12 below a platform whose extent contains it (or on the ground).
+L AFD7 find_floor_for_object
+C AFDB level coordinate - 1
+H AFDC ---- same with A = level coordinate, B = other screen coordinate
+L AFDC find_floor_at
+C AFE6 types 10 and up are offset by 8
+C AFEA platform list of the current layout: level, min(16 bit), max(16 bit); 0 ends
+C AFFD screen x to stage position (camera_x)
+L AFEA find_floor_adjust_done
+L AFF1 find_floor_next_platform
+L B010 find_floor_hit
+L B012 find_floor_skip
+C B018 no platform: levels up to $20 count as ground
+L B020 flag_low_level_event
+H B020 ---- player down: round_end_flag = 1 once pl_y is $10 or less
+L B02F flag_low_level_event_end
+L B030 check_player_hit_by_projectiles
+H B030 ---- test the player against the four projectile slots at $3350 (stride $20)
+C B03D horizontal window depends on the object type (9 is wider)
+C B062 1 when airborne: player_take_hit ($8626) then knocks the player down
+C B07B contact_lock: skip while the player is still protected
+C B088 start the player hit reaction
+L B037 projectile_hit_loop
+L B04E projectile_hit_narrow
+L B054 projectile_hit_check_level
+L B06A projectile_hit_side
+L B07B projectile_hit_apply
+L B08D projectile_hit_next
+L B094 projectile_hit_end
+L B095 enemies_try_throw
+H B095 ---- an enemy on the player's level, facing the player and far enough away may throw
+C B099 no throws below difficulty 6
+C B0AF random-like rate limit: mask table $E28D (indexed by boss_state) ANDed with frame counter
+C B0BE 3 thrower slots while boss_round != 0, else 5
+C B0DF the enemy must face the player
+C B0F0 horizontal distance more than $50
+C B0FB count throws of this enemy (fewer than 2 allowed)
+L B0C4 throw_scan_start
+L B0C6 throw_scan_loop
+L B0EC throw_check_right
+L B0F0 throw_check_distance
+L B0FF throw_scan_next
+L B106 throw_scan_end
+L B107 spawn_projectile
+H B107 ---- start a projectile for the enemy at X in a free slot at $3350; carry set on success
+C B145 release height
+C B15D velocity, sign by facing
+C B161 end point: half a screen away from the start
+L B125 projectile_find_slot
+L B12D projectile_slot_next
+L B135 projectile_slot_found
+L B157 projectile_anim_set
+L B171 projectile_velocity_set
+L B194 projectile_sprite_select
+L B19B projectile_start_anim
+L B1A0 update_projectiles
+H B1A0 ---- move the four projectiles; remove them off screen or shortly after their end point
+C B1D9 position += velocity
+C B1E3 left the screen
+C B1EF reached the end point: state 1, vanishes after the timer at +3
+L B1AD update_projectiles_start
+L B1B4 update_projectile_loop
+L B1D6 projectile_fly
+L B1FB projectile_check_remove
+L B201 projectile_remove
+L B205 projectile_next
+L B20C update_projectiles_end
+L B20D check_player_hit_special
+H B20D ---- while the boss (slot $32A0) is in state 9 or $B with ram_32A3 = 3, test three
+H B20D boss flame parts (stage 3 and 5 bosses, chain and ball of the stage 4 boss) ($32E0, $3300, $3340) against the player
+L B21B hit_special_check_phase
+L B226 hit_special_loop
+L B254 hit_special_apply
+L B26A hit_special_next
+L B275 hit_special_step
+L B27C hit_special_end
+L B27D spawn_periodic_hazard
+H B27D ---- every 256 frames from the second loop on: start a flying bird (type 8) at a fixed position in
+H B27D the slot at $3320 and, if possible, the rock it carries (type 9) just below it in the first projectile slot
+L B2EE ensure_one_enemy_flag_clear
+H B2EE ---- if every active enemy slot has +2 set, clear it on the first active one
+L B2F9 enemy_flag_scan_start
+L B2FB enemy_flag_scan
+L B303 enemy_flag_scan_next
+L B309 enemy_flag_clear_one
+L B30E enemy_flag_find_active
+L B316 enemy_flag_find_next
+L B31C enemy_flag_end
+L B31D check_all_enemies_gone
+H B31D ---- no enemy active for $F0 frames while enemies_left != 0: ram_3066 = enemies_left, boss_round = 0
+H B31D (with enemies_left = 0: boss_round is cleared at once)
+L B322 enemies_gone_scan
+L B344 enemies_gone_no_event
+L B346 enemies_gone_reset_timer
+L B349 enemies_gone_end
+L B34A update_time_limit
+H B34A ---- round time limit: count stage_timer down once per frame
+C B351 near the end: hurry_active
+C B365 reached zero: round_end_flag = 2 (time over)
+L B35D time_limit_check_zero
+L B372 time_limit_end
+L B373 special_enemy_try_throw
+H B373 ---- only while boss_round = 1: the enemy in slot $3260 throws into projectile slot $33B0
+L B38F special_throw_rate_limit
+L B3B9 special_throw_check_right
+L B3BD special_throw_check_distance
+L B3C6 special_throw_end
+L B3C7 spawn_special_projectile
+H B3C7 ---- like spawn_projectile, fixed slot; types 10 and up also change the thrower's animation
+L B409 special_anim_set
+L B421 special_velocity_set
+L B44F special_anim_select
+L B452 special_spawn_end
+
+# ---- test (service) mode -------------------------------------------------
+S B453 test_mode
+H B453 ---- test_mode_frame: IRQ handler body while main_state = 3.
+H B453 dp_0D = test page (table $F8E5), dp_0E = step within the page (per-page tables).
+H B453 Start 1 skips to the page's exit step. Game variables are reused as scratch counters here.
+L B453 test_mode_frame
+L B460 test_page_color
+H B460 ---- page 0: colour check
+L B465 run_test_page_step
+H B465 ---- U = step table of the page, B = its exit step
+L B46E color_page_draw
+C B484 dp_FA = 1 when the flip screen DIP is on
+L B48D color_page_flip_set
+L B493 color_page_setup_sprites
+H B493 ---- fill 24 object records from the table at $F909 (x, y, tile)
+L B49E color_page_sprite_loop
+L B4B5 color_page_sprite_done
+L B4B6 init_test_sprite
+L B4C5 color_page_draw_blocks
+H B4C5 ---- six 4x4 blocks of tile $FF, one per entry at $F8F7 (video address, colour)
+L B4CD color_page_block_loop
+L B4D7 draw_color_block
+L B4DE color_block_row
+L B4E8 color_block_cell
+L B4FC color_page_wait
+L B4FD color_page_leave
+L B502 color_page_clear_sprites
+L B510 test_page_inputs
+H B510 ---- page 1: input test
+L B518 inputs_page_draw
+L B527 inputs_page_show
+H B527 ---- write 0/1 beside each switch name: P1, P2, then system inputs
+L B546 test_next_page
+L B54D show_switch_bits
+H B54D ---- A = switch bits, B = count, X = video address
+L B550 show_switch_bit_loop
+L B557 show_switch_bit_store
+L B561 test_page_coin_counter1
+H B561 ---- page 2: coin counter 1 test
+L B569 test_page_coin_counter2
+H B569 ---- page 3: coin counter 2 test
+L B571 counter1_page_draw
+L B577 counter_page_print
+C B57C 8 pulses
+L B586 counter2_page_draw
+L B58E counter1_pulse
+C B59C coin counter 1 = bit 3 of the control latch
+C B5A5 with DP = $2A this writes dp_00, not the $0000 latch (the IRQ exit writes ctrl_shadow)
+L B5A0 counter1_pulse_on
+L B5A2 counter1_pulse_write
+L B5A7 counter1_pulse_count
+L B5C1 counter1_pulse_end
+L B5C2 counter_page_pause
+L B5CD counter_page_pause_end
+L B5CE counter_page_leave
+L B5D8 counter2_pulse
+C B5E4 coin counter 2 = bit 4
+L B5E8 counter2_pulse_on
+L B5EA counter2_pulse_write
+L B5EF counter2_pulse_count
+L B609 counter2_pulse_end
+L B60A test_page_dipsw
+H B60A ---- page 4: DIP switch display
+L B612 dipsw_page_draw
+L B621 dipsw_page_show
+L B626 dipsw_page_leave
+L B630 show_coinage
+H B630 ---- coin A / coin B settings from DSW1; (coins, credits) pairs at $BA5B / $BA7B
+C B63C credits $FF = free play
+C B652 coins $FF = coin B invalid
+L B657 show_coin_ratio
+L B678 show_free_play
+L B680 show_coin2_invalid
+L B688 show_dsw2_settings
+H B688 ---- difficulty, lives, cabinet, demo sound and bonus score from DSW2
+C B68F difficulty
+C B6A3 lives
+C B6BE cabinet type
+C B6D0 demo sounds
+C B6DF bonus setting, 7 byte records at $F96D
+L B6C5 show_cabinet_text
+L B6D7 show_demo_sound_text
+L B703 show_bonus_no_repeat
+L B70A draw_3_digits
+L B70C draw_3_digits_loop
+L B71E blank_cells
+L B720 blank_cells_loop
+L B729 test_skip_on_start
+H B729 ---- on a new press of start 1: step = B and return to the caller's caller
+L B736 test_skip_taken
+L B73B print_text_list
+H B73B ---- entries at U: video address, chars (code = byte - $30), '/' = next entry, '?' = end.
+H B73B B = colour. Text advances by -$20 per character (rotated screen).
+L B73D print_text_char
+L B754 print_text_end
+L B755 test_page_sound
+H B755 ---- page 5: sound check, plays every request stub in turn
+L B75D sound_page_draw
+C B768 first stub
+L B777 sound_page_play_next
+C B786 stubs are 6 bytes apart
+C B794 both branches load $60 frames
+L B791 sound_page_store_next
+L B79E sound_page_set_delay
+L B7A1 sound_page_end
+L B7A2 test_restart_pages
+L B7AF clear_screen
+H B7AF ---- fill video RAM with blank tile $10 and colour RAM with 0, reset column scroll
+C B7B1 dp_00 (not the I/O latch): see the note at $B5A5
+L B7B9 clear_screen_fill
+L B7C6 clear_screen_tiles
+L B7D6 clear_screen_colors
+
+# ---- power-on self test and reset ----------------------------------------
+S B7E1 selftest
+H B7E1 ---- RAM test of X .. Y-1: four constant patterns, then an incrementing one.
+H B7E1 Carry set on mismatch. The end address is kept at $33A1 (stack area, tested separately).
+L B7E1 ram_test_region
+L B7E2 ram_test_pattern
+L B7E8 ram_test_pattern_loop
+L B7FD ram_test_ramp
+L B800 ram_test_ramp_loop
+L B80F ram_test_failed
+L B811 ram_fail_restart
+H B811 ---- the RAM at $33A0-$33FF failed: show the message, then run into reset again
+L B81C ram_fail_clear
+L B82F ram_fail_msg1
+L B83E ram_fail_msg2_start
+L B844 ram_fail_msg2
+H B853 ---- reset: silence both PSGs, delay, test RAM and ROM, then jump to game_start
+C B85F all channels of SN2 off
+C B887 all channels of SN1 off
+C B8AF flip screen DIP
+C B8D4 test $33A0-$33FF first, without using the stack
+C B8FC results: $33A6 = $3000 block, $33A7 = $2800 block, $33A8 = $3800 block (1 = bad)
+L B8BC reset_delay
+L B8BF reset_delay_loop
+L B8D1 stack_ram_pattern
+L B8D4 stack_ram_pattern_loop
+L B8EE stack_ram_ramp_loop
+L B90B selftest_flag_3000
+L B91D selftest_flag_2800
+L B92F selftest_flag_3800
+C B949 print message 8: RAM check screen
+L B93B selftest_clear_a
+L B952 selftest_ram_result_loop
+L B963 selftest_ram_result_next
+L B972 selftest_clear_b
+L B988 selftest_clear_flags
+C B98D ROM checksums: expected 16 bit byte sums at $FC63
+C B990 $6000-$7FFF
+C B9A5 $8000-$BFFF
+C B9B7 $C000-$FFFF
+L B9A5 selftest_rom2
+L B9B7 selftest_rom3
+L B9C9 selftest_rom_report
+C B9CE print message 9: ROM check screen
+L B9DD selftest_rom2_report
+L B9E7 selftest_rom3_report
+L B9F1 selftest_rom_wait
+C B9F7 any bad ROM: start over
+L B9FE rom_sum_16k
+L BA01 rom_sum_down
+H BA01 ---- D = 16 bit sum of X bytes below Y (watchdog kicked)
+L BA03 rom_sum_loop
+L BA0F print_bad
+H BA0F ---- write "BAD" at video address X
+R 33FF boot_main_state  initial main_state taken over by game_start: 3 = test mode
+L BA1D selftest_done
+C BA22 service switch on: start in test mode
+L BA28 selftest_start_game
+L BA2E selftest_delay
+L BA31 selftest_delay_loop
+
+# ---- minor branch targets ------------------------------------------------
+L A7F5 sfx_init_copy
+L A821 music_init_copy
+L A865 track_ended
+L A8C6 period_channel_bits
+L A8E9 period_low_to_sn1
+L A8F3 period_high_byte
+L A915 period_high_to_sn1
+L A959 sfx_period2_store
+L A96D sfx_period2_write_low
+L A9A9 sfx_period2_high_same
+L A9AB sfx_period2_high_write
+L AA31 volume_channel_bits
+L AA55 volume_to_sn1
+L AA5F psg_write_return
+L AA95 envelope_apply
+L AABC cmd_volume_byte
+L ABE0 note_lookup_period
+L B0AC throw_mask_index

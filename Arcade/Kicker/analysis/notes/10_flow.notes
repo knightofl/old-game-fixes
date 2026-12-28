@@ -1,0 +1,498 @@
+# Range $6000-$74B3: boot, main loop / task queue, IRQ, inputs / coins, game states, text / score tasks
+
+S 6000 boot_main
+S 620D irq_coins
+S 6335 attract
+S 65F2 task_anim
+S 6700 game_flow
+S 6EAE screen_tasks
+
+# ---------------------------------------------------------------- RAM
+# 2A38/2A39, 2A87, 2AB9, 2AC2, 2AD0, 2AD2, 3068, 3100-3106, 33FF are named by other note files
+# 2A78-$2AB7 is the 64-byte per-player block, swapped with $2BC0-$2BFF
+R 2A06 state_timer          countdown shared by the state handlers
+R 2A07 blink_count          phase counter for blinking attract text (also used by test mode)
+R 2A09 intro_timer          entrance countdown at round start (also used by test mode)
+R 2A0B sub_phase            step inside the current sub_state handler
+R 2A1D two_player_game      non-zero after a 2-player start
+R 2A20 frame_count_lo       low byte of frame_count
+R 2A22 credits_prev         credits at end of previous attract frame
+R 2A23 coin1_state          5 bytes: pulses pending, coins counted, pulse timer, coins needed, credits given
+R 2A26 coin1_rate           coins needed, credits given (from DSW1 low nibble)
+R 2A28 coin2_state          same layout as coin1_state
+R 2A2B coin2_rate           coins needed, credits given (from DSW1 high nibble)
+R 2A36 in_system_old2       in_system two frames back
+R 2A37 in_system_old3       in_system three frames back
+R 2A3A demo_input_timer
+R 2A3B demo_input_ptr
+R 2A3D coin1_counter_out    non-zero drives coin counter 1
+R 2A3F coin2_counter_out    non-zero drives coin counter 2
+R 2A40 start_lives          from DSW2 bits 0-1
+R 2A41 free_play            1 when DSW1 low nibble is all on
+R 2A42 demo_sound_flag      $FF or 0 from DSW2 bit 7
+R 2A43 cocktail_flag        from DSW2 bit 2
+R 2A44 start_difficulty     from DSW2 bits 5-6
+R 2A45 extend_repeat_flag   non-zero: extra life repeats
+R 2A46 extend_step          3 BCD bytes, upper part of the score step between extra lives
+R 2A49 extend_first         3 BCD bytes, upper part of the first extra-life score
+R 2A60 text_attr            colour attribute for task_print_string
+R 2A61 digit_attr           colour attribute for score / number drawing
+R 2A64 pending_text_ptr
+R 2A66 pending_text_vram
+R 2A69 pending_text_flag
+R 2A6A screen_busy          set while a queued screen clear / stage draw is outstanding
+R 2A6B show_2p_score        copy of two_player_game kept for the score header
+R 2A78 lives                first byte of the 64-byte per-player block
+R 2A79 stage_in_loop        0..4
+R 2A7C difficulty           copy of difficulty_level used in play
+R 2A7D first_extend_done
+R 2A7E next_extend_score    3 BCD bytes compared with the top of score
+R 2A85 stage_timer          16 bit countdown, 0 = time over
+R 2AC6 stage_time_initial
+R 2AC8 midstage_timer       non-zero runs run_boss_intro (first wave cleared, boss entrance)
+R 2A7A loop_count           completed sets of 5 stages
+R 2A7B difficulty_level     starts at start_difficulty, +1 per stage cleared, max $1F
+R 2A81 score                4 BCD bytes, player in turn
+R 2A99 intro_done           set once the entrance has played for this player
+R 2A9A stage_phase          0 first wave, 1 = boss phase
+R 2AD3 scroll_delta         signed pixel shift applied to all objects this frame
+R 2AD5 scroll_dir           non-zero: view_pos decreasing
+R 2AF0 hi_score             4 BCD bytes
+R 2AF4 variable_points      4 BCD bytes added by score index 0
+R 2B00 ranking_table        8 entries x 8: 3 initials, stage byte, 4 BCD score
+R 2BC0 other_player_data    64-byte swap area for the waiting player
+R 2BC9 other_player_score
+R 3033 secret_combo_count
+R 3203 initials_ptr
+R 3205 rank_slots_left      8 = compare with first entry
+R 3207 initial_index        0..2
+R 3208 initial_repeat_count
+R 3209 entry_frames
+R 320A entry_seconds
+
+# ---------------------------------------------------------------- boot
+H 6000 ---- Game entry after the reset-time checks: init video, RAM, queues, DIP settings, then run the task loop
+C 6001 palette bank 0
+C 6009 delay: 5 x 65536 watchdog writes
+C 601A clear colour RAM
+C 602A fill video RAM rows with a 2x2 pattern of tiles $3F $2D / $2E $2F
+C 6069 clear both sprite RAMs (24 entries)
+C 607C second delay
+C 608D direct page = $2A for all game variables
+C 6095 clear work RAM $2800-$2BFF
+C 60A4 keep the mode byte left by the reset code across the clear of $3000-$33FF
+C 60B7 main_state = 0 (normal) or 3 (test mode)
+C 60B9 empty sound queue
+C 60C0 empty task queue ($FFFF = free slot)
+C 60D3 copy 64 bytes of default high-score ranking to ranking_table
+C 60EE top default score becomes hi_score and the initial score
+C 6101 read DIP switches, stored inverted (1 = switch bit reads low)
+C 6116 DSW1 low nibble all on = free play
+C 611F coinage table lookup for chute 1
+C 6129 coinage for chute 2 from DSW1 high nibble
+C 6139 starting lives table (DSW2 bits 0-1)
+C 6141 DSW2 bit 2 = cabinet type
+C 614B DSW2 bits 3-4 select a 7-byte extra-life record (index * 7)
+C 6173 starting difficulty table (DSW2 bits 5-6)
+C 6183 DSW2 bit 7 sign-extended: demo sounds flag
+C 618A hidden setting (confirmed at runtime): inverted DSW2=$27 and DSW1=$FF give 255 lives
+C 619C enable NMI (bit 1); bit 2 = IRQ enable / clear when 0 (not in MAME; jtkicker FPGA core)
+C 61A5 enable IRQ; from here the game runs from the IRQ plus this task loop
+
+L 61A9 run_task
+H 61A9 ---- Run one queued task: A = task number, B = argument; the slot is freed first
+C 61A9 A holds task number * 2
+L 61BF main_loop
+H 61BF ---- Main loop: poll the task queue; bit 7 of the task byte set means the slot is empty
+L 61CA blink_player_indicator
+H 61CA ---- Idle work: blink "1P" / "2P" next to the score of the player in turn (credited game only)
+C 61D2 only on frames where the low nibble is non-zero
+C 61D4 frame bit 4: off phase (blank tiles $10)
+C 61EA on phase: player digit and tile $20 ('P')
+
+L 61FF fill_column_unused
+H 61FF ---- Unreferenced: write A to 28 video cells starting at $3C41, step $20
+
+# ---------------------------------------------------------------- IRQ
+H 620D ---- Vblank IRQ: watchdog, sprite copy, sound queue, inputs, coins, then the main_state handler
+C 620F clear bit 2 (IRQ acknowledge), set again before RTI
+C 621E test mode skips the normal frame work
+L 623E irq_exit
+L 6248 irq_test_mode
+L 6250 copy_sprites_to_hw
+H 6250 ---- Copy sprite_buffer (24 x 4) to sprite RAM: bytes 0-1 to SPRITERAM0, 2-3 to SPRITERAM1
+L 626B read_inputs
+H 626B ---- Age the input history (4 samples of SYSTEM, 2 of P1 / P2) and read the ports inverted
+L 6290 service_coins
+H 6290 ---- Drive the two coin counter outputs, then detect and count new coins
+C 629E ctrl bit 3 = coin counter 1
+C 62B6 ctrl bit 4 = coin counter 2
+L 62C8 pulse_coin_counter
+H 62C8 ---- X = coin state, U = output flag: each pending pulse is 30 frames on, 30 frames off
+C 62D0 timer reached $1E: switch the output off (A = 0)
+C 62DD start a new pulse
+L 62E5 detect_coin_edges
+H 62E5 ---- Returns B = debounced edges of coin1 / coin2 / service: two samples active then two inactive
+C 62F4 coin sound only when no game is running
+L 62FD register_coins
+H 62FD ---- Count the edges in dp_50: bit0 coin1, bit1 coin2, bit2 service (one credit)
+C 6319 service credit, saturates at 255
+L 6320 count_coin
+H 6320 ---- X = coin state: queue a counter pulse; when coins reach the rate add the credits
+C 632E discard if the credit count would overflow
+
+# ---------------------------------------------------------------- game states / attract
+L 6335 state_init
+H 6335 ---- main_state 0: reset scroll and state variables, go to attract
+L 634C update_flip_screen
+H 634C ---- Unflipped screen, then apply the flip-screen DIP
+L 6350 apply_flip_dip
+H 6350 ---- B = control value: toggle flip bit if DSW3 bit 0, write IO_CTRL
+L 635E state_attract
+H 635E ---- main_state 1: run the attract sequence and accept the start buttons
+C 6361 attract_state table: init, title, demo, ranking
+C 6366 need a credit or free play
+C 6381 start 2 needs two credits
+C 6396 cur_player = 0, two_player_game = 0 or 1
+C 639C task 5: reset the two players' scores
+C 63AE main_state 2: game
+L 63B5 attract_init
+H 63B5 ---- attract_state 0
+L 63BD attract_title
+H 63BD ---- attract_state 1: title and credit screens, stepped by sub_state
+C 63C5 special case only when the credit count is exactly 1 and not free play
+C 63D3 a first coin restarts the title sequence unless already on the start prompt
+L 63E5 title_clear_screen
+L 63FC title_draw_logo
+C 6405 task list: digit colour, bonus info, logo and copyright text, credits
+C 6412 with credit go straight to the start prompt (sub_state 4)
+L 641C clear_row_unused
+H 641C ---- Unreferenced: blank 28 cells from $3FA0
+L 642B draw_title_logo
+H 642B ---- Draw the title logo: 5 rows of 28 tiles with per-cell attributes
+C 644B back to the start of the next row
+L 6454 title_prompt_coin
+C 6454 task 1 string 6: "PLEASE DEPOSIT COIN"
+L 6461 title_wait_check_secret
+H 6461 ---- Wait on the title; a hidden input combination entered twice prints a Konami ownership message
+C 6466 start 1 newly pressed
+C 646C player 1 holds up
+C 6472 player 2 holds down
+C 6492 timeout: go on to the demo
+C 649C compare result is unused (branch target is the next instruction)
+L 64A1 title_press_start
+H 64A1 ---- Credit screen: blink "PRESS START" and the player-count prompt until the timer expires
+C 64AB string 3: "PRESS START"
+C 64BD erase string 5
+C 64CB string 4: "ONE PLAYER ONLY"
+C 64D2 string 5: "ONE OR TWO PLAYERS"
+L 64E2 refresh_credits_on_change
+H 64E2 ---- If the credit count changed, restart the timer and redraw the credit line
+L 64F9 restart_title
+L 650A attract_demo
+H 650A ---- attract_state 2: self-playing demo using the game handlers; a new coin returns to the title
+L 6519 demo_clear_screen
+L 652F demo_setup
+H 652F ---- Set up demo variables and point the input player at the recorded script
+C 654D camera target $80, scroll register $FF
+C 6585 enter the stage intro at its wait phase with a 1-frame timer
+L 658F demo_end
+L 659E attract_ranking
+H 659E ---- attract_state 3: show the score ranking, then loop back to attract_state 0
+L 65AF update_sprites
+C 65AF sprite list build (routines at $8F92 / $8FA1)
+L 65B5 ranking_clear_screen
+L 65C6 ranking_draw
+L 65DC ranking_wait
+L 65EA state_game
+H 65EA ---- main_state 2: dispatch on sub_state 0..7 (setup, player change, intro, round init, play, clear, death, game over)
+C 65ED the table at $BD79 has 8 entries; the last one is $6C1A
+
+# ---------------------------------------------------------------- task queue
+H 65F2 ---- Append task D (A = task number, B = argument) to the circular task queue
+H 6605 ---- Post every 2-byte task from the list at X, ending at a high byte of $FF
+
+# ---------------------------------------------------------------- object animation
+L 660F set_anim_from_state
+H 660F ---- X = object + $10. B = animation number from object byte +$0D, then set_anim_from_type
+L 6611 set_anim_from_type
+H 6611 ---- A = animation set from the byte at X+4, B = animation number
+L 6613 set_anim
+H 6613 ---- A = animation set, B = animation: store the script pointer and apply the first frame
+C 6614 per-set animation tables
+C 6619 sets 8 and 9 are single sprites, sets below are 2 sprites, sets above are 4 sprites
+L 6623 start_anim_2sprite
+H 6623 ---- U = animation set table, B = animation number (2-sprite objects)
+L 662A step_anim_2sprite
+H 662A ---- Per frame. Record: code, attribute, second code, delay; delay bit 7 = a new script pointer follows
+C 6639 second sprite is the next object slot ($20 bytes on)
+L 664E start_anim_4sprite
+L 6655 step_anim_4sprite
+H 6655 ---- Per frame. Record: code, attribute, 3 more codes, delay; keeps the low nibble of the old attribute
+L 668D start_anim_1sprite
+L 6694 step_anim_1sprite
+H 6694 ---- Per frame. Record: code, attribute, delay
+
+L 66B3 print_hidden_message
+H 66B3 ---- U = record (video address, ASCII text ending in '?'): draw with colour $80, tile = ASCII - $30
+L 66CB msg_this_software
+L 66DE msg_original_product
+L 66F4 msg_of_konami
+D 66CB 2 fdb 1
+D 66CD 11 str
+D 66DE 2 fdb 1
+D 66E0 14 str
+D 66F4 2 fdb 1
+D 66F6 A str
+C 66CD '@' is a space, '?' ends the string
+
+# ---------------------------------------------------------------- game: setup, player change, intro
+L 6700 game_setup
+H 6700 ---- sub_state 0: new game
+L 6709 setup_new_game_vars
+H 6709 ---- Clear work RAM and both player blocks, load lives, difficulty, enemy count and extra-life score
+C 670F zero both players' scores
+C 671C difficulty for player 1 and the waiting player
+C 672C 15 enemies for the first stage
+C 6733 first extra-life score (3 bytes)
+L 6756 setup_clear_screen
+C 6760 unreachable
+L 6761 setup_start_jingle
+L 676D game_player_change
+H 676D ---- sub_state 1: clear the screen and set screen orientation for the player in turn
+L 6776 change_clear_screen
+L 6783 change_set_orientation
+C 678B flip for player 2 on a cocktail cabinet
+L 679E change_done
+L 67A5 game_stage_intro
+H 67A5 ---- sub_state 2: "START" message, music, stage setup and drawing
+L 67AE intro_show_start
+C 67B8 reset camera
+C 67CA string 11: "START"
+C 67D2 shorter wait after the first time
+C 67DA show lives
+C 67E0 two-player game: print "PLAYER ONE" / "PLAYER TWO"
+L 67F2 intro_wait
+L 67FB play_stage_music
+H 67FB ---- Sound request selected by stage (table $BDC4), credited game only
+L 6808 intro_setup_stage
+C 681A palette bank per stage
+C 6822 stage objects and timer
+L 6828 intro_queue_stage_draw
+C 682E tasks: draw stage, lives, step number
+L 6835 intro_wait_draw
+
+# ---------------------------------------------------------------- game: play
+L 683E game_round_init
+H 683E ---- sub_state 3: place the player, start the entrance countdown, reset frame_count
+L 6850 game_play
+H 6850 ---- sub_state 4: entrance, then per frame: input, player, enemies, camera, sprites
+C 6854 boss entrance (run_boss_intro) replaces normal play while midstage_timer is non-zero (set at $9A2D when the first wave is gone)
+C 6858 read controls
+C 685B player update
+C 685E enemies, items and timer
+C 6872 entrance phase
+L 6880 demo_overlay_sprites
+H 6880 ---- Demo only: build a blinking two-sprite overlay in objects 20 and 21
+L 68B6 player_entrance_jump
+H 68B6 ---- Start and continue the player's jump-in using the player jump handler at $83E7
+L 68CE start_player_death
+H 68CE ---- Switch to sub_state 6 (death), play its sound, set a $20-frame delay
+
+# ---------------------------------------------------------------- camera
+L 68DF scroll_camera
+H 68DF ---- Follow the player: compute the shift, move scroll register and all 24 objects
+C 68EB shift every object's x by scroll_delta
+C 68F7 during the time warning objects 20..23 are moved back (stay fixed on screen)
+L 690E apply_scroll
+H 690E ---- Step the scroll register and view_pos one pixel per unit of dp_51
+L 6936 compute_scroll_delta
+H 6936 ---- Signed shift that brings player x to camera_target_x, limited so view_pos stays in 0..$70
+C 6952 right limit of the stage view
+L 69AE redraw_edge_column
+H 69AE ---- Redraw the tile column at the screen edge; side chosen by the player facing byte $310D (0 = right, 2 = left)
+C 69B8 one edge: column at view_pos + $E8 pixels
+C 69BB video address of the column from view_pos / 8
+L 69F5 draw_map_column
+H 69F5 ---- Copy one 27-tile column of the current stage map (table $C62B) to video RAM at X
+L 6A21 redraw_other_edge_column
+
+# ---------------------------------------------------------------- stage clear
+L 6A3C game_stage_clear
+H 6A3C ---- sub_state 5
+L 6A4B clear_raise_difficulty
+L 6A66 clear_wait_exit
+C 6A66 let the player finish the current movement first
+C 6A86 run the exit sequence until clear_timer ($3031) reaches 1
+L 6A94 clear_pause
+L 6A97 clear_next_stage
+C 6A9B five stages, then the loop counter advances
+L 6AB1 clear_reset_wave
+C 6AB7 21 enemies for later stages
+L 6AC0 clear_to_intro
+
+# ---------------------------------------------------------------- death / game over
+L 6AC9 game_death
+H 6AC9 ---- sub_state 6
+L 6AD8 death_delay
+L 6AE6 death_wait_animation
+L 6AEF death_animate
+H 6AEF ---- Move the player's image into objects 22-23 and animate the fall for $B0 frames; returns X = $33D0
+C 6AF4 2 = died by time out: print "TIME OVER"
+C 6B42 copy position to the second half (16 pixels on)
+C 6B57 first frame only from here
+C 6B90 blink two colour cells of the HUD column
+L 6BAE death_lose_life
+C 6BB2 lose one life
+C 6BBF none left: "GAME OVER"
+C 6BC9 followed by "PLAYER ONE" or "PLAYER TWO"
+L 6BDD scrolled_addr_row60
+H 6BDD ---- scrolled_text_addr with base $3F60
+L 6BE0 scrolled_text_addr
+H 6BE0 ---- X = video address: compensate for view_pos, add the offset byte at U (first byte of the record)
+L 6BFC death_wait_end
+L 6C0C clear_work_ram
+H 6C0C ---- Zero $3030-$33FF (game work variables and objects)
+L 6C1A game_after_death
+H 6C1A ---- sub_state 7: high-score entry and hand-over, stepped by sub_phase
+L 6C23 gameover_check_lives
+C 6C25 lives left: go straight to the next turn
+L 6C3F gameover_clear_screen
+L 6C54 check_high_score
+H 6C54 ---- Insert the score in the 8-entry ranking if it qualifies, else skip name entry
+C 6C74 compare with the score field of each entry, best first
+C 6C89 not ranked: skip to the next-turn phase
+C 6CA0 move lower entries down by one
+C 6CAA default initials "AAA" ($11 = 'A'), then stage number and score
+C 6CCD task 13: show ranking
+L 6CD4 enter_initials
+H 6CD4 ---- Name entry: left / right change the letter, button 1 confirms; 30 second limit, start skips
+C 6CDE push and pull with no net effect on flow
+C 6CEF 30 seconds
+C 6D0C cursor cell from rank and letter index
+C 6D26 letter repeat every 16 frames
+C 6D2C right: next letter, $2D wraps to $11
+C 6D32 left: previous letter, $10 wraps to $2C
+C 6D4A blink by toggling a colour bit of the letters not yet entered
+C 6D67 button 1 newly pressed
+C 6D98 both branches load the same value
+C 6DA5 hold the finished table for 2 seconds
+L 6DB7 entry_hold
+L 6DE3 next_turn_or_end
+H 6DE3 ---- Switch to the other player if they have lives, else replay or end the game
+C 6DF4 lives of the waiting player
+C 6E01 game over: restore player 1 data, return to attract
+
+# ---------------------------------------------------------------- player blocks and input
+L 6E19 clear_player_data
+H 6E19 ---- Clear both per-player blocks except the 4 score bytes
+L 6E2E fill_two_buffers
+H 6E2E ---- Store B to A bytes at X and at Y
+L 6E36 switch_player
+L 6E49 swap_player_data
+H 6E49 ---- Exchange $2A78-$2AB7 with $2BC0-$2BFF through the stack
+L 6E7B read_player_input
+H 6E7B ---- player_input: controls of the player in turn; in the demo, the recorded script
+C 6E83 player 2 uses P2 controls if DSW3 bit 1 is set or the cabinet is cocktail
+L 6E9B demo_input_playback
+C 6EA5 script entry: input byte, duration
+
+# ---------------------------------------------------------------- screen and text tasks
+L 6EAE task_clear_screen
+H 6EAE ---- Task 0: blank the playfield with attribute B, reset scroll, redraw the score header
+C 6EDB reset view and scroll
+C 6EE9 no score header on attract screens 1 and 4
+C 6EF3 "1P" and player 1 score
+C 6F12 "HI" and hi_score
+C 6F2E "2P" and player 2 score
+C 6F48 screen is ready
+L 6F4B print_string_attr_b
+H 6F4B ---- Print ASCII string at Y ('?' ends) to X with attribute B
+L 6F5F task_print_string
+H 6F5F ---- Task 1: print string B of table $BE6C. Bit 7 = erase, bit 6 = only remember it
+L 6F6F print_string_body
+H 6F6F ---- A = attribute, X = video address, U = text: 0 skips a cell, '/' starts a new record, '?' ends
+C 6F86 wrap inside video RAM
+L 6F91 erase_string
+L 6FB4 defer_string
+C 6FB6 no reader of these three variables found in the listing
+L 6FC6 task_set_text_attr
+H 6FC6 ---- Task 2
+L 6FC9 task_set_digit_attr
+H 6FC9 ---- Task 3
+
+# ---------------------------------------------------------------- score
+L 6FCC task_add_score
+H 6FCC ---- Task 4: add points entry B of table $BF83 to the score, update hi_score, redraw
+C 6FD1 entry 0 points at variable_points in RAM, the rest at ROM values
+C 6FF9 new high score?
+L 7031 draw_score_6digits
+H 7031 ---- U = 4 BCD bytes, X = video, B = attribute: low 6 digits, leading zeros skipped
+L 7037 draw_bcd_8digits
+H 7037 ---- Same as draw_score_6digits for all 8 digits, blanking leading zeros with tile $10
+L 70CC put_digit
+H 70CC ---- Write tile A, attribute B, advance one character cell (X - $20)
+L 70D6 task_reset_score
+H 70D6 ---- Task 5: B = 0 all, 1 player in turn, 2 other player (4th table entry $70F5 = hi score)
+L 70DD reset_current_score
+L 70E9 reset_other_score
+C 70E4 original slip, harmless (block is re-initialised right after): $2BCC is 3 bytes past the swapped score copy at other_player_score
+L 70F5 reset_hi_score
+L 70FA reset_all_scores
+L 7100 clear_4_bytes
+L 7109 task_draw_score
+H 7109 ---- Task 6: B = 0 all scores, 1 player 1, 2 player 2, 3 hi score
+C 711B same slip as at $70E4; task 6 is never posted, so this never shows
+
+# ---------------------------------------------------------------- number conversion
+L 7168 bin16_to_digits
+H 7168 ---- D = binary value. Returns with 6 decimal digit bytes left on the stack (caller pops them)
+C 7172 for each set bit add that power of two in BCD
+L 71A0 bcd_add_power_of_two
+H 71A0 ---- Add the 3-byte BCD entry of table $BFCF for the bit number on the stack
+L 71BD draw_number
+H 71BD ---- D = value, X = video: up to 6 digits with digit_attr, leading zeros suppressed
+
+# ---------------------------------------------------------------- HUD and screen tasks
+L 7207 print_attr_string
+H 7207 ---- String B of table $BFFF (video address, attribute, text); B bit 7 = erase
+L 724C draw_hud_column
+H 724C ---- Write 9 fixed tiles from $C0C0 downwards from $3D83 ("DAMAGE 123 OUT" gauge, right to left)
+L 7268 task_draw_stage
+H 7268 ---- Task 8: draw the whole stage map, one column per IRQ
+C 7272 per-stage tile attribute
+C 728B back off 6 columns from the end of this stage's map
+C 728D 31 columns
+C 7299 per-column list of cells that use the alternate attribute
+C 72A0 27 tiles of one column
+C 72AF alternate attribute toggles bit 5 (flip Y)
+C 72C3 wait for the next IRQ
+C 72C9 screen is ready
+L 72CC patch_cell_attrs
+H 72CC ---- Y = list of cell offsets: store B at X+offset; bit 7 marks the last entry, $FF an empty list
+L 72E1 task_draw_lives
+H 72E1 ---- Tasks 9 and 11: show spare lives as icons; more than 4 shows one icon and a number
+C 72F6 the life in play is not counted
+L 732A draw_life_icon
+H 732A ---- One 2x2-tile icon at X (tiles $30 $40 / $31 $41)
+L 733A put_life_icon_column
+L 7345 task_draw_credits
+H 7345 ---- Task 10: "FREE PLAY", or "CREDIT" and the count
+L 735A task_draw_step_number
+H 735A ---- Task 12: "STEP" and loop_count * 5 + stage number in the loop + 1
+L 7381 task_draw_ranking
+H 7381 ---- Task 13: headings and the 8 ranking entries (initials, step, score)
+C 7397 per-row record: table entry address, video address, attribute
+L 73CF draw_ranking_step
+H 73CF ---- Print (stage byte at U) + 1 as up to 4 digits coloured with B; returns U advanced by 1
+L 7416 task_draw_bonus_info
+H 7416 ---- Task 14: extra-life scores ("1ST BONUS AFTER ... PTS" and, if repeating, "AND EVERY BONUS ...")
+C 741A video position taken from the text record, 14 cells on
+
+# ---------------------------------------------------------------- object init
+L 746B init_player_object
+H 746B ---- Set up the two player sprites (objects 0 and 1), then fall into init_stage_objects
+L 7495 init_stage_objects
+H 7495 ---- Per-stage object setup (sub at $75F4 and table $C138), then set stage_timer
+L 749F set_stage_timer
+H 749F ---- stage_timer and stage_time_initial = table $C132[min(enemies_left / 4, 5)] * 256

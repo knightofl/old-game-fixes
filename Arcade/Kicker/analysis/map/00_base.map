@@ -1,0 +1,7 @@
+# confirmed data areas: drop anything auto-analysis decoded there (tables are re-applied below)
+clear 66cb 35       # hidden message text
+clear a628 a
+clear aa60 10       # volume codes
+clear ab04 10
+clear ac28 238      # pitch tables, initial track records
+clear ba3b 45b5     # $BA3B-$FFEF

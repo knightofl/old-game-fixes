@@ -1,0 +1,65 @@
+# dispatch tables (site -> table)
+table ba9f 7 2      # 61bd JSR [A,X]  main-loop task dispatch
+ptrs  baad 1 2      # task 7 -> $C078 is inside text data (never a code target)
+table baaf 7 2      # tasks 8..14
+clear c078 8
+table bafd 12 2     # 623c JSR [A,X]  IRQ game-state dispatch
+table ab04 8 2      # ab02 JMP [B,U]  sound stream commands
+table f8e5 6 2      # b45d JSR [A,U]
+table f8f1 3 2      # b46c JMP [A,U]
+# b465 is shared: U = step table, A = $2A0E
+table f951 3 2
+table f957 4 2
+table f95f 4 2
+table f967 3 2
+table f989 3 2
+table e053 5 2      # 9923
+func aebd SND_REQ_F7F4
+func aec3 SND_REQ_F7F5
+func aec9 SND_REQ_F7F6
+func aecf SND_REQ_F7F7
+table bb03 4 2      # 6364 JSR [A,X]  state <0x05
+table bb0b 5 2      # 63e0 JSR [A,Y]  sub-state <0x08
+table bc3c 8 2      # 6517 JMP [A,Y]
+clear bd6c d        # task list ending in $FF, not pointers
+table bd66 3 2      # 65ad JSR [A,Y]
+table bd79 8 2      # 65f0 JMP [A,X]
+table bfc7 4 2      # 70db JMP [B,Y]
+table bda9 11 2     # 6707
+table bdaf 8 2      # 6774
+table bdb5 5 2      # 67ac
+table bdfa 10 2     # 6a43
+table be06 4 2      # 6ad0
+table c138 5 2      # 749d
+table c195 5 2      # 7707
+table c1b7 22 2     # 7fcd
+table c1cd 11 2     # 8801
+ptrs  c1e3 14 2     # data records that follow the two tables above
+table df87 22 2     # 9122 (df8f/df9d/dfab are offsets into it)
+table dfbb 8 2      # 978c
+table e05d 22 2     # 9a64 (e079/e081 are offsets into it)
+table e2ad 34 2     # 9d74 (e2df is an offset into it)
+table e465 6 2      # a452
+ptrs  e471 5 2
+table e507 3 2      # a588
+table a628 5 2      # a626
+table bdc4 5 2      # 6805
+table e2c5 22 2     # 9d85 (e2cb..e2e9 are offsets into it)
+table e2ff 6 2      # a128 (e303 is an offset into it)
+table e511 5 2      # a5b2
+code 6c1a           # LDA <$0B; JMP [A,Y] with Y=$BE57
+table be57 6 2
+
+# code with no reference found so far (decodes cleanly; kept as unreferenced routines)
+code 61ff
+code 641c
+code 6e36
+code 8cdf
+code 8f8d
+code 8f90
+code 9832
+code a339
+code a507
+code ab5f
+code 9923
+code 6760

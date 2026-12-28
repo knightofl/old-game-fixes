@@ -1,0 +1,16 @@
+# immediates that are signed velocities, not addresses
+N 91DA
+N 93C9
+N 946B
+N 9584
+N 99E7
+N B16D
+N B41D
+# ROM checksum end addresses
+N B993
+N B9A5
+# LDD immediates that are addresses
+P 7490
+# LDY immediates that are pairs of tile codes (life icon)
+N 732A
+N 7333

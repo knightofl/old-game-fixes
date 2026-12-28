@@ -1,0 +1,1191 @@
+# Data $BA3B-$DF86: tables, text, layouts, animation and map records.
+# Formats are taken from the consuming routines in src/prg_6000.asm (static analysis).
+
+# ---- settings tables
+L BA3B dsw_lives_tbl
+H BA3B Starting lives by DSW2 bits 0-1 (613C -> dp_40, copied to dp_78). Also shown by test mode (B6A8).
+D BA3B 4 fcb 4
+L BA3F dsw_bonus_tbl
+H BA3F Bonus life settings, 4 records of 7 bytes, selected by DSW2 bits 3-4 (614B-6171).
+H BA3F +0    flag -> dp_45 (non-zero: a repeating bonus exists, 7416)
+H BA3F +1..3 first bonus score, BCD -> dp_49/4A/4B
+H BA3F +4..6 repeat interval, BCD -> dp_46/47/48
+H BA3F Scores are the upper bytes of the 4-byte BCD score: 00 03 00 is shown as 30000.
+D BA3F 1C fcb 7
+C BA3F first 30000, every 70000
+C BA46 first 40000, every 80000
+C BA4D 40000 only
+C BA54 50000 only
+L BA5B coinage_a_tbl
+H BA5B Coinage for DSW1 low nibble (6120, test mode B637): 16 x (coins needed, credits given) -> dp_26/27.
+H BA5B Used by the coin counter sub_6320. Credits byte $FF (entry 15) = free play (6118 sets dp_41).
+D BA5B 20 fcb 2
+C BA79 entry 15: free play
+L BA7B coinage_b_tbl
+H BA7B Coinage for DSW1 high nibble (612E, B64D): same format as coinage_a_tbl -> dp_2B/2C.
+H BA7B Entry 15 ($FF,$00): test mode treats the negative first byte as a special case (B652 -> B680).
+D BA7B 20 fcb 2
+L BA9B dsw_rank_tbl
+H BA9B Starting difficulty level by DSW2 bits 5-6 (617C -> dp_44, copied to dp_7B at game start).
+D BA9B 4 fcb 4
+
+# ---- task table and boot data
+H BA9F Main-loop task handlers, 15 entries. A task queue entry is (task number, argument in B).
+H BA9F (00_common declares $30 bytes; the table is 30 decimal = $1E bytes and default_hiscores follows.)
+D BA9F 1E ptr 1
+C BA9F task 0: clear screen
+C BAA1 task 1: print message msg_ptr_tbl[B] (bit7 erase, bit6 deferred)
+C BAA3 task 2: set dp_60 (message colour)
+C BAA5 task 3: set dp_61 (number colour)
+C BAA7 task 4: add a score award (B = index)
+C BAA9 task 5: clear scores (B selects which)
+C BAAB task 6: draw scores (B selects which)
+C BAAD task 7: invalid: points into text data (byte $3F); no post of task 7 found
+C BAAF task 8: draw the whole stage map
+C BAB1 task 9: draw remaining lives
+C BAB3 task 10: draw credits / free play
+C BAB5 task 11: draw remaining lives (same as task 9)
+C BAB7 task 12: draw stage number
+C BAB9 task 13: draw ranking table rows
+C BABB task 14: draw bonus life information
+L BABD default_hiscores
+H BABD Default ranking table, 8 records of 8 bytes, copied to ram_2B00 at boot (60D3).
+H BABD +0..2 initials as tile codes (ASCII - $30; $11 = 'A')
+H BABD +3    step (stage) reached, 0-based (displayed +1 by sub_73CF)
+H BABD +4..7 score, 4 bytes BCD. The first record's score also seeds the high score (60EE).
+D BABD 40 fcb 8
+C BABD M.O 25800 (tile $2C is a full stop)
+C BAC5 S.O 22200
+C BACD M.O 19500
+C BAD5 M.N 13800
+C BADD S.R 13000
+C BAE5 Y.H 12000
+C BAED N.K 11000
+C BAF5 Y.O 10000
+
+# ---- game state dispatch tables
+L BAFD main_state_tbl
+H BAFD IRQ dispatch by main_state (623C): 0 = init, 1 = attract, 2 = game. (3 = test mode, handled earlier.)
+D BAFD 6 ptr 1
+L BB03 attract_state_tbl
+H BB03 Attract mode dispatch by attract_state (6364).
+D BB03 8 ptr 1
+L BB0B title_step_tbl
+H BB0B attract_state 1 steps by sub_state (63E0).
+D BB0B A ptr 1
+
+# ---- title logo
+L BB15 title_logo_tiles
+H BB15 Title logo, 5 text rows of 28 raw tile codes ($10 = blank), drawn by sub_642B from video RAM $3FA4.
+D BB15 8C fcb 28
+L BBA1 title_logo_attrs
+H BBA1 Colour RAM bytes for title_logo_tiles, same 5 x 28 layout (bit6 = tile code bit 8).
+D BBA1 8C fcb 28
+
+# ---- attract lists, demo input
+L BC2D title_task_list
+H BC2D Task list for post_task_list: (task, argument) pairs, ended by $FF. Title screen (6405).
+D BC2D E fcb 2
+D BC3B 1 fcb 1
+C BC3B end of list
+L BC3C demo_step_tbl
+H BC3C attract_state 2 steps by sub_state (6517): attract-mode demonstration play.
+D BC3C 10 ptr 1
+L BC4C demo_input_tbl
+H BC4C Recorded input for the demonstration (pointer set at 6533, consumed at 6E9B).
+H BC4C Records of 2 bytes: (input bits in P1 port layout -> dp_38, duration in frames -> dp_3A).
+H BC4C Bits: 0 left, 1 right, 2 up, 3 down, 4 button1, 5 button2 (MAME port layout).
+D BC4C 11A fcb 2
+L BD66 ranking_step_tbl
+H BD66 attract_state 3 steps by sub_state (65AD): ranking screen.
+H BD66 Only 3 entries; the dispatch map declares 8, which makes the task list after it show as pointers.
+D BD66 6 ptr 1
+L BD6C ranking_task_list
+H BD6C Task list (task, argument), ended by $FF. Ranking screen (65CF).
+D BD6C C fcb 2
+D BD78 1 fcb 1
+C BD78 end of list
+L BD79 game_step_tbl
+H BD79 main_state 2 (game) dispatch by sub_state (65F0):
+H BD79 0 game init, 1 player start, 2 stage intro, 3 get ready, 4 play, 5 stage clear, 6 life lost, 7 game over / name entry.
+D BD79 10 ptr 1
+
+# ---- animation set table
+L BD89 anim_set_tbl
+H BD89 One entry per object type (byte +4 of the object): pointer to that type's animation list table.
+H BD89 Read by sub_6613 (6614). The type also selects the frame format:
+H BD89 types 0-7 two sprites (4-byte frames), 8-9 one sprite (3-byte), 10-15 four sprites (6-byte).
+D BD89 20 ptr 1
+C BD89 type 0
+C BD8B type 1
+C BD8D type 2
+C BD8F type 3
+C BD91 type 4
+C BD93 type 5
+C BD95 type 6
+C BD97 type 7
+C BD99 type 8
+C BD9B type 9: rock carried by the bird
+C BD9D type 10
+C BD9F type 11
+C BDA1 type 12
+C BDA3 type 13
+C BDA5 type 14
+C BDA7 type 15
+
+# ---- game step tables
+L BDA9 game_init_tbl
+H BDA9 game_step 0 sub-steps by dp_0B (6707).
+D BDA9 6 ptr 1
+L BDAF player_start_tbl
+H BDAF game_step 1 sub-steps by dp_0B (6774).
+D BDAF 6 ptr 1
+L BDB5 stage_intro_tbl
+H BDB5 game_step 2 sub-steps by dp_0B (67AC).
+D BDB5 A ptr 1
+L BDBF stage_intro_task_list
+H BDBF Task list (task, argument), ended by $FF (67DA).
+D BDBF 4 fcb 2
+D BDC3 1 fcb 1
+C BDC3 end of list
+L BDC4 stage_start_sound_tbl
+H BDC4 Per stage (index dp_B9 = 2 * stage): sound request routine called by sub_67FB (6805).
+D BDC4 A ptr 1
+L BDCE stage_palette_tbl
+H BDCE Palette bank per stage (681A -> IO_PALBANK), indexed by dp_79 (stage 0-4).
+D BDCE 5 fcb 5
+L BDD3 stage_draw_task_list
+H BDD3 Task list (task, argument), ended by $FF (682E): stage map, lives, stage number.
+D BDD3 6 fcb 2
+D BDD9 1 fcb 1
+C BDD9 end of list
+L BDDA scroll_row_vram_tbl
+H BDDA Video RAM address (column 5 of one tilemap row) for each 8-pixel scroll step, index = dp_D1 >> 3.
+H BDDA Used by 69B8 and 6EAE; 6A21 reads it from entry 1 (label scroll_row_vram_next).
+L BDDC scroll_row_vram_next
+D BDDA 20 fdb 1
+L BDFA stage_clear_tbl
+H BDFA game_step 5 sub-steps by dp_0B (6A43).
+D BDFA C ptr 1
+L BE06 life_lost_tbl
+H BE06 game_step 6 sub-steps by dp_0B (6AD0).
+D BE06 8 ptr 1
+
+# ---- short messages
+L BE0E msg_player_one_life
+H BE0E Message records for sub_6BDD/6BE0: column offset byte, ASCII text, '?' ('@' = blank).
+H BE0E The caller then prints with sub_6F6F, colour 0.
+D BE0E 1 fcb 1
+D BE0F B str
+C BE0F "PLAYER ONE"
+L BE1A msg_player_two_life
+D BE1A 1 fcb 1
+D BE1B B str
+C BE1B "PLAYER TWO"
+L BE26 msg_game_over_life
+D BE26 1 fcb 1
+D BE27 B str
+C BE27 "GAME  OVER"
+L BE32 msg_unused_bonus
+H BE32 No reference to this record was found ('<' and '>' would print as tiles $0C / $0E); purpose unknown.
+D BE32 1 fcb 1
+D BE33 19 str
+C BE33 "BONUS 100 = 00<32 > 0000"
+L BE4C msg_time_over
+D BE4C 1 fcb 1
+D BE4D A str
+C BE4D "TIME OVER"
+L BE57 game_over_tbl
+H BE57 game_step 7 sub-steps by dp_0B (6C21).
+D BE57 C ptr 1
+L BE63 msg_score_headers
+H BE63 Three '?'-terminated headers printed one after another by sub_6F4B (6EF5).
+D BE63 3 str
+C BE63 "1P"
+D BE66 3 str
+C BE66 "HI"
+D BE69 3 str
+C BE69 "2P"
+
+# ---- message table (task 1)
+L BE6C msg_ptr_tbl
+H BE6C Messages for task 1 (sub_6F5F), 12 entries; B = index, bit7 = erase, bit6 = print deferred.
+H BE6C Record: video RAM address (word), then characters; tile = ASCII - $30, '@' = blank, $00 = skip cell,
+H BE6C '/' = a new address and text follow, '?' = end.
+D BE6C 18 ptr 1
+L BE84 msg_player_one
+C BE6C 0
+D BE84 2 ptr 1
+D BE86 B str
+C BE86 "PLAYER ONE"
+L BE91 msg_player_two
+C BE6E 1
+D BE91 2 ptr 1
+D BE93 B str
+C BE93 "PLAYER TWO"
+L BE9E msg_game_over
+C BE70 2
+D BE9E 2 ptr 1
+D BEA0 B str
+C BEA0 "GAME  OVER"
+L BEAB msg_press_start
+C BE72 3
+D BEAB 2 ptr 1
+D BEAD C str
+C BEAD "PRESS START"
+L BEB9 msg_one_player_only
+C BE74 4
+D BEB9 2 ptr 1
+D BEBB 10 str
+C BEBB "ONE PLAYER ONLY"
+L BECB msg_one_or_two_players
+C BE76 5
+D BECB 2 ptr 1
+D BECD 13 str
+C BECD "ONE OR TWO PLAYERS"
+L BEE0 msg_deposit_coin
+C BE78 6
+D BEE0 2 ptr 1
+D BEE2 14 str
+C BEE2 "PLEASE DEPOSIT COIN"
+L BEF6 msg_logo_konami
+C BE7A 7
+D BEF6 2 ptr 1
+D BEF8 8 fcb 16
+C BEF8 raw tile codes (ASCII - $30)
+D BF00 2 ptr 1
+D BF02 9 fcb 16
+C BF02 raw tile codes (ASCII - $30)
+L BF0B msg_ram_check
+C BE7C 8
+D BF0B 2 ptr 1
+D BF0D A str
+C BF0D "RAM CHECK"
+D BF17 2 ptr 1
+D BF19 C str
+C BF19 "    F10  OK"
+D BF25 2 ptr 1
+D BF27 C str
+C BF27 "    F11  OK"
+D BF33 2 ptr 1
+D BF35 C str
+C BF35 "    H12  OK"
+L BF41 msg_rom_check
+C BE7E 9
+D BF41 2 ptr 1
+D BF43 A str
+C BF43 "ROM CHECK"
+D BF4D 2 ptr 1
+D BF4F 8 str
+C BF4F "D9   OK"
+D BF57 2 ptr 1
+D BF59 8 str
+C BF59 "D10  OK"
+D BF61 2 ptr 1
+D BF63 8 str
+C BF63 "D11  OK"
+L BF6B msg_copyright
+C BE80 10
+D BF6B 2 ptr 1
+D BF6D E str
+C BF6D ": KONAMI 1985"
+L BF7B msg_start
+C BE82 11
+D BF7B 2 ptr 1
+D BF7D 6 str
+C BF7D "START"
+
+# ---- score values
+L BF83 score_value_ptr_tbl
+H BF83 Task 4 (h_6FCC): B indexes a pointer to the byte AFTER a 4-byte BCD value (read with ,-Y).
+H BF83 Entry 0 points past a value held in RAM ($2AF4-$2AF7).
+D BF83 18 ptr 1
+L BF9B score_values
+H BF9B 11 score awards, 4 bytes BCD each.
+D BF9B 2C fcb 4
+L BF9F score_end_1
+L BFA3 score_end_2
+L BFA7 score_end_3
+L BFAB score_end_4
+L BFAF score_end_5
+L BFB3 score_end_6
+L BFB7 score_end_7
+L BFBB score_end_8
+L BFBF score_end_9
+L BFC3 score_end_10
+C BF9B award 1: 100
+C BF9F award 2: 200
+C BFA3 award 3: 300
+C BFA7 award 4: 400
+C BFAB award 5: 500
+C BFAF award 6: 800
+C BFB3 award 7: 1000
+C BFB7 award 8: 2000
+C BFBB award 9: 3000
+C BFBF award 10: 5000
+C BFC3 award 11: 10000
+L BFC7 score_clear_tbl
+H BFC7 Task 5 (h_70D6): 0 = all three scores, 1 = current player, 2 = other player, 3 = high score.
+H BFC7 The fourth word ($70F5 = loc_70F5) lies outside the dispatch map's 3-entry table.
+D BFC7 8 ptr 1
+L BFCF bcd_pow2_tbl
+H BFCF Powers of two 2^0..2^15 as 3-byte BCD, used by the binary-to-BCD conversion sub_7168/71A0.
+D BFCF 30 fcb 3
+
+# ---- messages with colour (sub_7207)
+L BFFF cmsg_ptr_tbl
+H BFFF Messages for sub_7207, 10 entries; B = index, bit7 = erase.
+H BFFF Record: video RAM address (word), colour byte, characters ($00 = skip cell), '/' = next record follows,
+H BFFF '?' = end. Entries may start in the middle of a longer chain.
+H BFFF ($C000 is also the end address used by the ROM checksum at B9A5; that is not a use of this data.)
+D BFFF 14 ptr 1
+C BFFF 0
+C C001 1
+C C003 2
+C C005 3
+C C007 4
+C C009 5
+C C00B 6
+C C00D 7
+C C00F 8
+C C011 9
+L C013 cmsg_credit
+L C01D cmsg_rank_list
+L C02B cmsg_rank_list_3rd
+L C070 cmsg_step
+L C079 cmsg_free_play
+L C086 cmsg_score_ranking
+L C098 cmsg_perfect
+L C0B7 cmsg_bonus
+D C013 2 ptr 1
+D C015 1 fcb 1
+C C015 colour
+D C016 7 str
+C C016 "CREDIT"
+D C01D 2 ptr 1
+D C01F 1 fcb 1
+C C01F colour
+D C020 4 str
+C C020 "1ST"
+D C024 2 ptr 1
+D C026 1 fcb 1
+C C026 colour
+D C027 4 str
+C C027 "2ND"
+D C02B 2 ptr 1
+D C02D 1 fcb 1
+C C02D colour
+D C02E 4 str
+C C02E "3RD"
+D C032 2 ptr 1
+D C034 1 fcb 1
+C C034 colour
+D C035 4 str
+C C035 "4TH"
+D C039 2 ptr 1
+D C03B 1 fcb 1
+C C03B colour
+D C03C 4 str
+C C03C "5TH"
+D C040 2 ptr 1
+D C042 1 fcb 1
+C C042 colour
+D C043 4 str
+C C043 "6TH"
+D C047 2 ptr 1
+D C049 1 fcb 1
+C C049 colour
+D C04A 4 str
+C C04A "7TH"
+D C04E 2 ptr 1
+D C050 1 fcb 1
+C C050 colour
+D C051 4 str
+C C051 "8TH"
+D C055 2 ptr 1
+D C057 1 fcb 1
+C C057 colour
+D C058 18 str
+C C058 "RANK NAME  STEP  SCORE "
+D C070 2 ptr 1
+D C072 1 fcb 1
+C C072 colour
+D C073 5 str
+C C073 "STEP"
+L C078 task7_stray_terminator
+D C078 1 fcb 1
+C C078 extra '?' after cmsg_step; also the (unused) target of task 7
+D C079 2 ptr 1
+D C07B 1 fcb 1
+C C07B colour
+D C07C A str
+C C07C "FREE PLAY"
+D C086 2 ptr 1
+D C088 1 fcb 1
+C C088 colour
+D C089 F str
+C C089 "SCORE  RANKING"
+D C098 2 ptr 1
+D C09A 1 fcb 1
+C C09A colour
+D C09B 8 str
+C C09B "PERFECT"
+D C0A3 2 ptr 1
+D C0A5 1 fcb 1
+C C0A5 colour
+D C0A6 11 str
+C C0A6 "BONUS        PTS"
+D C0B7 2 ptr 1
+D C0B9 1 fcb 1
+C C0B9 colour
+D C0BA 6 str
+C C0BA "BONUS"
+
+# ---- status tiles, stage colour, ranking rows, bonus text
+L C0C0 status_column_tiles
+H C0C0 Fixed HUD column: 9 raw tile codes written by draw_hud_column from video RAM $3D83,
+H C0C0 one every $20 bytes, colour 0.
+D C0C0 9 fcb 9
+L C0C9 stage_tile_attr_tbl
+H C0C9 Colour RAM byte used for the stage map, per stage (6A05, 726E). $40 = tile code bit 8.
+D C0C9 5 fcb 5
+L C0CE ranking_row_tbl
+H C0CE 8 rows of the ranking screen (h_7381), 5 bytes each: ranking record address (word, RAM),
+H C0CE video RAM address (word), colour.
+D C0CE 28 fcb 5
+C C0CE 1st
+C C0D3 2nd
+C C0D8 3rd
+C C0DD 4th
+C C0E2 5th
+C C0E7 6th
+C C0EC 7th
+C C0F1 8th
+L C0F6 cmsg_bonus_every
+H C0F6 cmsg_ptr_tbl entries 7 (bonus_every) and 6 (bonus_first). The first chain ends in '/' and runs
+H C0F6 into the second. h_7416 also reads each leading address word and prints the BCD score 14 cells
+H C0F6 further on, into the run of $00 bytes.
+L C114 cmsg_bonus_first
+D C0F6 2 ptr 1
+D C0F8 1 fcb 1
+C C0F8 colour
+D C0F9 F str
+C C0F9 "AND EVERY BONUS"
+D C108 8 fcb 16
+C C108 skip 8 cells
+D C110 4 str
+C C110 "PTS"
+D C114 2 ptr 1
+D C116 1 fcb 1
+C C116 colour
+D C117 F str
+C C117 "1ST BONUS AFTER"
+D C126 8 fcb 16
+C C126 skip 8 cells
+D C12E 4 str
+C C12E "PTS"
+
+# ---- enemy / object setup tables
+L C132 stage_time_tbl
+H C132 Stage time: index min(enemies_left >> 2, 5); the byte is the high byte of the 16-bit countdown
+H C132 stage_timer (sub_749F, copied to dp_C6 as well).
+D C132 6 fcb 6
+L C138 stage_setup_tbl
+H C138 Per stage (index dp_B9): setup routine called by sub_7495 (749D).
+D C138 A ptr 1
+L C142 spawn_pos_tbl
+H C142 Start positions for up to 5 objects at ram_31B0 (h_74CB): (byte for field -$0C, byte for field -$0A).
+D C142 A fcb 2
+L C14C respawn_bytes_tbl
+H C14C 4 byte pairs stored in fields +6/+7 of a respawned object (sub_75B6), cycled by ram_303B & 3.
+D C14C 8 fcb 2
+L C154 stage_door_ptr_tbl
+H C154 Per stage (index stage_x2): the two door records at spawner_records / door1 (init_spawner_records).
+D C154 A ptr 1
+L C15E stage4_doors
+L C168 stage3_doors
+L C172 stage2_doors
+L C17C stage1_doors
+L C186 stage0_doors
+H C15E Door records, two per stage, 5 bytes each: video RAM address (word), x position (record +6),
+H C15E y position (record +7), tile block width (record +8). Read by place_at_door and draw_tile_rect.
+D C15E 2 ptr 1
+D C160 3 fcb 3
+D C163 2 ptr 1
+D C165 3 fcb 3
+D C168 2 ptr 1
+D C16A 3 fcb 3
+D C16D 2 ptr 1
+D C16F 3 fcb 3
+D C172 2 ptr 1
+D C174 3 fcb 3
+D C177 2 ptr 1
+D C179 3 fcb 3
+D C17C 2 ptr 1
+D C17E 3 fcb 3
+D C181 2 ptr 1
+D C183 3 fcb 3
+D C186 2 ptr 1
+D C188 3 fcb 3
+D C18B 2 ptr 1
+D C18D 3 fcb 3
+L C190 stage_flyby_code_tbl
+H C190 Per stage (stage_in_loop): sprite byte written to $32E8 when the fly-by bonus object is launched (768A).
+D C190 5 fcb 5
+L C195 stage_event_sound_tbl
+H C195 Per stage (index dp_B9): sound request routine called from sub_76F0 (7707).
+D C195 A ptr 1
+L C19F item_code_tbl
+H C19F Indexed by item_type (0 and 4 are replaced by 1 first); the byte goes to item_code (77C8).
+D C19F 4 fcb 4
+L C1A3 popup_code_tbl
+H C1A3 Byte for field +8 of popup_score_sprite, indexed by the score index chosen by hit_score_popup
+H C1A3 (1, 4 or 6; the score task is posted with index + 1). Sprite pictures: $5F = 200, $0D = 500, $51 = 1000. There is none for 3000 (index 8).
+D C1A3 B fcb 11
+L C1AE damage_popup_code_tbl
+H C1AE damage_popup: sprite byte chosen by pl_damage, stored with $80 to spr33E0_code (7B19).
+D C1AE 6 fcb 6
+L C1B4 clear_popup_code_tbl
+H C1B4 Indexed by clear_damage_saved (0-2); stored with $80 to spr3360_code at stage clear (7BF7).
+D C1B4 3 fcb 3
+L C1B7 player_state_tbl
+H C1B7 Player object state handlers, indexed by field +$0A (7FCD).
+D C1B7 16 ptr 1
+L C1CD player_state_alt_tbl
+H C1CD Player state handlers while a power-up item is held, same indexing (8801).
+H C1CD Reached through loc_8737, taken when pl_item_timer is non-zero (7741).
+D C1CD 16 ptr 1
+
+# ---- animation data
+L C1E3 player_anim_tbl
+H C1E3 Animation list table passed in U to sub_6623 / sub_668D, B = index. 14 entries.
+D C1E3 1C ptr 1
+H C1FF ---- animation lists ($C1FF-$C62A) ----
+H C1FF A list is a run of frames; each frame ends with its duration in ticks. When duration bit7 is set,
+H C1FF a pointer to the next frame follows (loop). The frame size depends on the routine that plays it:
+H C1FF   one sprite   (sub_668D, sub_6694): code, attribute, duration
+H C1FF   two sprites  (sub_6623, sub_662A): code, attribute, code2, duration
+H C1FF   four sprites (loc_664E, sub_6655): code, attribute, code2, code3, code4, duration
+H C1FF The first two bytes go to object fields -8/-7; codes 2-4 go to the following sprite slots at +$20 steps.
+C C1E3 0
+C C1E5 1
+C C1E7 2
+C C1E9 3
+C C1EB 4
+C C1ED 5
+C C1EF 6
+C C1F1 7
+C C1F3 8
+C C1F5 9
+C C1F7 10
+C C1F9 11
+C C1FB 12
+C C1FD 13
+L C2F9 anim_type0_tbl
+H C2F9 Animation lists of object types 0, 5 and 6 (anim_set_tbl).
+D C2F9 A ptr 1
+L C337 anim_type7_tbl
+H C337 Animation lists of object type 7 (anim_set_tbl).
+D C337 A ptr 1
+L C375 anim_type1_tbl
+H C375 Animation lists of object type 1 (anim_set_tbl).
+D C375 8 ptr 1
+L C389 anim_type2_tbl
+H C389 Animation lists of object type 2 (anim_set_tbl).
+D C389 8 ptr 1
+L C39D anim_type3_tbl
+H C39D Animation lists of object type 3 (anim_set_tbl).
+D C39D 8 ptr 1
+L C3B1 anim_type4_tbl
+H C3B1 Animation lists of object type 4 (anim_set_tbl).
+D C3B1 8 ptr 1
+L C497 anim_type10_tbl
+H C497 Animation lists of object type 10 (anim_set_tbl).
+D C497 8 ptr 1
+L C4DB anim_type11_tbl
+H C4DB Animation lists of object type 11 (anim_set_tbl).
+D C4DB 8 ptr 1
+L C51F anim_type12_tbl
+H C51F Animation lists of object type 12 (anim_set_tbl).
+D C51F 8 ptr 1
+L C563 anim_type13_tbl
+H C563 Animation lists of object type 13 (anim_set_tbl).
+D C563 8 ptr 1
+L C58F anim_type14_tbl
+H C58F Animation lists of object type 14 (anim_set_tbl).
+D C58F 8 ptr 1
+L C5BB anim_type15_tbl
+H C5BB Animation lists of object type 15 (anim_set_tbl).
+D C5BB 8 ptr 1
+L C5FF anim_type8_tbl
+H C5FF Animation lists of object type 8 (anim_set_tbl).
+D C5FF A ptr 1
+L C619 anim_type9_tbl
+H C619 Animation lists of object type 9 (anim_set_tbl).
+D C619 A ptr 1
+L C3C5 enemy_throw_anim_tbl
+H C3C5 Throwing pose of the enemy that launches a projectile, played by sub_6623 from B19B:
+H C3C5 index = direction (byte -3), +2 for the enemy slot at ram_31B0; entry 4 has no known user.
+D C3C5 A ptr 1
+L C3F7 boss_throw_anim_type10_tbl
+H C3F7 Boss throwing pose, object type 10, index = direction (byte -3).
+H C3F7 Selected through the pointer table at $F89B (B447, types 10 and up only).
+D C3F7 4 ptr 1
+L C417 boss_throw_anim_type11_tbl
+H C417 Boss throwing pose, object type 11, index = direction (byte -3).
+H C417 Selected through the pointer table at $F89B (B447, types 10 and up only).
+D C417 4 ptr 1
+L C437 boss_throw_anim_type12_tbl
+H C437 Boss throwing pose, object type 12, index = direction (byte -3).
+H C437 Selected through the pointer table at $F89B (B447, types 10 and up only).
+D C437 4 ptr 1
+L C457 boss_throw_anim_type13_tbl
+H C457 Boss throwing pose, object type 13, index = direction (byte -3).
+H C457 Selected through the pointer table at $F89B (B447, types 10 and up only).
+D C457 4 ptr 1
+L C477 boss_throw_anim_type14_tbl
+H C477 Boss throwing pose, object type 14, index = direction (byte -3).
+H C477 Selected through the pointer table at $F89B (B447, types 10 and up only).
+D C477 4 ptr 1
+L C1FF player_anim_0
+D C1FF 8 fcb 4
+D C207 2 ptr 1
+L C209 player_anim_2
+H C209 No caller passing index 2 found; two-sprite format inferred from the data.
+D C209 8 fcb 4
+D C211 2 ptr 1
+L C213 player_anim_11
+D C213 8 fcb 4
+D C21B 2 ptr 1
+L C21D player_anim_12
+D C21D 8 fcb 4
+D C225 2 ptr 1
+L C227 player_anim_3
+H C227 No caller passing index 3 found; two-sprite format inferred from the data.
+D C227 8 fcb 4
+D C22F 2 ptr 1
+L C231 player_anim_1
+D C231 8 fcb 4
+D C239 2 ptr 1
+L C23B player_anim_4
+D C23B 8 fcb 4
+D C243 2 ptr 1
+L C245 player_anim_5
+D C245 6 fcb 3
+D C24B 2 ptr 1
+L C24D player_anim_6
+D C24D 6 fcb 3
+D C253 2 ptr 1
+L C255 player_anim_7
+D C255 8 fcb 4
+D C25D 2 ptr 1
+L C25F player_anim_8
+H C25F No caller passing index 8 found; two-sprite format inferred from the data.
+D C25F 10 fcb 4
+D C26F 2 ptr 1
+L C271 player_anim_9
+H C271 No caller passing index 9 found; two-sprite format inferred from the data.
+D C271 14 fcb 4
+D C285 2 ptr 1
+L C287 player_anim_10
+H C287 No caller passing index 10 found; one-sprite format inferred from the data (loops into itself).
+D C287 18 fcb 3
+D C29F 2 ptr 1
+L C2A1 player_anim_13
+D C2A1 8 fcb 4
+D C2A9 2 ptr 1
+L C2AB projectile_anim_dir0
+H C2AB Put in field -6 by B14B and played by sub_6694 (one sprite); used when object byte -3 is 0.
+D C2AB C fcb 3
+D C2B7 2 ptr 1
+L C2B9 projectile_anim_dir1
+H C2B9 Same, used when object byte -3 is non-zero (B153).
+D C2B9 C fcb 3
+D C2C5 2 ptr 1
+L C2C7 special_projectile_anim_dir0
+H C2C7 Set by B3FD (byte -3 = 0).
+D C2C7 C fcb 3
+D C2D3 2 ptr 1
+L C2D5 special_projectile_anim_dir1
+H C2D5 Set by B405 (byte -3 non-zero).
+D C2D5 C fcb 3
+D C2E1 2 ptr 1
+L C2E3 unused_anim_a
+H C2E3 No reference found; one-sprite format inferred from the data.
+D C2E3 9 fcb 3
+D C2EC 2 ptr 1
+L C2EE unused_anim_b
+H C2EE No reference found; one-sprite format inferred from the data.
+D C2EE 9 fcb 3
+D C2F7 2 ptr 1
+L C303 anim_type0_0
+D C303 10 fcb 4
+D C313 2 ptr 1
+L C315 anim_type0_1
+D C315 8 fcb 4
+D C31D 2 ptr 1
+L C31F anim_type0_2
+D C31F 10 fcb 4
+D C32F 2 ptr 1
+L C331 anim_type0_4
+D C331 4 fcb 4
+D C335 2 ptr 1
+L C341 anim_type7_0
+D C341 10 fcb 4
+D C351 2 ptr 1
+L C353 anim_type7_1
+D C353 8 fcb 4
+D C35B 2 ptr 1
+L C35D anim_type7_2
+D C35D 10 fcb 4
+D C36D 2 ptr 1
+L C36F anim_type7_4
+D C36F 4 fcb 4
+D C373 2 ptr 1
+L C37D anim_type1_0
+D C37D 4 fcb 4
+D C381 2 ptr 1
+L C383 anim_type1_2
+D C383 4 fcb 4
+D C387 2 ptr 1
+L C391 anim_type2_0
+D C391 4 fcb 4
+D C395 2 ptr 1
+L C397 anim_type2_2
+D C397 4 fcb 4
+D C39B 2 ptr 1
+L C3A5 anim_type3_0
+D C3A5 4 fcb 4
+D C3A9 2 ptr 1
+L C3AB anim_type3_2
+D C3AB 4 fcb 4
+D C3AF 2 ptr 1
+L C3B9 anim_type4_0
+D C3B9 4 fcb 4
+D C3BD 2 ptr 1
+L C3BF anim_type4_2
+D C3BF 4 fcb 4
+D C3C3 2 ptr 1
+L C3CF enemy_throw_anim_0
+D C3CF 8 fcb 4
+D C3D7 2 ptr 1
+L C3D9 enemy_throw_anim_1
+D C3D9 8 fcb 4
+D C3E1 2 ptr 1
+L C3E3 enemy_throw_anim_2
+D C3E3 8 fcb 4
+D C3EB 2 ptr 1
+L C3ED enemy_throw_anim_3
+D C3ED 8 fcb 4
+D C3F5 2 ptr 1
+L C3FB boss_throw_anim_type10_0
+D C3FB C fcb 6
+D C407 2 ptr 1
+L C409 boss_throw_anim_type10_1
+D C409 C fcb 6
+D C415 2 ptr 1
+L C41B boss_throw_anim_type11_0
+D C41B C fcb 6
+D C427 2 ptr 1
+L C429 boss_throw_anim_type11_1
+D C429 C fcb 6
+D C435 2 ptr 1
+L C43B boss_throw_anim_type12_0
+D C43B C fcb 6
+D C447 2 ptr 1
+L C449 boss_throw_anim_type12_1
+D C449 C fcb 6
+D C455 2 ptr 1
+L C45B boss_throw_anim_type13_0
+D C45B C fcb 6
+D C467 2 ptr 1
+L C469 boss_throw_anim_type13_1
+D C469 C fcb 6
+D C475 2 ptr 1
+L C47B boss_throw_anim_type14_0
+D C47B C fcb 6
+D C487 2 ptr 1
+L C489 boss_throw_anim_type14_1
+D C489 C fcb 6
+D C495 2 ptr 1
+L C49F anim_type10_0
+D C49F 18 fcb 6
+D C4B7 2 ptr 1
+L C4B9 anim_type10_1
+D C4B9 6 fcb 6
+D C4BF 2 ptr 1
+L C4C1 anim_type10_2
+D C4C1 18 fcb 6
+D C4D9 2 ptr 1
+L C4E3 anim_type11_0
+D C4E3 18 fcb 6
+D C4FB 2 ptr 1
+L C4FD anim_type11_1
+D C4FD 6 fcb 6
+D C503 2 ptr 1
+L C505 anim_type11_2
+D C505 18 fcb 6
+D C51D 2 ptr 1
+L C527 anim_type12_0
+D C527 18 fcb 6
+D C53F 2 ptr 1
+L C541 anim_type12_1
+D C541 6 fcb 6
+D C547 2 ptr 1
+L C549 anim_type12_2
+D C549 18 fcb 6
+D C561 2 ptr 1
+L C56B anim_type13_0
+D C56B C fcb 6
+D C577 2 ptr 1
+L C579 anim_type13_1
+D C579 6 fcb 6
+D C57F 2 ptr 1
+L C581 anim_type13_2
+D C581 C fcb 6
+D C58D 2 ptr 1
+L C597 anim_type14_0
+D C597 C fcb 6
+D C5A3 2 ptr 1
+L C5A5 anim_type14_1
+D C5A5 6 fcb 6
+D C5AB 2 ptr 1
+L C5AD anim_type14_2
+D C5AD C fcb 6
+D C5B9 2 ptr 1
+L C5C3 anim_type15_0
+D C5C3 18 fcb 6
+D C5DB 2 ptr 1
+L C5DD anim_type15_1
+D C5DD 6 fcb 6
+D C5E3 2 ptr 1
+L C5E5 anim_type15_2
+D C5E5 18 fcb 6
+D C5FD 2 ptr 1
+L C609 anim_type8_0
+D C609 6 fcb 3
+D C60F 2 ptr 1
+L C611 anim_type8_2
+D C611 6 fcb 3
+D C617 2 ptr 1
+L C623 anim_type9_0
+D C623 6 fcb 3
+D C629 2 ptr 1
+L C27D player_anim_9_loop
+
+# ---- stage maps
+L C62B stage_map_end_tbl
+H C62B Entry n+1 = end address of stage n's map (entry n = its start); sub_69F5 and h_7268 read the end
+H C62B entry and copy bytes backwards with ,-U.
+D C62B C ptr 1
+H C637 ---- stage maps: 5 stages x 42 columns x 27 tile codes (1134 bytes per stage) ----
+H C637 A column is 27 consecutive bytes and fills 27 consecutive video RAM bytes (tilemap columns 5-31).
+H C637 Column j (0..41) starts at map + 27*j and uses overlay list j of the stage (stage_overlay_tbl).
+H C637 Colour comes from stage_tile_attr_tbl.
+L C637 stage0_map
+D C637 46E fcb 27
+L CAA5 stage1_map
+D CAA5 46E fcb 27
+L CF13 stage2_map
+D CF13 46E fcb 27
+L D381 stage3_map
+D D381 46E fcb 27
+L D7EF stage4_map
+D D7EF 46E fcb 27
+
+# ---- stage overlay lists
+L DC5D stage_overlay_tbl
+H DC5D Per stage (index dp_B9): pointer to that stage's 42-entry column table (69E6, 7299).
+D DC5D A ptr 1
+H DC67 ---- column overlay lists, applied by sub_72CC ----
+H DC67 Each list is a run of row offsets (0-26) within a column. The colour byte of those cells is written
+H DC67 with bit5 (flip Y) toggled. The list ends at the first byte with bit7 set: $FF = no further cell,
+H DC67 otherwise the low 7 bits are a last offset.
+L DC67 stage4_column_tbl
+D DC67 54 ptr 1
+L DCBB stage4_overlay_0
+D DCBB 1 fcb 1
+L DCBC stage4_overlay_1
+D DCBC 2 fcb 2
+L DCBE stage4_overlay_2
+D DCBE 4 fcb 4
+L DCC2 stage4_overlay_3
+D DCC2 1 fcb 1
+L DCC3 stage4_overlay_4
+D DCC3 2 fcb 2
+L DCC5 stage4_overlay_5
+D DCC5 3 fcb 3
+L DCC8 stage4_overlay_6
+D DCC8 1 fcb 1
+L DCC9 stage4_overlay_7
+D DCC9 5 fcb 5
+L DCCE stage4_overlay_8
+D DCCE 1 fcb 1
+L DCCF stage4_overlay_9
+D DCCF 1 fcb 1
+L DCD0 stage4_overlay_10
+D DCD0 8 fcb 8
+L DCD8 stage4_overlay_11
+D DCD8 3 fcb 3
+L DCDB stage4_overlay_12
+D DCDB 1 fcb 1
+L DCDC stage4_overlay_13
+D DCDC 1 fcb 1
+L DCDD stage4_overlay_14
+D DCDD 2 fcb 2
+L DCDF stage4_overlay_15
+D DCDF 4 fcb 4
+L DCE3 stage4_overlay_16
+D DCE3 1 fcb 1
+L DCE4 stage4_overlay_17
+D DCE4 1 fcb 1
+L DCE5 stage4_overlay_18
+D DCE5 1 fcb 1
+L DCE6 stage4_overlay_19
+D DCE6 2 fcb 2
+L DCE8 stage4_overlay_20
+D DCE8 7 fcb 7
+L DCEF stage4_overlay_21
+D DCEF 1 fcb 1
+L DCF0 stage4_overlay_22
+D DCF0 1 fcb 1
+L DCF1 stage4_overlay_23
+D DCF1 1 fcb 1
+L DCF2 stage4_overlay_24
+D DCF2 1 fcb 1
+L DCF3 stage4_overlay_25
+D DCF3 1 fcb 1
+L DCF4 stage4_overlay_26
+D DCF4 1 fcb 1
+L DCF5 stage3_column_tbl
+D DCF5 54 ptr 1
+L DD49 stage3_overlay_0
+D DD49 1 fcb 1
+L DD4A stage3_overlay_1
+D DD4A 2 fcb 2
+L DD4C stage3_overlay_2
+D DD4C 1 fcb 1
+L DD4D stage3_overlay_3
+D DD4D 2 fcb 2
+L DD4F stage3_overlay_4
+D DD4F 2 fcb 2
+L DD51 stage3_overlay_5
+D DD51 1 fcb 1
+L DD52 stage3_overlay_6
+D DD52 1 fcb 1
+L DD53 stage3_overlay_7
+D DD53 3 fcb 3
+L DD56 stage3_overlay_8
+D DD56 1 fcb 1
+L DD57 stage3_overlay_9
+D DD57 4 fcb 4
+L DD5B stage3_overlay_10
+D DD5B 1 fcb 1
+L DD5C stage3_overlay_11
+D DD5C 2 fcb 2
+L DD5E stage3_overlay_12
+D DD5E 1 fcb 1
+L DD5F stage3_overlay_13
+D DD5F 1 fcb 1
+L DD60 stage3_overlay_14
+D DD60 2 fcb 2
+L DD62 stage3_overlay_15
+D DD62 1 fcb 1
+L DD63 stage3_overlay_16
+D DD63 8 fcb 8
+L DD6B stage3_overlay_17
+D DD6B 1 fcb 1
+L DD6C stage3_overlay_18
+D DD6C 1 fcb 1
+L DD6D stage3_overlay_19
+D DD6D 1 fcb 1
+L DD6E stage3_overlay_20
+D DD6E 2 fcb 2
+L DD70 stage3_overlay_21
+D DD70 1 fcb 1
+L DD71 stage2_column_tbl
+D DD71 54 ptr 1
+L DDC5 stage2_overlay_0
+D DDC5 1 fcb 1
+L DDC6 stage2_overlay_1
+D DDC6 1 fcb 1
+L DDC7 stage2_overlay_2
+D DDC7 1 fcb 1
+L DDC8 stage2_overlay_3
+D DDC8 1 fcb 1
+L DDC9 stage2_overlay_4
+D DDC9 1 fcb 1
+L DDCA stage2_overlay_5
+D DDCA 5 fcb 5
+L DDCF stage2_overlay_6
+D DDCF 1 fcb 1
+L DDD0 stage2_overlay_7
+D DDD0 1 fcb 1
+L DDD1 stage2_overlay_8
+D DDD1 1 fcb 1
+L DDD2 stage2_overlay_9
+D DDD2 1 fcb 1
+L DDD3 stage2_overlay_10
+D DDD3 1 fcb 1
+L DDD4 stage2_overlay_11
+D DDD4 1 fcb 1
+L DDD5 stage2_overlay_12
+D DDD5 4 fcb 4
+L DDD9 stage2_overlay_13
+D DDD9 1 fcb 1
+L DDDA stage2_overlay_14
+D DDDA 1 fcb 1
+L DDDB stage2_overlay_15
+D DDDB 1 fcb 1
+L DDDC stage2_overlay_16
+D DDDC 7 fcb 7
+L DDE3 stage2_overlay_17
+D DDE3 9 fcb 9
+L DDEC stage2_overlay_18
+D DDEC A fcb 10
+L DDF6 stage2_overlay_19
+D DDF6 7 fcb 7
+L DDFD stage2_overlay_20
+D DDFD 1 fcb 1
+L DDFE stage2_overlay_21
+D DDFE 1 fcb 1
+L DDFF stage2_overlay_22
+D DDFF 5 fcb 5
+L DE04 stage2_overlay_23
+D DE04 2 fcb 2
+L DE06 stage2_overlay_24
+D DE06 6 fcb 6
+L DE0C stage2_overlay_25
+D DE0C 2 fcb 2
+L DE0E stage2_overlay_26
+D DE0E 2 fcb 2
+L DE10 stage2_overlay_27
+D DE10 1 fcb 1
+L DE11 stage2_overlay_28
+D DE11 5 fcb 5
+L DE16 stage2_overlay_29
+D DE16 1 fcb 1
+L DE17 stage1_column_tbl
+D DE17 54 ptr 1
+L DE6B stage1_overlay_0
+D DE6B 1 fcb 1
+L DE6C stage1_overlay_1
+D DE6C 1 fcb 1
+L DE6D stage1_overlay_2
+D DE6D 2 fcb 2
+L DE6F stage1_overlay_3
+D DE6F 1 fcb 1
+L DE70 stage1_overlay_4
+D DE70 5 fcb 5
+L DE75 stage1_overlay_5
+D DE75 4 fcb 4
+L DE79 stage1_overlay_6
+D DE79 1 fcb 1
+L DE7A stage1_overlay_7
+D DE7A 3 fcb 3
+L DE7D stage1_overlay_8
+D DE7D 1 fcb 1
+L DE7E stage1_overlay_9
+D DE7E 3 fcb 3
+L DE81 stage1_overlay_10
+D DE81 4 fcb 4
+L DE85 stage1_overlay_11
+D DE85 1 fcb 1
+L DE86 stage1_overlay_12
+D DE86 7 fcb 7
+L DE8D stage1_overlay_13
+D DE8D 6 fcb 6
+L DE93 stage1_overlay_14
+D DE93 3 fcb 3
+L DE96 stage1_overlay_15
+D DE96 4 fcb 4
+L DE9A stage1_overlay_16
+D DE9A 2 fcb 2
+L DE9C stage1_overlay_17
+D DE9C 6 fcb 6
+L DEA2 stage1_overlay_18
+D DEA2 A fcb 10
+L DEAC stage1_overlay_19
+D DEAC 8 fcb 8
+L DEB4 stage1_overlay_20
+D DEB4 B fcb 11
+L DEBF stage1_overlay_21
+D DEBF 5 fcb 5
+L DEC4 stage1_overlay_22
+D DEC4 2 fcb 2
+L DEC6 stage1_overlay_23
+D DEC6 4 fcb 4
+L DECA stage1_overlay_24
+D DECA 1 fcb 1
+L DECB stage1_overlay_25
+D DECB 2 fcb 2
+L DECD stage1_overlay_26
+D DECD 2 fcb 2
+L DECF stage1_overlay_27
+D DECF 1 fcb 1
+L DED0 stage1_overlay_28
+D DED0 1 fcb 1
+L DECC stage1_overlay_tail_decc
+C DECC a column pointer shares the tail of the preceding list
+L DED1 stage0_column_tbl
+D DED1 54 ptr 1
+L DF25 stage0_overlay_0
+D DF25 1 fcb 1
+L DF26 stage0_overlay_1
+D DF26 3 fcb 3
+L DF29 stage0_overlay_2
+D DF29 3 fcb 3
+L DF2C stage0_overlay_3
+D DF2C 7 fcb 7
+L DF33 stage0_overlay_4
+D DF33 2 fcb 2
+L DF35 stage0_overlay_5
+D DF35 1 fcb 1
+L DF36 stage0_overlay_6
+D DF36 2 fcb 2
+L DF38 stage0_overlay_7
+D DF38 1 fcb 1
+L DF39 stage0_overlay_8
+D DF39 3 fcb 3
+L DF3C stage0_overlay_9
+D DF3C 1 fcb 1
+L DF3D stage0_overlay_10
+D DF3D 4 fcb 4
+L DF41 stage0_overlay_11
+D DF41 3 fcb 3
+L DF44 stage0_overlay_12
+D DF44 1 fcb 1
+L DF45 stage0_overlay_13
+D DF45 9 fcb 9
+L DF4E stage0_overlay_14
+D DF4E 6 fcb 6
+L DF54 stage0_overlay_15
+D DF54 7 fcb 7
+L DF5B stage0_overlay_16
+D DF5B 2 fcb 2
+L DF5D stage0_overlay_17
+D DF5D 4 fcb 4
+L DF61 stage0_overlay_18
+D DF61 1 fcb 1
+L DF62 stage0_overlay_19
+D DF62 8 fcb 8
+L DF6A stage0_overlay_20
+D DF6A 4 fcb 4
+L DF6E stage0_overlay_21
+D DF6E 1 fcb 1
+L DF6F stage0_overlay_22
+D DF6F 3 fcb 3
+L DF72 stage0_overlay_23
+D DF72 1 fcb 1
+L DF73 stage0_overlay_24
+D DF73 7 fcb 7
+L DF7A stage0_overlay_25
+D DF7A 5 fcb 5
+L DF7F stage0_overlay_26
+D DF7F 3 fcb 3
+L DF82 stage0_overlay_27
+D DF82 1 fcb 1
+L DF83 stage0_overlay_28
+D DF83 3 fcb 3
+L DF86 stage0_overlay_29
+D DF86 1 fcb 1

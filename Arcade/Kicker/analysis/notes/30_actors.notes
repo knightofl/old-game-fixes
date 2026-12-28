@@ -1,0 +1,481 @@
+# Range $8F92-$A75B: sprite list, round timers, enemy AI, boss AI, door spawner,
+# HUD bits, attract demo sequencer, sound command intake. Static interpretation only.
+
+S 8F92 sprites_timers
+S 90AF enemies
+S 9B60 boss
+S A3F7 doors_hud
+S A620 boss_intro
+S A6E1 sound_command
+
+# RAM already named by 10_/20_/40_ notes is not repeated here.
+# ---- RAM: globals ----
+R 2AC9 boss_intro_step index into the table at $A628
+R 2AFA sprite_flip non-zero when the sprite list is mirrored (flip screen)
+# ---- RAM: door spawners, banner, spawn counters ----
+R 305B door1
+R 3066 spawn_pending enemies waiting to come out of a door
+R 3069 time_warning_step
+# ---- RAM: actor records (X registers point $10 bytes into a record) ----
+R 31B0 enemy_ix first enemy slot $31A0 + $10, slots are $40 apart
+R 3261 boss_body_state
+R 3264 boss_x
+R 3266 boss_y
+R 326D boss_body_dir
+R 3270 boss_body_ix boss body record $3260 + $10
+R 3275 boss_floor_y
+R 32A2 boss_in_range non-zero while the player is near: boss stops walking
+R 32A3 boss_substate
+R 32AA boss_timer
+R 32AB boss_cooldown counts up while idle
+R 32AD boss_dir
+R 32AE boss_vx
+R 32B0 boss_ctl_ix boss control record $32A0 + $10 (also its y velocity)
+R 32E4 boss_limb_x
+R 32E6 boss_limb_y
+R 3330 hazard_ix hazard record $3320 + $10, second one at $3340
+
+# =================== sprite list ===================
+H 8F92 ---- get_sprite_flip: sprite_flip = dp_43 AND cur_player, inverted if DSW3 bit0
+L 8F92 get_sprite_flip
+L 8FA0 sprites_rts
+H 8FA1 ---- build_sprite_buffer: 24 records of $20 bytes ($33E0 down to $3100) to sprite_buffer
+H 8FA1 Record: +0 active, +4 x, +6 height, +8 code, +9 colour/flip. Inactive records are skipped,
+H 8FA1 so the list is packed; the unused tail gets its sy byte cleared (below the screen).
+H 8FA1 x is horizontal and height vertical on the rotated screen (inferred from the hardware map).
+L 8FA1 build_sprite_buffer
+C 8FAE next lower record
+L 8FB6 clear_unused_sprites
+H 8FC2 ---- emit_sprite: append the record at X-$10 to the list at U, if active
+L 8FC2 emit_sprite
+C 8FCC flipped screen: toggle both sprite flip bits
+L 8FDE emit_sprite_upright
+
+# =================== per-frame timers ===================
+H 8FF6 ---- update_round_timers: warning banner, player-lost check, bonus life,
+H 8FF6 enemies-left icons, then effect timers
+L 8FF6 update_round_timers
+L 9002 check_player_lost
+H 900A ---- check_bonus_life: score (dp_81) against next_extend_score
+L 900A check_bonus_life
+C 9027 one more life
+C 902C task $0B: redraw the spare lives
+C 902F no repeat step: award only once
+C 9033 next threshold += step (dp_46/dp_47, BCD)
+L 9042 tick_effect_timers
+C 9048 player byte +2 is a countdown (every other frame)
+C 9057 held item expires: it leaves the player
+C 905C hit spark record: timer at +$12
+C 906A lock timer after a hit; on expiry clear contact_lock
+C 9085 window for chained hits; on expiry clear the chain flag
+C 9092 the banner reuses the popup records, so skip popups while it runs
+
+# =================== enemy update ===================
+H 90AF ---- update_enemies: contacts, hazards, boss attack, then each actor slot
+H 90AF Slot = two $20-byte sprites; offsets from slot base (X = base+$10):
+H 90AF +0 active, +1 state, +3 boss sub-state, +4/5 x, +6/7 height, +8 code, +9 colour,
+H 90AF +D facing/direction (0 right, 1 down-hop, 2 left, 3 high jump), +E x speed, +10 y speed,
+H 90AF +12 AI route, +13 attack style (boss: $0A+stage), +14 type, +15 floor height,
+H 90AF +16/17 walk target (x, level), +18 hit flags, +19 spin frame / target x, +1A timer,
+H 90AF +1C saved state. +$20.. is the second sprite; +$38 is a second hit-flag byte.
+H 90AF States: 0 walk, 1 jump, 2 fall, 3 attack in air, 4/5 knocked out, 6 slide, 7 emerging,
+H 90AF $10-$13 short timed poses.
+L 90AF update_enemies
+C 90B7 boss fight only: test boss attack against the player
+C 90C7 5 slots normally, 4 in a boss fight (the 4th is the boss body)
+L 90C9 enemy_update_loop
+C 90CF state 4: knocked flying
+C 90DC states $10+ are timed poses
+C 90E0 states 7-$0F are not updated here
+C 90E4 state 5: knocked in an arc
+C 90F1 state 6
+L 9105 enemy_update_next
+L 910E enemy_timed_pose
+C 9114 a hit ends the pose immediately
+C 911F table of pose-end handlers for states $10-$13
+C 9124 restore the saved state
+C 912A only state $10 animates while waiting
+C 9130 types $0A+ are bosses (4-sprite animation)
+
+H 9140 ---- state $10 end: activate the linked object (pointer at +$36) if on screen
+L 9140 pose_end_launch_object
+H 9159 ---- state $11 end: turn pause before a jump, nothing to do
+L 9159 pose_end_turn
+H 915A ---- state $12 end: jump-kick wind-up done; set kick pose (type 7 has its own)
+L 915A pose_end_jump_kick
+H 916D ---- state $13 end: flying-kick wind-up done; kick pose and lift off the floor
+L 916D pose_end_flying_kick
+C 9180 from difficulty $10 the kick starts higher on every other frame
+
+H 9194 ---- update_actor: regular enemy, or boss body when +$13 >= $0A
+L 9194 update_actor
+C 919A X+$31 here is boss_state
+C 919D state 7: boss hurt
+C 91A3 state 8: boss defeated
+C 91AF boss_in_range: stand and attack instead of walking
+L 91BF update_enemy
+
+H 91C2 ---- move_actor: AI target, then walk (state 0) or airborne handling
+L 91C2 move_actor
+C 91CE walked off a ledge: hop off with x speed +-$100
+C 91DA constant -$0100, not an address
+C 91E6 may start an attack (carry set)
+C 91FC new direction is vertical: state 1 after a $10-frame pause (state $11)
+
+# =================== hazards ===================
+H 920F ---- update_hazards: records $3320 and $3340. Type 8 flies a wave and, when over the
+H 920F player, releases the next record; type 9 is carried until released, then falls.
+L 920F update_hazards
+L 921C hazard_loop
+C 9224 remove when it reaches the screen edge
+C 9239 state non-zero: still carrying
+C 9245 release when within 8 of the player's x
+C 9252 set the state of the other record: it starts falling
+L 925F hazard_next
+L 9266 update_dropped_object
+C 926E state 0: follow the carrier record, 12 below it
+C 9285 gone when it reaches the bottom
+
+# =================== airborne movement ===================
+L 928E actor_airborne
+C 9290 state 3: attack flight, by attack style
+C 92A4 fell out of the bottom: relaunch upward from height 0
+C 92D2 gravity: -$30 rising, -$38 falling, terminal speed -$400
+C 92ED landing test against the platform list
+C 92F4 state 1 going down (direction 1) passes through its own floor
+L 9302 actor_land
+
+# =================== attack decision ===================
+H 9325 ---- check_attack: none near screen edges or for bosses; dispatch on attack style +$13.
+H 9325 dp_50 = attack period from the difficulty record. Carry set = attack started.
+L 9325 check_attack
+C 9341 table of attack styles 0..6
+H 9346 ---- attack style 0: never attacks
+L 9346 attack_none
+H 9348 ---- style 1: jump kick when the period elapses, or player level and about $50 ahead
+L 9348 attack_jump_kick_level
+C 9348 attack counter
+L 936A start_jump_kick
+C 938F wind-up sprite codes for both halves
+H 939B ---- styles 2 and 4: flying kick when period elapses, or player level and about $40 ahead
+L 939B attack_flying_kick
+L 93BD start_flying_kick
+C 93C9 constant -$0200, not an address
+C 93D7 x where the flight ends
+H 93F1 ---- style 3: jump kick like style 1 but without the same-level condition
+L 93F1 attack_jump_kick_any
+L 940C start_jump_kick_any
+H 943D ---- style 5: running charge (state 3 at once, faster x speed)
+L 943D attack_charge
+L 945F start_charge
+C 946B constant -$0100, not an address
+H 9483 ---- style 6: never attacks on the ground
+L 9483 attack_never
+
+# =================== attack flight ===================
+L 9485 actor_attack_air
+C 948C table of attack flight handlers by style
+L 9491 air_rts
+H 9492 ---- jump kick arc: land on the first platform under it, or at once near the screen edge
+L 9492 air_jump_kick
+H 94E1 ---- flying kick: level flight until the target x, then drop to the stored floor
+L 94E1 air_flying_kick
+H 951C ---- jump kick that only lands on the ground floor, except every 16th frame
+L 951C air_jump_kick_deep
+H 9575 ---- charge: run to the target x, hop off if it meets a ledge
+L 9575 air_charge
+C 959D A becomes the new state: 0, or the facing value after a ledge hop
+L 95AE air_jump_kick_alias
+
+# =================== knocked out / slide ===================
+H 95B1 ---- actor_knocked_out: spin every 4th frame, fly, remove at the screen edge
+L 95B1 actor_knocked_out
+C 95B3 $FF in the hit flags: no spin
+C 95C7 4 spin frames
+C 95F9 remove both sprites
+C 960A redistribute AI routes among remaining enemies
+C 9611 state 4 flies straight; state 5 also gets gravity
+L 962B spin_frame_0
+L 964D spin_frame_1
+L 9671 spin_frame_2
+L 9695 spin_frame_3
+H 96B7 ---- state 6: slide horizontally until near the target x
+L 96B7 actor_slide
+C 96D4 after more than 2 arrivals it stays in state 6
+
+# =================== AI targets and direction ===================
+H 96E4 ---- check_target_reached: if near +$16/17, choose the next target for route +$12
+L 96E4 check_target_reached
+C 96F8 remap swaps routes 6 and 7 after every arrival
+H 9714 ---- choose_direction: B = 0 right, 2 left, 1 hop down, 3 high jump
+L 9714 choose_direction
+C 9728 |dx| to target
+C 9730 target within $28 of own level: walk
+C 9745 extended address $000F, not direct page: unmapped, always read as 0 in MAME, so the =1 and =2 branches never run
+C 9769 is there a platform above to jump to
+C 9776 none: walk to one side of the screen instead
+
+H 977F ---- pick_new_target: dispatch on route (low nibble of +$12); high nibble = waypoint
+L 977F pick_new_target
+H 978E ---- route 0: go to the player (or a level above or below if already there)
+L 978E target_player
+H 97B5 ---- routes 1-5: cycle through a fixed list of (x, level) waypoints
+L 97B5 target_route_1
+L 97BD target_route_2
+L 97C5 target_route_3
+L 97CD target_route_4
+L 97D5 target_route_5
+L 97DA target_next_waypoint
+C 97E0 dp_50 = list length * $10
+H 97F2 ---- route 6: a point $30 beside the player, side by pl_facing
+L 97F2 target_beside_player_a
+H 9812 ---- route 7: a point $20 beside the player, opposite side
+L 9812 target_beside_player_b
+H 9832 ---- unreferenced variant of route 0 (adds 6 to the route on arrival); dead code
+L 9832 unused_target_player
+
+# =================== velocity and collision with scenery ===================
+H 984F ---- set_velocity_for_dir: y speed by direction, x speed by difficulty (+5 for bosses)
+L 984F set_velocity_for_dir
+C 9879 direction 2: negate speed
+H 988C ---- move_x_bounce: apply x speed, turn around at x $08 and $F8
+L 988C move_x_bounce
+H 98D7 ---- move_attack_pose: move both sprites, placed side by side (kick pose is horizontal)
+L 98D7 move_attack_pose
+C 98F6 type 1: second half sits 3 lower
+H 9907 ---- check_ledge: floor 5 ahead? if not, state = 2 (fall) and carry set
+L 9907 check_ledge
+H 9923 ---- unreferenced: dispatch on stage_index to the sound calls listed at $E053
+L 9923 unused_stage_sound
+
+# =================== enemy / player contact ===================
+H 992B ---- check_enemy_player_hits: apply hit flags to enemies; else test contact with player
+L 992B check_enemy_player_hits
+C 9934 bosses are excluded from this loop
+L 9938 contact_loop
+C 9948 $FF: cannot be hit
+C 994E bits 6-7: enemy has been hit
+C 9967 no contact damage while pl_airborne is set
+C 9998 one hit at a time
+C 99AD retreat target just beside the player
+C 99C6 player hit
+L 99CB enemy_take_hit
+C 99E3 bit5: knocked to the left
+C 99F3 bit7: arc knock-back (state 5) instead of straight (state 4)
+C 9A1C queue a replacement if enough enemies remain
+C 9A23 one fewer enemy to defeat
+C 9A2B first wave gone: start run_boss_intro
+C 9A31 type animation 3 (knocked)
+L 9A34 contact_next
+
+H 9A42 ---- check_boss_attack_hit: hit box chosen by boss_state and facing
+L 9A42 check_boss_attack_hit
+C 9A52 states above 6 have no hit box
+C 9A5B second half of the table is for the other facing
+C 9A82 player hit
+H 9A85 ---- hit box tests (X = boss control record): carry set = player touched
+L 9A85 hitbox_body
+L 9AA1 hitbox_body_or_limb
+L 9AE0 hitbox_wide
+L 9B00 hitbox_medium_wide
+L 9B20 hitbox_one_side
+L 9B40 hitbox_long_side
+
+# =================== boss setup and helper objects ===================
+H 9B60 ---- compact_enemy_slots: move live enemies into the first three slots
+L 9B60 compact_enemy_slots
+H 9B99 ---- init_boss: boss_round = 1, type $0A+stage, top of the screen, 4 body sprites
+L 9B99 init_boss
+H 9BEA ---- place_boss_sprites: body as 2x2 sprites from (boss_x, boss_y), plus the limb
+L 9BEA place_boss_sprites
+H 9C26 ---- update_orbit_object: circle of radius $20 around the player (+$C angle, +$D quadrant,
+H 9C26 +$E step; offsets from X). Used by item type 3.
+L 9C26 update_orbit_object
+C 9C5B test and branch without effect
+L 9C62 orbit_quadrant_0
+L 9C7E orbit_quadrant_1
+L 9C9B orbit_quadrant_2
+L 9CB9 orbit_quadrant_3
+H 9CD6 ---- update_wave_flight: sine-wave path used by hazard type 8
+L 9CD6 update_wave_flight
+L 9D11 wave_quadrant_0
+L 9D20 wave_quadrant_1
+L 9D2F wave_quadrant_2
+L 9D3F wave_quadrant_3
+H 9D4F ---- get_difficulty_record: U = $E089 + difficulty*7 (byte0 route mix, byte1 attack
+H 9D4F style mix, byte3 attack period)
+L 9D4F get_difficulty_record
+
+# =================== boss AI ===================
+H 9D60 ---- update_boss_logic: range check, run state, choose attack, flash
+L 9D60 update_boss_logic
+H 9D6B ---- run_boss_state: dispatch boss_state
+L 9D6B run_boss_state
+L 9D76 boss_idle
+C 9D78 cooldown saturates at $FF
+H 9D7F ---- state 1: walk to the player and strike
+L 9D7F boss_st_approach
+L 9D87 approach_init
+L 9DAF approach_walk
+L 9DE0 approach_recover
+H 9DF2 ---- state 2: step back about $0A from the player's attack
+L 9DF2 boss_st_dodge
+L 9DFA dodge_init
+L 9E10 dodge_move
+H 9E30 ---- state 3: strike in place (pose 2)
+L 9E30 boss_st_strike_a
+L 9E38 strike_a_init
+L 9E49 strike_a_wait
+H 9E57 ---- boss_side_of_player: B = 1 if pl_x <= boss_x + 8, else 0
+L 9E57 boss_side_of_player
+H 9E64 ---- state 4: jump straight up attacking
+L 9E64 boss_st_jump_up
+L 9E6C boss_jump_init
+L 9E7E boss_jump_fall
+H 9EB5 ---- state 5: jump toward the player, kick on the way down
+L 9EB5 boss_st_jump_kick
+L 9EBD jump_kick_init
+L 9EBF jump_kick_fly
+H 9EE0 ---- state 6: strike in place (pose 3)
+L 9EE0 boss_st_strike_b
+L 9EE8 strike_b_init
+L 9EFA strike_b_wait
+H 9F08 ---- state 7: boss hit; thrown back, slides, shakes
+L 9F08 boss_st_hurt
+L 9F13 hurt_init
+C 9F29 away from the player
+L 9F43 hurt_slide
+C 9F4C boss_vx
+C 9F53 boss y velocity (same address as boss_ctl_ix)
+C 9F8D keep sliding until at least $30 from where it started
+L 9F98 hurt_shake
+C 9FBC preset exactly 7 frames below the limit tested at $A39E, whatever the difficulty
+H 9FC6 ---- state 8: boss defeated; flies off the screen
+L 9FC6 boss_st_defeated
+L 9FCE defeated_init
+C 9FF7 score popup above the boss
+L 9FFA defeated_fly
+L A016 remove_boss
+C A023 return 0..2 enemies to the spawn queue
+H A04B ---- state 9: weapon attack A, sprites extending in front of the boss
+L A04B boss_st_weapon_a
+L A053 weapon_a_frame0
+C A05C colour of hazard record $3350
+H A065 ---- draw_weapon_a: B = frame, Y = 3 sprite codes per frame; records $32E0, $3300, $3340
+H A065 Note: the entry from $A053 does not load Y (still $3270 from set_boss_pose), unlike the
+H A065 other two frames (original bug, seen at runtime: codes 0,0,0 instead of 65,00,00, first flame frame missing)
+L A065 draw_weapon_a
+C A0C7 code 0: sprite off
+L A0E2 weapon_a_frame1
+L A0F6 weapon_a_frame2
+L A10A weapon_a_end
+H A122 ---- state $0A: longer and faster jump kick
+L A122 boss_st_long_jump
+L A12A long_jump_init
+L A13D long_jump_fly
+H A161 ---- state $0B: stage 4 boss throws an iron ball on a chain (up to 3 links)
+L A161 boss_st_weapon_b
+L A169 weapon_b_frame0
+L A17F draw_weapon_b
+L A200 weapon_b_frame1
+L A214 weapon_b_frame2
+L A228 weapon_b_end
+H A243 ---- boss_pose_stand: pose 0
+L A243 boss_pose_stand
+H A246 ---- set_boss_pose: pose +$13 (boss_ctl_ix+3) of the stage's pose list at $E314,
+H A246 6 bytes per facing: 4 body codes, limb code, limb x offset. Code $33 = empty.
+L A246 set_boss_pose
+C A2AB sprite x-flip attribute by facing
+H A2C2 ---- boss_check_player_range: idle boss on the player's level within $3F sets boss_in_range
+L A2C2 boss_check_player_range
+C A2E9 rewrites byte +$12; no reader found in this range
+L A2F8 boss_out_of_range
+H A304 ---- boss_choose_attack: when idle and in range, react to the player
+L A304 boss_choose_attack
+C A312 player action 6 (kick) while facing the boss: dodge
+C A325 airborne player: answer by pl_action with state 3 or 4
+C A339 unreachable
+C A34B table $E45C: (min dx, max dx, action)
+C A373 else pick by distance from table $E44A: (min, max, state)
+C A397 wait until the cooldown allows: longer at low difficulty
+C A3A2 distance entry 9 = special attack, depends on stage
+H A3C7 ---- boss_flash_last_hit: after 4 hits the boss colour alternates
+L A3C7 boss_flash_last_hit
+C A3F0 state $0B also colours the weapon sprites
+
+# =================== doors (enemy entry) ===================
+H A3F7 ---- update_spawning: start a door if enemies are queued, then run both doors
+L A3F7 update_spawning
+H A3FC ---- schedule_door: prefer the door farther from the player; consume one spawn_pending
+L A3FC schedule_door
+C A408 player's world x
+L A43E open_door
+H A444 ---- update_doors: state machine per door record (byte 0)
+L A444 update_doors
+L A45B door_open
+C A464 draw the open-door tiles for this stage
+L A46D door_idle
+L A46E door_wait_slot
+C A472 no free enemy slot: retry next frame
+L A48F door_blink
+L A4A2 door_release
+C A4AB state 7: emerging
+C A4AF delay threshold shrinks with difficulty
+C A4BE time elapsed in the round
+C A4DA late in the round: jump out (direction 1 or 3) according to the player's side
+L A4E2 door_emerge
+H A4F9 ---- place_at_door: actor position from the door record
+L A4F9 place_at_door
+H A507 ---- unreferenced copy of the facing code above; dead code
+L A507 unused_face_player
+L A523 door_close
+C A529 the enemy becomes active
+C A534 draw the closed-door tiles
+L A53E door_cooldown
+H A545 ---- find_free_enemy_slot: X = free slot, carry set if none
+L A545 find_free_enemy_slot
+H A560 ---- draw_tile_rect: copy rows of width +8 from Y to the address at +3 (U), going up one
+H A560 row each time, until a 0 byte
+L A560 draw_tile_rect
+
+# =================== time warning banner, enemy counter ===================
+H A579 ---- update_time_warning: time warning banner of two sprites crossing the screen
+L A579 update_time_warning
+L A58A warning_init
+C A5B2 stage-dependent sound
+L A5B8 warning_enter
+C A5BA wait until it reaches the middle (x about $A0)
+H A5C6 ---- warning_scroll: move the banner left by 1.5
+L A5C6 warning_scroll
+L A5D5 warning_leave
+H A5E8 ---- draw_enemies_left: one icon ($4F) per 3 enemies plus a tile for the remainder
+L A5E8 draw_enemies_left
+L A60F enemies_left_div3
+
+# =================== attract demo ===================
+H A620 ---- run_boss_intro: first wave cleared -> bonus count, then the boss enters (index boss_intro_step)
+L A620 run_boss_intro
+L A628 boss_intro_table
+L A632 boss_intro_start
+L A635 boss_intro_bonus
+C A646 bonus sequence runs until clear_timer has counted down to 1
+C A656 clear records $3180-$33FF
+L A66A boss_intro_clear_effects
+L A676 boss_intro_set_delay
+L A67D boss_intro_setup
+C A687 $15 enemies accompany the boss
+C A6A5 boss phase: the next time enemies_left reaches 0 the round can end
+
+# =================== sound command intake (called from NMI) ===================
+L A6D0 sound_stop_all
+C A6D8 silence both PSGs
+H A6E1 ---- sound_poll_command: take snd_cmd. 0 stop all; $01-$17 effect; $20-$3F music
+H A6E1 parameter; $40-$50 music; bit7 ignored
+L A6E1 sound_poll_command
+C A701 effects $0C and $15 are not interrupted
+L A711 sound_start_sfx
+L A721 sound_set_music_param
+C A723 byte +$A of the four music channel records
+L A739 sound_start_music
+C A741 music $09 is not interrupted
+L A75B sound_cmd_rts

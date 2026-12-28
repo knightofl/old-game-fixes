@@ -1,0 +1,73 @@
+# facts confirmed by running the rebuilt ROM in MAME 0.289 (references/runtime-findings.md)
+H A04B Seen at runtime: the stage 3 and stage 5 bosses breathing fire (3 flame parts, growing per frame).
+H AEC3 The stubs from here to $AF9B must stay contiguous and 6 bytes each: the sound check page
+H AEC3 ($B77F-$B791) steps through them with LEAU 6,U. (Found by the relocation test.)
+H 6461 Confirmed at runtime: on the title screen with P1 up + P2 down held, the second press of start 1 prints
+H 6461 "THIS SOFTWARE IS / AN ORIGINAL PRODUCT / OF KONAMI".
+# remaining work variables
+R 2A0D test_page index of the test mode page
+R 2A0E sub_step step inside the current screen, attract scene or test page
+R 2A10 sound_test_ptr sound request stub played next by the sound check page
+R 2A13 test_page_timer
+R 2A47 extend_step_1 2nd byte of extend_step
+R 2A48 extend_step_2 3rd byte of extend_step
+R 2A4B extend_first_2 3rd byte of extend_first
+R 2A50 tmp_50 shared scratch, $2A50-$2A55
+R 2A51 tmp_51
+R 2A52 tmp_52
+R 2A53 tmp_53
+R 2A54 tmp_54
+R 2A55 tmp_55
+R 2A58 door_open_delay elapsed round time needed before the door releases an enemy
+R 2A5C popup_xy X,Y saved while the score popup is placed
+R 2A5E popup_points_index
+R 2A5F slot_loop_count remaining passes of the enemy / hazard slot loops
+R 2A6C task_tmp_6C scratch of the screen tasks, $2A6C-$2A70
+R 2A6D task_tmp_6D
+R 2A6E task_tmp_6E
+R 2A6F task_tmp_6F
+R 2A70 task_tmp_70
+R 2A7F next_extend_score_1 2nd byte of next_extend_score
+R 2A83 score_2 lower 2 bytes of score
+R 2AD1 camera_x_lo low byte of camera_x
+R 2AF2 hi_score_2 lower 2 bytes of hi_score
+R 2AF8 variable_points_end
+R 2B38 ranking_table_last start of the last ranking entry
+R 2BC6 other_next_extend next_extend_score of the waiting player
+R 3132 pl_hit_event 1 while a boss flame hit is being handled; only written, no reader found
+R 3198 idle_spawn_timer frames without an active enemy; at $F0 a new group is requested
+H 7AA1 Original bug, seen at runtime: while a popup is shown (or during the time warning) the new index is dropped and
+H 7AA1 the previous award is posted again. The 3000 points for beating the boss were replaced in 6 of 6 cases.
+# formerly unnamed variables
+R 2833 snd_period_b        low byte of snd_period
+R 2836 snd_period2_b       low byte of snd_period2
+R 284E trk_sfx_ptr         stream pointer of the effect track
+R 2879 trk_music0_ptr      stream pointer
+R 288E trk_music1_ptr      stream pointer
+R 28A3 trk_music2_ptr      stream pointer
+R 28B8 trk_music3_ptr      stream pointer
+R 2A00 test_ctrl_copy      test mode writes the control value here instead of the $0000 latch (DP is $2A)
+R 2A88 hit_dir_unused      only ever 0; bit 7 would choose $40 / $60 instead of $50 / $70 for an item hit ($7A5F)
+R 2B04 ranking_first_score score field of the first ranking entry
+R 2BC3 other_difficulty    difficulty_level of the waiting player
+R 2BCC other_score_end     last byte of other_player_score; tasks 5 and 6 wrongly use it as its start
+R 2BCD other_stage_timer   stage_timer of the waiting player
+R 2BCF other_enemies_left  enemies_left of the waiting player
+R 2C00 other_player_end    first byte after the waiting player's block
+R 3030 work_vars           start of the area zeroed by clear_work_ram; bit 0 is cleared at $680A, never set
+R 3034 cleared_3034        only written with 0, no reader
+R 3047 layout_pairs_m1     one byte before the pairs written by round_init_layout1
+R 3136 upper_hit_3136      written with $80 at the victory pose, no reader
+R 3176 item_target_3176    only written with 0, no reader
+R 3200 enemy1_upper        second record of enemy slot 1; name entry stores $08 here without reading it
+R 3201 enemy1_upper_state  name entry stores $07A0 here without reading it
+R 3305 rom2_bad            self-test: $8000-$BFFF checksum wrong
+R 330A bad_rom_count       self-test: number of wrong ROMs, non-zero restarts the test
+R 3356 shot0_pending       projectile 0: prepared, waiting for the end of the throw pose
+R 3359 shot0_borrowed      non-zero while the record is a part of the boss flame or chain, so the shot code skips it
+R 33A1 ram_test_end        end address used by ram_test_region
+R 33A7 ram_2800_bad        self-test: RAM $2800-$2BFF bad
+R 33DA death_anim_on       $B0 while the death animation runs
+R 33F2 popup_fx_timer      lifetime of popup_fx_sprite; $905C and $909C both count it down, so it runs at double speed
+C B99F rom1_bad (first ROM $6000-$7FFF wrong), record area reused by the self-test
+C B9C3 rom3_bad ($C000-$FFFF wrong)

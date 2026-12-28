@@ -1,0 +1,44 @@
+# Shared names established while building the code map. Range owners must not rename these.
+
+# vectors / entry points
+L B853 reset
+L 620D irq_handler
+L A75C nmi_handler
+L 6000 game_start
+
+# tasks and queues
+L 65F2 post_task
+L 6605 post_task_list
+L AE60 snd_request_if_allowed
+L AE6E snd_request
+L AE97 snd_queue_to_nmi
+L AEA7 snd_queue_pop
+D BA9F 1E ptr
+L BA9F task_table
+
+# RAM (DP = $2A)
+R 2A02 main_state      IRQ dispatch index (table $BAFD), 3 = test mode
+R 2A05 attract_state
+R 2A08 sub_state
+R 2A12 task_wr         write pointer into task_queue
+R 2A14 task_rd         read pointer into task_queue
+R 2A16 sndq_wr
+R 2A18 sndq_rd
+R 2A1A ctrl_shadow     copy of IO_CTRL
+R 2A1C cur_player
+R 2A1E game_active     non-zero while a credited game is running
+R 2A1F frame_count     16 bit, incremented by IRQ
+R 2A21 credits
+R 2A2D dsw1            inverted copy of IO_DSW1
+R 2A2E dsw2            inverted copy of IO_DSW2
+R 2A2F dsw3            inverted copy of IO_DSW3
+R 2A30 in_system       inverted IO_SYSTEM
+R 2A31 in_p1
+R 2A32 in_p2
+R 2A33 in_system_old
+R 2A34 in_p1_old
+R 2A35 in_p2_old
+R 2AD4 scroll_y
+R 2B40 task_queue      $40 bytes, 2-byte entries, $FFFF = empty
+R 2B80 snd_queue       $40 bytes
+R 30A0 sprite_buffer   24 x 4 bytes, copied to sprite RAM by IRQ

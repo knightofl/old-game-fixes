@@ -1,0 +1,1730 @@
+# Data range $DF87-$FFFF. Static analysis; meanings come from the consuming code.
+
+# ---- enemy state / attack dispatch ($DF87-$DFB2)
+H DF87 ---- Enemy dispatch tables (code pointers), used by the per-enemy update around $90C0-$9910.
+H DF87 Object fields are offsets from the slot pointer X.
+H DF87 enemy_attack_state_tbl: index = state(-$0F,X) - $10 (states $10-$13)
+L DF87 enemy_attack_state_tbl
+D DF87 8 ptr
+H DF8F enemy_attack_check_tbl: index = attack type (3,X) 0-6; carry set = attack started (from $9344)
+L DF8F enemy_attack_check_tbl
+D DF8F E ptr
+H DF9D enemy_air_update_tbl: per attack type (3,X) 0-6, run while state = 3 (from $948F)
+L DF9D enemy_air_update_tbl
+D DF9D E ptr
+H DFAB enemy_spin_frame_tbl: 4 sprite code / flip sets selected by phase 9,X (from $95CB)
+L DFAB enemy_spin_frame_tbl
+D DFAB 8 ptr
+
+# ---- enemy targeting ($DFB3-$E04A)
+H DFB3 enemy_behaviour_remap: new behaviour = tbl[2,X & $0F] (values over 7 use entry 0); swaps 6 and 7 ($96F8)
+L DFB3 enemy_behaviour_remap
+D DFB3 8 fcb 8
+H DFBB enemy_target_tbl: index = behaviour (2,X & $0F) 0-7; each sets the walk target 6,X / 7,X ($978C)
+L DFBB enemy_target_tbl
+D DFBB 10 ptr
+H DFCB ---- Waypoint lists for behaviours 1-5. Record = 2 bytes: target for field -$0C, target floor
+H DFCB for field -$0A (copied to 6,X / 7,X at $97ED). Step = high nibble of 2,X, advanced before
+H DFCB each load and wrapped below a limit, so entry 0 is used after a wrap. Each list holds one
+H DFCB record more than the limit reaches (never used: the step is wrapped before it is read).
+H DFCB enemy_path_1: 12 records reachable (limit $C0)
+L DFCB enemy_path_1
+D DFCB 1A fcb 2
+H DFE5 enemy_path_2: 9 records reachable (limit $90)
+L DFE5 enemy_path_2
+D DFE5 14 fcb 2
+H DFF9 enemy_path_3: 13 records reachable (limit $D0)
+L DFF9 enemy_path_3
+D DFF9 1C fcb 2
+H E015 enemy_path_4: 13 records reachable (limit $D0)
+L E015 enemy_path_4
+D E015 1C fcb 2
+H E031 enemy_path_5: 12 records reachable (limit $C0)
+L E031 enemy_path_5
+D E031 1A fcb 2
+H E04B enemy_vert_speed_tbl: velocity stored to ,X (axis of field -$0A), indexed by direction -3,X 0-3 ($984F)
+L E04B enemy_vert_speed_tbl
+D E04B 8 fdb 4
+H E053 stage_tune_stub_tbl: sound request stub per stage (dp_79 0-4). Its only reader is the
+H E053 routine at $9923, for which no caller is known.
+L E053 stage_tune_stub_tbl
+D E053 A ptr
+
+# ---- boss hit boxes and movement ($E05D-$E088)
+H E05D boss_hit_check_tbl: hit test against the player, index = boss_state (ram_32A1) 0-6,
+H E05D +7 when ram_32AD (facing) is non-zero; carry set = hit ($9A64)
+L E05D boss_hit_check_tbl
+D E05D 1C ptr
+H E079 orbit_quadrant_tbl: circular movement, one routine per quadrant 0D,X 0-3 ($9C55)
+L E079 orbit_quadrant_tbl
+D E079 8 ptr
+H E081 sine_quadrant_tbl: oscillating movement, one routine per quadrant 7,X 0-3 ($9CFE)
+L E081 sine_quadrant_tbl
+D E081 8 ptr
+
+# ---- difficulty / formation tables ($E089-$E2AC)
+H E089 ---- difficulty_tbl: 7-byte records, index = difficulty_copy (dp_7C) clamped to $1F ($9D4F).
+H E089   +0 formation of behaviour types (record number in formation_behaviour_tbl)
+H E089   +1 formation of attack types (record number in formation_attack_tbl)
+H E089   +3 attack wind-up count compared with 0D,X ($9330)
+H E089   +2, +4..+6 are zero in every record; no reader found
+L E089 difficulty_tbl
+D E089 E0 fcb 7
+H E169 4 further records: not reachable through $9D4F (index capped at $1F); no other reader found
+L E169 difficulty_tbl_unused
+D E169 1C fcb 7
+H E185 ---- formation_behaviour_tbl: 8-byte records. Byte k = number of enemy slots given
+H E185 behaviour k (2,X) 0-7, filled in order until all 3 or 5 slots are used ($7538).
+L E185 formation_behaviour_tbl
+D E185 50 fcb 8
+H E1D5 ---- formation_attack_tbl: 7-byte records. Byte k = number of enemy slots given
+H E1D5 attack type k (3,X) 0-6, filled like formation_behaviour_tbl ($7577).
+L E1D5 formation_attack_tbl
+D E1D5 70 fcb 7
+H E245 enemy_walk_speed_tbl: 16-bit speed per difficulty dp_7C (+5 when 4,X >= $0A), capped at $1F ($985B)
+L E245 enemy_walk_speed_tbl
+D E245 40 fdb 8
+H E285 4 words past the $1F cap: no reader found
+L E285 enemy_walk_speed_unused
+D E285 8 fdb 4
+H E28D attack_rate_mask_tbl: mask ANDed with frame counter dp_20; the launch routine acts only on 0.
+H E28D Index capped at $1F. $B373 (boss) indexes it with the difficulty (dp_7C); $B095 (enemies)
+H E28D indexes it with boss_state (ram_32A1) after testing dp_7C >= 6 (perhaps meant dp_7C, intent unknown). At runtime this is the 5th enemy slot state when no boss is present.
+L E28D attack_rate_mask_tbl
+D E28D 20 fcb 16
+
+# ---- boss state machine ($E2AD-$E30A)
+H E2AD ---- Boss state tables (code pointers). X = ram_32B0; state = -$0F,X, step = -$0D,X.
+H E2AD boss_state_tbl: states 0-11 ($9D74)
+L E2AD boss_state_tbl
+D E2AD 18 ptr
+H E2C5 boss_st1_step_tbl: steps of state 1
+L E2C5 boss_st1_step_tbl
+D E2C5 6 ptr
+H E2CB boss_st2_step_tbl: steps of state 2
+L E2CB boss_st2_step_tbl
+D E2CB 4 ptr
+H E2CF boss_st3_step_tbl: steps of state 3
+L E2CF boss_st3_step_tbl
+D E2CF 4 ptr
+H E2D3 boss_st4_step_tbl: steps of state 4
+L E2D3 boss_st4_step_tbl
+D E2D3 4 ptr
+H E2D7 boss_st5_step_tbl: steps of state 5
+L E2D7 boss_st5_step_tbl
+D E2D7 4 ptr
+H E2DB boss_st6_step_tbl: steps of state 6
+L E2DB boss_st6_step_tbl
+D E2DB 4 ptr
+H E2DF boss_st7_step_tbl: steps of the handler entered from $919F when ram_32A1 = 7
+L E2DF boss_st7_step_tbl
+D E2DF 6 ptr
+H E2E5 boss_st8_step_tbl: steps of state 8
+L E2E5 boss_st8_step_tbl
+D E2E5 4 ptr
+H E2E9 boss_st9_step_tbl: steps of state 9
+L E2E9 boss_st9_step_tbl
+D E2E9 8 ptr
+H E2F1 boss_part_attr_tbl: per stage (dp_79), ORed into the attribute of the parts from boss_st9_parts / boss_st11_parts; all zero
+L E2F1 boss_part_attr_tbl
+D E2F1 5 fcb 5
+H E2F6 ---- boss_st9_parts: 3 records x 3 bytes = sprite codes of 3 extra parts (boss flame), 0 = part off.
+H E2F6 Record B*3 is read at $A0C0. $A0EC and $A100 pass B = 1 and 2; the first pass ($A065 after
+H E2F6 $A061) does not load Y, so record 0 is never addressed through this label (original slip).
+L E2F6 boss_st9_parts
+D E2F6 9 fcb 3
+H E2FF boss_st10_step_tbl: steps of state 10
+L E2FF boss_st10_step_tbl
+D E2FF 4 ptr
+H E303 boss_st11_step_tbl: steps of state 11
+L E303 boss_st11_step_tbl
+D E303 8 ptr
+H E30B boss_st11_parts: same record format as boss_st9_parts, records 0-2 ($A187, $A20A, $A21E)
+L E30B boss_st11_parts
+D E30B 9 fcb 3
+
+# ---- boss pose frames ($E314-$E449)
+H E314 ---- boss_pose_ptr_tbl: one pose set per boss, index = (4,Y & $7F) - $0A ($A24D).
+H E314 Pose set: 5 poses (3,X 0-4) x 12 bytes = two 6-byte records (second used when -3,X is
+H E314 non-zero). Record: +0..+4 sprite codes stored to -8,X  $18,X  -8,Y  $18,Y  $38,X
+H E314 ($33 = blank, that part is switched off); +5 offset added to -$0C,X giving $30,X / $34,X.
+L E314 boss_pose_ptr_tbl
+D E314 A ptr
+L E31E boss_pose_set_0
+H E31E boss_pose_set_0: stage_in_loop 0
+D E31E 3C fcb 6
+L E35A boss_pose_set_1
+H E35A boss_pose_set_1: stage_in_loop 1
+D E35A 3C fcb 6
+L E396 boss_pose_set_2
+H E396 boss_pose_set_2: stage_in_loop 2
+D E396 3C fcb 6
+L E40E boss_pose_set_3
+H E40E boss_pose_set_3: stage_in_loop 3
+D E40E 3C fcb 6
+L E3D2 boss_pose_set_4
+H E3D2 boss_pose_set_4: stage_in_loop 4
+D E3D2 3C fcb 6
+
+# ---- boss action ranges ($E44A-$E464)
+H E44A boss_action_range_tbl: 6 records {min, max, new state}; chosen by |boss - player| along -$0C ($A381)
+L E44A boss_action_range_tbl
+D E44A 12 fcb 3
+H E45C boss_counter_range_tbl: 3 records {min, max, state}; the record whose state (2,3,4) matches
+H E45C the request picked from ram_311A is taken if the distance is in range ($A34B)
+L E45C boss_counter_range_tbl
+D E45C 9 fcb 3
+
+# ---- spawn door state machine and graphics ($E465-$E506)
+H E465 door_state_tbl: handler per state byte ,U of the two objects at ram_3050 ($A452)
+L E465 door_state_tbl
+D E465 C ptr
+H E471 door_gfx_b_ptr_tbl: per stage (dp_B9 = stage*2); drawn at $A52B after the enemy has come out (closed door)
+L E471 door_gfx_b_ptr_tbl
+D E471 A ptr
+H E47B ---- Door tile blocks: rows of tile codes (row width = 8,U), ended by a 0 byte ($A560)
+L E47B door_gfx_b_4
+D E47B C fcb 4
+D E487 1 fcb 1
+L E488 door_gfx_b_3
+D E488 C fcb 4
+D E494 1 fcb 1
+L E495 door_gfx_b_2
+D E495 C fcb 4
+D E4A1 1 fcb 1
+L E4A2 door_gfx_b_1
+D E4A2 C fcb 4
+D E4AE 1 fcb 1
+L E4AF door_gfx_b_0
+D E4AF C fcb 4
+D E4BB 1 fcb 1
+H E4BC door_gfx_a_ptr_tbl: per stage; drawn at $A45B before the enemy comes out (open door)
+L E4BC door_gfx_a_ptr_tbl
+D E4BC A ptr
+L E4FA door_gfx_a_0
+D E4FA C fcb 4
+D E506 1 fcb 1
+L E4ED door_gfx_a_1
+D E4ED C fcb 4
+D E4F9 1 fcb 1
+L E4E0 door_gfx_a_2
+D E4E0 C fcb 4
+D E4EC 1 fcb 1
+L E4D3 door_gfx_a_3
+D E4D3 C fcb 4
+D E4DF 1 fcb 1
+L E4C6 door_gfx_a_4
+D E4C6 C fcb 4
+D E4D2 1 fcb 1
+
+# ---- small tables ($E507-$E51D)
+H E507 time_warning_state_tbl: handlers indexed by ram_3069 ($A588); enabled by ram_3068 when the stage timer dp_85 reaches $0280 (time warning)
+L E507 time_warning_state_tbl
+D E507 6 ptr
+H E50D time_warning_init_tbl: 2 records {value for -$10, -$0C and 4,X ; value for -8,X} ($A58A)
+L E50D time_warning_init_tbl
+D E50D 4 fcb 2
+H E511 time_warning_tune_tbl: per stage (dp_B9) tune request stub, called when a game is active ($A5B2)
+L E511 time_warning_tune_tbl
+D E511 A ptr
+H E51B enemy_count_tile_tbl: tile for the remainder (dp_87 mod 3) of the enemy count display (enemies left) ($A5FD)
+L E51B enemy_count_tile_tbl
+D E51B 3 fcb 3
+
+# ---- sound tables and streams ($E51E-$F7F3)
+H E51E ---- SOUND DATA. Played by the NMI driver ($A75C, per-channel step $AA70).
+H E51E 
+H E51E Request byte (ram_2830): $00 silence all; $01-$17 start effect n (ignored while effect $0C
+H E51E or $15 is playing); $20-$3F set music tick length to value-$20; $40-$4F start song value-$40
+H E51E (ignored while song 9 is playing); $80-$FF and $18-$1F do nothing.
+H E51E 
+H E51E Effects use one driver channel (SN76489 #2 tone 1 with #1 tone 3 or noise). Songs use four:
+H E51E a = #2 tone 2, b = #2 tone 3, c = #1 tone 1, d = #1 tone 2.
+H E51E 
+H E51E STREAM FORMAT (byte = ddd nnnnn)
+H E51E   ddd>0, nnnnn=1..30  note nnnnn. Songs: length 1<<(ddd-1) ticks. Effects: always 1 tick.
+H E51E   ddd>0, nnnnn=0      rest ($00: silent, 256 ticks in a song)
+H E51E   $01-$0F, $11-$1E    set start volume (6,X), 15 = loudest; takes no time
+H E51E   $10 v               v<>0: write v to SN #1 (noise control) and route the effect to noise;
+H E51E                       v=0: leave noise mode
+H E51E   $1F n   pitch table n: period table pitch_table_ptrs[n] = period_table + 4n (transpose)
+H E51E   $3F n   tick length = n NMIs
+H E51E   $5F n   volume n (start and current)
+H E51E   $7F n   envelope: 1 hold, 2 fade every tick, other fade every second tick (songs only)
+H E51E   $9F n   detune added to the period
+H E51E   $BF $00 hi lo   jump
+H E51E   $BF n hi lo     n = 1..: jump back n times, then continue (block plays n+1 times)
+H E51E   $BF $20 hi lo   call (one level, return address kept in $13,X)
+H E51E   $BF $30         return
+H E51E   $DF n   second voice pitch table n for effects (0 = same as first)
+H E51E   $FF     end: silence and switch the channel off
+H E51E Note period = word at pitch table + 2*(nnnnn-1).
+H E51E 
+H E51E sfx_stream_table: effect number * 2 -> stream ($A800)
+L E51E sfx_stream_table
+D E51E 30 ptr
+H E54E music_stream_table: 16 songs x 4 channel pointers (a, b, c, d) ($A82E)
+L E54E music_stream_table
+D E54E 8 ptr
+C E54E song 0 (empty)
+D E556 8 ptr
+C E556 song 1
+D E55E 8 ptr
+C E55E song 2 (empty)
+D E566 8 ptr
+C E566 song 3 (empty)
+D E56E 8 ptr
+C E56E song 4
+D E576 8 ptr
+C E576 song 5 (empty)
+D E57E 8 ptr
+C E57E song 6
+D E586 8 ptr
+C E586 song 7 (empty)
+D E58E 8 ptr
+C E58E song 8
+D E596 8 ptr
+C E596 song 9
+D E59E 8 ptr
+C E59E song 10
+D E5A6 8 ptr
+C E5A6 song 11 (empty)
+D E5AE 8 ptr
+C E5AE song 12
+D E5B6 8 ptr
+C E5B6 song 13
+D E5BE 8 ptr
+C E5BE song 14
+D E5C6 8 ptr
+C E5C6 song 15
+L E5CE sfx_00
+L E5D0 sfx_01
+L E601 sfx_02
+L E6CA sfx_03
+L E6D0 sfx_03_rep
+L E6F7 sfx_04
+L E7C0 sfx_05
+L E7EE sfx_06
+L E817 sfx_07
+L E870 sfx_08
+L E8E3 sfx_09
+L E90A sfx_0a
+L E924 sfx_0b
+L E945 sfx_0c
+L E9D4 snd_phrase_e9d4
+L EA2E sfx_0d
+L EA3F sfx_0e
+L EAAA sfx_0f
+L EAC4 sfx_10
+L EB41 sfx_12
+L EB62 sfx_13
+L EB63 sfx_14
+L EBA2 sfx_15
+L EBE3 sfx_16
+L EC0A sfx_17
+L EC39 song_0a
+L EC3A song_0b
+L EC3B song_0c
+L EC3C song_0d
+L EC3D song_1a
+L EC42 song_1a_loop
+L ECA2 song_1b
+L ECAA song_1b_loop
+L ECF6 song_1b_rep
+L ED77 song_1c
+L ED7E song_1c_loop
+L ED90 song_1d
+L ED95 song_1d_loop
+L EDA6 song_2a
+L EDA7 song_2b
+L EDA8 song_2c
+L EDA9 song_2d
+L EDAA song_3a
+L EDAB song_3b
+L EDAC song_3c
+L EDAD song_3d
+L EDAE song_4b
+L EDB0 song_4a
+L EDCE song_4c
+L EDEC song_4d
+L EDFF song_5a
+L EE00 song_5b
+L EE01 song_5c
+L EE02 song_5d
+L EE03 song_6b
+L EE05 song_6a
+L EE20 song_6c
+L EE27 song_6c_rep
+L EE37 song_6d
+L EE41 song_7a
+L EE42 song_7b
+L EE43 song_7c
+L EE44 song_7d
+L EE45 song_8a
+L EE6A song_8b
+L EE8F song_8c
+L EE94 song_8c_rep
+L EEAB song_8d
+L EEB4 song_9a
+L EEC1 song_9b
+L EED0 song_9c
+L EEE1 song_9d
+L EEEE snd_phrase_eeee
+L EF32 song_ab
+L EF35 song_aa
+L EF3C song_aa_loop
+L F00F song_ac
+L F02B song_ac_rep
+L F084 song_ac_rep2
+L F0CE song_ad
+L F0E7 song_ad_rep
+L F140 song_ad_rep2
+L F18A song_ba
+L F18B song_bb
+L F18C song_bc
+L F18D song_bd
+L F18E song_cb
+L F190 song_ca
+L F195 song_ca_loop
+L F1F9 song_cc
+L F1FE song_cc_loop
+L F219 song_cd
+L F222 song_db
+L F225 song_da
+L F22A song_da_loop
+L F29C song_dc
+L F2A1 song_dc_loop
+L F313 song_dd
+L F31A song_dd_loop
+L F366 song_ea
+L F36C song_ea_rep
+L F3CF song_eb
+L F3D7 song_eb_rep
+L F4B5 song_ec
+L F4BA song_ec_rep
+L F4CA song_ec_rep2
+L F4F5 song_ed
+L F4FA song_ed_loop
+L F50C song_fa
+L F511 song_fa_loop
+L F56A song_fa_rep
+L F5A6 song_fb
+L F5B0 song_fb_loop
+L F671 song_fb_rep
+L F6E0 song_fc
+L F6E7 song_fc_rep
+L F743 song_fc_rep2
+L F7A2 song_fd
+L F7AA song_fd_rep
+L F7CE song_fd_rep2
+C E945 shared by effects $0C and $11
+H E5CE Effect 0 entry: never played, because request 0 means silence
+H E5CF unused: no pointer to this byte
+L E5CF snd_unused_e5cf
+D E5CF 1 fcb 1
+H E9D4 phrase called with $BF $20
+H EEEE phrase called with $BF $20
+D E5CE 1 fcb 16
+D E5D0 2 fcb 2
+D E5D2 2 fcb 2
+D E5D4 2 fcb 2
+D E5D6 2 fcb 2
+D E5D8 29 fcb 16
+D E601 2 fcb 2
+D E603 2 fcb 2
+D E605 19 fcb 16
+D E61E 2 fcb 2
+D E620 AA fcb 16
+D E6CA 2 fcb 2
+D E6CC 2 fcb 2
+D E6CE 2 fcb 2
+D E6D0 2 fcb 2
+D E6D2 20 fcb 16
+D E6F2 2 fcb 2
+D E6F4 2 ptr
+D E6F6 1 fcb 16
+D E6F7 2 fcb 2
+D E6F9 2 fcb 2
+D E6FB 19 fcb 16
+D E714 2 fcb 2
+D E716 AA fcb 16
+D E7C0 2 fcb 2
+D E7C2 1 fcb 16
+D E7C3 2 fcb 2
+D E7C5 2 fcb 16
+D E7C7 2 fcb 2
+D E7C9 6 fcb 16
+D E7CF 2 fcb 2
+D E7D1 6 fcb 16
+D E7D7 2 fcb 2
+D E7D9 5 fcb 16
+D E7DE 2 fcb 2
+D E7E0 7 fcb 16
+D E7E7 2 fcb 2
+D E7E9 5 fcb 16
+D E7EE 2 fcb 2
+D E7F0 2 fcb 2
+D E7F2 2 fcb 2
+D E7F4 2 fcb 2
+D E7F6 21 fcb 16
+D E817 2 fcb 2
+D E819 2 fcb 2
+D E81B 2 fcb 2
+D E81D 2 fcb 2
+D E81F 51 fcb 16
+D E870 2 fcb 2
+D E872 2 fcb 2
+D E874 6F fcb 16
+D E8E3 2 fcb 2
+D E8E5 2 fcb 2
+D E8E7 2 fcb 2
+D E8E9 21 fcb 16
+D E90A 2 fcb 2
+D E90C 2 fcb 2
+D E90E 2 fcb 2
+D E910 14 fcb 16
+D E924 2 fcb 2
+D E926 2 fcb 2
+D E928 2 fcb 2
+D E92A 2 fcb 2
+D E92C 19 fcb 16
+D E945 2 fcb 2
+D E947 2 fcb 2
+D E949 8 fcb 16
+D E951 2 fcb 2
+D E953 8 fcb 16
+D E95B 2 fcb 2
+D E95D 8 fcb 16
+D E965 2 fcb 2
+D E967 8 fcb 16
+D E96F 2 fcb 2
+D E971 8 fcb 16
+D E979 2 fcb 2
+D E97B 8 fcb 16
+D E983 2 fcb 2
+D E985 8 fcb 16
+D E98D 2 fcb 2
+D E98F 8 fcb 16
+D E997 2 fcb 2
+D E999 8 fcb 16
+D E9A1 2 fcb 2
+D E9A3 8 fcb 16
+D E9AB 2 fcb 2
+D E9AD 8 fcb 16
+D E9B5 2 fcb 2
+D E9B7 8 fcb 16
+D E9BF 2 fcb 2
+D E9C1 8 fcb 16
+D E9C9 2 fcb 2
+D E9CB 9 fcb 16
+D E9D4 58 fcb 16
+D EA2C 2 fcb 2
+D EA2E 2 fcb 2
+D EA30 2 fcb 2
+D EA32 2 fcb 2
+D EA34 2 ptr
+D EA36 2 fcb 2
+D EA38 2 fcb 2
+D EA3A 2 fcb 2
+D EA3C 2 ptr
+D EA3E 1 fcb 16
+D EA3F 2 fcb 2
+D EA41 2 fcb 2
+D EA43 1 fcb 16
+D EA44 2 fcb 2
+D EA46 9 fcb 16
+D EA4F 2 fcb 2
+D EA51 9 fcb 16
+D EA5A 2 fcb 2
+D EA5C 9 fcb 16
+D EA65 2 fcb 2
+D EA67 9 fcb 16
+D EA70 2 fcb 2
+D EA72 D fcb 16
+D EA7F 2 fcb 2
+D EA81 D fcb 16
+D EA8E 2 fcb 2
+D EA90 1A fcb 16
+D EAAA 2 fcb 2
+D EAAC 2 fcb 2
+D EAAE 2 fcb 2
+D EAB0 14 fcb 16
+D EAC4 2 fcb 2
+D EAC6 2 fcb 2
+D EAC8 2 fcb 2
+D EACA 2 fcb 2
+D EACC 58 fcb 16
+D EB24 2 fcb 2
+D EB26 2 fcb 16
+D EB28 2 fcb 2
+D EB2A 17 fcb 16
+D EB41 2 fcb 2
+D EB43 2 fcb 2
+D EB45 2 fcb 2
+D EB47 2 fcb 2
+D EB49 3 fcb 16
+D EB4C 2 fcb 2
+D EB4E 1 fcb 16
+D EB4F 2 fcb 2
+D EB51 4 fcb 16
+D EB55 2 fcb 2
+D EB57 B fcb 16
+D EB62 1 fcb 16
+D EB63 2 fcb 2
+D EB65 2 fcb 2
+D EB67 2 fcb 2
+D EB69 12 fcb 16
+D EB7B 2 fcb 2
+D EB7D 2 fcb 2
+D EB7F 2 fcb 2
+D EB81 21 fcb 16
+D EBA2 2 fcb 2
+D EBA4 2 fcb 2
+D EBA6 2 fcb 2
+D EBA8 2 fcb 2
+D EBAA 8 fcb 16
+D EBB2 2 fcb 2
+D EBB4 2 fcb 2
+D EBB6 2D fcb 16
+D EBE3 2 fcb 2
+D EBE5 2 fcb 2
+D EBE7 2 fcb 2
+D EBE9 21 fcb 16
+D EC0A 2 fcb 2
+D EC0C 2 fcb 2
+D EC0E 2 fcb 2
+D EC10 29 fcb 16
+D EC39 1 fcb 16
+D EC3A 1 fcb 16
+D EC3B 1 fcb 16
+D EC3C 1 fcb 16
+D EC3D 2 fcb 2
+D EC3F 2 fcb 2
+D EC41 1 fcb 16
+D EC42 2 fcb 2
+D EC44 1 fcb 16
+D EC45 2 fcb 2
+D EC47 11 fcb 16
+D EC58 2 fcb 2
+D EC5A 1 fcb 16
+D EC5B 2 fcb 2
+D EC5D 15 fcb 16
+D EC72 2 fcb 2
+D EC74 1 fcb 16
+D EC75 2 fcb 2
+D EC77 6 fcb 16
+D EC7D 2 fcb 2
+D EC7F 4 fcb 16
+D EC83 2 fcb 2
+D EC85 13 fcb 16
+D EC98 2 fcb 2
+D EC9A 1 fcb 16
+D EC9B 2 fcb 2
+D EC9D 1 fcb 16
+D EC9E 2 fcb 2
+D ECA0 2 ptr
+D ECA2 2 fcb 2
+D ECA4 2 fcb 2
+D ECA6 2 fcb 16
+D ECA8 2 fcb 2
+D ECAA 1 fcb 16
+D ECAB 2 fcb 2
+D ECAD 4 fcb 16
+D ECB1 2 fcb 2
+D ECB3 5 fcb 16
+D ECB8 2 fcb 2
+D ECBA 5 fcb 16
+D ECBF 2 fcb 2
+D ECC1 2 fcb 16
+D ECC3 2 fcb 2
+D ECC5 4 fcb 16
+D ECC9 2 fcb 2
+D ECCB 5 fcb 16
+D ECD0 2 fcb 2
+D ECD2 5 fcb 16
+D ECD7 2 fcb 2
+D ECD9 2 fcb 16
+D ECDB 2 fcb 2
+D ECDD 5 fcb 16
+D ECE2 2 fcb 2
+D ECE4 8 fcb 16
+D ECEC 2 fcb 2
+D ECEE 5 fcb 16
+D ECF3 2 fcb 2
+D ECF5 1 fcb 16
+D ECF6 3 fcb 16
+D ECF9 2 fcb 2
+D ECFB 5 fcb 16
+D ED00 2 fcb 2
+D ED02 1 fcb 16
+D ED03 2 fcb 2
+D ED05 2 ptr
+D ED07 1 fcb 16
+D ED08 2 fcb 2
+D ED0A 5 fcb 16
+D ED0F 2 fcb 2
+D ED11 3 fcb 16
+D ED14 2 fcb 2
+D ED16 5 fcb 16
+D ED1B 2 fcb 2
+D ED1D 1 fcb 16
+D ED1E 2 fcb 2
+D ED20 1 fcb 16
+D ED21 2 fcb 2
+D ED23 6 fcb 16
+D ED29 2 fcb 2
+D ED2B 1 fcb 16
+D ED2C 2 fcb 2
+D ED2E 7 fcb 16
+D ED35 2 fcb 2
+D ED37 1 fcb 16
+D ED38 2 fcb 2
+D ED3A 4 fcb 16
+D ED3E 2 fcb 2
+D ED40 4 fcb 16
+D ED44 2 fcb 2
+D ED46 7 fcb 16
+D ED4D 2 fcb 2
+D ED4F 5 fcb 16
+D ED54 2 fcb 2
+D ED56 4 fcb 16
+D ED5A 2 fcb 2
+D ED5C 5 fcb 16
+D ED61 2 fcb 2
+D ED63 1 fcb 16
+D ED64 2 fcb 2
+D ED66 1 fcb 16
+D ED67 2 fcb 2
+D ED69 4 fcb 16
+D ED6D 2 fcb 2
+D ED6F 1 fcb 16
+D ED70 2 fcb 2
+D ED72 1 fcb 16
+D ED73 2 fcb 2
+D ED75 2 ptr
+D ED77 2 fcb 2
+D ED79 2 fcb 2
+D ED7B 1 fcb 16
+D ED7C 2 fcb 2
+D ED7E E fcb 16
+D ED8C 2 fcb 2
+D ED8E 2 ptr
+D ED90 2 fcb 2
+D ED92 2 fcb 2
+D ED94 1 fcb 16
+D ED95 D fcb 16
+D EDA2 2 fcb 2
+D EDA4 2 ptr
+D EDA6 1 fcb 16
+D EDA7 1 fcb 16
+D EDA8 1 fcb 16
+D EDA9 1 fcb 16
+D EDAA 1 fcb 16
+D EDAB 1 fcb 16
+D EDAC 1 fcb 16
+D EDAD 1 fcb 16
+D EDAE 2 fcb 2
+D EDB0 2 fcb 2
+D EDB2 1 fcb 16
+D EDB3 2 fcb 2
+D EDB5 A fcb 16
+D EDBF 2 fcb 2
+D EDC1 1 fcb 16
+D EDC2 2 fcb 2
+D EDC4 3 fcb 16
+D EDC7 2 fcb 2
+D EDC9 1 fcb 16
+D EDCA 2 fcb 2
+D EDCC 2 fcb 16
+D EDCE 2 fcb 2
+D EDD0 1 fcb 16
+D EDD1 2 fcb 2
+D EDD3 A fcb 16
+D EDDD 2 fcb 2
+D EDDF 1 fcb 16
+D EDE0 2 fcb 2
+D EDE2 3 fcb 16
+D EDE5 2 fcb 2
+D EDE7 1 fcb 16
+D EDE8 2 fcb 2
+D EDEA 2 fcb 16
+D EDEC 2 fcb 2
+D EDEE 1 fcb 16
+D EDEF 2 fcb 2
+D EDF1 E fcb 16
+D EDFF 1 fcb 16
+D EE00 1 fcb 16
+D EE01 1 fcb 16
+D EE02 1 fcb 16
+D EE03 2 fcb 2
+D EE05 2 fcb 2
+D EE07 2 fcb 2
+D EE09 1 fcb 16
+D EE0A 2 fcb 2
+D EE0C 1 fcb 16
+D EE0D 2 fcb 2
+D EE0F 11 fcb 16
+D EE20 2 fcb 2
+D EE22 2 fcb 2
+D EE24 2 fcb 2
+D EE26 1 fcb 16
+D EE27 10 fcb 16
+D EE37 2 fcb 2
+D EE39 2 fcb 2
+D EE3B 1 fcb 16
+D EE3C 2 fcb 2
+D EE3E 2 ptr
+D EE40 1 fcb 16
+D EE41 1 fcb 16
+D EE42 1 fcb 16
+D EE43 1 fcb 16
+D EE44 1 fcb 16
+D EE45 2 fcb 2
+D EE47 2 fcb 2
+D EE49 8 fcb 16
+D EE51 2 fcb 2
+D EE53 3 fcb 16
+D EE56 2 fcb 2
+D EE58 B fcb 16
+D EE63 2 fcb 2
+D EE65 1 fcb 16
+D EE66 2 fcb 2
+D EE68 2 fcb 16
+D EE6A 2 fcb 2
+D EE6C 2 fcb 2
+D EE6E 8 fcb 16
+D EE76 2 fcb 2
+D EE78 3 fcb 16
+D EE7B 2 fcb 2
+D EE7D B fcb 16
+D EE88 2 fcb 2
+D EE8A 1 fcb 16
+D EE8B 2 fcb 2
+D EE8D 2 fcb 16
+D EE8F 2 fcb 2
+D EE91 2 fcb 2
+D EE93 1 fcb 16
+D EE94 2 fcb 2
+D EE96 E fcb 16
+D EEA4 2 fcb 2
+D EEA6 1 fcb 16
+D EEA7 2 fcb 2
+D EEA9 2 fcb 16
+D EEAB 2 fcb 2
+D EEAD 2 fcb 2
+D EEAF 1 fcb 16
+D EEB0 2 fcb 2
+D EEB2 2 ptr
+D EEB4 2 fcb 2
+D EEB6 1 fcb 16
+D EEB7 2 fcb 2
+D EEB9 2 fcb 2
+D EEBB 2 ptr
+D EEBD 2 fcb 2
+D EEBF 2 ptr
+D EEC1 2 fcb 2
+D EEC3 1 fcb 16
+D EEC4 2 fcb 2
+D EEC6 2 fcb 2
+D EEC8 2 fcb 2
+D EECA 2 ptr
+D EECC 2 fcb 2
+D EECE 2 ptr
+D EED0 2 fcb 2
+D EED2 2 fcb 2
+D EED4 1 fcb 16
+D EED5 2 fcb 2
+D EED7 2 fcb 2
+D EED9 2 ptr
+D EEDB 2 fcb 2
+D EEDD 2 fcb 2
+D EEDF 2 ptr
+D EEE1 2 fcb 2
+D EEE3 1 fcb 16
+D EEE4 2 fcb 2
+D EEE6 2 fcb 2
+D EEE8 2 ptr
+D EEEA 2 fcb 2
+D EEEC 2 ptr
+D EEEE 4 fcb 16
+D EEF2 2 fcb 2
+D EEF4 1F fcb 16
+D EF13 2 fcb 2
+D EF15 3 fcb 16
+D EF18 2 fcb 2
+D EF1A 6 fcb 16
+D EF20 2 fcb 2
+D EF22 A fcb 16
+D EF2C 2 fcb 2
+D EF2E 2 fcb 16
+D EF30 2 fcb 2
+D EF32 2 fcb 2
+D EF34 1 fcb 16
+D EF35 2 fcb 2
+D EF37 2 fcb 2
+D EF39 3 fcb 16
+D EF3C 1A fcb 16
+D EF56 2 fcb 2
+D EF58 1 fcb 16
+D EF59 2 fcb 2
+D EF5B E fcb 16
+D EF69 2 fcb 2
+D EF6B 1 fcb 16
+D EF6C 2 fcb 2
+D EF6E 3 fcb 16
+D EF71 2 fcb 2
+D EF73 1 fcb 16
+D EF74 2 fcb 2
+D EF76 3 fcb 16
+D EF79 2 fcb 2
+D EF7B 1 fcb 16
+D EF7C 2 fcb 2
+D EF7E 3 fcb 16
+D EF81 2 fcb 2
+D EF83 2 fcb 16
+D EF85 2 fcb 2
+D EF87 10 fcb 16
+D EF97 2 fcb 2
+D EF99 1 fcb 16
+D EF9A 2 fcb 2
+D EF9C 1 fcb 16
+D EF9D 2 fcb 2
+D EF9F 1 fcb 16
+D EFA0 2 fcb 2
+D EFA2 4 fcb 16
+D EFA6 2 fcb 2
+D EFA8 1 fcb 16
+D EFA9 2 fcb 2
+D EFAB 2C fcb 16
+D EFD7 2 fcb 2
+D EFD9 1 fcb 16
+D EFDA 2 fcb 2
+D EFDC 2 fcb 16
+D EFDE 2 fcb 2
+D EFE0 1 fcb 16
+D EFE1 2 fcb 2
+D EFE3 3 fcb 16
+D EFE6 2 fcb 2
+D EFE8 1 fcb 16
+D EFE9 2 fcb 2
+D EFEB 2 fcb 16
+D EFED 2 fcb 2
+D EFEF 2 fcb 16
+D EFF1 2 fcb 2
+D EFF3 4 fcb 16
+D EFF7 2 fcb 2
+D EFF9 1 fcb 16
+D EFFA 2 fcb 2
+D EFFC 9 fcb 16
+D F005 2 fcb 2
+D F007 1 fcb 16
+D F008 2 fcb 2
+D F00A 1 fcb 16
+D F00B 2 fcb 2
+D F00D 2 ptr
+D F00F 2 fcb 2
+D F011 1 fcb 16
+D F012 2 fcb 2
+D F014 1 fcb 16
+D F015 2 fcb 2
+D F017 14 fcb 16
+D F02B A fcb 16
+D F035 2 fcb 2
+D F037 2 ptr
+D F039 25 fcb 16
+D F05E 2 fcb 2
+D F060 22 fcb 16
+D F082 2 fcb 2
+D F084 5 fcb 16
+D F089 2 fcb 2
+D F08B 2 ptr
+D F08D 22 fcb 16
+D F0AF 2 fcb 2
+D F0B1 1 fcb 16
+D F0B2 2 fcb 2
+D F0B4 E fcb 16
+D F0C2 2 fcb 2
+D F0C4 1 fcb 16
+D F0C5 2 fcb 2
+D F0C7 1 fcb 16
+D F0C8 2 fcb 2
+D F0CA 2 fcb 2
+D F0CC 2 ptr
+D F0CE 2 fcb 2
+D F0D0 1 fcb 16
+D F0D1 2 fcb 2
+D F0D3 14 fcb 16
+D F0E7 A fcb 16
+D F0F1 2 fcb 2
+D F0F3 2 ptr
+D F0F5 25 fcb 16
+D F11A 2 fcb 2
+D F11C 22 fcb 16
+D F13E 2 fcb 2
+D F140 5 fcb 16
+D F145 2 fcb 2
+D F147 2 ptr
+D F149 22 fcb 16
+D F16B 2 fcb 2
+D F16D 1 fcb 16
+D F16E 2 fcb 2
+D F170 E fcb 16
+D F17E 2 fcb 2
+D F180 1 fcb 16
+D F181 2 fcb 2
+D F183 1 fcb 16
+D F184 2 fcb 2
+D F186 2 fcb 2
+D F188 2 ptr
+D F18A 1 fcb 16
+D F18B 1 fcb 16
+D F18C 1 fcb 16
+D F18D 1 fcb 16
+D F18E 2 fcb 2
+D F190 2 fcb 2
+D F192 2 fcb 2
+D F194 1 fcb 16
+D F195 F fcb 16
+D F1A4 2 fcb 2
+D F1A6 1 fcb 16
+D F1A7 2 fcb 2
+D F1A9 11 fcb 16
+D F1BA 2 fcb 2
+D F1BC 1 fcb 16
+D F1BD 2 fcb 2
+D F1BF 8 fcb 16
+D F1C7 2 fcb 2
+D F1C9 5 fcb 16
+D F1CE 2 fcb 2
+D F1D0 1 fcb 16
+D F1D1 2 fcb 2
+D F1D3 1 fcb 16
+D F1D4 2 fcb 2
+D F1D6 2 fcb 16
+D F1D8 2 fcb 2
+D F1DA 1 fcb 16
+D F1DB 2 fcb 2
+D F1DD F fcb 16
+D F1EC 2 fcb 2
+D F1EE 4 fcb 16
+D F1F2 2 fcb 2
+D F1F4 1 fcb 16
+D F1F5 2 fcb 2
+D F1F7 2 ptr
+D F1F9 2 fcb 2
+D F1FB 1 fcb 16
+D F1FC 2 fcb 2
+D F1FE 2 fcb 2
+D F200 F fcb 16
+D F20F 2 fcb 2
+D F211 4 fcb 16
+D F215 2 fcb 2
+D F217 2 ptr
+D F219 2 fcb 2
+D F21B 1 fcb 16
+D F21C 2 fcb 2
+D F21E 2 fcb 2
+D F220 2 ptr
+D F222 2 fcb 2
+D F224 1 fcb 16
+D F225 2 fcb 2
+D F227 2 fcb 2
+D F229 1 fcb 16
+D F22A 8 fcb 16
+D F232 2 fcb 2
+D F234 1 fcb 16
+D F235 2 fcb 2
+D F237 4 fcb 16
+D F23B 2 fcb 2
+D F23D 1 fcb 16
+D F23E 2 fcb 2
+D F240 1E fcb 16
+D F25E 2 fcb 2
+D F260 1 fcb 16
+D F261 2 fcb 2
+D F263 4 fcb 16
+D F267 2 fcb 2
+D F269 1 fcb 16
+D F26A 2 fcb 2
+D F26C 1 fcb 16
+D F26D 2 fcb 2
+D F26F 1 fcb 16
+D F270 2 fcb 2
+D F272 4 fcb 16
+D F276 2 fcb 2
+D F278 1 fcb 16
+D F279 2 fcb 2
+D F27B 4 fcb 16
+D F27F 2 fcb 2
+D F281 1 fcb 16
+D F282 2 fcb 2
+D F284 4 fcb 16
+D F288 2 fcb 2
+D F28A 1 fcb 16
+D F28B 2 fcb 2
+D F28D B fcb 16
+D F298 2 fcb 2
+D F29A 2 ptr
+D F29C 2 fcb 2
+D F29E 1 fcb 16
+D F29F 2 fcb 2
+D F2A1 8 fcb 16
+D F2A9 2 fcb 2
+D F2AB 1 fcb 16
+D F2AC 2 fcb 2
+D F2AE 4 fcb 16
+D F2B2 2 fcb 2
+D F2B4 1 fcb 16
+D F2B5 2 fcb 2
+D F2B7 1E fcb 16
+D F2D5 2 fcb 2
+D F2D7 1 fcb 16
+D F2D8 2 fcb 2
+D F2DA 4 fcb 16
+D F2DE 2 fcb 2
+D F2E0 1 fcb 16
+D F2E1 2 fcb 2
+D F2E3 1 fcb 16
+D F2E4 2 fcb 2
+D F2E6 1 fcb 16
+D F2E7 2 fcb 2
+D F2E9 4 fcb 16
+D F2ED 2 fcb 2
+D F2EF 1 fcb 16
+D F2F0 2 fcb 2
+D F2F2 4 fcb 16
+D F2F6 2 fcb 2
+D F2F8 1 fcb 16
+D F2F9 2 fcb 2
+D F2FB 4 fcb 16
+D F2FF 2 fcb 2
+D F301 1 fcb 16
+D F302 2 fcb 2
+D F304 B fcb 16
+D F30F 2 fcb 2
+D F311 2 ptr
+D F313 2 fcb 2
+D F315 1 fcb 16
+D F316 2 fcb 2
+D F318 2 fcb 2
+D F31A 48 fcb 16
+D F362 2 fcb 2
+D F364 2 ptr
+D F366 2 fcb 2
+D F368 2 fcb 2
+D F36A 2 fcb 16
+D F36C 10 fcb 16
+D F37C 2 fcb 2
+D F37E 2 ptr
+D F380 12 fcb 16
+D F392 2 fcb 2
+D F394 1 fcb 16
+D F395 2 fcb 2
+D F397 3 fcb 16
+D F39A 2 fcb 2
+D F39C 1 fcb 16
+D F39D 2 fcb 2
+D F39F 3 fcb 16
+D F3A2 2 fcb 2
+D F3A4 1 fcb 16
+D F3A5 2 fcb 2
+D F3A7 4 fcb 16
+D F3AB 2 fcb 2
+D F3AD 2 fcb 16
+D F3AF 2 fcb 2
+D F3B1 13 fcb 16
+D F3C4 2 fcb 2
+D F3C6 2 fcb 16
+D F3C8 2 fcb 2
+D F3CA 1 fcb 16
+D F3CB 2 fcb 2
+D F3CD 2 ptr
+D F3CF 2 fcb 2
+D F3D1 2 fcb 2
+D F3D3 2 fcb 16
+D F3D5 2 fcb 2
+D F3D7 4 fcb 16
+D F3DB 2 fcb 2
+D F3DD 5 fcb 16
+D F3E2 2 fcb 2
+D F3E4 7 fcb 16
+D F3EB 2 fcb 2
+D F3ED 5 fcb 16
+D F3F2 2 fcb 2
+D F3F4 3 fcb 16
+D F3F7 2 fcb 2
+D F3F9 2 ptr
+D F3FB 4 fcb 16
+D F3FF 2 fcb 2
+D F401 6 fcb 16
+D F407 2 fcb 2
+D F409 3 fcb 16
+D F40C 2 fcb 2
+D F40E 6 fcb 16
+D F414 2 fcb 2
+D F416 3 fcb 16
+D F419 2 fcb 2
+D F41B 6 fcb 16
+D F421 2 fcb 2
+D F423 3 fcb 16
+D F426 2 fcb 2
+D F428 6 fcb 16
+D F42E 2 fcb 2
+D F430 1 fcb 16
+D F431 2 fcb 2
+D F433 1 fcb 16
+D F434 2 fcb 2
+D F436 4 fcb 16
+D F43A 2 fcb 2
+D F43C 4 fcb 16
+D F440 2 fcb 2
+D F442 1 fcb 16
+D F443 2 fcb 2
+D F445 1 fcb 16
+D F446 2 fcb 2
+D F448 4 fcb 16
+D F44C 2 fcb 2
+D F44E 1 fcb 16
+D F44F 2 fcb 2
+D F451 2 fcb 16
+D F453 2 fcb 2
+D F455 1 fcb 16
+D F456 2 fcb 2
+D F458 4 fcb 16
+D F45C 2 fcb 2
+D F45E 1 fcb 16
+D F45F 2 fcb 2
+D F461 3 fcb 16
+D F464 2 fcb 2
+D F466 1 fcb 16
+D F467 2 fcb 2
+D F469 4 fcb 16
+D F46D 2 fcb 2
+D F46F 2 fcb 16
+D F471 2 fcb 2
+D F473 7 fcb 16
+D F47A 2 fcb 2
+D F47C 6 fcb 16
+D F482 2 fcb 2
+D F484 3 fcb 16
+D F487 2 fcb 2
+D F489 6 fcb 16
+D F48F 2 fcb 2
+D F491 5 fcb 16
+D F496 2 fcb 2
+D F498 5 fcb 16
+D F49D 2 fcb 2
+D F49F 2 fcb 16
+D F4A1 2 fcb 2
+D F4A3 1 fcb 16
+D F4A4 2 fcb 2
+D F4A6 2 fcb 2
+D F4A8 5 fcb 16
+D F4AD 2 fcb 2
+D F4AF 2 fcb 16
+D F4B1 2 fcb 2
+D F4B3 2 ptr
+D F4B5 2 fcb 2
+D F4B7 2 fcb 2
+D F4B9 1 fcb 16
+D F4BA C fcb 16
+D F4C6 2 fcb 2
+D F4C8 2 ptr
+D F4CA 4 fcb 16
+D F4CE 2 fcb 2
+D F4D0 2 ptr
+D F4D2 B fcb 16
+D F4DD 2 fcb 2
+D F4DF 1 fcb 16
+D F4E0 2 fcb 2
+D F4E2 9 fcb 16
+D F4EB 2 fcb 2
+D F4ED 1 fcb 16
+D F4EE 2 fcb 2
+D F4F0 1 fcb 16
+D F4F1 2 fcb 2
+D F4F3 2 ptr
+D F4F5 2 fcb 2
+D F4F7 2 fcb 2
+D F4F9 1 fcb 16
+D F4FA E fcb 16
+D F508 2 fcb 2
+D F50A 2 ptr
+D F50C 2 fcb 2
+D F50E 2 fcb 2
+D F510 1 fcb 16
+D F511 2 fcb 2
+D F513 1 fcb 16
+D F514 2 fcb 2
+D F516 2 fcb 16
+D F518 2 fcb 2
+D F51A 1 fcb 16
+D F51B 2 fcb 2
+D F51D D fcb 16
+D F52A 2 fcb 2
+D F52C 1 fcb 16
+D F52D 2 fcb 2
+D F52F 21 fcb 16
+D F550 2 fcb 2
+D F552 1 fcb 16
+D F553 2 fcb 2
+D F555 15 fcb 16
+D F56A 2 fcb 2
+D F56C 1 fcb 16
+D F56D 2 fcb 2
+D F56F 2 fcb 16
+D F571 2 fcb 2
+D F573 1 fcb 16
+D F574 2 fcb 2
+D F576 B fcb 16
+D F581 2 fcb 2
+D F583 1 fcb 16
+D F584 2 fcb 2
+D F586 6 fcb 16
+D F58C 2 fcb 2
+D F58E 1 fcb 16
+D F58F 2 fcb 2
+D F591 6 fcb 16
+D F597 2 fcb 2
+D F599 1 fcb 16
+D F59A 2 fcb 2
+D F59C 2 fcb 16
+D F59E 2 fcb 2
+D F5A0 2 ptr
+D F5A2 2 fcb 2
+D F5A4 2 ptr
+D F5A6 2 fcb 2
+D F5A8 2 fcb 2
+D F5AA 1 fcb 16
+D F5AB 2 fcb 2
+D F5AD 1 fcb 16
+D F5AE 2 fcb 2
+D F5B0 8 fcb 16
+D F5B8 2 fcb 2
+D F5BA 1 fcb 16
+D F5BB 2 fcb 2
+D F5BD 8 fcb 16
+D F5C5 2 fcb 2
+D F5C7 18 fcb 16
+D F5DF 2 fcb 2
+D F5E1 8 fcb 16
+D F5E9 2 fcb 2
+D F5EB 44 fcb 16
+D F62F 2 fcb 2
+D F631 8 fcb 16
+D F639 2 fcb 2
+D F63B 34 fcb 16
+D F66F 2 fcb 2
+D F671 8 fcb 16
+D F679 2 fcb 2
+D F67B 1 fcb 16
+D F67C 2 fcb 2
+D F67E 8 fcb 16
+D F686 2 fcb 2
+D F688 1A fcb 16
+D F6A2 2 fcb 2
+D F6A4 8 fcb 16
+D F6AC 2 fcb 2
+D F6AE B fcb 16
+D F6B9 2 fcb 2
+D F6BB 1 fcb 16
+D F6BC 2 fcb 2
+D F6BE B fcb 16
+D F6C9 2 fcb 2
+D F6CB D fcb 16
+D F6D8 2 fcb 2
+D F6DA 2 ptr
+D F6DC 2 fcb 2
+D F6DE 2 ptr
+D F6E0 2 fcb 2
+D F6E2 2 fcb 2
+D F6E4 1 fcb 16
+D F6E5 2 fcb 2
+D F6E7 58 fcb 16
+D F73F 2 fcb 2
+D F741 2 ptr
+D F743 57 fcb 16
+D F79A 2 fcb 2
+D F79C 2 ptr
+D F79E 2 fcb 2
+D F7A0 2 ptr
+D F7A2 2 fcb 2
+D F7A4 2 fcb 2
+D F7A6 2 fcb 16
+D F7A8 2 fcb 2
+D F7AA 20 fcb 16
+D F7CA 2 fcb 2
+D F7CC 2 ptr
+D F7CE 1E fcb 16
+D F7EC 2 fcb 2
+D F7EE 2 ptr
+D F7F0 2 fcb 2
+D F7F2 2 ptr
+
+# ---- sound request strings ($F7F4-$F822)
+H F7F4 ---- Sound request strings: request bytes queued in order by snd_request ($AE6E);
+H F7F4 bit 7 marks the last one and is stripped. Request values: see sfx_stream_table.
+L F7F4 sreq_stop
+D F7F4 1 fcb 4
+C F7F4 silence all
+L F7F5 sreq_sfx_05
+D F7F5 1 fcb 4
+C F7F5 effect $05
+L F7F6 sreq_sfx_12
+D F7F6 1 fcb 4
+C F7F6 effect $12
+L F7F7 sreq_sfx_07
+D F7F7 1 fcb 4
+C F7F7 effect $07
+L F7F8 sreq_stop_sfx_01
+D F7F8 2 fcb 4
+C F7F8 silence all, effect $01
+L F7FA sreq_sfx_03
+D F7FA 1 fcb 4
+C F7FA effect $03
+L F7FB sreq_stop_sfx_02
+D F7FB 2 fcb 4
+C F7FB silence all, effect $02
+L F7FD sreq_sfx_0a
+D F7FD 1 fcb 4
+C F7FD effect $0A
+L F7FE sreq_sfx_06
+D F7FE 1 fcb 4
+C F7FE effect $06
+L F7FF sreq_sfx_09
+D F7FF 1 fcb 4
+C F7FF effect $09
+L F800 sreq_sfx_10
+D F800 1 fcb 4
+C F800 effect $10
+L F801 sreq_sfx_0b
+D F801 1 fcb 4
+C F801 effect $0B
+L F802 sreq_sfx_07_b
+D F802 1 fcb 4
+C F802 effect $07
+L F803 sreq_sfx_0e
+D F803 1 fcb 4
+C F803 effect $0E
+L F804 sreq_sfx_15
+D F804 1 fcb 4
+C F804 effect $15
+L F805 sreq_sfx_16
+D F805 1 fcb 4
+C F805 effect $16
+L F806 sreq_sfx_08
+D F806 1 fcb 4
+C F806 effect $08
+L F807 sreq_sfx_0d
+D F807 1 fcb 4
+C F807 effect $0D
+L F808 sreq_sfx_04
+D F808 1 fcb 4
+C F808 effect $04
+L F809 sreq_sfx_0c
+D F809 1 fcb 4
+C F809 effect $0C
+L F80A sreq_sfx_14
+D F80A 1 fcb 4
+C F80A effect $14
+L F80B sreq_sfx_0f
+D F80B 1 fcb 4
+C F80B effect $0F
+L F80C sreq_sfx_17
+D F80C 1 fcb 4
+C F80C effect $17
+L F80D sreq_stop_song_6
+D F80D 2 fcb 4
+C F80D silence all, song 6
+L F80F sreq_stop_song_8
+D F80F 2 fcb 4
+C F80F silence all, song 8
+L F811 sreq_song_4
+D F811 1 fcb 4
+C F811 song 4
+L F812 sreq_song_d
+D F812 1 fcb 4
+C F812 song 13
+L F813 sreq_song_9
+D F813 1 fcb 4
+C F813 song 9
+L F814 sreq_song_a
+D F814 1 fcb 4
+C F814 song 10
+L F815 sreq_song_f
+D F815 1 fcb 4
+C F815 song 15
+L F816 sreq_song_e
+D F816 1 fcb 4
+C F816 song 14
+L F817 sreq_song_c
+D F817 1 fcb 4
+C F817 song 12
+L F818 sreq_song_1
+D F818 1 fcb 4
+C F818 song 1
+L F819 sreq_song_a_tick7
+D F819 2 fcb 4
+C F819 song 10, tick length 7
+L F81B sreq_song_f_tick7
+D F81B 2 fcb 4
+C F81B song 15, tick length 7
+L F81D sreq_song_e_tick4
+D F81D 2 fcb 4
+C F81D song 14, tick length 4
+L F81F sreq_song_c_tick7
+D F81F 2 fcb 4
+C F81F song 12, tick length 7
+L F821 sreq_song_1_tick6
+D F821 2 fcb 4
+C F821 song 1, tick length 6
+
+# ---- floor segments ($F823-$F89A)
+H F823 ---- floor_seg_ptr_tbl: per stage (dp_B9 = stage*2), read by the floor test at $AFDC.
+H F823 List: 5-byte records {floor height, left (16 bit), right (16 bit)}, height 0 ends the list.
+H F823 left/right are compared with the object position (field -$0C) plus scroll dp_D0; a record
+H F823 matches when the height is 0..$0C above field -$0A minus 1.
+L F823 floor_seg_ptr_tbl
+D F823 A ptr
+L F886 floor_segs_stage0
+D F886 14 fcb 5
+D F89A 1 fcb 1
+L F871 floor_segs_stage1
+D F871 14 fcb 5
+D F885 1 fcb 1
+L F85C floor_segs_stage2
+D F85C 14 fcb 5
+D F870 1 fcb 1
+L F847 floor_segs_stage3
+D F847 14 fcb 5
+D F85B 1 fcb 1
+L F82D floor_segs_stage4
+D F82D 19 fcb 5
+D F846 1 fcb 1
+
+# ---- boss death / animation pointers, sine table ($F89B-$F8E4)
+H F89B boss_throw_anim_ptr_tbl: index = 4,X - $0A, data passed to $664E when the boss launches the
+H F89B object at $33A0 (animation list, one entry per side) ($B43B)
+L F89B boss_throw_anim_ptr_tbl
+D F89B A ptr
+H F8A5 sine_tbl: quarter wave, 64 entries 0..$FF. Code uses tbl[a] and tbl[$3F-a] as the two axes.
+L F8A5 sine_tbl
+D F8A5 40 fcb 16
+
+# ---- test mode tables ($F8E5-$F98E)
+H F8E5 test_page_tbl: test mode page handlers, index ram_2A0D ($B45D)
+L F8E5 test_page_tbl
+D F8E5 C ptr
+H F8F1 test_page0_step_tbl: steps (ram_2A0E) of page 0
+L F8F1 test_page0_step_tbl
+D F8F1 6 ptr
+H F8F7 test_colour_block_tbl: 6 records {video RAM address, colour}; each draws a 4x4 block of tile $FF ($B4C5)
+L F8F7 test_colour_block_tbl
+D F8F7 2 ptr
+D F8F9 1 fcb 1
+D F8FA 2 ptr
+D F8FC 1 fcb 1
+D F8FD 2 ptr
+D F8FF 1 fcb 1
+D F900 2 ptr
+D F902 1 fcb 1
+D F903 2 ptr
+D F905 1 fcb 1
+D F906 2 ptr
+D F908 1 fcb 1
+H F909 test_colour_sprite_tbl: 24 records {-$10 and -$0C value, -$0A value, attribute -7}; sprite code $33 ($B493)
+L F909 test_colour_sprite_tbl
+D F909 48 fcb 3
+H F951 test_page1_step_tbl: steps of page 1
+L F951 test_page1_step_tbl
+D F951 6 ptr
+H F957 test_page2_step_tbl: steps of page 2
+L F957 test_page2_step_tbl
+D F957 8 ptr
+H F95F test_page3_step_tbl: steps of page 3
+L F95F test_page3_step_tbl
+D F95F 8 ptr
+H F967 test_page4_step_tbl: steps of page 4
+L F967 test_page4_step_tbl
+D F967 6 ptr
+H F96D bonus_setting_tbl: 4 records x 7 bytes, index = (DSW2 & $18) >> 3 ($B6E7).
+H F96D +0 non-zero = show the second value; +1..+3 first value digits; +4..+6 second value digits.
+L F96D bonus_setting_tbl
+D F96D 1C fcb 7
+H F989 test_page5_step_tbl: steps of page 5 (sound check)
+L F989 test_page5_step_tbl
+D F989 6 ptr
+
+# ---- test mode text ($F98F-$FC46)
+H F98F ---- Test screen text, drawn by $B73B (B = colour). Record: video RAM address, characters
+H F98F stored as ASCII - $30 ('@' shows as a space); '/' starts another record, '?' ends the text.
+H F98F Each following address advances by -$20 per character.
+L F98F txt_io_test_coin1
+D F98F 2 ptr
+D F991 8 str
+C F98F I/O test header with COIN COUNTER1
+D F999 2 ptr
+D F99B E str
+D F9A9 2 ptr
+D F9AB E str
+D F9B9 1 fcb 1
+C F9B9 zero byte after the terminator, not read
+L F9BA txt_io_test_coin2
+D F9BA 2 ptr
+D F9BC 8 str
+C F9BA I/O test header with COIN COUNTER2
+D F9C4 2 ptr
+D F9C6 E str
+D F9D4 2 ptr
+D F9D6 E str
+D F9E4 1 fcb 1
+C F9E4 zero byte after the terminator, not read
+L F9E5 txt_io_test_inputs
+D F9E5 2 ptr
+D F9E7 8 str
+C F9E5 I/O test input labels
+D F9EF 2 ptr
+D F9F1 8 str
+D F9F9 2 ptr
+D F9FB 9 str
+D FA04 2 ptr
+D FA06 6 str
+D FA0C 2 ptr
+D FA0E 8 str
+D FA16 2 ptr
+D FA18 A str
+D FA22 2 ptr
+D FA24 8 str
+D FA2C 2 ptr
+D FA2E 8 str
+D FA36 2 ptr
+D FA38 9 str
+D FA41 2 ptr
+D FA43 6 str
+D FA49 2 ptr
+D FA4B 8 str
+D FA53 2 ptr
+D FA55 A str
+D FA5F 2 ptr
+D FA61 8 str
+D FA69 2 ptr
+D FA6B 6 str
+D FA71 2 ptr
+D FA73 6 str
+D FA79 2 ptr
+D FA7B 8 str
+D FA83 2 ptr
+D FA85 9 str
+D FA8E 2 ptr
+D FA90 E str
+D FA9E 2 ptr
+D FAA0 9 str
+D FAA9 1 fcb 1
+C FAA9 zero byte after the terminator, not read
+L FAAA txt_dipsw_labels
+D FAAA 2 ptr
+D FAAC F str
+C FAAA dip switch screen labels
+D FABB 2 ptr
+D FABD D str
+D FACA 2 ptr
+D FACC 6 str
+D FAD2 2 ptr
+D FAD4 A str
+D FADE 2 ptr
+D FAE0 C str
+D FAEC 2 ptr
+D FAEE 6 str
+D FAF4 2 ptr
+D FAF6 7 str
+D FAFD 2 ptr
+D FAFF E str
+D FB0D 1 fcb 1
+C FB0D zero byte after the terminator, not read
+L FB0E txt_cabinet_table
+D FB0E 2 ptr
+D FB10 9 str
+L FB19 txt_cabinet_upright
+D FB19 2 ptr
+D FB1B 9 str
+L FB24 txt_free_play
+D FB24 2 ptr
+D FB26 18 str
+D FB3E 2 ptr
+D FB40 18 str
+L FB58 txt_coin2_invalid
+D FB58 2 ptr
+D FB5A 18 str
+L FB72 txt_coin1_setting
+D FB72 2 ptr
+D FB74 8 str
+D FB7C 2 ptr
+D FB7E 9 str
+D FB87 2 ptr
+D FB89 7 str
+L FB90 txt_coin2_setting
+D FB90 2 ptr
+D FB92 8 str
+D FB9A 2 ptr
+D FB9C 9 str
+D FBA5 2 ptr
+D FBA7 7 str
+L FBAE txt_demo_sound_on
+D FBAE 2 ptr
+D FBB0 4 str
+L FBB4 txt_demo_sound_off
+D FBB4 2 ptr
+D FBB6 4 str
+L FBBA txt_every_points
+D FBBA 2 ptr
+D FBBC 6 str
+D FBC2 2 ptr
+D FBC4 A str
+H FBCE a further text ("ONLY") with no reader found
+L FBCE txt_only_unused
+D FBCE 2 ptr
+D FBD0 5 str
+H FBD5 txt_difficulty: 4 texts of 15 bytes, selected by (DSW2 & $60) >> 5 ($B696)
+L FBD5 txt_difficulty
+D FBD5 2 ptr
+D FBD7 D str
+D FBE4 2 ptr
+D FBE6 D str
+D FBF3 2 ptr
+D FBF5 D str
+D FC02 2 ptr
+D FC04 D str
+L FC11 txt_sound_check
+D FC11 2 ptr
+D FC13 C str
+L FC1F txt_colour_check
+D FC1F 2 ptr
+D FC21 C str
+D FC2D 2 ptr
+D FC2F B str
+D FC3A 2 ptr
+D FC3C B str
+
+# ---- self test ($FC47-$FC6A)
+H FC47 Zero-terminated tile strings (ASCII - $30, $10 = space) for the RAM failure screen ($B811)
+L FC47 txt_ram_check
+D FC47 A fcb 10
+C FC47 "RAM CHECK"
+L FC51 txt_ram1_bad
+D FC51 A fcb 10
+C FC51 "RAM1 BAD"
+H FC5A second "RAM1 BAD" string: no reader found
+L FC5A txt_ram1_bad_unused
+D FC5A 9 fcb 9
+H FC63 rom_checksum_tbl: expected 16-bit byte sums of $6000-$7FFF, $8000-$BFFF, $C000-$FFFF ($B98D).
+H FC63 All three match this image (checked independently by summing the dump).
+L FC63 rom_checksum_tbl
+D FC63 6 fdb 1
+H FC69 2 bytes with no reader. They balance the third checksum, whose own value lies inside the summed ROM
+L FC69 unknown_fc69
+D FC69 2 fcb 2
+
+# ---- constants that only look like addresses, and vectors
+H FFF0 6809 vectors: reserved, SWI3, SWI2, FIRQ, IRQ, SWI, NMI, RESET
+L FFF0 vectors
+D FFF0 10 ptr
