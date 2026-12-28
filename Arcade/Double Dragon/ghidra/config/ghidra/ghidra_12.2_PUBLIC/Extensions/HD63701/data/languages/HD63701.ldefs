@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language_definitions>
+  <language processor="HD63701" endian="big" size="16" variant="default" version="1.0" slafile="HD63701.sla" processorspec="HD63701.pspec" id="HD63701:BE:16:default">
+    <description>Hitachi HD6301/HD63701 microcontroller (6801 superset)</description>
+    <compiler name="default" spec="HD63701.cspec" id="default"/>
+  </language>
+</language_definitions>
