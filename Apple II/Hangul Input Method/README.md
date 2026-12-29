@@ -4,7 +4,7 @@
 
 Type, print and program in Korean from Applesoft BASIC on a 128K Apple //e.
 
-This is an updated version of *HANGUL //e*, written by Park.hy in 1988. Until now each keyboard layout needed its own build. V1.10 supports both **Dubeolsik** (두벌식) and **Sebeolsik 390** (세벌식 390), fixes 12 bugs and adds a new gothic font based on Galmuri. The program is 3,135 bytes long, 628 bytes more than V1.7.
+This is an extended version of *HANGUL //e* V1.0, a **Dubeolsik** (두벌식) input method written by Park.hy in 1988. V1.10 adds the **Sebeolsik 390** (세벌식 390) keyboard, lets you switch between the two while typing, deletes text one jamo at a time, fixes 10 bugs and brings a new gothic font based on Galmuri. The program is still only 3,135 bytes long.
 
 | Start screen | Hangul in BASIC |
 |---|---|
@@ -59,43 +59,53 @@ Put Hangul inside quotes or after `REM`, and press Ctrl-A before the closing quo
 
 - Text is stored as the **keys you typed**, not as character codes. The Ctrl-K or Ctrl-W is stored with it, so a program can mix both layouts and still display correctly.
 - `LEN`, `LEFT$` and `MID$` therefore count keys, not syllables. The same word typed in different layouts is not equal.
-- Hangul programs made with Sebeolsik 390 V1.7 work unchanged.
 - `HOME` does not clear the Hangul screen. Use `PRINT CHR$(12)`.
 - `HTAB` moves the cursor only to the right.
 - `GET` returns single keys, not composed syllables. Use `INPUT` for Korean input.
 
 ### Making Ctrl-K Dubeolsik
 
-Change line 35 of `HELLO` to `POKE 16393,128`. Ctrl-K then selects Dubeolsik and Ctrl-W selects 390. Do this for programs written for the 1988 Dubeolsik version. Programs made with the 390 version will not display correctly in this mode.
+Change line 35 of `HELLO` to `POKE 16393,128`. Ctrl-K then selects Dubeolsik and Ctrl-W selects 390. The setting also changes how existing programs are shown, so pick one and keep it.
 
-## What's Changed since V1.7
+## What's Changed since the 1988 Original
 
-### Additions
+### Added
 
-- Dubeolsik and Sebeolsik 390 in one program.
-- Deleting one jamo at a time, and → to undo the deletion.
-- A gothic font rebuilt from Galmuri11, the same size as the old one (5,152 bytes).
+| Feature | Original V1.0 | V1.10 |
+|---|---|---|
+| Keyboard layouts | Dubeolsik | Dubeolsik and Sebeolsik 390, switched with Ctrl-W and Ctrl-K |
+| Mixing layouts | – | Both can be used in one line or program; the layout is stored with the text |
+| Deleting | The cursor moved back one column | One jamo at a time, also with the DELETE key |
+| Undoing a deletion | – | → brings back the deleted keys |
+| Gothic font | Original gothic | Rebuilt from Galmuri11, the same size (5,152 bytes) |
+| Default for Ctrl-K | – | Selectable in `HELLO` |
 
 ![Font comparison](./images/fonts.png)
 
-*Top to bottom: Myeongjo (default), the old gothic font, the new gothic font.*
+*Top to bottom: Myeongjo (default), the original gothic font, the new gothic font.*
 
-### Fixes
+### Changed
 
-| # | Problem in V1.7 |
+- **Typing Dubeolsik.** The original expected capital letters. It used symbol keys for the doubled consonants and ㅒ, ㅖ: `-` ㄲ, `=` ㄸ, `*` ㅃ, `<` ㅆ, `>` ㅉ, `;` ㅒ, `+` ㅖ. V1.10 works like a modern keyboard: Caps Lock off, and Shift for ㄲ, ㄸ, ㅃ, ㅆ, ㅉ, ㅒ, ㅖ.
+- **Symbols.** As a result, `-` `=` `*` `<` `>` `;` `+` can now be typed as themselves in Dubeolsik mode.
+- **Starting again.** `RUN HELLO` can be used while Hangul is already active.
+
+**Programs written for the original:** because text is stored as keys, Hangul typed with V1.0 does not display correctly in V1.10 and has to be typed again.
+
+### Fixed
+
+| # | Problem in the original |
 |---|---|
 | 1 | The last syllable vanished from the screen when RETURN was pressed while composing it |
 | 2 | Keys were lost during fast typing |
 | 3 | After deleting Hangul, the screen no longer matched the actual input |
 | 4 | Deleting at the start of a screen line sent the cursor to the wrong place |
-| 5 | → inserted blanks into the input |
-| 6 | Double finals such as ㅄ or ㄻ typed on their own in 390 were not shown |
-| 7 | After RETURN at a `GET`, the next character was drawn several lines below |
-| 8 | A syllable being composed joined with the next jamo after a `VTAB` |
-| 9 | Depending on memory contents at power-on, the start screen filled with hatching |
-| 10 | `RUN HELLO` failed while Hangul was active |
-| 11 | Text-window and memory-bank settings were left changed |
-| 12 | The last column was skipped when Hangul ended just before it |
+| 5 | → put wrong characters into the input |
+| 6 | After RETURN at a `GET`, the next character was drawn several lines below |
+| 7 | A syllable being composed joined with the next jamo after a `VTAB` |
+| 8 | Depending on memory contents at power-on, the screen filled with hatching |
+| 9 | Text-window and memory-bank settings were left changed |
+| 10 | The last column was skipped when Hangul ended just before it |
 
 Causes and solutions are described in [`docs/CHANGES.ko.md`](./docs/CHANGES.ko.md) (Korean).
 
@@ -103,6 +113,7 @@ Causes and solutions are described in [`docs/CHANGES.ko.md`](./docs/CHANGES.ko.m
 
 - **Tested:** Aiie emulator (booting and typing).
 - **Also checked:** a purpose-built //e emulator running the original and Enhanced //e ROMs. About 50,000 syllables composed with both layouts matched the font, and 1,500 random typing runs with deletions left the same screen as typing the text correctly.
+- **Compared with the original:** V1.0 was assembled from its source and run in the same emulator to confirm the problems listed above.
 - **Not yet tested:** real hardware. Reports are welcome.
 
 The Apple ROMs are not included in this repository.
@@ -119,7 +130,7 @@ The Apple ROMs are not included in this repository.
 | `MANUAL` | Key list shown at startup |
 | `HANGUL4.S` | Source of V1.10 |
 
-The remaining files are earlier sources (`HANGUL.S` and `HANGUL1.S`: Dubeolsik V1.0, `HANGUL3.S`: Sebeolsik 390 V1.7), unused fonts and sample programs. They are not needed to run the input method.
+The remaining files are the original V1.0 sources (`HANGUL.S`, `HANGUL1.S`), a source from development (`HANGUL3.S`), unused fonts and sample programs. They are not needed to run the input method.
 
 | Folder | Contents |
 |---|---|
@@ -130,7 +141,7 @@ The remaining files are earlier sources (`HANGUL.S` and `HANGUL1.S`: Dubeolsik V
 
 ### Memory
 
-The input method runs in auxiliary memory, so BASIC keeps the same free memory as with V1.7.
+The input method and its fonts run in auxiliary memory. BASIC programs start at `$4001` in main memory.
 
 | Auxiliary memory | Use |
 |---|---|
@@ -141,7 +152,7 @@ The input method runs in auxiliary memory, so BASIC keeps the same free memory a
 
 ## Building from Source
 
-The source uses Merlin syntax. The released program was built with the included Python assembler, which also reproduces the V1.7 program byte for byte. Assembling V1.10 with Merlin on an Apple II has not been tested.
+The source uses Merlin syntax. The released program was built with the included Python assembler. Assembling V1.10 with Merlin on an Apple II has not been tested.
 
 ```sh
 cd source
@@ -154,8 +165,8 @@ python3 tools/mkdisk.py ../releases/MR128_HANGUL_V1.10.dsk new.dsk
 
 ## Credits
 
-- Original *HANGUL //e* (1988): **Park.hy**
-- Sebeolsik 390 version (V1.7) and V1.10: **ManiacMansion**
+- Original *HANGUL //e* V1.0 (1988): **Park.hy**
+- Sebeolsik 390, improvements and fixes (V1.10): **ManiacMansion**
 - Gothic font: based on [Galmuri](https://github.com/quiple/galmuri) by Lee Minseo, under the [SIL Open Font License 1.1](./source/Galmuri_LICENSE.txt)
 
 See also the [Hangul Input Method for the Commodore 64](../../C64/Hangul%20Input%20Method/).
@@ -174,7 +185,7 @@ This is an independent, unofficial hobby project. It is not affiliated with or e
 
 128K 애플 //e의 애플소프트 BASIC에서 한글을 입력하고, 출력하고, 프로그램에 쓸 수 있게 해 줍니다.
 
-1988년에 Park.hy가 만든 *HANGUL //e*를 개선한 것입니다. 지금까지는 자판마다 프로그램이 따로 있었습니다. V1.10은 **두벌식**과 **세벌식 390**을 모두 지원하고, 버그 12건을 고쳤으며, 갈무리로 만든 새 고딕체를 넣었습니다. 프로그램 크기는 3,135바이트로, V1.7보다 628바이트 늘었습니다.
+1988년에 Park.hy가 만든 **두벌식** 한글 입력기 *HANGUL //e* V1.0을 확장한 것입니다. V1.10에서는 **세벌식 390** 자판을 더해 쓰는 중에 두 자판을 바꿀 수 있고, 낱자 하나씩 지울 수 있습니다. 버그 10건을 고쳤고, 갈무리로 만든 새 고딕체도 넣었습니다. 프로그램 크기는 3,135바이트입니다.
 
 ## 내려받기
 
@@ -225,43 +236,53 @@ Caps Lock이 켜져 있으면 모든 글쇠가 Shift를 누른 것으로 처리�
 
 - 한글은 문자 코드가 아니라 **친 글쇠 그대로** 저장됩니다. Ctrl-K나 Ctrl-W도 함께 저장되어, 한 프로그램에서 두 자판을 섞어 써도 바르게 나옵니다.
 - 그래서 `LEN`, `LEFT$`, `MID$`는 글자 수가 아니라 글쇠 수로 셉니다. 같은 낱말도 다른 자판으로 치면 서로 다른 문자열입니다.
-- 세벌식 390 V1.7에서 만든 한글 프로그램은 고치지 않고 쓸 수 있습니다.
 - `HOME`으로는 한글 화면이 지워지지 않습니다. `PRINT CHR$(12)`를 씁니다.
 - `HTAB`은 커서를 오른쪽으로만 옮깁니다.
 - `GET`은 조합된 한글이 아니라 글쇠 하나를 돌려줍니다. 한글 입력에는 `INPUT`을 씁니다.
 
 ### Ctrl-K를 두벌식으로 쓰기
 
-`HELLO` 35행을 `POKE 16393,128`로 바꾸면 Ctrl-K가 두벌식, Ctrl-W가 390이 됩니다. 1988년 두벌식판용 프로그램을 쓸 때 필요합니다. 이 상태에서는 390판으로 만든 프로그램의 한글이 바르게 나오지 않습니다.
+`HELLO` 35행을 `POKE 16393,128`로 바꾸면 Ctrl-K가 두벌식, Ctrl-W가 390이 됩니다. 이미 만든 프로그램의 한글도 이 설정에 따라 다르게 나오므로, 한쪽으로 정해 놓고 쓰는 것이 좋습니다.
 
-## V1.7에서 달라진 점
+## 1988년 원본에서 달라진 점
 
 ### 추가한 기능
 
-- 두벌식과 세벌식 390을 한 프로그램에서 전환
-- 낱자 하나씩 지우기, →로 되살리기
-- 갈무리11로 다시 만든 고딕체(크기는 기존과 같은 5,152바이트)
+| 기능 | 원본 V1.0 | V1.10 |
+|---|---|---|
+| 자판 | 두벌식 | 두벌식과 세벌식 390, Ctrl-W와 Ctrl-K로 전환 |
+| 자판 섞어 쓰기 | – | 한 줄이나 한 프로그램 안에서 섞어 쓸 수 있고, 자판 정보가 글과 함께 저장됨 |
+| 지우기 | 커서만 한 칸 뒤로 감 | 낱자 하나씩 지움, DELETE 키도 사용 가능 |
+| 되살리기 | – | →로 지운 글쇠를 되살림 |
+| 고딕체 | 원래 고딕체 | 갈무리11로 다시 만듦, 크기는 같은 5,152바이트 |
+| Ctrl-K의 기본 자판 | – | `HELLO`에서 선택 |
 
 ![글꼴 비교](./images/fonts.png)
 
-*위에서부터 명조체(기본), 기존 고딕체, 새 고딕체*
+*위에서부터 명조체(기본), 원래 고딕체, 새 고딕체*
+
+### 바뀐 점
+
+- **두벌식 치는 방법:** 원본은 대문자로 쳐야 했고, 된소리와 ㅒ, ㅖ는 기호 글쇠로 쳤습니다(`-` ㄲ, `=` ㄸ, `*` ㅃ, `<` ㅆ, `>` ㅉ, `;` ㅒ, `+` ㅖ). V1.10은 요즘 자판과 같습니다. Caps Lock을 끄고 치며, ㄲ, ㄸ, ㅃ, ㅆ, ㅉ, ㅒ, ㅖ는 Shift를 누르고 칩니다.
+- **기호 입력:** 그래서 두벌식 상태에서도 `-` `=` `*` `<` `>` `;` `+`를 그대로 칠 수 있습니다.
+- **다시 실행:** 한글이 켜진 상태에서도 `RUN HELLO`를 할 수 있습니다.
+
+**원본으로 만든 프로그램:** 한글을 친 글쇠 그대로 저장하기 때문에, V1.0에서 친 한글은 V1.10에서 바르게 나오지 않습니다. 다시 입력해야 합니다.
 
 ### 고친 버그
 
-| 번호 | V1.7의 문제 |
+| 번호 | 원본의 문제 |
 |---|---|
 | 1 | 조합 중에 RETURN을 누르면 마지막 글자가 화면에서 사라짐 |
 | 2 | 빨리 치면 글자가 빠짐 |
 | 3 | 한글을 지우면 화면과 실제 입력이 어긋남 |
 | 4 | 줄 첫 칸에서 지우면 커서가 엉뚱한 곳으로 감 |
-| 5 | →를 누르면 입력에 빈칸이 들어감 |
-| 6 | 390에서 ㅄ, ㄻ 같은 겹받침만 치면 보이지 않음 |
-| 7 | `GET`에서 RETURN을 누르면 다음 글자가 몇 줄 아래에 찍힘 |
-| 8 | 조합 중에 `VTAB`을 쓰면 다음 낱자와 합쳐짐 |
-| 9 | 켤 때의 메모리 값에 따라 시작 화면이 빗금으로 채워짐 |
-| 10 | 한글이 켜진 상태에서 `RUN HELLO`가 실패함 |
-| 11 | 텍스트 창과 메모리 뱅크 설정이 바뀐 채 남음 |
-| 12 | 한글이 줄의 마지막 칸 바로 앞에서 끝나면 그 칸을 건너뜀 |
+| 5 | →를 누르면 엉뚱한 글자가 입력됨 |
+| 6 | `GET`에서 RETURN을 누르면 다음 글자가 몇 줄 아래에 찍힘 |
+| 7 | 조합 중에 `VTAB`을 쓰면 다음 낱자와 합쳐짐 |
+| 8 | 켤 때의 메모리 값에 따라 화면이 빗금으로 채워짐 |
+| 9 | 텍스트 창과 메모리 뱅크 설정이 바뀐 채 남음 |
+| 10 | 한글이 줄의 마지막 칸 바로 앞에서 끝나면 그 칸을 건너뜀 |
 
 원인과 해결 방법은 [`docs/CHANGES.ko.md`](./docs/CHANGES.ko.md)에 있습니다.
 
@@ -269,6 +290,7 @@ Caps Lock이 켜져 있으면 모든 글쇠가 Shift를 누른 것으로 처리�
 
 - **시험함:** Aiie 에뮬레이터(부팅과 입력)
 - **추가 확인:** 일반 //e와 Enhanced //e의 ROM으로 도는 시험용 에뮬레이터를 만들어 확인했습니다. 두 자판으로 조합한 약 5만 글자가 글꼴과 일치했습니다. 지우기를 섞은 무작위 입력 1,500회의 화면도 처음부터 바르게 친 화면과 같았습니다.
+- **원본과 비교:** V1.0을 소스에서 어셈블해 같은 에뮬레이터에서 돌려 보고, 위에 적은 문제가 실제로 있는 것을 확인했습니다.
 - **시험하지 않음:** 실제 기기. 결과를 알려 주시면 반영하겠습니다.
 
 애플 ROM은 이 저장소에 들어 있지 않습니다.
@@ -285,7 +307,7 @@ Caps Lock이 켜져 있으면 모든 글쇠가 Shift를 누른 것으로 처리�
 | `MANUAL` | 시작할 때 나오는 글쇠 안내 |
 | `HANGUL4.S` | V1.10 소스 |
 
-나머지는 이전 소스(`HANGUL.S`, `HANGUL1.S`는 두벌식 V1.0, `HANGUL3.S`는 세벌식 390 V1.7)와 쓰지 않는 글꼴, 예제입니다. 입력기를 쓰는 데는 없어도 됩니다.
+나머지는 원본 V1.0 소스(`HANGUL.S`, `HANGUL1.S`), 개발 중의 소스(`HANGUL3.S`), 쓰지 않는 글꼴, 예제입니다. 입력기를 쓰는 데는 없어도 됩니다.
 
 | 폴더 | 내용 |
 |---|---|
@@ -296,7 +318,7 @@ Caps Lock이 켜져 있으면 모든 글쇠가 Shift를 누른 것으로 처리�
 
 ### 메모리
 
-입력기는 보조 메모리에서 돌아가므로 BASIC에서 쓸 수 있는 메모리는 V1.7과 같습니다.
+입력기와 글꼴은 보조 메모리에서 돌아갑니다. BASIC 프로그램은 주 메모리의 `$4001`에서 시작합니다.
 
 | 보조 메모리 | 용도 |
 |---|---|
@@ -307,7 +329,7 @@ Caps Lock이 켜져 있으면 모든 글쇠가 Shift를 누른 것으로 처리�
 
 ## 소스 빌드
 
-소스는 Merlin 문법으로 썼습니다. 배포한 프로그램은 함께 넣은 파이썬 어셈블러로 만들었으며, 이 어셈블러로 V1.7을 만들면 원래 프로그램과 한 바이트도 다르지 않습니다. 애플투의 Merlin에서 V1.10을 어셈블해 보지는 않았습니다.
+소스는 Merlin 문법으로 썼습니다. 배포한 프로그램은 함께 넣은 파이썬 어셈블러로 만들었습니다. 애플투의 Merlin에서 V1.10을 어셈블해 보지는 않았습니다.
 
 ```sh
 cd source
@@ -320,8 +342,8 @@ python3 tools/mkdisk.py ../releases/MR128_HANGUL_V1.10.dsk new.dsk
 
 ## 제작 및 출처
 
-- 원작 *HANGUL //e* (1988): **Park.hy**
-- 세벌식 390판(V1.7)과 V1.10: **ManiacMansion**
+- 원본 *HANGUL //e* V1.0 (1988): **Park.hy**
+- 세벌식 390 추가, 기능 개선과 버그 수정 (V1.10): **ManiacMansion**
 - 고딕체: 이민서의 [갈무리](https://github.com/quiple/galmuri)를 바탕으로 제작, [SIL 오픈 폰트 라이선스 1.1](./source/Galmuri_LICENSE.txt)
 
 [코모도어 64 한글 입력기](../../C64/Hangul%20Input%20Method/)도 있습니다.
