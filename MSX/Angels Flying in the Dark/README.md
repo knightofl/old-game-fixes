@@ -9,7 +9,6 @@ A Korean translation patch for the MSX version of *J.B. Harold Series #2: Manhat
 | | | |
 |---|---|---|
 | ![Title menu](./screenshots/aa.png) | ![Title](./screenshots/bb.png) | ![Menu](./screenshots/cc.png) |
-| ![Menu](./screenshots/dd.png) |
 
 ## Original Disk Image
 
