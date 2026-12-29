@@ -1,0 +1,1570 @@
+   1 0000                              LST OFF
+   2 0000                             ********************************
+   3 0000                             *   HANGUL //e  V1.10 2 + 390  *
+   4 0000                             *                              *
+   5 0000                             *             1988/03/04 + 2026 *
+   6 0000                             *                 by Park.hy   *
+   7 0000                             ********************************
+   8 0000
+   9 0000                             *-------------------------------
+  10 0000                             CSWL = $36
+  11 0000                             KSWL = CSWL+2
+  12 0000
+  13 0000                             *-------------------------------
+  14 0000                             GPBL = $06
+  15 0000                             GPBH = $07
+  16 0000                             GB = $08
+  17 0000                             GBL = $17
+  18 0000                             GBH = $18
+  19 0000                             GB2L = $1E
+  20 0000                             GB2H = $1F
+  21 0000                             CHADR = $EB
+  22 0000                             GB1 = $E3
+  23 0000                             POINT = $ED
+  24 0000                             OFFS = $EE
+  25 0000                             CHORZ = $57B
+  26 0000                             CVERT = $5FB
+  27 0000                             BELADR = $C030
+  28 0000                             QCSWL = $FDF0
+  29 0000                             QKSWL = $FD1B
+  30 0000
+  31 0000                             *    font  address
+  32 0000                             FONT1 = $6000
+  33 0000                             FONT2 = $8000
+  34 0000
+  35 0000                             ASCII = $7900 ;ascii
+  36 0000                             LINES = $7800 ;line
+  37 0000                             LCH1 = $04B4 ;FIRST
+  38 0000                             LCH2 = $001C ;SECOND
+  39 0000                             LCH3 = $112C ;THIRD
+  40 0000                             *-------------------------------
+  41 0000                             KEY = $C000 ;KEY ADDRESS
+  42 0000                             KEYSTB = $C010 ;KEY STROBE
+  43 0000                             IN = $0200
+  44 0000
+  45 0000                             * Undo log: 16 bytes for each key of the line being typed.
+  46 0000                             * It lies in free auxiliary memory and takes no room in the file.
+  47 0000                             LOGPG = $50 ;$5000-$5FFF
+  48 0000                             NSTV = 12 ;BYTES SAVED PER KEY
+  49 0000
+  50 0000                             *   initialize
+  51 0000
+  52 0000
+  53 4000                              ORG $4000
+  54 4000
+  55 4000 20 0A 40                     JSR MEM_MOVE
+  56 4003 20 29 03                     JSR INIT1
+  57 4006 4C 40 40                     JMP ERASE
+  58 4009
+  59 4009                             * 16393: 0 = CTRL-K 390, CTRL-W 2-SET / 128 = the other way round
+  60 4009 00                          KDEF DFB $00
+  61 400A
+  62 400A A9 C2                       MEM_MOVE LDA #<KERNEL
+  63 400C 85 3C                        STA $3C
+  64 400E A9 4B                        LDA #>KERNEL
+  65 4010 85 3D                        STA $3D
+  66 4012 A9 3E                        LDA #<KERNEL+KEND-$300
+  67 4014 85 3E                        STA $3E
+  68 4016 A9 4C                        LDA #>KERNEL+KEND-$300
+  69 4018 85 3F                        STA $3F
+  70 401A A9 00                        LDA #$00
+  71 401C 85 42                        STA $42
+  72 401E A9 03                        LDA #$03
+  73 4020 85 43                        STA $43
+  74 4022 A0 00                        LDY #$0
+  75 4024 20 2C FE                     JSR $FE2C
+  76 4027 A9 00                        LDA #$00
+  77 4029 85 3C                        STA $3C
+  78 402B 85 42                        STA $42
+  79 402D A9 03                        LDA #$03
+  80 402F 85 3D                        STA $3D
+  81 4031 85 43                        STA $43
+  82 4033 A9 FF                        LDA #$FF
+  83 4035 85 3E                        STA $3E
+  84 4037 A9 BF                        LDA #$BF
+  85 4039 85 3F                        STA $3F
+  86 403B 38                           SEC
+  87 403C 20 11 C3                     JSR $C311
+  88 403F 60                           RTS
+  89 4040
+  90 4040
+  91 4040 A9 00                       ERASE LDA #$00
+  92 4042 85 06                        STA GPBL
+  93 4044 A9 20                        LDA #$20
+  94 4046 85 07                        STA GPBH
+  95 4048 A0 00                        LDY #$00
+  96 404A 98                           TYA
+  97 404B 8D 54 C0                    CLS1 STA $C054 ;main memory
+  98 404E 91 06                        STA (GPBL),Y
+  99 4050 8D 55 C0                     STA $C055 ;aux. memory
+ 100 4053 91 06                        STA (GPBL),Y
+ 101 4055 E6 06                        INC GPBL
+ 102 4057 D0 F2                        BNE CLS1
+ 103 4059 E6 07                        INC GPBH
+ 104 405B A6 07                        LDX GPBH
+ 105 405D E0 40                        CPX #$40
+ 106 405F D0 EA                        BNE CLS1
+ 107 4061
+ 108 4061 A9 00                        LDA #$00
+ 109 4063 8D B6 4B                     STA HT
+ 110 4066 8D B5 4B                     STA VT
+ 111 4069 8D BE 4B                     STA INVFLAG
+ 112 406C 8D BF 4B                     STA BARFLAG
+ 113 406F 8D BC 4B                     STA CHMODE
+ 114 4072 8D B8 4B                     STA CTC
+ 115 4075 8D AE 4B                     STA HTYPE1
+ 116 4078 8D AF 4B                     STA HTYPE2
+ 117 407B 8D A7 4B                     STA ECHO
+ 118 407E A9 FF                        LDA #$FF
+ 119 4080 8D B9 4B                     STA CH1
+ 120 4083 8D BA 4B                     STA CH2
+ 121 4086 8D BB 4B                     STA CH3
+ 122 4089 8D C0 4B                     STA HAN_MOD
+ 123 408C 8D AD 4B                     STA FIRST
+ 124 408F 60                           RTS
+ 125 4090
+ 126 4090
+ 127 4090                             *    char in hook
+ 128 4090
+ 129 4090
+ 130 4090                             HKSWL
+ 131 4090 48                           PHA
+ 132 4091 8E A2 4B                     STX STOX
+ 133 4094 8A                           TXA
+ 134 4095 48                           PHA
+ 135 4096 98                           TYA
+ 136 4097 48                           PHA
+ 137 4098 20 0F 41                     JSR LINEIN
+ 138 409B 20 69 41                    NTGETLN JSR RDKEY
+ 139 409E 8D A4 4B                     STA AREG
+ 140 40A1 2C A6 4B                     BIT GLFLG
+ 141 40A4 10 4B                        BPL DONE ;GET: THE KEY ALONE
+ 142 40A6 C9 FF                        CMP #$FF ;DELETE KEY
+ 143 40A8 D0 05                        BNE NOTDEL
+ 144 40AA A9 88                        LDA #$88
+ 145 40AC 8D A4 4B                     STA AREG
+ 146 40AF C9 88                       NOTDEL CMP #$88
+ 147 40B1 D0 0A                        BNE NOTBS
+ 148 40B3 AE A2 4B                     LDX STOX
+ 149 40B6 F0 31                        BEQ SETECHO
+ 150 40B8 EE AA 4B                     INC RDO
+ 151 40BB D0 2C                        BNE SETECHO
+ 152 40BD C9 95                       NOTBS CMP #$95 ;RIGHT ARROW: TYPE THE ERASED KEY AGAIN
+ 153 40BF D0 19                        BNE NOTRT
+ 154 40C1 AD AA 4B                     LDA RDO
+ 155 40C4 F0 D5                        BEQ NTGETLN
+ 156 40C6 CE AA 4B                     DEC RDO
+ 157 40C9 AD A8 4B                     LDA LOGN
+ 158 40CC 20 AA 49                     JSR LOGADR
+ 159 40CF B1 EB                        LDA (CHADR),Y ;LKEY IS THE LAST BYTE OF AN ENTRY
+ 160 40D1 09 80                        ORA #$80
+ 161 40D3 8D A4 4B                     STA AREG
+ 162 40D6 C9 8D                        CMP #$8D
+ 163 40D8 D0 0F                        BNE SETECHO
+ 164 40DA A2 00                       NOTRT LDX #$00
+ 165 40DC 8E AA 4B                     STX RDO
+ 166 40DF C9 8D                        CMP #$8D
+ 167 40E1 D0 06                        BNE SETECHO
+ 168 40E3 20 71 49                     JSR HFLUSH ;KEEP THE LAST SYLLABLE
+ 169 40E6 20 D2 42                     JSR CLREOL
+ 170 40E9 AD A4 4B                    SETECHO LDA AREG
+ 171 40EC 29 7F                        AND #$7F
+ 172 40EE 8D A7 4B                     STA ECHO
+ 173 40F1 BA                          DONE TSX
+ 174 40F2 AD A4 4B                     LDA AREG
+ 175 40F5 9D 03 01                     STA $103,X
+ 176 40F8 68                           PLA
+ 177 40F9 A8                           TAY
+ 178 40FA 68                           PLA
+ 179 40FB AA                           TAX
+ 180 40FC
+ 181 40FC 8D 54 C0                    EXIT STA $C054 ;LEAVE WITH MAIN TEXT PAGE
+ 182 40FF A9 09                        LDA #$09
+ 183 4101 8D ED 03                     STA $3ED
+ 184 4104 A9 03                        LDA #$03
+ 185 4106 8D EE 03                     STA $3EE
+ 186 4109 68                           PLA
+ 187 410A 18                           CLC
+ 188 410B B8                           CLV
+ 189 410C 4C 14 C3                     JMP $C314
+ 190 410F
+ 191 410F                             * Is GETLN reading?  Its return address $FD37 is on the stack.
+ 192 410F                             * X at entry (STOX) is then the index into the line at $200.
+ 193 410F A9 00                       LINEIN LDA #$00
+ 194 4111 8D A7 4B                     STA ECHO
+ 195 4114 8D A6 4B                     STA GLFLG
+ 196 4117 BA                           TSX
+ 197 4118 A0 10                        LDY #$10
+ 198 411A BD 05 01                    LNI1 LDA $105,X
+ 199 411D C9 37                        CMP #$37
+ 200 411F D0 07                        BNE LNI2
+ 201 4121 BD 06 01                     LDA $106,X
+ 202 4124 C9 FD                        CMP #$FD
+ 203 4126 F0 05                        BEQ LNI3
+ 204 4128 E8                          LNI2 INX
+ 205 4129 88                           DEY
+ 206 412A D0 EE                        BNE LNI1
+ 207 412C 60                           RTS
+ 208 412D A9 FF                       LNI3 LDA #$FF
+ 209 412F 8D A6 4B                     STA GLFLG
+ 210 4132 AE A2 4B                     LDX STOX
+ 211 4135 D0 0C                        BNE LNI4
+ 212 4137 8E AA 4B                     STX RDO ;NEW LINE: CLOSE THE PROMPT
+ 213 413A 8E A9 4B                     STX LOGLO
+ 214 413D 8E A8 4B                     STX LOGN
+ 215 4140 4C 71 49                     JMP HFLUSH
+ 216 4143 EC A8 4B                    LNI4 CPX LOGN
+ 217 4146 F0 06                        BEQ LNI5
+ 218 4148 8E A8 4B                     STX LOGN ;LOG AND LINE DISAGREE: START OVER
+ 219 414B 8E A9 4B                     STX LOGLO
+ 220 414E 60                          LNI5 RTS
+ 221 414F
+ 222 414F                             * Shifted outputs for physical A-Z keys (Apple IIe Shift state is $C063).
+ 223 414F                             * A-Z entries that remain letters are 390 jamo keys; other entries are
+ 224 414F                             * literal ASCII punctuation/digits and are emitted through ENG1.
+ 225 414F 41 21 43 44 45 46 2F 27     SHFTBL DFB $41,$21,$43,$44,$45,$46,$2F,$27
+ 226 4157 38 34 35 36 31 30 39 3E      DFB $38,$34,$35,$36,$31,$30,$39,$3E
+ 227 415F 51 52 53 3B 37 56 57 58      DFB $51,$52,$53,$3B,$37,$56,$57,$58
+ 228 4167 3C 5A                        DFB $3C,$5A
+ 229 4169
+ 230 4169
+ 231 4169
+ 232 4169 A9 00                       RDKEY LDA #$00
+ 233 416B 8D A5 4B                     STA C_STAT
+ 234 416E 20 A1 41                    RDKEY0 JSR INV_CHAR
+ 235 4171 AD A5 4B                     LDA C_STAT
+ 236 4174 49 FF                        EOR #$FF
+ 237 4176 8D A5 4B                     STA C_STAT
+ 238 4179 A2 28                        LDX #$28
+ 239 417B A0 00                        LDY #$00
+ 240 417D                             * AIie does not expose the host Shift key at $C063.
+ 241 417D                             * Shift is represented by the ASCII value latched at $C000.
+ 242 417D E6 4E                       RDKEY1 INC $4E ;RANDOM SEED AS IN THE ROM
+ 243 417F D0 02                        BNE RDKEY3
+ 244 4181 E6 4F                        INC $4F
+ 245 4183 2C 00 C0                    RDKEY3 BIT KEY
+ 246 4186 30 08                        BMI RDKEY2
+ 247 4188 88                           DEY
+ 248 4189 D0 F2                        BNE RDKEY1
+ 249 418B CA                           DEX
+ 250 418C D0 EF                        BNE RDKEY1
+ 251 418E F0 DE                        BEQ RDKEY0
+ 252 4190 AD 00 C0                    RDKEY2 LDA KEY
+ 253 4193 8D 10 C0                     STA KEYSTB
+ 254 4196 2C A5 4B                     BIT C_STAT
+ 255 4199 F0 05                        BEQ RDKEYR
+ 256 419B 48                           PHA
+ 257 419C 20 A1 41                     JSR INV_CHAR
+ 258 419F 68                           PLA
+ 259 41A0 60                          RDKEYR RTS
+ 260 41A1
+ 261 41A1 20 E6 41                    INV_CHAR JSR BASCALC
+ 262 41A4 84 17                        STY GBL
+ 263 41A6 85 18                        STA GBH
+ 264 41A8 48                           PHA
+ 265 41A9 2C BC 4B                     BIT CHMODE
+ 266 41AC 30 08                        BMI INV_C0
+ 267 41AE 2C BF 4B                     BIT BARFLAG
+ 268 41B1 70 03                        BVS INV_C0
+ 269 41B3 20 D1 41                     JSR INV_C1
+ 270 41B6 68                          INV_C0 PLA
+ 271 41B7 85 18                        STA GBH
+ 272 41B9 18                           CLC
+ 273 41BA A5 17                        LDA GBL
+ 274 41BC 69 80                        ADC #$80
+ 275 41BE 85 17                        STA GBL
+ 276 41C0 2C BC 4B                     BIT CHMODE
+ 277 41C3 10 0C                        BPL INV_C1
+ 278 41C5 A2 02                        LDX #$2
+ 279 41C7 18                           CLC
+ 280 41C8 A5 18                        LDA GBH
+ 281 41CA 69 18                        ADC #4*6
+ 282 41CC 85 18                        STA GBH
+ 283 41CE 4C D3 41                     JMP INV_C11
+ 284 41D1 A2 08                       INV_C1 LDX #$08
+ 285 41D3 A0 00                       INV_C11 LDY #$00
+ 286 41D5 B1 17                       INV_C2 LDA (GBL),Y
+ 287 41D7 49 FF                        EOR #$FF
+ 288 41D9 91 17                        STA (GBL),Y
+ 289 41DB 18                           CLC
+ 290 41DC A5 18                        LDA GBH
+ 291 41DE 69 04                        ADC #4
+ 292 41E0 85 18                        STA GBH
+ 293 41E2 CA                           DEX
+ 294 41E3 D0 F0                        BNE INV_C2
+ 295 41E5 60                           RTS
+ 296 41E6
+ 297 41E6 AD B5 4B                    BASCALC LDA VT
+ 298 41E9 0A                           ASL
+ 299 41EA AA                           TAX
+ 300 41EB BD 10 42                     LDA VT_TBL+1,X
+ 301 41EE 48                           PHA
+ 302 41EF BD 0F 42                     LDA VT_TBL,X
+ 303 41F2 48                           PHA
+ 304 41F3 AD B6 4B                     LDA HT
+ 305 41F6 29 01                        AND #$1
+ 306 41F8 F0 05                        BEQ BASCLC1
+ 307 41FA 8D 54 C0                     STA $C054 ;select main
+ 308 41FD D0 03                        BNE BASCLC2
+ 309 41FF 8D 55 C0                    BASCLC1 STA $C055 ;select aux.
+ 310 4202 AD B6 4B                    BASCLC2 LDA HT
+ 311 4205 4A                           LSR
+ 312 4206 85 08                        STA GB
+ 313 4208 68                           PLA
+ 314 4209 18                           CLC
+ 315 420A 65 08                        ADC GB
+ 316 420C A8                           TAY
+ 317 420D 68                           PLA
+ 318 420E 60                           RTS
+ 319 420F
+ 320 420F
+ 321 420F 00 20                       VT_TBL DA $2000
+ 322 4211 00 21                        DA $2100
+ 323 4213 00 22                        DA $2200
+ 324 4215 00 23                        DA $2300
+ 325 4217 28 20                        DA $2028
+ 326 4219 28 21                        DA $2128
+ 327 421B 28 22                        DA $2228
+ 328 421D 28 23                        DA $2328
+ 329 421F 50 20                        DA $2050
+ 330 4221 50 21                        DA $2150
+ 331 4223 50 22                        DA $2250
+ 332 4225 50 23                        DA $2350
+ 333 4227
+ 334 4227 A9 00                       SCROLL LDA #$00
+ 335 4229 8D B5 4B                     STA VT
+ 336 422C AD B5 4B                    SCROLL0 LDA VT
+ 337 422F C9 0B                        CMP #11
+ 338 4231 F0 17                        BEQ SCROLL1
+ 339 4233 20 53 42                     JSR GETLOC
+ 340 4236 84 17                        STY GBL
+ 341 4238 85 18                        STA GBH
+ 342 423A EE B5 4B                     INC VT
+ 343 423D 20 50 42                     JSR GETLOC1
+ 344 4240 84 1E                        STY GB2L
+ 345 4242 85 1F                        STA GB2H
+ 346 4244 20 5C 42                     JSR LINMOV
+ 347 4247 4C 2C 42                     JMP SCROLL0
+ 348 424A A2 0B                       SCROLL1 LDX #11
+ 349 424C 20 A4 42                     JSR ERASELIN
+ 350 424F 60                           RTS
+ 351 4250
+ 352 4250 AD B5 4B                    GETLOC1 LDA VT
+ 353 4253 0A                          GETLOC ASL
+ 354 4254 AA                           TAX
+ 355 4255 BC 0F 42                     LDY VT_TBL,X
+ 356 4258 BD 10 42                     LDA VT_TBL+1,X
+ 357 425B 60                           RTS
+ 358 425C
+ 359 425C A5 18                       LINMOV LDA GBH
+ 360 425E 48                           PHA
+ 361 425F A5 1F                        LDA GB2H
+ 362 4261 48                           PHA
+ 363 4262 20 6E 42                     JSR LINMOV1
+ 364 4265 68                           PLA
+ 365 4266 85 1F                        STA GB2H
+ 366 4268 68                           PLA
+ 367 4269 85 18                        STA GBH
+ 368 426B 20 95 42                     JSR NEXTBYT
+ 369 426E A2 08                       LINMOV1 LDX #$08
+ 370 4270 A0 27                       LINMOV11 LDY #$27
+ 371 4272 8D 54 C0                    LINMOV2 STA $C054 ;main
+ 372 4275 B1 1E                        LDA (GB2L),Y
+ 373 4277 91 17                        STA (GBL),Y
+ 374 4279 8D 55 C0                     STA $C055 ;aux.
+ 375 427C B1 1E                        LDA (GB2L),Y
+ 376 427E 91 17                        STA (GBL),Y
+ 377 4280 88                           DEY
+ 378 4281 10 EF                        BPL LINMOV2
+ 379 4283 18                           CLC
+ 380 4284 A5 18                        LDA GBH
+ 381 4286 69 04                        ADC #4
+ 382 4288 85 18                        STA GBH
+ 383 428A 18                           CLC
+ 384 428B A5 1F                        LDA GB2H
+ 385 428D 69 04                        ADC #4
+ 386 428F 85 1F                        STA GB2H
+ 387 4291 CA                           DEX
+ 388 4292 D0 DC                        BNE LINMOV11
+ 389 4294 60                           RTS
+ 390 4295
+ 391 4295 18                          NEXTBYT CLC
+ 392 4296 A5 17                        LDA GBL
+ 393 4298 69 80                        ADC #$80
+ 394 429A 85 17                        STA GBL
+ 395 429C 18                           CLC
+ 396 429D A5 1E                        LDA GB2L
+ 397 429F 69 80                        ADC #$80
+ 398 42A1 85 1E                        STA GB2L
+ 399 42A3 60                           RTS
+ 400 42A4
+ 401 42A4 8E B5 4B                    ERASELIN STX VT
+ 402 42A7 A0 00                        LDY #$00
+ 403 42A9 8C B6 4B                     STY HT
+ 404 42AC 20 BA 42                    ERL1 JSR ERCELL
+ 405 42AF EE B6 4B                     INC HT
+ 406 42B2 AD B6 4B                     LDA HT
+ 407 42B5 C9 50                        CMP #80
+ 408 42B7 90 F3                        BCC ERL1
+ 409 42B9 60                           RTS
+ 410 42BA
+ 411 42BA 20 E6 41                    ERCELL JSR BASCALC
+ 412 42BD 84 17                        STY GBL
+ 413 42BF 85 18                        STA GBH
+ 414 42C1 48                           PHA
+ 415 42C2 20 DE 42                     JSR CLCHAR
+ 416 42C5 68                           PLA
+ 417 42C6 85 18                        STA GBH
+ 418 42C8 18                           CLC
+ 419 42C9 A5 17                        LDA GBL
+ 420 42CB 69 80                        ADC #$80
+ 421 42CD 85 17                        STA GBL
+ 422 42CF 4C DE 42                     JMP CLCHAR
+ 423 42D2
+ 424 42D2 AD B6 4B                    CLREOL LDA HT
+ 425 42D5 48                           PHA
+ 426 42D6 20 AC 42                     JSR ERL1
+ 427 42D9 68                           PLA
+ 428 42DA 8D B6 4B                     STA HT
+ 429 42DD 60                           RTS
+ 430 42DE
+ 431 42DE
+ 432 42DE A2 08                       CLCHAR LDX #$08
+ 433 42E0 A0 00                       CLCHAR1 LDY #$00
+ 434 42E2 98                           TYA
+ 435 42E3 91 17                        STA (GBL),Y
+ 436 42E5 E6 18                        INC GBH
+ 437 42E7 E6 18                        INC GBH
+ 438 42E9 E6 18                        INC GBH
+ 439 42EB E6 18                        INC GBH
+ 440 42ED CA                           DEX
+ 441 42EE D0 F0                        BNE CLCHAR1
+ 442 42F0 60                           RTS
+ 443 42F1
+ 444 42F1
+ 445 42F1                             *    char out hook
+ 446 42F1
+ 447 42F1 8D A1 4B                    HCSWL STA STOA
+ 448 42F4 8E A2 4B                     STX STOX
+ 449 42F7 8C A3 4B                     STY STOY
+ 450 42FA 29 7F                        AND #$7F ;MASK FLAG
+ 451 42FC 48                           PHA
+ 452 42FD A5 25                        LDA $25
+ 453 42FF CD B5 4B                     CMP VT
+ 454 4302 F0 0E                        BEQ CVOK
+ 455 4304 20 71 49                     JSR HFLUSH ;VTAB CLOSES THE SYLLABLE
+ 456 4307 A5 25                        LDA $25
+ 457 4309 C9 0B                        CMP #11
+ 458 430B 90 02                        BCC CVSET
+ 459 430D A9 0B                        LDA #11
+ 460 430F 8D B5 4B                    CVSET STA VT
+ 461 4312 AD B6 4B                    CVOK LDA HT
+ 462 4315 C5 24                        CMP $24
+ 463 4317 B0 0E                        BCS CHOK
+ 464 4319 20 71 49                     JSR HFLUSH ;SO DOES HTAB
+ 465 431C A5 24                        LDA $24
+ 466 431E C9 50                        CMP #80
+ 467 4320 90 02                        BCC CHSET
+ 468 4322 A9 4F                        LDA #79
+ 469 4324 8D B6 4B                    CHSET STA HT
+ 470 4327 68                          CHOK PLA
+ 471 4328 AE A7 4B                     LDX ECHO
+ 472 432B F0 1C                        BEQ NT88
+ 473 432D A2 00                        LDX #$00
+ 474 432F 8E A7 4B                     STX ECHO
+ 475 4332 C9 08                        CMP #$08
+ 476 4334 D0 03                        BNE LOGKEY
+ 477 4336 4C D7 49                     JMP UNDO
+ 478 4339 48                          LOGKEY PHA
+ 479 433A 8D C1 4B                     STA LKEY
+ 480 433D 20 BE 49                     JSR PUSHST
+ 481 4340 EE A8 4B                     INC LOGN
+ 482 4343 D0 03                        BNE LOGK1
+ 483 4345 CE A8 4B                     DEC LOGN
+ 484 4348 68                          LOGK1 PLA
+ 485 4349
+ 486 4349 C9 20                       NT88 CMP #$20
+ 487 434B 90 03                        BCC SEP0
+ 488 434D 4C 49 44                     JMP CHAR
+ 489 4350
+ 490 4350 8D A4 4B                    SEP0 STA AREG
+ 491 4353 20 71 49                     JSR ZERO
+ 492 4356 AC A4 4B                     LDY AREG
+ 493 4359
+ 494 4359 A9 44                        LDA #>HENDQ
+ 495 435B 48                           PHA
+ 496 435C A9 F4                        LDA #HENDQ
+ 497 435E 48                           PHA
+ 498 435F 98                           TYA
+ 499 4360 0A                           ASL
+ 500 4361 A8                           TAY
+ 501 4362 B9 6C 43                     LDA TBL+1,Y
+ 502 4365 48                           PHA
+ 503 4366 B9 6B 43                     LDA TBL,Y
+ 504 4369 48                           PHA
+ 505 436A 60                          QUIT RTS
+ 506 436B
+ 507 436B 69 43                       TBL DA QUIT-1 ;@
+ 508 436D 2C 44                        DA CTRLA-1 ;A
+ 509 436F D4 43                        DA CTRLB-1 ;B
+ 510 4371 69 43                        DA QUIT-1 ;C
+ 511 4373 69 43                        DA QUIT-1 ;D
+ 512 4375 69 43                        DA QUIT-1 ;E
+ 513 4377 69 43                        DA QUIT-1 ;F
+ 514 4379 FD 43                        DA CTRLG-1 ;G
+ 515 437B DE 43                        DA CTRLH-1 ;H(<-)
+ 516 437D DA 43                        DA CTRLI-1 ;I
+ 517 437F 43 44                        DA CTRLJ-1 ;J
+ 518 4381 1E 44                        DA CTRLK-1 ;K
+ 519 4383 C8 43                        DA CTRLL-1 ;L
+ 520 4385 AA 43                        DA CTRLM-1 ;M(RETURN)
+ 521 4387 F7 43                        DA CTRLN-1 ;N
+ 522 4389 F1 43                        DA CTRLR-1 ;O
+ 523 438B 69 43                        DA QUIT-1 ;P
+ 524 438D 69 43                        DA QUIT-1 ;Q
+ 525 438F 69 43                        DA QUIT-1 ;R
+ 526 4391 69 43                        DA QUIT-1 ;S
+ 527 4393 32 44                        DA CTRLT-1 ;T
+ 528 4395 69 43                        DA QUIT-1 ;U(->)
+ 529 4397 3A 44                        DA CTRLV-1 ;V
+ 530 4399 1A 44                        DA CTRLW-1 ;W
+ 531 439B 69 43                        DA QUIT-1 ;X
+ 532 439D 69 43                        DA QUIT-1 ;Y
+ 533 439F 69 43                        DA QUIT-1 ;Z
+ 534 43A1 69 43                        DA QUIT-1 ;(ESC)
+ 535 43A3 69 43                        DA QUIT-1
+ 536 43A5 69 43                        DA QUIT-1 ;]
+ 537 43A7 69 43                        DA QUIT-1 ;^
+ 538 43A9 69 43                        DA QUIT-1 ;_
+ 539 43AB
+ 540 43AB
+ 541 43AB AC 00 C0                    CTRLM LDY KEY
+ 542 43AE 10 0F                        BPL RTN1
+ 543 43B0 C0 93                        CPY #$93 ;CTRL-S(PAUSE CHECK)
+ 544 43B2 D0 0B                        BNE RTN1
+ 545 43B4 2C 10 C0                     BIT KEYSTB
+ 546 43B7
+ 547 43B7 AC 00 C0                    PAUSE LDY KEY
+ 548 43BA 10 FB                        BPL PAUSE
+ 549 43BC 2C 10 C0                     BIT KEYSTB
+ 550 43BF
+ 551 43BF A9 00                       RTN1 LDA #0
+ 552 43C1 8D B6 4B                     STA HT
+ 553 43C4 68                           PLA
+ 554 43C5 68                           PLA
+ 555 43C6 4C EF 44                     JMP CON2
+ 556 43C9
+ 557 43C9 A9 00                       CTRLL LDA #$00 ;CTRL-L
+ 558 43CB 20 40 40                     JSR ERASE
+ 559 43CE AD A8 4B                     LDA LOGN
+ 560 43D1 8D A9 4B                     STA LOGLO
+ 561 43D4 60                           RTS
+ 562 43D5
+ 563 43D5 A9 00                       CTRLB LDA #$00
+ 564 43D7 8D C0 4B                    CTRLB1 STA HAN_MOD
+ 565 43DA 60                           RTS
+ 566 43DB
+ 567 43DB A9 FF                       CTRLI LDA #$FF
+ 568 43DD D0 F8                        BNE CTRLB1
+ 569 43DF
+ 570 43DF
+ 571 43DF CE B6 4B                    CTRLH DEC HT
+ 572 43E2 10 0D                        BPL DC2
+ 573 43E4 AD B5 4B                     LDA VT
+ 574 43E7 F0 05                        BEQ DC1
+ 575 43E9 CE B5 4B                     DEC VT
+ 576 43EC A9 4F                        LDA #79
+ 577 43EE 8D B6 4B                    DC1 STA HT
+ 578 43F1 60                          DC2 RTS
+ 579 43F2
+ 580 43F2
+ 581 43F2 A9 FF                       CTRLR LDA #$FF ;CTRL-R (INVERSE)
+ 582 43F4 8D BE 4B                     STA INVFLAG
+ 583 43F7 60                           RTS
+ 584 43F8
+ 585 43F8 A9 00                       CTRLN LDA #$00 ;CTRL-N (NORMAL)
+ 586 43FA 8D BE 4B                     STA INVFLAG
+ 587 43FD 60                           RTS
+ 588 43FE
+ 589 43FE 4C 01 44                    CTRLG JMP BELL ;CTRL-G (BELL)
+ 590 4401
+ 591 4401 A2 80                       BELL LDX #$80
+ 592 4403 2C 30 C0                    BELL1 BIT BELADR
+ 593 4406 A9 04                        LDA #$04
+ 594 4408 20 0F 44                     JSR WAIT
+ 595 440B CA                           DEX
+ 596 440C D0 F5                        BNE BELL1
+ 597 440E 60                           RTS
+ 598 440F
+ 599 440F 38                          WAIT SEC
+ 600 4410 48                          WAIT1 PHA
+ 601 4411 E9 01                       WAIT2 SBC #$01
+ 602 4413 D0 FC                        BNE WAIT2
+ 603 4415 68                           PLA
+ 604 4416 E9 01                        SBC #$01
+ 605 4418 D0 F6                        BNE WAIT1
+ 606 441A 60                           RTS
+ 607 441B
+ 608 441B
+ 609 441B                             * Each hangul code names its keyboard, so text in a program always
+ 610 441B                             * reads the same whatever was typed before it.
+ 611 441B A9 80                       CTRLW LDA #$80 ;CTRL-W (2-SET)
+ 612 441D D0 02                        BNE CTRLK1
+ 613 441F A9 00                       CTRLK LDA #$00 ;CTRL-K (390)
+ 614 4421 4D 09 40                    CTRLK1 EOR KDEF
+ 615 4424 8D BD 4B                     STA LAYOUT
+ 616 4427 A9 FF                        LDA #$FF
+ 617 4429 8D BC 4B                     STA CHMODE
+ 618 442C 60                           RTS
+ 619 442D
+ 620 442D A9 00                       CTRLA LDA #$00 ;CTRL-A (ENGLISH)
+ 621 442F 8D BC 4B                     STA CHMODE
+ 622 4432 60                           RTS
+ 623 4433
+ 624 4433
+ 625 4433
+ 626 4433 AD BF 4B                    CTRLT LDA BARFLAG ;CTRL-T (LINES)
+ 627 4436 49 40                        EOR #$40
+ 628 4438 4C 40 44                     JMP CTRLV1
+ 629 443B
+ 630 443B AD BF 4B                    CTRLV LDA BARFLAG ;CTRL-V (UNDER LINE)
+ 631 443E 49 80                        EOR #$80
+ 632 4440 8D BF 4B                    CTRLV1 STA BARFLAG
+ 633 4443 60                           RTS
+ 634 4444
+ 635 4444
+ 636 4444                             CTRLJ
+ 637 4444 68                           PLA ;CTRL-J (LINE FEED)
+ 638 4445 68                           PLA
+ 639 4446 4C EF 44                     JMP CON2
+ 640 4449                             CHAR
+ 641 4449 2C BC 4B                     BIT CHMODE
+ 642 444C 10 03                        BPL ENG1
+ 643 444E 4C BC 46                     JMP HAN1 ;HANGUL MODE
+ 644 4451
+ 645 4451 A0 00                       ENG1 LDY #$00
+ 646 4453 84 EC                        STY CHADR+1
+ 647 4455 38                           SEC
+ 648 4456 E9 20                        SBC #$20
+ 649 4458 A2 79                        LDX #>ASCII
+ 650 445A 86 E3                        STX GB1
+ 651 445C 2C BF 4B                     BIT BARFLAG
+ 652 445F 50 11                        BVC LITTLE1
+ 653 4461 A2 0E                        LDX #14
+ 654 4463 DD 8C 44                    REC2 CMP RTBL,X
+ 655 4466 F0 05                        BEQ REC1
+ 656 4468 CA                           DEX
+ 657 4469 10 F8                        BPL REC2
+ 658 446B 30 05                        BMI LITTLE1
+ 659 446D A9 78                       REC1 LDA #>LINES
+ 660 446F 85 E3                        STA GB1
+ 661 4471 8A                           TXA
+ 662 4472
+ 663 4472 0A                          LITTLE1 ASL ;ALPHA*16
+ 664 4473 26 EC                        ROL CHADR+1
+ 665 4475 0A                           ASL
+ 666 4476 26 EC                        ROL CHADR+1
+ 667 4478 0A                           ASL
+ 668 4479 26 EC                        ROL CHADR+1
+ 669 447B 0A                           ASL
+ 670 447C 26 EC                        ROL CHADR+1
+ 671 447E 85 EB                        STA CHADR
+ 672 4480 A5 EC                        LDA CHADR+1
+ 673 4482 65 E3                        ADC GB1
+ 674 4484 85 EC                        STA CHADR+1
+ 675 4486 20 9B 44                     JSR MOVED
+ 676 4489 4C DD 44                     JMP MOVE3
+ 677 448C
+ 678 448C                             * BYT 'QWEASDZXCBRGFTV'
+ 679 448C 31 37 25 21 33 24 3A 38     RTBL HEX 3137252133243A3823223227263436
+ 679 4494 23 22 32 27 26 34 36
+ 680 449B
+ 681 449B                             * MOVE CHADR->SCADR
+ 682 449B
+ 683 449B 20 E6 41                    MOVED JSR BASCALC
+ 684 449E 84 17                        STY GBL
+ 685 44A0 85 18                        STA GBH
+ 686 44A2 A2 00                        LDX #$00
+ 687 44A4 86 ED                        STX POINT
+ 688 44A6 48                           PHA
+ 689 44A7 20 B4 44                     JSR MOVED1
+ 690 44AA 68                           PLA
+ 691 44AB 85 18                        STA GBH
+ 692 44AD 18                           CLC
+ 693 44AE A5 17                        LDA GBL
+ 694 44B0 69 80                        ADC #$80
+ 695 44B2 85 17                        STA GBL
+ 696 44B4 A2 08                       MOVED1 LDX #$08
+ 697 44B6 A4 ED                       MOVED2 LDY POINT
+ 698 44B8 C0 0F                        CPY #$0F
+ 699 44BA D0 0B                        BNE NOBAR
+ 700 44BC 2C BF 4B                     BIT BARFLAG
+ 701 44BF 70 06                        BVS NOBAR
+ 702 44C1 10 04                        BPL NOBAR
+ 703 44C3 A9 FF                        LDA #$FF
+ 704 44C5 D0 02                        BNE BAR
+ 705 44C7 B1 EB                       NOBAR LDA (CHADR),Y
+ 706 44C9 4D BE 4B                    BAR EOR INVFLAG
+ 707 44CC A0 00                        LDY #$00
+ 708 44CE 91 17                        STA (GBL),Y
+ 709 44D0 E6 ED                        INC POINT
+ 710 44D2 18                           CLC
+ 711 44D3 A5 18                        LDA GBH
+ 712 44D5 69 04                        ADC #4
+ 713 44D7 85 18                        STA GBH
+ 714 44D9 CA                           DEX
+ 715 44DA D0 DA                        BNE MOVED2
+ 716 44DC 60                           RTS
+ 717 44DD
+ 718 44DD EE B6 4B                    MOVE3 INC HT
+ 719 44E0                             CON0
+ 720 44E0 AD B6 4B                     LDA HT
+ 721 44E3 C9 50                        CMP #80
+ 722 44E5 B0 03                        BCS CON1
+ 723 44E7 4C F5 44                    CN0 JMP HEND
+ 724 44EA
+ 725 44EA A9 00                       CON1 LDA #$00
+ 726 44EC 8D B6 4B                     STA HT
+ 727 44EF
+ 728 44EF                             CON2
+ 729 44EF EE B5 4B                     INC VT
+ 730 44F2
+ 731 44F2 20 27 45                     JSR HSCROLL
+ 732 44F5
+ 733 44F5                             HENDQ = *-1
+ 734 44F5 8D 54 C0                    HEND STA $C054
+ 735 44F8 AD B6 4B                     LDA HT
+ 736 44FB 8D 7B 05                     STA CHORZ
+ 737 44FE AD B5 4B                     LDA VT
+ 738 4501 8D FB 05                     STA CVERT
+ 739 4504 AD B6 4B                     LDA HT
+ 740 4507 38                           SEC
+ 741 4508 E9 48                        SBC #$48
+ 742 450A 90 05                        BCC OUTDONE1
+ 743 450C 69 1F                        ADC #$1F ;CARRY IS SET
+ 744 450E 4C 13 45                     JMP OUTDONE
+ 745 4511 A9 00                       OUTDONE1 LDA #$00
+ 746 4513 85 24                       OUTDONE STA $24
+ 747 4515 AD B5 4B                     LDA VT
+ 748 4518 85 25                        STA $25
+ 749 451A AD A1 4B                     LDA STOA
+ 750 451D AE A2 4B                     LDX STOX
+ 751 4520 AC A3 4B                     LDY STOY
+ 752 4523 48                           PHA
+ 753 4524 4C FC 40                     JMP EXIT
+ 754 4527
+ 755 4527
+ 756 4527                             HSCROLL
+ 757 4527 AD B5 4B                     LDA VT
+ 758 452A C9 0C                        CMP #12
+ 759 452C 90 13                        BCC HS2
+ 760 452E AD B6 4B                     LDA HT
+ 761 4531 48                           PHA
+ 762 4532 20 27 42                     JSR SCROLL
+ 763 4535 EE AC 4B                     INC SCN
+ 764 4538 68                           PLA
+ 765 4539 8D B6 4B                     STA HT
+ 766 453C A9 0B                        LDA #11
+ 767 453E 8D B5 4B                     STA VT
+ 768 4541 60                          HS2 RTS
+ 769 4542
+ 770 4542 00 03 00 00 00 00 00 01     KCLS DFB $00,$03,$00,$00,$00,$00,$00,$01
+ 771 454A 00 00 00 00 00 00 00 02      DFB $00,$00,$00,$00,$00,$00,$00,$02
+ 772 4552 01 03 03 03 02 02 02 02      DFB $01,$03,$03,$03,$02,$02,$02,$02
+ 773 455A 02 02 00 01 00 00 00 00      DFB $02,$02,$00,$01,$00,$00,$00,$00
+ 774 4562 00 03 00 03 03 03 03 00      DFB $00,$03,$00,$03,$03,$03,$03,$00
+ 775 456A 00 00 00 00 00 00 00 00      DFB $00,$00,$00,$00,$00,$00,$00,$00
+ 776 4572 00 03 02 03 00 00 03 03      DFB $00,$03,$02,$03,$00,$00,$03,$03
+ 777 457A 03 00 03 00 00 00 00 00      DFB $03,$00,$03,$00,$00,$00,$00,$00
+ 778 4582 00 03 02 02 02 02 02 02      DFB $00,$03,$02,$02,$02,$02,$02,$02
+ 779 458A 01 01 01 01 01 01 01 01      DFB $01,$01,$01,$01,$01,$01,$01,$01
+ 780 4592 01 03 02 03 02 01 02 03      DFB $01,$03,$02,$03,$02,$01,$02,$03
+ 781 459A 03 01 03 00 00 00 00 00      DFB $03,$01,$03,$00,$00,$00,$00,$00
+ 782 45A2
+ 783 45A2 00 07 00 00 00 00 00 04     KCOD DFB $00,$07,$00,$00,$00,$00,$00,$04
+ 784 45AA 00 00 00 00 00 00 00 29      DFB $00,$00,$00,$00,$00,$00,$00,$29
+ 785 45B2 0D 06 0F 02 2A 2C 25 28      DFB $0D,$06,$0F,$02,$2A,$2C,$25,$28
+ 786 45BA 34 2B 00 02 00 00 00 00      DFB $34,$2B,$00,$02,$00,$00,$00,$00
+ 787 45C2 00 09 00 14 13 0D 0E 00      DFB $00,$09,$00,$14,$13,$0D,$0E,$00
+ 788 45CA 00 00 00 00 00 00 00 00      DFB $00,$00,$00,$00,$00,$00,$00,$00
+ 789 45D2 00 05 27 12 00 00 19 04      DFB $00,$05,$27,$12,$00,$00,$19,$04
+ 790 45DA 1A 00 0C 00 00 00 00 00      DFB $1A,$00,$0C,$00,$00,$00,$00,$00
+ 791 45E2 00 0B 2B 24 22 26 20 2D      DFB $00,$0B,$2B,$24,$22,$26,$20,$2D
+ 792 45EA 08 01 0B 00 07 06 03 0C      DFB $08,$01,$0B,$00,$07,$06,$03,$0C
+ 793 45F2 05 03 21 08 23 09 29 0A      DFB $05,$03,$21,$08,$23,$09,$29,$0A
+ 794 45FA 00 0A 01 00 00 00 00 00      DFB $00,$0A,$01,$00,$00,$00,$00,$00
+ 795 4602
+ 796 4602                             * 2-set keyboard, $41-$7A.  $00-$1F consonant, $20- vowel, $FF none.
+ 797 4602 01 2C 0C 0B 10 0A 06 29     K2TBL DFB $01,$2C,$0C,$0B,$10,$0A,$06,$29
+ 798 460A 25 23 20 22 2D 2B 27 28      DFB $25,$23,$20,$22,$2D,$2B,$27,$28
+ 799 4612 11 0E 08 0F 26 05 12 04      DFB $11,$0E,$08,$0F,$26,$05,$12,$04
+ 800 461A 2A 0D FF FF FF FF FF FF      DFB $2A,$0D,$FF,$FF,$FF,$FF,$FF,$FF
+ 801 4622 01 2C 0C 0B 09 0A 06 29      DFB $01,$2C,$0C,$0B,$09,$0A,$06,$29
+ 802 462A 25 23 20 22 2D 2B 21 24      DFB $25,$23,$20,$22,$2D,$2B,$21,$24
+ 803 4632 02 00 08 03 26 05 07 04      DFB $02,$00,$08,$03,$26,$05,$07,$04
+ 804 463A 2A 0D                        DFB $2A,$0D
+ 805 463C
+ 806 463C                             * Jongseong indices 0-15 that can begin a new syllable.
+ 807 463C                             * Final ssang-sios ($0F) maps to choseong ssang-sios ($0F).
+ 808 463C 00 01 02 03 04 05 06 07     J2CT DFB $00,$01,$02,$03,$04,$05,$06,$07
+ 809 4644 08 09 0A 0B 0C 0D 0E 0F      DFB $08,$09,$0A,$0B,$0C,$0D,$0E,$0F
+ 810 464C FF FF FF FF FF FF FF FF      DFB $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+ 811 4654 FF FF FF                     DFB $FF,$FF,$FF
+ 812 4657
+ 813 4657                             * Four-byte records: class, previous index, new index, result index.
+ 814 4657 01 00 00 0E 01 09 09 10     COMB DFB $01,$00,$00,$0E,$01,$09,$09,$10
+ 815 465F 01 02 02 11 01 03 03 0F      DFB $01,$02,$02,$11,$01,$03,$03,$0F
+ 816 4667 01 07 07 12 02 29 20 2E      DFB $01,$07,$07,$12,$02,$29,$20,$2E
+ 817 466F 02 29 21 2F 02 29 22 30      DFB $02,$29,$21,$2F,$02,$29,$22,$30
+ 818 4677 02 2B 23 32 02 2B 24 33      DFB $02,$2B,$23,$32,$02,$2B,$24,$33
+ 819 467F 02 2B 22 31 02 2D 22 34      DFB $02,$2B,$22,$31,$02,$2D,$22,$34
+ 820 4687 03 00 00 0E 03 00 03 10     COMB3 DFB $03,$00,$00,$0E,$03,$00,$03,$10
+ 821 468F 03 08 07 11 03 08 06 12      DFB $03,$08,$07,$11,$03,$08,$06,$12
+ 822 4697 03 0A 00 13 03 0A 01 14      DFB $03,$0A,$00,$13,$03,$0A,$01,$14
+ 823 469F 03 0A 02 15 03 0A 03 16      DFB $03,$0A,$02,$15,$03,$0A,$03,$16
+ 824 46A7 03 0A 04 17 03 0A 05 18      DFB $03,$0A,$04,$17,$03,$0A,$05,$18
+ 825 46AF 03 0A 06 19 03 02 03 1A      DFB $03,$0A,$06,$19,$03,$02,$03,$1A
+ 826 46B7 03 03 03 0F 00               DFB $03,$03,$03,$0F,$00
+ 827 46BC
+ 828 46BC                             HAN1
+ 829 46BC 2C BD 4B                     BIT LAYOUT
+ 830 46BF 10 03                        BPL HAN3
+ 831 46C1 4C F6 47                     JMP HAN2
+ 832 46C4 8D A4 4B                    HAN3 STA AREG
+ 833 46C7 C9 3C                        CMP #$3C ;SHIFT+, = 2
+ 834 46C9 D0 04                        BNE H390NLT
+ 835 46CB A9 32                        LDA #$32
+ 836 46CD D0 22                        BNE H390SASC
+ 837 46CF C9 3E                       H390NLT CMP #$3E ;SHIFT+. = 3
+ 838 46D1 D0 04                        BNE H390NGT
+ 839 46D3 A9 33                        LDA #$33
+ 840 46D5 D0 1A                        BNE H390SASC
+ 841 46D7 C9 41                       H390NGT CMP #$41
+ 842 46D9 90 22                        BCC H390BASE
+ 843 46DB C9 5B                        CMP #$5B
+ 844 46DD B0 1E                        BCS H390BASE
+ 845 46DF                             * AIie with Caps Lock OFF sends lowercase for base keys and uppercase
+ 846 46DF                             * for physically shifted A-Z keys. Uppercase therefore selects SHFTBL.
+ 847 46DF 38                           SEC
+ 848 46E0 E9 41                        SBC #$41
+ 849 46E2 AA                           TAX
+ 850 46E3 BD 4F 41                     LDA SHFTBL,X
+ 851 46E6 8D A4 4B                     STA AREG
+ 852 46E9 C9 41                        CMP #$41
+ 853 46EB 90 04                        BCC H390SASC
+ 854 46ED C9 5B                        CMP #$5B
+ 855 46EF 90 08                        BCC H390SJAM
+ 856 46F1                             H390SASC
+ 857 46F1 48                           PHA
+ 858 46F2 20 71 49                     JSR HFLUSH
+ 859 46F5 68                           PLA
+ 860 46F6 4C 51 44                     JMP ENG1
+ 861 46F9                             H390SJAM
+ 862 46F9 A8                           TAY
+ 863 46FA 4C 01 47                     JMP H390LOOKUP
+ 864 46FD                             H390BASE
+ 865 46FD AD A4 4B                     LDA AREG
+ 866 4700 A8                           TAY
+ 867 4701                             H390LOOKUP
+ 868 4701 B9 22 45                     LDA KCLS-32,Y
+ 869 4704 D0 09                        BNE H390GO
+ 870 4706 98                           TYA
+ 871 4707 48                           PHA
+ 872 4708 20 71 49                     JSR HFLUSH
+ 873 470B 68                           PLA
+ 874 470C 4C 51 44                     JMP ENG1
+ 875 470F
+ 876 470F                             H390GO
+ 877 470F 8D B4 4B                     STA KCLASS
+ 878 4712 B9 82 45                     LDA KCOD-32,Y
+ 879 4715 8D B2 4B                     STA JAMO
+ 880 4718 20 97 49                     JSR HTADD22
+ 881 471B AD B8 4B                     LDA CTC
+ 882 471E F0 0B                        BEQ H390S0
+ 883 4720 C9 01                        CMP #$01
+ 884 4722 F0 1A                        BEQ H390S1
+ 885 4724 C9 02                        CMP #$02
+ 886 4726 F0 52                        BEQ H390S2
+ 887 4728 4C BC 47                     JMP H390S3
+ 888 472B
+ 889 472B                             * No partial syllable is open.
+ 890 472B                             H390S0
+ 891 472B AD B4 4B                     LDA KCLASS
+ 892 472E C9 02                        CMP #$02
+ 893 4730 D0 06                        BNE H390S0C
+ 894 4732 20 F3 48                     JSR HOPENV
+ 895 4735 4C F5 44                     JMP HEND
+ 896 4738                             H390S0C
+ 897 4738 20 BA 48                     JSR HOPEN
+ 898 473B 4C F5 44                     JMP HEND
+ 899 473E
+ 900 473E                             * One jamo: choseong.
+ 901 473E                             H390S1
+ 902 473E AD B4 4B                     LDA KCLASS
+ 903 4741 C9 02                        CMP #$02
+ 904 4743 D0 11                        BNE H390S1C
+ 905 4745 AD B2 4B                     LDA JAMO
+ 906 4748 8D BA 4B                     STA CH2
+ 907 474B A9 02                        LDA #$02
+ 908 474D 8D B8 4B                     STA CTC
+ 909 4750 20 38 49                     JSR HSHOW
+ 910 4753 4C F5 44                     JMP HEND
+ 911 4756                             H390S1C
+ 912 4756 AD B4 4B                     LDA KCLASS
+ 913 4759 C9 01                        CMP #$01
+ 914 475B D0 14                        BNE H390S1N
+ 915 475D AD B9 4B                     LDA CH1
+ 916 4760 8D B3 4B                     STA JOLD
+ 917 4763 20 0F 49                     JSR TRYCMB
+ 918 4766 90 09                        BCC H390S1N
+ 919 4768 8D B9 4B                     STA CH1
+ 920 476B 20 38 49                     JSR HSHOW
+ 921 476E 4C F5 44                     JMP HEND
+ 922 4771                             H390S1N
+ 923 4771 20 71 49                     JSR HFLUSH
+ 924 4774 20 BA 48                     JSR HOPEN
+ 925 4777 4C F5 44                     JMP HEND
+ 926 477A
+ 927 477A                             * Two jamo: choseong + jungseong.
+ 928 477A                             H390S2
+ 929 477A AD B4 4B                     LDA KCLASS
+ 930 477D C9 02                        CMP #$02
+ 931 477F D0 1D                        BNE H390S2NOTV
+ 932 4781 AD BA 4B                     LDA CH2
+ 933 4784 8D B3 4B                     STA JOLD
+ 934 4787 20 0F 49                     JSR TRYCMB
+ 935 478A 90 09                        BCC H390S2VNO
+ 936 478C 8D BA 4B                     STA CH2
+ 937 478F 20 38 49                     JSR HSHOW
+ 938 4792 4C F5 44                     JMP HEND
+ 939 4795                             H390S2VNO
+ 940 4795 20 71 49                     JSR HFLUSH
+ 941 4798 20 F3 48                     JSR HOPENV
+ 942 479B 4C F5 44                     JMP HEND
+ 943 479E                             H390S2NOTV
+ 944 479E C9 03                        CMP #$03
+ 945 47A0 D0 11                        BNE H390S2C
+ 946 47A2 AD B2 4B                     LDA JAMO
+ 947 47A5 8D BB 4B                     STA CH3
+ 948 47A8 A9 03                        LDA #$03
+ 949 47AA 8D B8 4B                     STA CTC
+ 950 47AD 20 38 49                     JSR HSHOW
+ 951 47B0 4C F5 44                     JMP HEND
+ 952 47B3                             H390S2C
+ 953 47B3 20 71 49                     JSR HFLUSH
+ 954 47B6 20 BA 48                     JSR HOPEN
+ 955 47B9 4C F5 44                     JMP HEND
+ 956 47BC
+ 957 47BC                             * Three jamo: choseong + jungseong + jongseong.
+ 958 47BC                             H390S3
+ 959 47BC AD B4 4B                     LDA KCLASS
+ 960 47BF C9 03                        CMP #$03
+ 961 47C1 D0 1D                        BNE H390S3NOTJ
+ 962 47C3 AD BB 4B                     LDA CH3
+ 963 47C6 8D B3 4B                     STA JOLD
+ 964 47C9 20 0F 49                     JSR TRYCMB
+ 965 47CC 90 09                        BCC H390S3JNO
+ 966 47CE 8D BB 4B                     STA CH3
+ 967 47D1 20 38 49                     JSR HSHOW
+ 968 47D4 4C F5 44                     JMP HEND
+ 969 47D7                             H390S3JNO
+ 970 47D7 20 71 49                     JSR HFLUSH
+ 971 47DA 20 BA 48                     JSR HOPEN
+ 972 47DD 4C F5 44                     JMP HEND
+ 973 47E0                             H390S3NOTJ
+ 974 47E0 C9 02                        CMP #$02
+ 975 47E2 F0 09                        BEQ H390S3DROP
+ 976 47E4 20 71 49                     JSR HFLUSH
+ 977 47E7 20 BA 48                     JSR HOPEN
+ 978 47EA 4C F5 44                     JMP HEND
+ 979 47ED
+ 980 47ED                             * A vowel after a final: close the syllable, start a lone vowel.
+ 981 47ED                             H390S3DROP
+ 982 47ED 20 71 49                     JSR HFLUSH
+ 983 47F0 20 F3 48                     JSR HOPENV
+ 984 47F3 4C F5 44                     JMP HEND
+ 985 47F6
+ 986 47F6                             * ---- 2-set keyboard ----
+ 987 47F6 A8                          HAN2 TAY
+ 988 47F7 C9 41                        CMP #$41
+ 989 47F9 90 09                        BCC H2ENG
+ 990 47FB C9 7B                        CMP #$7B
+ 991 47FD B0 05                        BCS H2ENG
+ 992 47FF B9 C1 45                     LDA K2TBL-$41,Y
+ 993 4802 10 04                        BPL H2GO
+ 994 4804 98                          H2ENG TYA
+ 995 4805 4C F1 46                     JMP H390SASC
+ 996 4808 8D B2 4B                    H2GO STA JAMO
+ 997 480B A2 02                        LDX #$02
+ 998 480D C9 20                        CMP #$20
+ 999 480F B0 01                        BCS H2SET
+1000 4811 CA                           DEX
+1001 4812 8E B4 4B                    H2SET STX KCLASS
+1002 4815 20 97 49                     JSR HTADD22
+1003 4818 AE B8 4B                     LDX CTC
+1004 481B AD B4 4B                     LDA KCLASS
+1005 481E C9 02                        CMP #$02
+1006 4820 F0 40                        BEQ H2VOW
+1007 4822                             * Consonant: a final when it can be one, else a new syllable.
+1008 4822 AD B2 4B                     LDA JAMO
+1009 4825 C9 10                        CMP #$10
+1010 4827 B0 31                        BCS H2NEW
+1011 4829 E0 02                        CPX #$02
+1012 482B F0 1C                        BEQ H2FIN
+1013 482D E0 03                        CPX #$03
+1014 482F D0 29                        BNE H2NEW
+1015 4831 CD BB 4B                     CMP CH3 ;DOUBLED FINALS ARE TYPED WITH SHIFT
+1016 4834 F0 24                        BEQ H2NEW
+1017 4836 AD BB 4B                     LDA CH3
+1018 4839 8D B3 4B                     STA JOLD
+1019 483C EE B4 4B                     INC KCLASS
+1020 483F EE B4 4B                     INC KCLASS
+1021 4842 20 0F 49                     JSR TRYCMB
+1022 4845 90 13                        BCC H2NEW
+1023 4847 B0 08                        BCS H2SHOW3
+1024 4849 AE B9 4B                    H2FIN LDX CH1 ;A LONE VOWEL TAKES NO FINAL
+1025 484C 30 0C                        BMI H2NEW
+1026 484E EE B8 4B                     INC CTC
+1027 4851 8D BB 4B                    H2SHOW3 STA CH3
+1028 4854 20 38 49                     JSR HSHOW
+1029 4857 4C F5 44                     JMP HEND
+1030 485A A9 01                       H2NEW LDA #$01
+1031 485C 8D B4 4B                     STA KCLASS
+1032 485F 4C 71 47                     JMP H390S1N
+1033 4862                             * Vowel: the final, or its second half, moves to the new syllable.
+1034 4862 E0 03                       H2VOW CPX #$03
+1035 4864 F0 11                        BEQ H2SPLIT
+1036 4866 E0 02                        CPX #$02
+1037 4868 F0 0A                        BEQ H2V2
+1038 486A E0 01                        CPX #$01
+1039 486C F0 03                        BEQ H2V1
+1040 486E 4C 2B 47                     JMP H390S0
+1041 4871 4C 3E 47                    H2V1 JMP H390S1
+1042 4874 4C 7A 47                    H2V2 JMP H390S2
+1043 4877 AD B2 4B                    H2SPLIT LDA JAMO
+1044 487A 48                           PHA
+1045 487B AD BB 4B                     LDA CH3
+1046 487E A0 FF                        LDY #$FF ;WHAT STAYS BEHIND
+1047 4880 C9 10                        CMP #$10
+1048 4882 90 16                        BCC H2SP3
+1049 4884 A2 30                        LDX #COMB3-COMB
+1050 4886 BD 5A 46                    H2SP1 LDA COMB+3,X
+1051 4889 CD BB 4B                     CMP CH3
+1052 488C F0 06                        BEQ H2SP2
+1053 488E E8                           INX
+1054 488F E8                           INX
+1055 4890 E8                           INX
+1056 4891 E8                           INX
+1057 4892 D0 F2                        BNE H2SP1
+1058 4894 BC 58 46                    H2SP2 LDY COMB+1,X
+1059 4897 BD 59 46                     LDA COMB+2,X
+1060 489A 8C BB 4B                    H2SP3 STY CH3
+1061 489D 8D B2 4B                     STA JAMO
+1062 48A0 20 38 49                     JSR HSHOW
+1063 48A3 A9 01                        LDA #$01
+1064 48A5 8D B4 4B                     STA KCLASS
+1065 48A8 20 71 49                     JSR HFLUSH
+1066 48AB 20 BA 48                     JSR HOPEN
+1067 48AE 68                           PLA
+1068 48AF 8D B2 4B                     STA JAMO
+1069 48B2 A9 02                        LDA #$02
+1070 48B4 8D B4 4B                     STA KCLASS
+1071 48B7 4C 3E 47                     JMP H390S1
+1072 48BA
+1073 48BA                             * Open a new syllable. A final-only key typed with no open syllable is shown
+1074 48BA                             * as a lone consonant and closed at once, so a following vowel cannot join it.
+1075 48BA                             * The double finals $10-$1A have no choseong and show in their own shape.
+1076 48BA                             HOPEN
+1077 48BA 20 97 49                     JSR HTADD22 ;ROOM FOR TWO CELLS?
+1078 48BD A9 FF                        LDA #$FF
+1079 48BF 8D BA 4B                     STA CH2
+1080 48C2 8D BB 4B                     STA CH3
+1081 48C5 AE B2 4B                     LDX JAMO
+1082 48C8 AD B4 4B                     LDA KCLASS
+1083 48CB C9 03                        CMP #$03
+1084 48CD D0 0E                        BNE HOPENC
+1085 48CF BD 3C 46                     LDA J2CT,X
+1086 48D2 10 08                        BPL HOPENJ
+1087 48D4 8D B9 4B                     STA CH1
+1088 48D7 8E BB 4B                     STX CH3
+1089 48DA 30 04                        BMI HOPENS
+1090 48DC AA                          HOPENJ TAX
+1091 48DD 8E B9 4B                    HOPENC STX CH1
+1092 48E0 A9 01                       HOPENS LDA #$01
+1093 48E2 8D B8 4B                     STA CTC
+1094 48E5 20 38 49                     JSR HSHOW
+1095 48E8 AD B4 4B                     LDA KCLASS
+1096 48EB C9 03                        CMP #$03
+1097 48ED D0 03                        BNE HOPENX
+1098 48EF 20 71 49                     JSR HFLUSH
+1099 48F2 60                          HOPENX RTS
+1100 48F3
+1101 48F3                             * A vowel without a preceding onset is shown alone (no onset).
+1102 48F3                             HOPENV
+1103 48F3 20 97 49                     JSR HTADD22
+1104 48F6 A9 FF                        LDA #$FF
+1105 48F8 8D B9 4B                     STA CH1
+1106 48FB AD B2 4B                     LDA JAMO
+1107 48FE 8D BA 4B                     STA CH2
+1108 4901 A9 FF                        LDA #$FF
+1109 4903 8D BB 4B                     STA CH3
+1110 4906 A9 02                        LDA #$02
+1111 4908 8D B8 4B                     STA CTC
+1112 490B 20 38 49                     JSR HSHOW
+1113 490E 60                           RTS
+1114 490F
+1115 490F                             * Search COMB records using KCLASS, JOLD and JAMO.
+1116 490F                             TRYCMB
+1117 490F A2 00                        LDX #$00
+1118 4911                             TRY1
+1119 4911 BD 57 46                     LDA COMB,X
+1120 4914 F0 20                        BEQ TRYNO
+1121 4916 CD B4 4B                     CMP KCLASS
+1122 4919 D0 15                        BNE TRYNX
+1123 491B BD 58 46                     LDA COMB+1,X
+1124 491E CD B3 4B                     CMP JOLD
+1125 4921 D0 0D                        BNE TRYNX
+1126 4923 BD 59 46                     LDA COMB+2,X
+1127 4926 CD B2 4B                     CMP JAMO
+1128 4929 D0 05                        BNE TRYNX
+1129 492B BD 5A 46                     LDA COMB+3,X
+1130 492E 38                           SEC
+1131 492F 60                           RTS
+1132 4930                             TRYNX
+1133 4930 E8                           INX
+1134 4931 E8                           INX
+1135 4932 E8                           INX
+1136 4933 E8                           INX
+1137 4934 D0 DB                        BNE TRY1
+1138 4936                             TRYNO
+1139 4936 18                           CLC
+1140 4937 60                           RTS
+1141 4938
+1142 4938                             * Recompute the original HANGUL1 font shape flags before drawing.
+1143 4938                             * Jung $29-$2D uses type 1; composed jung $2E-$34 uses type 2.
+1144 4938                             * When a jong exists, add 3 and set HTYPE2=1 as in HANGUL1.
+1145 4938                             HSHOW
+1146 4938 A9 00                        LDA #$00
+1147 493A 8D AE 4B                     STA HTYPE1
+1148 493D 8D AF 4B                     STA HTYPE2
+1149 4940 AD BA 4B                     LDA CH2
+1150 4943 30 15                        BMI HSH1
+1151 4945 C9 29                        CMP #$29
+1152 4947 90 11                        BCC HSH1
+1153 4949 C9 2E                        CMP #$2E
+1154 494B 90 08                        BCC HSH1A
+1155 494D C9 35                        CMP #$35
+1156 494F B0 09                        BCS HSH1
+1157 4951 A9 02                        LDA #$02
+1158 4953 D0 02                        BNE HSHSET
+1159 4955 A9 01                       HSH1A LDA #$01
+1160 4957 8D AE 4B                    HSHSET STA HTYPE1
+1161 495A                             HSH1
+1162 495A AD BB 4B                     LDA CH3
+1163 495D 30 0E                        BMI HSH2
+1164 495F AD AE 4B                     LDA HTYPE1
+1165 4962 18                           CLC
+1166 4963 69 03                        ADC #$03
+1167 4965 8D AE 4B                     STA HTYPE1
+1168 4968 A9 01                        LDA #$01
+1169 496A 8D AF 4B                     STA HTYPE2
+1170 496D                             HSH2
+1171 496D 20 62 4A                     JSR HDISP
+1172 4970 60                           RTS
+1173 4971
+1174 4971                             * Flush the current composition state. ZERO remains as the old control hook.
+1175 4971                             ZERO
+1176 4971 AD B8 4B                    HFLUSH LDA CTC
+1177 4974 F0 20                        BEQ HFLR
+1178 4976 EE B6 4B                     INC HT
+1179 4979 EE B6 4B                     INC HT
+1180 497C AD B6 4B                     LDA HT
+1181 497F C9 50                        CMP #80
+1182 4981 90 03                        BCC HFL1
+1183 4983 20 9E 49                     JSR HT99
+1184 4986 A9 00                       HFL1 LDA #$00
+1185 4988 8D B8 4B                     STA CTC
+1186 498B A9 FF                        LDA #$FF
+1187 498D 8D B9 4B                     STA CH1
+1188 4990 8D BA 4B                     STA CH2
+1189 4993 8D BB 4B                     STA CH3
+1190 4996 60                          HFLR RTS
+1191 4997
+1192 4997 AD B6 4B                    HTADD22 LDA HT
+1193 499A C9 4F                        CMP #$4F
+1194 499C 90 0B                        BCC RTN7
+1195 499E A9 00                       HT99 LDA #$00 ;NEW LINE
+1196 49A0 8D B6 4B                     STA HT
+1197 49A3 EE B5 4B                     INC VT
+1198 49A6 4C 27 45                     JMP HSCROLL
+1199 49A9 60                          RTN7 RTS
+1200 49AA
+1201 49AA
+1202 49AA                             * ---- undo log, used while GETLN reads a line ----
+1203 49AA                             * Point CHADR at log entry A.
+1204 49AA 48                          LOGADR PHA
+1205 49AB 0A                           ASL
+1206 49AC 0A                           ASL
+1207 49AD 0A                           ASL
+1208 49AE 0A                           ASL
+1209 49AF 85 EB                        STA CHADR
+1210 49B1 68                           PLA
+1211 49B2 4A                           LSR
+1212 49B3 4A                           LSR
+1213 49B4 4A                           LSR
+1214 49B5 4A                           LSR
+1215 49B6 18                           CLC
+1216 49B7 69 50                        ADC #LOGPG
+1217 49B9 85 EC                        STA CHADR+1
+1218 49BB A0 0B                        LDY #NSTV-1
+1219 49BD 60                           RTS
+1220 49BE
+1221 49BE                             * Save the state before the key is shown.
+1222 49BE AD A8 4B                    PUSHST LDA LOGN
+1223 49C1 20 AA 49                     JSR LOGADR
+1224 49C4 AD B5 4B                     LDA VT ;ROWS COUNT FROM THE FIRST LINE EVER
+1225 49C7 18                           CLC
+1226 49C8 6D AC 4B                     ADC SCN
+1227 49CB 8D B7 4B                     STA ROW
+1228 49CE B9 B6 4B                    PUSH1 LDA STV,Y
+1229 49D1 91 EB                        STA (CHADR),Y
+1230 49D3 88                           DEY
+1231 49D4 10 F8                        BPL PUSH1
+1232 49D6 60                           RTS
+1233 49D7
+1234 49D7                             * Backspace: take back the last key, one jamo at a time.
+1235 49D7 AD A8 4B                    UNDO LDA LOGN
+1236 49DA F0 16                        BEQ UNDOX ;NOTHING TYPED
+1237 49DC CE A8 4B                     DEC LOGN
+1238 49DF AD A9 4B                     LDA LOGLO
+1239 49E2 CD A8 4B                     CMP LOGN
+1240 49E5 90 0E                        BCC UNDO1
+1241 49E7 F0 0C                        BEQ UNDO1
+1242 49E9 CE A9 4B                     DEC LOGLO ;NOT IN THE LOG: ONLY MOVE
+1243 49EC 20 71 49                     JSR HFLUSH
+1244 49EF 20 DF 43                     JSR CTRLH
+1245 49F2 4C F5 44                    UNDOX JMP HEND
+1246 49F5 AE B6 4B                    UNDO1 LDX HT ;LAST CELL IN USE
+1247 49F8 AD B8 4B                     LDA CTC
+1248 49FB F0 01                        BEQ UNDO2
+1249 49FD E8                           INX
+1250 49FE E0 50                       UNDO2 CPX #80
+1251 4A00 90 02                        BCC UNDO3
+1252 4A02 A2 4F                        LDX #79
+1253 4A04 8E AB 4B                    UNDO3 STX LASTC
+1254 4A07 AD A8 4B                     LDA LOGN
+1255 4A0A 20 AA 49                     JSR LOGADR
+1256 4A0D B1 EB                       UNDO4 LDA (CHADR),Y
+1257 4A0F 99 B6 4B                     STA STV,Y
+1258 4A12 88                           DEY
+1259 4A13 10 F8                        BPL UNDO4
+1260 4A15 AD B7 4B                     LDA ROW
+1261 4A18 38                           SEC
+1262 4A19 ED AC 4B                     SBC SCN
+1263 4A1C CD B5 4B                     CMP VT
+1264 4A1F F0 1A                        BEQ UNDO5
+1265 4A21 48                           PHA ;IT WENT ON FROM THE LINE ABOVE
+1266 4A22 AD B6 4B                     LDA HT
+1267 4A25 48                           PHA
+1268 4A26 A9 00                        LDA #$00
+1269 4A28 8D B6 4B                     STA HT
+1270 4A2B 20 51 4A                     JSR ERTO
+1271 4A2E 68                           PLA
+1272 4A2F 8D B6 4B                     STA HT
+1273 4A32 68                           PLA
+1274 4A33 8D B5 4B                     STA VT
+1275 4A36 A9 4F                        LDA #79
+1276 4A38 8D AB 4B                     STA LASTC
+1277 4A3B AD B6 4B                    UNDO5 LDA HT
+1278 4A3E 48                           PHA
+1279 4A3F 20 51 4A                     JSR ERTO
+1280 4A42 68                           PLA
+1281 4A43 8D B6 4B                     STA HT
+1282 4A46 AD B8 4B                     LDA CTC
+1283 4A49 F0 A7                        BEQ UNDOX
+1284 4A4B 20 38 49                     JSR HSHOW
+1285 4A4E 4C F5 44                     JMP HEND
+1286 4A51
+1287 4A51                             * Clear from HT to LASTC.
+1288 4A51 AD AB 4B                    ERTO LDA LASTC
+1289 4A54 CD B6 4B                     CMP HT
+1290 4A57 90 08                        BCC ERTOX
+1291 4A59 20 BA 42                     JSR ERCELL
+1292 4A5C EE B6 4B                     INC HT
+1293 4A5F D0 F0                        BNE ERTO
+1294 4A61 60                          ERTOX RTS
+1295 4A62
+1296 4A62 A9 FF                       HDISP LDA #$FF
+1297 4A64 8D AD 4B                     STA FIRST
+1298 4A67 AD B9 4B                     LDA CH1 ;^A*HTYPE*C+LCH1.2.3
+1299 4A6A 30 1F                        BMI HD1
+1300 4A6C 48                           PHA
+1301 4A6D 20 CF 4A                     JSR SET_FB
+1302 4A70 18                           CLC
+1303 4A71 AD B0 4B                     LDA FBASEL
+1304 4A74 69 B4                        ADC #<LCH1
+1305 4A76 85 EB                        STA CHADR
+1306 4A78 AD B1 4B                     LDA FBASEH
+1307 4A7B 69 04                        ADC #>LCH1
+1308 4A7D 85 EC                        STA CHADR+1
+1309 4A7F 68                           PLA
+1310 4A80 AC AE 4B                     LDY HTYPE1
+1311 4A83 A2 14                        LDX #$14
+1312 4A85 20 E5 4A                     JSR CROSS ;+$214*Y
+1313 4A88 20 FA 4A                     JSR MOVEQ
+1314 4A8B
+1315 4A8B AD BA 4B                    HD1 LDA CH2
+1316 4A8E 30 22                        BMI HD11
+1317 4A90 38                           SEC
+1318 4A91 E9 20                        SBC #$20
+1319 4A93 48                           PHA
+1320 4A94 20 CF 4A                     JSR SET_FB
+1321 4A97 18                           CLC
+1322 4A98 AD B0 4B                     LDA FBASEL
+1323 4A9B 69 1C                        ADC #<LCH2
+1324 4A9D 85 EB                        STA CHADR
+1325 4A9F AD B1 4B                     LDA FBASEH
+1326 4AA2 69 00                        ADC #>LCH2
+1327 4AA4 85 EC                        STA CHADR+1
+1328 4AA6 68                           PLA
+1329 4AA7 AC AF 4B                     LDY HTYPE2
+1330 4AAA A2 4C                        LDX #$4C
+1331 4AAC 20 E5 4A                     JSR CROSS ;+$24C*Y
+1332 4AAF 20 FA 4A                     JSR MOVEQ
+1333 4AB2
+1334 4AB2 AD BB 4B                    HD11 LDA CH3
+1335 4AB5 30 17                        BMI HD111
+1336 4AB7 48                           PHA
+1337 4AB8 20 CF 4A                     JSR SET_FB
+1338 4ABB 18                           CLC
+1339 4ABC AD B0 4B                     LDA FBASEL
+1340 4ABF 69 2C                        ADC #<LCH3
+1341 4AC1 85 EB                        STA CHADR
+1342 4AC3 AD B1 4B                     LDA FBASEH
+1343 4AC6 69 11                        ADC #>LCH3
+1344 4AC8 85 EC                        STA CHADR+1
+1345 4ACA 68                           PLA
+1346 4ACB 20 FA 4A                     JSR MOVEQ
+1347 4ACE 60                          HD111 RTS
+1348 4ACF
+1349 4ACF AD C0 4B                    SET_FB LDA HAN_MOD
+1350 4AD2 F0 07                        BEQ SLCH
+1351 4AD4 A9 00                        LDA #<FONT2
+1352 4AD6 A0 80                        LDY #>FONT2
+1353 4AD8 4C DF 4A                     JMP SETLCH
+1354 4ADB A9 00                       SLCH LDA #<FONT1
+1355 4ADD A0 60                        LDY #>FONT1
+1356 4ADF 8D B0 4B                    SETLCH STA FBASEL
+1357 4AE2 8C B1 4B                     STY FBASEH
+1358 4AE5 48                          CROSS PHA
+1359 4AE6 18                           CLC
+1360 4AE7 88                          CROSS2 DEY
+1361 4AE8 10 02                        BPL CROSS1
+1362 4AEA 68                           PLA
+1363 4AEB 60                           RTS
+1364 4AEC 8A                          CROSS1 TXA
+1365 4AED 65 EB                        ADC CHADR
+1366 4AEF 85 EB                        STA CHADR
+1367 4AF1 A5 EC                        LDA CHADR+1
+1368 4AF3 69 02                        ADC #$02
+1369 4AF5 85 EC                        STA CHADR+1
+1370 4AF7 4C E7 4A                     JMP CROSS2
+1371 4AFA
+1372 4AFA 20 03 4B                    MOVEQ JSR MOVEQ1
+1373 4AFD A9 00                        LDA #$00
+1374 4AFF 8D AD 4B                     STA FIRST
+1375 4B02 60                           RTS
+1376 4B03
+1377 4B03                             MOVEQ1
+1378 4B03 A0 00                        LDY #$00 ;^A * 1C+CHADR
+1379 4B05 A2 03                        LDX #$03
+1380 4B07 84 E3                        STY GB1
+1381 4B09 0A                           ASL
+1382 4B0A 26 E3                        ROL GB1
+1383 4B0C 0A                          MQ1 ASL
+1384 4B0D 26 E3                        ROL GB1
+1385 4B0F A8                           TAY
+1386 4B10 65 EB                        ADC CHADR
+1387 4B12 85 EB                        STA CHADR
+1388 4B14 A5 E3                        LDA GB1
+1389 4B16 65 EC                        ADC CHADR+1
+1390 4B18 85 EC                        STA CHADR+1
+1391 4B1A 98                           TYA
+1392 4B1B CA                           DEX
+1393 4B1C D0 EE                        BNE MQ1
+1394 4B1E
+1395 4B1E A0 00                        LDY #$00
+1396 4B20 84 EE                        STY OFFS
+1397 4B22 84 ED                        STY POINT
+1398 4B24 20 4D 4B                     JSR MOVEQ11
+1399 4B27 EE B6 4B                     INC HT
+1400 4B2A A0 01                        LDY #$01
+1401 4B2C 84 ED                        STY POINT
+1402 4B2E 20 4D 4B                     JSR MOVEQ11
+1403 4B31 CE B6 4B                     DEC HT
+1404 4B34 A9 80                        LDA #$80
+1405 4B36 85 EE                        STA OFFS
+1406 4B38 A0 10                        LDY #$10
+1407 4B3A 84 ED                        STY POINT
+1408 4B3C 20 4D 4B                     JSR MOVEQ11
+1409 4B3F EE B6 4B                     INC HT
+1410 4B42 A0 11                        LDY #$11
+1411 4B44 84 ED                        STY POINT
+1412 4B46 20 4D 4B                     JSR MOVEQ11
+1413 4B49 CE B6 4B                     DEC HT
+1414 4B4C 60                           RTS
+1415 4B4D
+1416 4B4D 20 E6 41                    MOVEQ11 JSR BASCALC
+1417 4B50 84 17                        STY GBL
+1418 4B52 85 18                        STA GBH
+1419 4B54 18                           CLC
+1420 4B55 A5 17                        LDA GBL
+1421 4B57 65 EE                        ADC OFFS
+1422 4B59 85 17                        STA GBL
+1423 4B5B A2 08                        LDX #$08
+1424 4B5D A4 ED                       MQ20 LDY POINT
+1425 4B5F F0 11                        BEQ SK1
+1426 4B61 C0 01                        CPY #1
+1427 4B63 F0 0D                        BEQ SK1
+1428 4B65 C0 1E                        CPY #30
+1429 4B67 90 0D                        BCC NOSKIP
+1430 4B69 2C BF 4B                    SK0 BIT BARFLAG
+1431 4B6C 10 04                        BPL SK1
+1432 4B6E A9 FF                        LDA #$FF
+1433 4B70 D0 08                        BNE SKIP
+1434 4B72 A9 00                       SK1 LDA #$00
+1435 4B74 F0 04                        BEQ SKIP
+1436 4B76 88                          NOSKIP DEY
+1437 4B77 88                           DEY
+1438 4B78 B1 EB                        LDA (CHADR),Y
+1439 4B7A 4D BE 4B                    SKIP EOR INVFLAG
+1440 4B7D A0 00                        LDY #$0
+1441 4B7F 2C AD 4B                     BIT FIRST
+1442 4B82 30 0C                        BMI MQ2
+1443 4B84 2C BE 4B                     BIT INVFLAG
+1444 4B87 30 05                        BMI MQ21
+1445 4B89 11 17                        ORA (GBL),Y
+1446 4B8B 4C 90 4B                     JMP MQ2
+1447 4B8E 31 17                       MQ21 AND (GBL),Y
+1448 4B90 91 17                       MQ2 STA (GBL),Y
+1449 4B92 E6 ED                        INC POINT
+1450 4B94 E6 ED                        INC POINT
+1451 4B96 18                           CLC
+1452 4B97 A5 18                        LDA GBH
+1453 4B99 69 04                        ADC #4
+1454 4B9B 85 18                        STA GBH
+1455 4B9D CA                           DEX
+1456 4B9E D0 BD                        BNE MQ20
+1457 4BA0 60                           RTS
+1458 4BA1
+1459 4BA1
+1460 4BA1                             * VARIABLE AREA
+1461 4BA1
+1462 4BA1 00                          STOA HEX 00
+1463 4BA2 00                          STOX HEX 00
+1464 4BA3 00                          STOY HEX 00
+1465 4BA4 00                          AREG HEX 00
+1466 4BA5
+1467 4BA5 00                          C_STAT HEX 00 ;CURSOR SHOWN
+1468 4BA6 00                          GLFLG HEX 00 ;BIT7(GETLN IS READING)
+1469 4BA7 00                          ECHO HEX 00 ;KEY THAT GETLN WILL PRINT NEXT
+1470 4BA8 00                          LOGN HEX 00 ;KEYS IN THE LOG
+1471 4BA9 00                          LOGLO HEX 00 ;FIRST KEY THAT CAN BE UNDONE
+1472 4BAA 00                          RDO HEX 00 ;KEYS THE RIGHT ARROW CAN BRING BACK
+1473 4BAB 00                          LASTC HEX 00
+1474 4BAC 00                          SCN HEX 00 ;LINES SCROLLED
+1475 4BAD
+1476 4BAD FF                          FIRST HEX FF ;ONLY ONE IN MOVEQ
+1477 4BAE 00                          HTYPE1 HEX 00 ;CHARACTER TYPE (EVEN)
+1478 4BAF 00                          HTYPE2 HEX 00 ;CHARACTER TYPE (ODD)
+1479 4BB0 00                          FBASEL HEX 00
+1480 4BB1 00                          FBASEH HEX 00
+1481 4BB2 00                          JAMO HEX 00
+1482 4BB3 00                          JOLD HEX 00
+1483 4BB4 00                          KCLASS HEX 00
+1484 4BB5 00                          VT HEX 00
+1485 4BB6
+1486 4BB6                             * These NSTV bytes go into the undo log together.
+1487 4BB6                             STV = *
+1488 4BB6 00                          HT HEX 00
+1489 4BB7 00                          ROW HEX 00
+1490 4BB8 00                          CTC HEX 00 ;CHARACTER COUNTER
+1491 4BB9 FF                          CH1 HEX FF ;FIRST CHAR.
+1492 4BBA FF                          CH2 HEX FF ;SECOND CHAR.
+1493 4BBB FF                          CH3 HEX FF ;THIRD CHAR.
+1494 4BBC 00                          CHMODE HEX 00 ;BIT7(HANGUL)
+1495 4BBD 00                          LAYOUT HEX 00 ;BIT7(2-SET)
+1496 4BBE 00                          INVFLAG HEX 00 ;INVERSE SCREEN
+1497 4BBF 00                          BARFLAG HEX 00 ;BIT7(UNDER LINE MODE)
+1498 4BC0 FF                          HAN_MOD HEX FF ;0(GOTHIC) FF(MYEONGJO)
+1499 4BC1 00                          LKEY HEX 00 ;THE KEY ITSELF
+1500 4BC2
+1501 4BC2
+1502 4BC2                             KERNEL = *
+1503 4BC2
+1504 0300                              ORG $300
+1505 0300
+1506 0300 4C 0A 03                     JMP KERNELIN
+1507 0303 4C 1B 03                     JMP KERNELOUT
+1508 0306 4C 29 03                     JMP INIT1
+1509 0309 60                           RTS
+1510 030A
+1511 030A 48                          KERNELIN PHA
+1512 030B A9 90                        LDA #<HKSWL
+1513 030D 8D ED 03                     STA $3ED
+1514 0310 A9 40                        LDA #>HKSWL
+1515 0312 8D EE 03                     STA $3EE
+1516 0315 68                          KIO PLA
+1517 0316 38                           SEC
+1518 0317 B8                           CLV
+1519 0318 4C 14 C3                     JMP $C314
+1520 031B
+1521 031B                             KERNELOUT
+1522 031B 48                           PHA
+1523 031C A9 F1                        LDA #<HCSWL
+1524 031E 8D ED 03                     STA $3ED
+1525 0321 A9 42                        LDA #>HCSWL
+1526 0323 8D EE 03                     STA $3EE
+1527 0326 4C 15 03                     JMP KIO
+1528 0329
+1529 0329
+1530 0329 A9 0C                       INIT1 LDA #$0C
+1531 032B 20 00 C3                     JSR $C300
+1532 032E 8D 50 C0                     STA $C050 ;enable graphics
+1533 0331 8D 01 C0                     STA $C001 ;80 store on
+1534 0334 8D 57 C0                     STA $C057 ;high resolution
+1535 0337 8D 52 C0                     STA $C052 ;full graphic
+1536 033A 8D 0D C0                     STA $C00D ;80 column on
+1537 033D 8D 5E C0                     STA $C05E ;enable double width graphics
+1538 0340 AD EA 03                     LDA $3EA
+1539 0343 C9 4C                        CMP #$4C
+1540 0345 F0 05                        BEQ SETIO ;if dos connected
+1541 0347 A9 60                        LDA #$60
+1542 0349 8D EA 03                     STA $3EA
+1543 034C A9 00                       SETIO LDA #$00
+1544 034E 85 38                        STA KSWL
+1545 0350 A9 03                        LDA #$03
+1546 0352 85 39                        STA KSWL+1
+1547 0354 A9 03                        LDA #$03
+1548 0356 85 36                        STA CSWL
+1549 0358 A9 03                        LDA #$03
+1550 035A 85 37                        STA CSWL+1
+1551 035C A9 4C                        LDA #$4C
+1552 035E 8D F5 03                     STA $3F5
+1553 0361 A9 06                        LDA #$06
+1554 0363 8D F6 03                     STA $3F6
+1555 0366 A9 03                        LDA #$03
+1556 0368 8D F7 03                     STA $3F7
+1557 036B A9 01                        LDA #$01
+1558 036D 85 67                        STA $67
+1559 036F A9 40                        LDA #$40
+1560 0371 85 68                        STA $68
+1561 0373 A9 00                        LDA #$00
+1562 0375 8D 00 40                     STA $4000
+1563 0378 20 EA 03                     JSR $3EA
+1564 037B 60                           RTS
+1565 037C
+1566 037C
+1567 037C
+1568 037C 00                          KEND HEX 00
+1569 037D
