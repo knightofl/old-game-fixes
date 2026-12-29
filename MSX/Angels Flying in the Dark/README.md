@@ -65,7 +65,7 @@ If you find a problem or an awkward line, please open an issue with a screenshot
 
 ### Font and rights
 
-- Font: [Galmuri](https://github.com/quiple/galmuri) 2.40.3, SIL Open Font License 1.1. The full text is in the [`license`](license) folder.
+- Font: [Galmuri](https://github.com/quiple/galmuri) 2.40.3, SIL Open Font License 1.1.
 - All rights to the game and its artwork belong to their respective owners. This is an unofficial fan patch.
 
 ---
@@ -125,5 +125,5 @@ openMSX의 Panasonic FS-A1ST에서 부팅, 오프닝, 복원한 그림, 저장�
 
 ### 글꼴과 권리
 
-- 글꼴: [갈무리(Galmuri)](https://github.com/quiple/galmuri) 2.40.3, SIL Open Font License 1.1. 전문은 [`license`](license) 폴더에 있습니다.
+- 글꼴: [갈무리(Galmuri)](https://github.com/quiple/galmuri) 2.40.3, SIL Open Font License 1.1.
 - 게임과 그림의 권리는 원저작권자에게 있습니다. 이 패치는 비공식 팬 작업물입니다.
