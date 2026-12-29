@@ -1,0 +1,1098 @@
+*==============================================================
+* LITTLE STAR (작은별) V1.21 - LS.PRT.MOD.121
+*
+* 실행 주소 $4000-.  메뉴 5 를 고르면 LS.EDIT1 의 자리에 올라오고, 끝나면 LS.EDIT1 을 다시 읽는다.
+*
+* 프린터에 들어 있는 한글 기능을 쓰는 인쇄이다. 한글을 두벌식 자판의 영문자로 풀어 보내면
+* 프린터가 글자를 만든다. 그래서 작은별 고유의 특수 문자는 찍지 못한다 (RUN PRINTER 를 쓴다).
+* 메모리의 문서를 찍으므로 화일의 형식과는 상관이 없다.
+*
+* 이 소스에 대하여
+*   오리지널 V1.1 (1988, Park.HY) 의 편집기 소스는 남아 있지 않다. 이 파일은 V1.21 실행
+*   화일을 역어셈블해서 다시 만든 전체 소스이다. 조립하면 실행 화일과 한 바이트도 다르지
+*   않다. 이름과 주석은 원작자의 것이 아니라 V1.21 작업에서 새로 붙인 것이다.
+*   주석에 "V1.1 은 ..." 이라고 적힌 곳이 V1.21 에서 고치거나 더한 부분이다.
+*   이름을 붙이지 않은 갈림길은 앞 루틴의 이름에 _1, _2 .. 를 붙였다.
+*
+* 문법: Merlin.  #<이름 = 하위 바이트,  #>이름 = 상위 바이트,  DA = 2바이트 주소
+*==============================================================
+
+*--------------------------------------------------------------
+* 변수 (제로 페이지)
+*--------------------------------------------------------------
+TXTPTR = $60        ; 찍고 있는 셀 (2바이트)
+CENTER = $62        ; 중심을 맞출 때 찍기 시작할 칸
+HANMODE = $63       ; 프린터에 보낸 상태: 0 영문, $80 한글
+TXTEND = $64        ; 문서의 끝 (2바이트)
+UNDERL = $66        ; 밑줄 상태
+SAVEX = $67
+RMARGIN = $68       ; 오른쪽 끝 칸
+WIDTH = $69         ; 글자 폭: 0 보통, $0E 확대, $FF 압축
+DBLSPC = $6A        ; 줄 간격 두 배
+LMARGIN = $6B       ; 왼쪽 여백 칸
+PCOL = $6C          ; 지금 칸 (한글 폭 단위)
+LNUSED = $6D        ; 이 줄에 찍을 글자가 있는지
+TMPLN = $6E
+BUFIDX = $70        ; 줄 버퍼의 위치
+HALFCOL = $72       ; 영문이 한글 반 칸을 썼는지
+TOPLN = $75         ; 윗여백의 줄 수
+INVPRT = $78        ; 반전 인쇄 상태
+WORK0 = $80         ; 잠깐 쓰는 값
+WORK1 = $81         ; 잠깐 쓰는 값
+COL = $88           ; 화면 칸 0-78. 한 글자가 2칸
+DEND = $94          ; 문서 끝 주소, 마지막 셀 다음 (2바이트)
+LINECNT = $B0       ; 이 페이지에 찍은 줄 수
+CHVAL = $BF         ; 고르는 값
+PAGELN = $EE        ; 용지의 줄 수
+TEXTLN = $EF        ; 한 페이지에 찍을 줄 수
+PAPERW = $F0        ; 용지의 폭 (한글 글자 수)
+TEXTW = $F1         ; 한 줄에 찍을 글자 수
+COPIES = $F3        ; 인쇄 매수
+PRNTYPE = $F4       ; 프린터 종류 1-3
+
+*--------------------------------------------------------------
+* 변수와 버퍼
+*--------------------------------------------------------------
+INVERS = $030F      ; $FF 이면 반전하여 찍는다
+CELLLO = $0311      ; 셀의 둘째 바이트
+CELLHI = $0312      ; 셀의 첫 바이트
+
+*--------------------------------------------------------------
+* 하드웨어
+*--------------------------------------------------------------
+KBDATA = $C000      ; 키보드. 비트 7 = 키가 눌렸음
+KBDSTRB = $C010     ; 키보드 비우기
+
+*--------------------------------------------------------------
+* 다른 화일에 있는 루틴과 자료
+*--------------------------------------------------------------
+CLS = $0EA2         ; LS.START: 화면을 지우고 줄과 칸을 0 으로 한다
+WAITKEY = $0EEE     ; LS.START: 커서 없이 키 하나를 기다린다
+CLRROW = $196E      ; LS.EDIT: 줄 X 를 지운다
+PUTS = $1C23        ; LS.EDIT: 문자열(셀의 나열, $00 으로 끝남)을 찍는다. A/Y = 주소(상위/하위)
+PUTZ = $1DB9        ; LS.EDIT: 보통 문자열(ASCII, $00 으로 끝남)을 찍는다. A/Y = 주소. 인쇄 모듈이 쓴다
+PUTNUM = $1DCE      ; LS.EDIT: 16비트 수 A(상위)/Y(하위)를 10진수로 찍는다
+PUTSAT = $1E9F      ; LS.EDIT: 문자열 앞의 두 바이트(줄, 칸)로 자리를 잡고 찍는다
+
+ ORG $4000
+*
+* PRTMENU : 인쇄 메뉴. 프린터 종류, 매수, 한 줄의 글자 수, 한 페이지의 줄 수를 차례로 고른다
+* 고르는 항목은 반전하여 보인다. 스페이스 = 다음, 화살표 = 바꿈, 리턴 = 인쇄, ESC = 메뉴로
+PRTMENU JSR CLS
+ LDA #>P_TITLE
+ LDY #<P_TITLE
+ JSR PUTSAT
+ LDA #$01
+ STA COPIES
+ JSR LBPRN
+ JSR SHPRN
+ JSR LBCOPY
+ JSR SHCOPY
+ JSR LBWIDTH
+ JSR SHWIDTH
+ JSR LBLINES
+ JSR SHLINES
+ LDA #>P_HELP
+ LDY #<P_HELP
+ JSR PUTSAT
+PMLOOP JSR INVON
+PMLOOP_1 JSR LBPRN
+ JSR SHPRN
+ LDA #$01
+ LDY #$03
+ LDX PRNTYPE
+ JSR CHOOSE
+ STA PRNTYPE
+ BCC PMLOOP_1
+ JSR INVOFF
+ JSR LBPRN
+ JSR SHPRN
+ JSR INVON
+PMLOOP_2 JSR LBCOPY
+ JSR SHCOPY
+ LDA #$01
+ LDY #$63
+ LDX COPIES
+ JSR CHOOSE
+ STA COPIES
+ BCC PMLOOP_2
+ JSR INVOFF
+ JSR LBCOPY
+ JSR SHCOPY
+ JSR INVON
+PMLOOP_3 JSR LBWIDTH
+ JSR SHWIDTH
+ LDA #$01
+ LDY #$3C
+ LDX TEXTW
+ JSR CHOOSE
+ STA TEXTW
+ BCC PMLOOP_3
+ JSR INVOFF
+ JSR LBWIDTH
+ JSR SHWIDTH
+ JSR INVON
+PMLOOP_4 JSR LBLINES
+ JSR SHLINES
+ LDA #$01
+ LDY #$34
+ LDX TEXTLN
+ JSR CHOOSE
+ STA TEXTLN
+ BCC PMLOOP_4
+ JSR INVOFF
+ JSR LBLINES
+ JSR SHLINES
+ JMP PMLOOP
+*
+* PRTGO : "리턴을 누르면 인쇄" 를 확인하고 매수만큼 찍는다. ESC 는 돌아감
+PRTGO JSR INVOFF
+ LDA #>P_READY
+ LDY #<P_READY
+ JSR PUTSAT
+ JSR WAITKEY
+ CMP #$1B
+ BEQ PRTMEN2
+ LDX #$16
+ JSR CLRROW
+ LDA #>P_BUSY
+ LDY #<P_BUSY
+ JSR PUTSAT
+PRTCOPY JSR PRTDOC
+ DEC COPIES
+ BNE PRTCOPY
+PRTMEN2 JMP PRTMENU
+*
+* DEFAULT : V1.1 부터 있던 기본값 표. 지금은 LS.START 의 INITVAR 가 값을 넣으므로 쓰지 않는다
+DEFAULT DFB $34,$32,$3C,$3A,$02,$01,$01
+*
+* P_TITLE : 인쇄 메뉴의 문자열
+P_TITLE DFB $00,$0F ; 줄, 칸
+ HEX FF3CA140A1A09FA0B780FF209080B677 ; "<메모리의 내용을 프린트 합니다.>"
+ HEX B769FF20CF609FA5CB60FF20D07393A0
+ HEX 9460FF2EFF3E00
+P_PRINTER DFB $02,$11 ; 줄, 칸
+ HEX AC60B677D069FF20CF609FA5C8E0FF3A ; "사용할 프린터:"
+ HEX 00
+P_COPIES DFB $03,$11 ; 줄, 칸
+ HEX A5A2AC60FF20A080AE80FF20FF20FF3A ; "복사 매수  :"
+ HEX 00
+P_WIDTH DFB $04,$11 ; 줄, 칸
+ HEX D065D0979477FF20A285B860AE80FF3A ; "한행당 문자수:"
+ HEX 00
+P_LINES DFB $05,$11 ; 줄, 칸
+ HEX CD40B7A0BBA09477FF20D097AE80FF3A ; "페이지당 행수:"
+ HEX 00
+P_HELP DFB $08,$00  ; 줄, 칸
+ HEX D1C0AC69CE60FF20C7A0FF3A8874B769 ; "화살표 키:값을 바꾼다, 스페이스 바:다음 항목으로, 리턴 키:프린트"
+ HEX FF20A4608E859460FF2CFF20AF60CD40
+ HEX B7A0AF60FF20A460FF3A9460B771FF20
+ HEX D077A1A2B7609DA0FF2CFF209FA0C8E5
+ HEX FF20C7A0FF3ACF609FA5CB6000
+P_READY DFB $0A,$08 ; 줄, 칸
+ HEX B9B7B7A0B780FF20B6E0C3A09F69FF20 ; "종이의 위치를 맟춘 후 아무 키나 누르시오."
+ HEX A079C285FF20D280FF20B460A280FF20
+ HEX C7A09060FF2092809F60AFA0B5A0FF2E
+ HEX 00
+P_BUSY DFB $0A,$08  ; 줄, 칸
+ HEX CF609FA5CB60FF20BA97FF20FF3AFF20 ; "프린트 중 : 중지하려면 ESC를 누르시오."
+ HEX BA97BBA0D0609D60A165FF20FF45FF53
+ HEX FF439F69FF2092809F60AFA0B5A0FF2E
+ HEX 00
+*
+* LBPRN : 항목 이름들
+LBPRN LDA #>P_PRINTER
+ LDY #<P_PRINTER
+ JMP PUTSAT
+LBCOPY LDA #>P_COPIES
+ LDY #<P_COPIES
+ JMP PUTSAT
+LBWIDTH LDA #>P_WIDTH
+ LDY #<P_WIDTH
+ JMP PUTSAT
+LBLINES LDA #>P_LINES
+ LDY #<P_LINES
+ JMP PUTSAT
+*
+* INVON : 지금부터 반전하여 찍는다
+INVON LDA #$FF
+ HEX 2C             ; BIT 명령: 다음 명령을 건너뛰게 한다
+*
+* INVOFF : 보통으로 찍는다 (BIT 명령의 피연산자 속에 LDA #$00 이 숨어 있다)
+INVOFF LDA #$00
+ STA INVERS
+ RTS
+*
+* SHPRN : 프린터 종류의 이름을 보인다
+SHPRN JSR ERPRN
+ LDX PRNTYPE
+ DEX
+ TXA
+ ASL A
+ TAX
+ LDA PRNAMES+1,X
+ LDY PRNAMES,X
+ JMP PUTS
+*
+* PRNAMES : 프린터 종류 1-3 의 이름
+PRNAMES DA P_NAME1
+ DA P_NAME2
+ DA P_NAME3
+P_NAME1 HEX FF45FF50FF53FF4FFF4EFF208980B569 ; "EPSON 계열"
+ HEX 00
+P_NAME2 HEX FF53FF54FF41FF52FF208980B56900 ; "STAR 계열"
+P_NAME3 HEX 8B71ACF7FF20FF50FF54FF2DFF38FF30 ; "금성 PT-80T"
+ HEX FF5400
+BLANK10 HEX 2020202020202020202000 ; "          "
+BLANK2 HEX 202000   ; "  "
+*
+* SHCOPY : 매수
+SHCOPY JSR ERNUM
+ LDY COPIES
+ LDA #$00
+ JMP PUTNUM
+*
+* SHWIDTH : 글자 수
+SHWIDTH JSR ERNUM
+ LDY TEXTW
+ LDA #$00
+ JMP PUTNUM
+*
+* SHLINES : 줄 수
+SHLINES JSR ERNUM
+ LDY TEXTLN
+ LDA #$00
+ JMP PUTNUM
+*
+* ERPRN : 이름 자리를 빈칸으로
+ERPRN LDA COL
+ PHA
+ LDA #>BLANK10
+ LDY #<BLANK10
+ERASE JSR PUTZ
+ PLA
+ STA COL
+ RTS
+ERNUM LDA COL
+ PHA
+ LDA #>BLANK2
+ LDY #<BLANK2
+ JMP ERASE
+*
+* CHOOSE : 값 고르기. A = 최소, Y = 최대, X = 지금 값
+* 좌우 화살표로 바꾸면 C=0, 스페이스로 다음 항목이면 C=1. 리턴이나 ESC 는 부른 곳을 건너뛴다
+CHOOSE STA WORK1
+ STY WORK0
+ STX CHVAL
+CHOOSE_1 JSR WAITKEY
+ CMP #$08           ; 왼쪽 화살표
+ BEQ CHOOSE_2
+ CMP #$15           ; 오른쪽 화살표
+ BEQ CHOOSE_5
+ CMP #$20           ; 스페이스 / 컨트롤 키인가
+ BEQ CHOOSE_7
+ CMP #$0D           ; 리턴
+ BEQ CHOOSE_8
+ CMP #$1B           ; ESC
+ BNE CHOOSE_1
+ PLA
+ PLA
+ RTS
+CHOOSE_2 LDX CHVAL
+ CPX WORK1
+ BNE CHOOSE_4
+ LDX WORK0
+CHOOSE_3 TXA
+ CLC
+ RTS
+CHOOSE_4 DEX
+ BNE CHOOSE_3
+CHOOSE_5 LDX CHVAL
+ CPX WORK0
+ BNE CHOOSE_6
+ LDX WORK1
+ BNE CHOOSE_3
+CHOOSE_6 INX
+ BNE CHOOSE_3
+CHOOSE_7 LDA CHVAL
+ SEC
+ RTS
+CHOOSE_8 PLA
+ PLA
+ JMP PRTGO
+*
+* PRTDOC : 문서를 한 벌 찍는다. 프린터를 초기화하고 여백을 잡는다
+PRTDOC LDA #$67
+ STA TXTPTR
+ LDA #$5F
+ STA TXTPTR+1
+ LDA DEND
+ STA TXTEND
+ LDA DEND+1
+ STA TXTEND+1
+ LDA #$00
+ STA HANMODE
+ STA WIDTH
+ STA UNDERL
+ STA DBLSPC
+ STA INVPRT
+ LDA #$1B
+ JSR OUTPRN
+ LDA #$68
+ JSR OUTPRN
+ LDA PRNTYPE
+ CMP #$01
+ BEQ PRTINIT
+ CMP #$02
+ BEQ PRTDOC_1
+ LDA #$1B
+ JSR OUTPRN
+ LDA #$77
+ JSR OUTPRN
+ JMP PRTINIT
+PRTDOC_1 LDA #$1B
+ JSR OUTPRN
+ LDA #$57
+ JSR OUTPRN
+PRTINIT LDA PAPERW
+ SEC
+ SBC TEXTW
+ LSR A
+ STA LMARGIN
+ CLC
+ ADC #$01
+ STA LMARGIN
+ CLC
+ ADC TEXTW
+ STA RMARGIN
+ JSR TOPMARG
+*
+* NEWLN : 한 줄의 시작. 줄 버퍼를 비우고 왼쪽 여백을 채운다
+NEWLN LDX #$00
+ STX LNUSED
+ STX HALFCOL
+ STX HANMODE
+NEWLN_1 LDA #$00
+ STA LINBUF,X
+ INX
+ BNE NEWLN_1
+ INX
+ STX PCOL
+ STX BUFIDX
+ TXA
+ JSR PUTBUF
+ JSR WIDEOFF
+ JSR CONDOFF
+ LDA WIDTH
+ PHA
+ LDA #$00
+ STA WIDTH
+MARGIN LDX PCOL
+ CPX LMARGIN
+ BPL MARGIN_1
+ LDA #$20
+ JSR PUTBUF
+ JSR ADVCOL
+ JMP MARGIN
+MARGIN_1 PLA
+ STA WIDTH
+ BEQ NEXTCEL
+ JSR WIDEON
+*
+* NEXTCEL : 셀 하나를 처리한다. ESC 를 누르면 그만둔다
+NEXTCEL LDA TXTPTR
+ CMP TXTEND
+ BNE NEXTCEL_1
+ LDA TXTPTR+1
+ CMP TXTEND+1
+ BNE NEXTCEL_1
+ JMP PRTEND
+NEXTCEL_1 LDA KBDATA ; 80STORE 끔
+ BPL CELL
+ STA KBDSTRB
+ CMP #$9B           ; ESC
+ BNE CELL
+ JSR PRTEND
+ PLA
+ PLA
+ RTS
+CELL LDY #$00
+ LDA (TXTPTR),Y
+ CMP #$FF           ; 영문/특수 문자의 셀인가?
+ BNE CELL_2
+ INY
+ LDX HANMODE
+ BPL CELL_1
+ LDX #$00
+ STX HANMODE
+ INX
+ TXA
+ JSR PUTBUF
+CELL_1 LDA (TXTPTR),Y
+ CMP #$A3           ; 밑줄
+ BEQ CELL_3
+ CMP #$A5           ; 보통
+ BEQ CELL_4
+ CMP #$A6           ; 확대
+ BEQ CELL_5
+*
+* ==============================================================
+* LS.PRT.MOD.121  -  메뉴 5 인쇄 모듈의 V1.21 수정
+* 프린터에 들어 있는 한글 기능을 쓰는 인쇄이다. 한글을 두벌식 자판의 문자로 풀어서
+* 보내고 프린터가 글자를 만든다. $4000 부터 올라온다.
+* 편집기와 마찬가지로 V1.1 실행 화일에서 바꾼 부분만 담았다.
+* 메모리의 문서(2바이트 셀)를 찍으므로 화일 형식과는 상관이 없다.
+* 제로 페이지
+*   $60/61 문서 위치   $6B 왼쪽 여백   $6C 지금 칸   $62 중심 맞출 칸
+*   $70 줄 버퍼 위치   $F1 글 폭(한글 글자 수)
+* ==============================================================
+* 제어 문자: 설명서는 $A7=중심, $A8=새 페이지인데 한 칸씩 밀려 있었다
+ CMP #$A7           ; 중심
+ BEQ CELL_7
+ CMP #$A8           ; 새 페이지
+ BEQ CELL_8
+ CMP #$A2           ; 명조
+ BEQ CELL_9
+ CMP #$A1           ; 고딕
+ BEQ CELL_10
+ CMP #$A4           ; 반전
+ BEQ CELL_11
+ CMP #$0D           ; 줄바꿈
+ BEQ CELL_6
+*
+* V1.1 에서는 중심($A7)이 듣지 않고, 새 페이지($A8)가 중심으로 동작했다.
+* $A9 = 그 줄은 찍지 않음. 처리 루틴($469B)만 있고 연결이 빠져 있었다
+ CMP #$A9           ; 찍지 않음
+ BNE CELL_2
+ JMP T_SKIP
+ HEX 46             ; V1.1 의 남은 코드 조각 (쓰지 않는다)
+CELL_2 JMP PUTONE
+CELL_3 JMP T_UNDER
+CELL_4 JMP T_NORM
+CELL_5 JMP T_WIDE
+ HEX 4C54454C3346   ; V1.1 의 남은 코드 조각 (쓰지 않는다)
+CELL_6 JMP T_CR
+ HEX 4C4246         ; V1.1 의 남은 코드 조각 (쓰지 않는다)
+CELL_7 JMP T_CENTER
+CELL_8 JMP T_PAGE
+CELL_9 JMP T_MYUNG
+CELL_10 JMP T_GOTHIC
+CELL_11 JMP T_INV
+ HEX 4C9B46         ; V1.1 의 남은 코드 조각 (쓰지 않는다)
+*
+* PRTEND : 남은 줄을 찍고 종이를 내보낸다
+PRTEND JSR FLUSHLN
+ LDA #$0C
+ JSR OUTPRN
+ RTS
+*
+* ADVCOL : 인쇄 칸을 옮긴다. 한글은 1칸, 영문은 두 글자에 1칸, 확대하면 두 배
+ADVCOL LDX HANMODE
+ BEQ ADVCOL1_1
+ LDX WIDTH
+ BEQ ADVCOL1
+ INC PCOL
+ADVCOL1 INC PCOL
+ RTS
+ADVCOL1_1 LDX WIDTH
+ BNE ADVCOL1
+ LDX HALFCOL
+ BEQ ADVCOL1_2
+ LDX #$00
+ STX HALFCOL
+ JMP ADVCOL1
+ADVCOL1_2 LDX #$FF
+ STX HALFCOL
+ RTS
+*
+* PUTONE : 보통 글자. 줄이 찼으면 먼저 찍는다
+PUTONE LDX PCOL
+ CPX RMARGIN
+ BPL PUTONE_2
+ LDY #$00
+ LDA (TXTPTR),Y
+ CMP #$FF           ; 영문/특수 문자의 셀인가?
+ BNE PUTONE_1
+ INY
+ LDA (TXTPTR),Y
+ CMP #$20           ; 공백?
+ BCS PUTONE_1
+ JSR PUTCHR
+ JSR NEXTP
+ JMP NEXTCEL
+PUTONE_1 JSR PUTCHR
+ JSR ADVCOL
+ JSR NEXTP
+ JMP NEXTCEL
+PUTONE_2 LDY #$01
+ LDA (TXTPTR),Y
+ CMP #$0D           ; 줄바꿈?
+ BEQ PUTONE_3
+ CMP #$20
+ BNE PUTONE_4
+PUTONE_3 JSR NEXTP
+PUTONE_4 JSR FLUSHLN
+ JMP NEWLN
+ HEX 20E44620BF464C9743 ; V1.1 의 남은 코드 조각 (쓰지 않는다)
+*
+* T_UNDER : $A3 밑줄을 켜고 끈다
+T_UNDER LDA UNDERL
+ BEQ T_DONE_1
+ JSR UNDOFF
+*
+* T_DONE : 다음 셀로
+T_DONE JSR NEXTP
+ JMP NEXTCEL
+T_DONE_1 JSR UNDON
+ JMP T_DONE
+*
+* UNDON : 밑줄 시작 (프린터 종류에 따라 코드가 다르다)
+UNDON LDA #$01
+ STA UNDERL
+ LDX PRNTYPE
+ CMP #$01
+ BEQ UNDON_2
+ CMP #$02
+ BEQ UNDON2
+ LDX #$01
+UNDON_1 LDA #$1B
+ JSR PUTBUF
+ LDA #$2D
+ JSR PUTBUF
+ TXA
+ STA UNDERL
+ JSR PUTBUF
+ RTS
+UNDON_2 JMP UNDON2
+UNDON2 LDA #$1B
+ JSR PUTBUF
+ LDA #$55
+ JMP PUTBUF
+*
+* UNDOFF : 밑줄 끝
+UNDOFF LDX PRNTYPE
+ CPX #$01
+ BEQ UNDOFF_1
+ CPX #$02
+ BEQ UNDOFF_2
+ LDX #$00
+ JMP UNDON_1
+UNDOFF_1 JMP UNDOFF_2
+UNDOFF_2 LDA #$1B
+ JSR PUTBUF
+ LDA #$75
+ JMP PUTBUF
+*
+* T_NORM : $A5 보통 글자
+T_NORM LDA WIDTH
+ BEQ T_NORM_1
+ BMI T_NORM_2
+ JSR CONDOFF
+T_NORM_1 LDA #$00
+ STA WIDTH
+ JMP T_DONE
+T_NORM_2 JSR WIDEOFF
+ JMP T_NORM_1
+*
+* T_WIDE : $A6 확대
+T_WIDE LDA WIDTH
+ BEQ T_WIDE_1
+ BPL T_WIDE_2
+ JSR WIDEOFF
+T_WIDE_1 JSR WIDEON
+T_WIDE_2 JMP T_DONE
+*
+* WIDEON : 확대 시작
+WIDEON LDA #$0E
+ STA WIDTH
+ LDX PRNTYPE
+ CPX #$01
+ BEQ WIDEON_1
+ CPX #$02
+ BEQ WIDEON2
+ LDA #$0E
+ JMP PUTBUF
+WIDEON_1 JMP WIDEON2
+WIDEON2 LDA #$1B
+ JSR PUTBUF
+ LDA #$44
+ JMP PUTBUF
+*
+* WIDEOFF : 확대 끝
+WIDEOFF LDX PRNTYPE
+ CPX #$01
+ BEQ WIDEOFF_1
+ CPX #$02
+ BEQ WIDEOFF_2
+ LDA #$12
+ JMP PUTBUF
+WIDEOFF_1 LDA #$1B
+ JSR PUTBUF
+ LDA #$73
+ JMP PUTBUF
+WIDEOFF_2 RTS
+*
+* T_COND : 압축 글자. 부르는 곳이 없다
+T_COND LDA WIDTH
+ BEQ T_COND_1
+ BMI T_COND_2
+ JSR CONDOFF
+T_COND_1 JSR CONDON
+T_COND_2 JMP T_DONE
+CONDON LDA #$FF
+ STA WIDTH
+ LDX PRNTYPE
+ CPX #$01
+ BEQ CONDON_1
+ CPX #$02
+ BEQ CONDON_2
+ LDA #$0F
+ JMP PUTBUF
+CONDON_1 LDA #$1B
+ JSR PUTBUF
+ LDA #$53
+ JMP PUTBUF
+CONDON_2 RTS
+*
+* CONDOFF : 압축 끝
+CONDOFF LDX PRNTYPE
+ CPX #$01
+ BEQ CONDOFF_1
+ CPX #$02
+ BEQ CONDOF2
+ LDA #$1B
+ JSR PUTBUF
+ LDA #$57
+ JSR PUTBUF
+ LDA #$00
+ JMP PUTBUF
+CONDOFF_1 JMP CONDOF2
+CONDOF2 LDA #$1B
+ JSR PUTBUF
+ LDA #$64
+ JMP PUTBUF
+*
+* T_INV : $A4 반전을 켜고 끈다
+T_INV LDA INVPRT
+ BEQ T_INV_1
+ JSR INVPOFF
+ JMP T_DONE
+T_INV_1 JSR INVPON
+ JMP T_DONE
+INVPON LDA #$FF
+ STA INVPRT
+ LDX PRNTYPE
+ CPX #$01
+ BEQ INVPON_1
+ CPX #$02
+ BEQ INVPON2
+ RTS
+INVPON_1 JMP INVPON2
+INVPON2 LDA #$1B
+ JSR PUTBUF
+ LDA #$52
+ JMP PUTBUF
+INVPOFF LDA #$00
+ STA INVPRT
+ LDX PRNTYPE
+ CPX #$01
+ BEQ INVPOFF_1
+ CPX #$02
+ BEQ INVPOF2
+ RTS
+INVPOFF_1 JMP INVPOF2
+INVPOF2 LDA #$1B
+ JSR PUTBUF
+ LDA #$72
+ JMP PUTBUF
+*
+* T_MYUNG : $A2 명조
+T_MYUNG LDX PRNTYPE
+ CPX #$01
+ BEQ T_MYUNG_1
+ CPX #$02
+ BEQ T_MYUNG_2
+ JMP T_DONE
+T_MYUNG_1 JMP T_DONE
+T_MYUNG_2 LDA #$1B
+ JSR PUTBUF
+ LDA #$48
+ JSR PUTBUF
+ LDA #$31
+ JSR PUTBUF
+ JMP T_DONE
+*
+* T_GOTHIC : $A1 고딕
+T_GOTHIC LDX PRNTYPE
+ CPX #$01
+ BEQ T_GOTHIC_1
+ CPX #$02
+ BEQ T_GOTHIC_2
+ JMP T_DONE
+T_GOTHIC_1 JMP T_DONE
+T_GOTHIC_2 LDA #$1B
+ JSR PUTBUF
+ LDA #$48
+ JSR PUTBUF
+ LDA #$30
+ JSR PUTBUF
+ JMP T_DONE
+*
+* T_DOUBLE : 줄 간격 두 배를 켜고 끈다. 부르는 곳이 없다
+T_DOUBLE LDA DBLSPC
+ BEQ T_DOUBLE_2
+ LDA #$00
+T_DOUBLE_1 STA DBLSPC
+ JMP T_DONE
+T_DOUBLE_2 LDA #$01
+ BNE T_DOUBLE_1
+*
+* OLDCR : 부르는 곳이 없다
+OLDCR JSR FLUSHLN
+ JSR LINEFD
+ JMP T_CR1
+*
+* T_PAGE : $A8 새 페이지
+T_PAGE JSR FLUSHLN
+ JSR NEWPAGE
+ JMP T_CR1
+*
+* T_CR : 줄바꿈
+T_CR JSR FLUSHLN
+T_CR1 JSR NEXTP
+ JMP NEWLN
+*
+* T_CENTER : $A7 중심 맞추기
+T_CENTER JSR NEXTP
+ JSR CENTCOL
+CENTLP LDX PCOL
+ CPX CENTER
+ BMI CENTLP_1
+ JMP NEXTCEL
+CENTLP_1 LDA #$20
+ JSR PUTBUF
+ JSR ADVCOL
+ JMP CENTLP
+*
+* CENTCOL : 줄바꿈까지의 폭을 재어 찍기 시작할 칸($62)을 정한다
+CENTCOL LDA TXTPTR
+ PHA
+ LDA TXTPTR+1
+ PHA
+ JMP CENT
+ HEX 01B160C90DF00620BF46CAD0F28A4A ; V1.1 의 남은 코드 조각 (쓰지 않는다)
+CENTCOL_1 CLC
+ ADC LMARGIN
+ STA CENTER
+ PLA
+ STA TXTPTR+1
+ PLA
+ STA TXTPTR
+ RTS
+*
+* T_SKIP : $A9 그 줄은 찍지 않는다
+T_SKIP JSR NEXTP
+ BCS T_SKIP_3
+T_SKIP_1 LDY #$00
+ LDA (TXTPTR),Y
+ CMP #$FF           ; 영문/특수 문자의 셀인가?
+ BNE T_SKIP_2
+ INY
+ LDA (TXTPTR),Y
+ CMP #$0D           ; 줄바꿈?
+ BEQ T_SKIP_4
+T_SKIP_2 JSR NEXTP
+ BCC T_SKIP_1
+T_SKIP_3 JMP PRTEND
+T_SKIP_4 JSR NEXTP
+ BCS T_SKIP_3
+ JMP NEWLN
+*
+* NEXTP : 문서의 다음 셀로. C=1 이면 문서의 끝
+NEXTP LDA TXTPTR
+ CMP TXTEND
+ LDA TXTPTR+1
+ SBC TXTEND+1
+ BCS NEXTPR
+ CLC
+ LDA TXTPTR
+ ADC #$02
+ STA TXTPTR
+ LDA TXTPTR+1
+ ADC #$00
+ STA TXTPTR+1
+ CLC
+NEXTPR RTS
+*
+* PUTBUF : 한 바이트를 줄 버퍼에 넣는다. X 를 지킨다
+PUTBUF STX SAVEX
+ LDX BUFIDX
+ STA LINBUF,X
+*
+* 한 줄이 255바이트를 넘으면 줄 앞부분을 덮어쓰던 것: 차면 먼저 내보낸다
+ JMP PFLUSH
+ HEX 6760           ; V1.1 의 남은 코드 조각 (쓰지 않는다)
+*
+* PUTCHR : 셀 하나를 프린터 코드로 바꾸어 넣는다. 한글이 시작되면 $0B, 영문이 시작되면 $01 을 먼저 보낸다
+PUTCHR LDY #$00
+ LDA (TXTPTR),Y
+ CMP #$FF           ; 영문/특수 문자의 셀인가?
+ BEQ PUTCHR_2
+ LDX #$FF
+ STX LNUSED
+ LDX HANMODE
+ BNE PUTCHR_1
+ LDX #$80
+ STX HANMODE
+ PHA
+ LDA #$0B
+ JSR PUTBUF
+ PLA
+PUTCHR_1 STA CELLLO
+ LDY #$01
+ LDA (TXTPTR),Y
+ STA CELLHI
+ JMP HANOUT
+PUTCHR_2 LDY #$01
+ LDA (TXTPTR),Y
+ CMP #$20           ; 공백?
+ BEQ PUTCHR_3
+ LDX #$FF
+ STX LNUSED
+PUTCHR_3 CMP #$92
+ BCS PUTCHR_4
+ JMP PUTBUF
+PUTCHR_4 LDA #$20
+ JMP PUTBUF
+ HEX 4CD846         ; V1.1 의 남은 코드 조각 (쓰지 않는다)
+*
+* FLUSHLN : 줄 버퍼를 찍고 줄을 바꾼다. 줄 끝의 쉼표와 마침표는 여백에 함께 찍는다
+FLUSHLN LDY LNUSED
+ BNE FLUSHLN_1
+ JMP FLUSHLN_6
+FLUSHLN_1 LDY #$01
+ LDA (TXTPTR),Y
+ CMP #$2C           ; 쉼표?
+ BEQ FLUSHLN_2
+ CMP #$2E
+ BNE FLUSHLN_4
+FLUSHLN_2 JSR PUTCHR
+ JSR ADVCOL
+ JSR NEXTP
+ LDY #$01
+ LDA (TXTPTR),Y
+ CMP #$0D           ; 줄바꿈?
+ BEQ FLUSHLN_3
+ CMP #$20
+ BNE FLUSHLN_4
+FLUSHLN_3 JSR NEXTP
+FLUSHLN_4 LDY #$01
+FLUSHLN_5 LDA LINBUF,Y
+ JSR OUTPRN
+ INY
+ CPY BUFIDX
+ BCC FLUSHLN_5
+FLUSHLN_6 JSR LINEFD
+ RTS
+*
+* OLDLF : 부르는 곳이 없다
+OLDLF LDA #$0A
+ JSR OUTPRN
+ RTS
+*
+* LINEFD : 줄을 바꾼다. 페이지가 찼으면 새 페이지로
+LINEFD LDY TEXTLN
+ DEY
+ STY TMPLN
+ LDA LINECNT
+ CMP TMPLN
+ BMI LINEFD_1
+ JMP NEWPAGE
+LINEFD_1 LDA #$0A
+ JSR OUTPRN
+ INC LINECNT
+ LDA DBLSPC
+ BEQ LINEFD_2
+ LDA #$0A
+ JSR OUTPRN
+ INC LINECNT
+LINEFD_2 RTS
+*
+* NEWPAGE : 종이를 내보내고 윗여백을 띄운다
+NEWPAGE LDA #$0C
+ JSR OUTPRN
+ LDA #$00
+ STA LINECNT
+ JSR TOPMAR1
+ RTS
+*
+* TOPMARG : 윗여백 = (용지의 줄 수 - 글의 줄 수) / 2
+TOPMARG LDA PAGELN
+ SEC
+ SBC TEXTLN
+ LSR A
+ STA TOPLN
+ LDA #$00
+ STA LINECNT
+TOPMAR1 LDA DBLSPC
+ PHA
+ LDA #$00
+ STA DBLSPC
+ LDX TOPLN
+TOPMAR1_1 BEQ TOPMAR1_2
+ JSR LINEFD
+ LDA #$00
+ STA LINECNT
+ DEX
+ JMP TOPMAR1_1
+TOPMAR1_2 PLA
+ STA DBLSPC
+ RTS
+*
+* OUTPRN : 프린터 카드(슬롯 1)가 준비되면 한 바이트를 보낸다
+OUTPRN BIT $C1C1
+ BMI OUTPRN
+ STA $C090
+ RTS
+*
+* HANOUT : 한글 한 글자를 두벌식 자판의 영문자로 풀어 보낸다. 겹모음과 겹받침은 두 글자가 된다
+HANOUT LDA CELLLO
+ LSR A
+ LSR A
+ AND #$1F
+ TAX
+ LDA KEYCHO,X
+ BEQ HANOUT_1
+ JSR PUTBUF
+HANOUT_1 LDA CELLHI
+ LSR A
+ LSR A
+ LSR A
+ LSR A
+ LSR A
+ STA WORK0
+ LDA CELLLO
+ AND #$03
+ ASL A
+ ASL A
+ ASL A
+ ORA WORK0
+ TAX
+ LDA KEYJUNG,X
+ BEQ HANOUT_3
+ BMI HANOUT_2
+ JSR PUTBUF
+ JMP HANOUT_3
+HANOUT_2 SEC
+ SBC #$80
+ TAX
+ LDA JUNGA,X
+ JSR PUTBUF
+ LDA JUNGB,X
+ JSR PUTBUF
+HANOUT_3 LDA CELLHI
+ AND #$1F
+ TAX
+ LDA KEYJONG,X
+ BEQ HANOUT_4
+ BMI HANOUT_5
+ JMP PUTBUF
+HANOUT_4 RTS
+HANOUT_5 SEC
+ SBC #$80
+ TAX
+ LDA JONGA,X
+ JSR PUTBUF
+ LDA JONGB,X
+ JMP PUTBUF
+*
+* KEYCHO : 조합형 초성 번호 -> 두벌식 자판의 문자. 쌍자음은 프린터가 정한 기호를 쓴다
+KEYCHO HEX 0000522D53453D4641512A543C44573E
+ DFB $43,$5A,$58,$56,$47
+*
+* KEYJUNG : 중성 -> 문자. $80 이상이면 두 글자짜리(JUNGA, JUNGB 의 순서)
+KEYJUNG HEX 0000004B4F493B4A000050552B488081
+ HEX 000082594E8384850000424D864C
+JUNGA DFB $48,$48,$48,$4E,$4E,$4E,$4D
+JUNGB DFB $4B,$4F,$4C,$4A,$50,$4C,$4C
+*
+* KEYJONG : 종성 -> 문자. $80 이상이면 두 글자짜리(JONGA, JONGB 의 순서)
+KEYJONG HEX 0000522D805381824546838485868788
+ HEX 894100518A543C4457435A585647
+JONGA HEX 5253534646464646464651
+JONGB HEX 5457475241515458564754
+*
+* LINBUF : 줄 버퍼
+LINBUF HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ HEX 00000000000000000000000000000000
+ DFB $2C,$C1,$C1,$30,$FB,$8D,$90,$C0
+*
+* PFLUSH : 줄 버퍼($489E)에 한 바이트를 넣은 뒤의 처리
+* 버퍼의 위치가 8비트라 255바이트를 넘으면 처음으로 돌아가 앞을 덮었다.
+* $F8 바이트가 차면 지금까지 모은 것을 프린터로 보내고 비운다. A, X, Y 를 지킨다.
+PFLUSH INC BUFIDX
+ LDX BUFIDX
+ CPX #$F8
+ BCC PF2
+ PHA
+ TYA
+ PHA
+ LDY #$01
+PF1 LDA LINBUF,Y
+ JSR OUTPRN
+ INY
+ CPY BUFIDX
+ BCC PF1
+ LDA #$01
+ STA BUFIDX
+ PLA
+ TAY
+ PLA
+PF2 LDX SAVEX
+ RTS
+*
+* CENT : 중심 맞추기
+* 글 폭을 반각 단위(한글 2, 영문 1, 제어 문자 0)로 잡고 줄바꿈까지 뺀다.
+* 남은 폭의 반만큼 띄운다. V1.1 은 영문/제어 문자도 한글 폭으로 세어 왼쪽으로 치우치던 것
+CENT LDA TEXTW
+ ASL A
+ TAX                ; 남은 폭 (반각 단위)
+CE1 LDY #$00
+ LDA (TXTPTR),Y
+ CMP #$FF           ; 영문/특수 문자의 셀인가?
+ BNE CE2
+ INY
+ LDA (TXTPTR),Y
+ CMP #$0D           ; 줄바꿈?
+ BEQ CE9
+ CMP #$20
+ BCC CE4
+ CMP #$A1
+ BCC CE3
+ CMP #$AA
+ BCC CE4
+ BCS CE3
+CE2 DEX             ; 한글은 2
+ BEQ CE9
+CE3 DEX             ; 영문은 1
+ BEQ CE9
+CE4 JSR NEXTP
+ BCC CE1
+CE9 TXA
+ LSR A              ; 반각 -> 한글 단위
+ LSR A              ; 남은 폭의 반
+ JMP CENTCOL_1
