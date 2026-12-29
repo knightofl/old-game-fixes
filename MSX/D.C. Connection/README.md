@@ -28,7 +28,6 @@ An unofficial patch that translates the Japanese MSX2 version of *J.B. Harold 3:
 | `releases/DC_Connection_MSX_KR_v1.0_Disk1.ips` | Patch for disk 1 |
 | `releases/DC_Connection_MSX_KR_v1.0_Disk2.ips` | Patch for disk 2 |
 | `releases/DC_Connection_MSX_KR_v1.0_Disk3.ips` | Patch for disk 3 |
-| `releases/Galmuri_LICENSE.txt` | License of the Korean font used in the patch |
 
 **The original game is not included in this repository.** You need your own disk images.
 
@@ -153,7 +152,6 @@ It is not affiliated with, endorsed by, or associated with the original game's d
 | `releases/DC_Connection_MSX_KR_v1.0_Disk1.ips` | 디스크 1 패치 |
 | `releases/DC_Connection_MSX_KR_v1.0_Disk2.ips` | 디스크 2 패치 |
 | `releases/DC_Connection_MSX_KR_v1.0_Disk3.ips` | 디스크 3 패치 |
-| `releases/Galmuri_LICENSE.txt` | 패치에 쓰인 한글 글꼴의 라이선스 |
 
 **원본 게임은 이 저장소에 포함되어 있지 않습니다.** 디스크 이미지는 직접 준비해야 합니다.
 
