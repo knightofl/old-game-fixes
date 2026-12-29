@@ -57,9 +57,37 @@ There is also a 4-disk dump of this game, with the disks in a different order an
 
 ### What was changed
 
-- Dialogue, menus, the names of people and places, and system messages are now in Korean.
-- Text drawn into pictures was also redrawn in Korean: the title logo, prologue, relationship chart, floor plan, suspect analysis and evaluation screens, ending letter and opening demo.
-- Fixed a crash in the original game. It could freeze at random with one long note, for example while going in and out of the relationship chart. The cause was the music interrupt routine being entered again before it had finished.
+**Text**
+
+- About 2,700 lines of dialogue and narration, including character profiles and investigation status.
+- More than 230 menu entries: actions, rooms, people, evidence, cards, and the save and load menus.
+- Disk-swap prompts and system messages.
+- Scores on the evaluation screen, which the original shows in kanji numerals, are now written out in Korean.
+
+**Pictures on the game disk**
+
+- Title logo and the lines on both sides of it, redrawn in the style of the original.
+- Prologue: the vertical story text, the series and case titles, and the production credit.
+- Relationship chart: the names of all characters and the legend.
+- Floor plan title, floor buttons and the "류노스케의 행동" (Ryunosuke's actions) header.
+- Suspect analysis form, evaluation screen and settings screen.
+- "To be continued" at the end of a day, the closing text, the ending letter and the final "끝" (The End).
+- Ending letter: the photo behind the text was filled in from the surrounding picture where the Japanese text used to be.
+
+**Opening demo (disk 3)**
+
+- Production credit, title, introduction, four caption screens, the vertical text over the photos, the release notice, and the advert for *Kiss of Murder*.
+
+**Font and text display**
+
+- The original draws dialogue with the machine's built-in Kanji ROM font, squeezed from 16 to 11 lines. The patch replaces this with its own text routine and Galmuri11 Condensed at its original 11-line height, so nothing is squeezed.
+- Spaces and punctuation take half a cell, so more Korean text fits on each line.
+- Labels in the game's pictures are drawn to suit the tall dots of the screen, so that Galmuri keeps its original shape.
+- The font and compressed text data are stored in unused disk space and loaded into the memory mapper at start-up. They do not overlap the save area.
+
+**Bug fixed**
+
+- Fixed a freeze in the original game. It could stop at random with one long note, for example while going in and out of the relationship chart. The cause was the music interrupt routine being entered again before it had finished.
 
 ### Saving and loading
 
@@ -83,13 +111,13 @@ If you find a problem or an awkward line, please open an issue with a screenshot
 
 ### Changelog
 
-- **v1.0** (2026-12-30): First public release
+- **v1.0** (2026-12-30): First public release. Full Korean text and pictures on all three disks, and a fix for the original music freeze.
 
 ### Fonts and rights
 
 - Text: [Galmuri](https://github.com/quiple/galmuri), SIL Open Font License 1.1.
 - Title logo: based on Hahmlet, SIL Open Font License 1.1.
-- Prologue, ending and opening demo lettering: Nanum Myeongjo, Hahmlet and Do Hyeon, SIL Open Font License 1.1.
+- Prologue, ending and opening demo lettering: Nanum Myeongjo, Hahmlet, Do Hyeon and Black Han Sans, SIL Open Font License 1.1.
 - All rights to the game and its artwork belong to their respective owners. This is an unofficial fan patch.
 
 ---
@@ -143,8 +171,36 @@ BPS 패치는 원본이 아래 값과 다르면 적용되지 않습니다. 이�
 
 ### 바뀐 내용
 
-- 대사, 메뉴, 인물·장소 이름, 시스템 문구를 한글로 옮겼습니다.
-- 그림 속 글자도 한글로 다시 그렸습니다. 타이틀 로고, 프롤로그, 인간관계도, 저택 평면도, 용의자 분석과 수사 단계 평가 화면, 엔딩의 편지, 오프닝 데모가 해당합니다.
+**글**
+
+- 대사와 지문 약 2,700개. 인물 소개와 수사 상황 문구도 들어갑니다.
+- 메뉴 항목 230여 개. 행동, 방, 인물, 증거품, 카드, 저장과 불러오기 메뉴입니다.
+- 디스크 교체 안내와 시스템 문구.
+- 수사 단계 평가의 점수. 원본의 한자 숫자를 "삼십오점"처럼 한글로 바꿨습니다.
+
+**게임 디스크의 그림 속 글자**
+
+- 타이틀 로고와 양옆의 세로줄. 원본 느낌에 맞춰 다시 그렸습니다.
+- 프롤로그의 세로글, 시리즈와 사건 제목, 제작사 표기.
+- 인간관계도의 인물 이름 전체와 범례.
+- 평면도 제목, 층 버튼, "류노스케의 행동" 제목.
+- 용의자 분석 양식, 수사 단계 평가 화면, 환경 설정 화면.
+- 하루 끝의 "계속", 마지막 글, 엔딩의 편지, "끝".
+- 엔딩의 편지는 일본어 글자를 지운 자리의 배경 사진을 주변 그림으로 메웠습니다.
+
+**오프닝 데모(디스크 3)**
+
+- 제작사 표기, 타이틀, 도입 문단, 자막 화면 4장, 사진 위 세로글, 발매 안내, *Kiss of Murder* 광고.
+
+**글꼴과 글자 출력**
+
+- 원본은 본체에 든 한자 롬 글꼴을 16줄에서 11줄로 눌러서 대사를 찍습니다. 이 부분을 새 출력 코드로 바꾸고, 높이가 원래 11줄인 갈무리11 Condensed를 누르지 않고 넣었습니다.
+- 띄어쓰기와 문장 부호를 반 칸으로 줄여 한 줄에 더 많은 글이 들어갑니다.
+- 그림 속 갈무리 글자는 세로로 긴 화면 점에 맞춰 찍어서 원래 모양대로 보입니다.
+- 글꼴과 압축한 문장 데이터는 디스크의 빈 곳에 넣고 시작할 때 메모리 매퍼에 올립니다. 저장 영역과는 겹치지 않습니다.
+
+**버그 수정**
+
 - 원본 게임의 멈춤 버그를 고쳤습니다. 인간관계도를 드나들 때처럼 음이 길게 늘어지면서 무작위로 멈추던 문제로, 음악 인터럽트 처리가 끝나기 전에 다시 실행되는 것이 원인이었습니다.
 
 ### 저장과 불러오기
@@ -169,11 +225,11 @@ openMSX의 Panasonic FS-A1ST에서 부팅, 디스크 교체, 초반 대사와 �
 
 ### 변경 내역
 
-- **v1.0** (2026-12-30): 첫 공개
+- **v1.0** (2026-12-30): 첫 공개. 디스크 3장의 글과 그림 전체 한글화, 원본의 음악 멈춤 버그 수정.
 
 ### 글꼴과 권리
 
 - 본문: [갈무리(Galmuri)](https://github.com/quiple/galmuri), SIL Open Font License 1.1.
 - 타이틀 로고: 함렛(Hahmlet)을 바탕으로 다듬음, SIL Open Font License 1.1.
-- 프롤로그, 엔딩, 오프닝 데모의 글자: 나눔명조, 함렛, 도현체, SIL Open Font License 1.1.
+- 프롤로그, 엔딩, 오프닝 데모의 글자: 나눔명조, 함렛, 도현체, 검은고딕(Black Han Sans), SIL Open Font License 1.1.
 - 게임과 그림의 권리는 원저작권자에게 있습니다. 이 패치는 비공식 팬 작업물입니다.
