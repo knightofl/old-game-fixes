@@ -4,6 +4,13 @@
 
 A Korean translation patch for the MSX version of *J.B. Harold Series #2: Manhattan Requiem – Angels Flying in the Dark*.
 
+## Screenshots
+
+| | | |
+|---|---|---|
+| ![Title menu](./screenshots/aa.png) | ![Title](./screenshots/bb.png) | ![Menu](./screenshots/cc.png) |
+| ![Menu](./screenshots/dd.png) |
+
 ## Original Disk Image
 
 The patch is intended for the original game disk image with the following SHA-1 checksum.
