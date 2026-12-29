@@ -6,6 +6,13 @@ An unofficial Korean translation patch for the MSX version of *Kohakuiro no Yuig
 
 This project aims to make this classic Japanese adventure game accessible to Korean-speaking players.
 
+## Screenshots
+
+| | | |
+|---|---|---|
+| ![Title menu](./screenshots/aa.png) | ![Menu](./screenshots/bb.png) | ![Dialogue](./screenshots/cc.png) |
+| ![Opening Movie](./screenshots/dd.png) |
+
 ## Original Disk Images
 
 The patch is designed for the following three original MSX disk images.
