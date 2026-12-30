@@ -1,0 +1,825 @@
+
+; ---- FUN_e000 ----
+FUN_e000:
+e000  0x00000  AD D8 22              LDA 0x22d8
+e003  0x00003  F0 11                 BEQ 0xe016
+e005  0x00005  9C 02 04              STZ 0x402
+e008  0x00008  9C 03 04              STZ 0x403
+e00b  0x0000B  E3 DA 22 04 04 00 02  TIA 0x22da,0x404,0x200
+e012  0x00012  9C D8 22              STZ 0x22d8
+e015  0x00015  60                    RTS
+LAB_e016:
+e016  0x00016  AD D9 22              LDA 0x22d9
+e019  0x00019  D0 01                 BNE 0xe01c
+e01b  0x0001B  60                    RTS
+LAB_e01c:
+e01c  0x0001C  9C 02 04              STZ 0x402
+e01f  0x0001F  A9 01                 LDA #0x1
+e021  0x00021  8D 03 04              STA 0x0403
+e024  0x00024  E3 DA 24 04 04 00 02  TIA 0x24da,0x404,0x200
+e02b  0x0002B  9C D9 22              STZ 0x22d9
+e02e  0x0002E  60                    RTS
+
+; ---- FUN_e02f ----
+FUN_e02f:
+e02f  0x0002F  AD 15 22              LDA 0x2215
+e032  0x00032  29 01                 AND #0x1
+e034  0x00034  D0 18                 BNE 0xe04e
+e036  0x00036  A5 2F                 LDA 0x2f
+e038  0x00038  D0 01                 BNE 0xe03b
+e03a  0x0003A  60                    RTS
+LAB_e03b:
+e03b  0x0003B  C9 31                 CMP #0x31
+e03d  0x0003D  90 04                 BCC 0xe043
+e03f  0x0003F  A9 30                 LDA #0x30
+e041  0x00041  85 2F                 STA 0x2f
+LAB_e043:
+e043  0x00043  A9 00                 LDA #0x0
+e045  0x00045  85 24                 STA 0x24
+e047  0x00047  A9 40                 LDA #0x40
+e049  0x00049  85 25                 STA 0x25
+e04b  0x0004B  C2                    CLY
+e04c  0x0004C  80 1A                 BRA 0xe068
+LAB_e04e:
+e04e  0x0004E  A5 2F                 LDA 0x2f
+e050  0x00050  38                    SEC
+e051  0x00051  E9 30                 SBC #0x30
+e053  0x00053  D0 01                 BNE 0xe056
+e055  0x00055  60                    RTS
+LAB_e056:
+e056  0x00056  C9 31                 CMP #0x31
+e058  0x00058  90 02                 BCC 0xe05c
+e05a  0x0005A  A9 30                 LDA #0x30
+LAB_e05c:
+e05c  0x0005C  85 2F                 STA 0x2f
+e05e  0x0005E  A9 00                 LDA #0x0
+e060  0x00060  85 24                 STA 0x24
+e062  0x00062  A9 4C                 LDA #0x4c
+e064  0x00064  85 25                 STA 0x25
+e066  0x00066  A0 60                 LDY #0x60
+LAB_e068:
+e068  0x00068  73 0A E1 00 22 08 00  TII 0xe10a,0x2200,0x8
+LAB_e06f:
+e06f  0x0006F  A9 00                 LDA #0x0
+e071  0x00071  85 02                 STA 0x2
+e073  0x00073  8D 00 00              STA 0x0000
+e076  0x00076  A5 24                 LDA 0x24
+e078  0x00078  8D 02 00              STA 0x0002
+e07b  0x0007B  A5 25                 LDA 0x25
+e07d  0x0007D  8D 03 00              STA 0x0003
+e080  0x00080  A9 02                 LDA #0x2
+e082  0x00082  85 02                 STA 0x2
+e084  0x00084  8D 00 00              STA 0x0000
+e087  0x00087  5A                    PHY
+e088  0x00088  B9 17 22              LDA 0x2217,Y
+e08b  0x0008B  85 17                 STA 0x17
+e08d  0x0008D  B9 18 22              LDA 0x2218,Y
+e090  0x00090  85 18                 STA 0x18
+e092  0x00092  64 16                 STZ 0x16
+e094  0x00094  46 18                 LSR 0x18
+e096  0x00096  66 17                 ROR 0x17
+e098  0x00098  66 16                 ROR 0x16
+e09a  0x0009A  46 18                 LSR 0x18
+e09c  0x0009C  66 17                 ROR 0x17
+e09e  0x0009E  66 16                 ROR 0x16
+e0a0  0x000A0  A5 16                 LDA 0x16
+e0a2  0x000A2  85 19                 STA 0x19
+e0a4  0x000A4  A5 17                 LDA 0x17
+e0a6  0x000A6  85 1A                 STA 0x1a
+e0a8  0x000A8  A5 18                 LDA 0x18
+e0aa  0x000AA  85 1B                 STA 0x1b
+e0ac  0x000AC  46 18                 LSR 0x18
+e0ae  0x000AE  66 17                 ROR 0x17
+e0b0  0x000B0  66 16                 ROR 0x16
+e0b2  0x000B2  18                    CLC
+e0b3  0x000B3  A5 19                 LDA 0x19
+e0b5  0x000B5  65 16                 ADC 0x16
+e0b7  0x000B7  85 16                 STA 0x16
+e0b9  0x000B9  A5 1A                 LDA 0x1a
+e0bb  0x000BB  65 17                 ADC 0x17
+e0bd  0x000BD  85 17                 STA 0x17
+e0bf  0x000BF  A5 1B                 LDA 0x1b
+e0c1  0x000C1  65 18                 ADC 0x18
+e0c3  0x000C3  85 18                 STA 0x18
+e0c5  0x000C5  A5 17                 LDA 0x17
+e0c7  0x000C7  85 1C                 STA 0x1c
+e0c9  0x000C9  A5 18                 LDA 0x18
+e0cb  0x000CB  26 1C                 ROL 0x1c
+e0cd  0x000CD  2A                    ROL A
+e0ce  0x000CE  26 1C                 ROL 0x1c
+e0d0  0x000D0  2A                    ROL A
+e0d1  0x000D1  26 1C                 ROL 0x1c
+e0d3  0x000D3  2A                    ROL A
+e0d4  0x000D4  29 1F                 AND #0x1f
+e0d6  0x000D6  18                    CLC
+e0d7  0x000D7  69 0D                 ADC #0xd
+e0d9  0x000D9  53 20                 TAM #0x20
+e0db  0x000DB  1A                    INC A
+e0dc  0x000DC  53 40                 TAM #0x40
+e0de  0x000DE  A5 17                 LDA 0x17
+e0e0  0x000E0  29 1F                 AND #0x1f
+e0e2  0x000E2  09 A0                 ORA #0xa0
+e0e4  0x000E4  85 17                 STA 0x17
+e0e6  0x000E6  A5 16                 LDA 0x16
+e0e8  0x000E8  8D 01 22              STA 0x2201
+e0eb  0x000EB  A5 17                 LDA 0x17
+e0ed  0x000ED  8D 02 22              STA 0x2202
+e0f0  0x000F0  20 00 22              JSR 0x2200
+e0f3  0x000F3  A5 24                 LDA 0x24
+e0f5  0x000F5  18                    CLC
+e0f6  0x000F6  69 40                 ADC #0x40
+e0f8  0x000F8  85 24                 STA 0x24
+e0fa  0x000FA  62                    CLA
+e0fb  0x000FB  65 25                 ADC 0x25
+e0fd  0x000FD  85 25                 STA 0x25
+e0ff  0x000FF  7A                    PLY
+e100  0x00100  C8                    INY
+e101  0x00101  C8                    INY
+e102  0x00102  C6 2F                 DEC 0x2f
+e104  0x00104  F0 03                 BEQ 0xe109
+e106  0x00106  4C 6F E0              JMP 0xe06f
+LAB_e109:
+e109  0x00109  60                    RTS
+
+; ---- FUN_e130 ----
+FUN_e130:
+e130  0x00130  AD 02 27              LDA 0x2702
+e133  0x00133  EE 02 27              INC 0x2702
+e136  0x00136  4D 02 27              EOR 0x2702
+e139  0x00139  2D 02 27              AND 0x2702
+e13c  0x0013C  8D 03 27              STA 0x2703
+e13f  0x0013F  AD 83 2C              LDA 0x2c83
+e142  0x00142  EE 83 2C              INC 0x2c83
+e145  0x00145  4D 83 2C              EOR 0x2c83
+e148  0x00148  8D C2 2C              STA 0x2cc2
+e14b  0x0014B  EE 15 22              INC 0x2215
+e14e  0x0014E  60                    RTS
+
+; ---- FUN_e14f ----
+FUN_e14f:
+e14f  0x0014F  AD D7 22              LDA 0x22d7
+e152  0x00152  D0 01                 BNE 0xe155
+e154  0x00154  60                    RTS
+LAB_e155:
+e155  0x00155  AD 08 27              LDA 0x2708
+e158  0x00158  F0 01                 BEQ 0xe15b
+e15a  0x0015A  60                    RTS
+LAB_e15b:
+e15b  0x0015B  A5 67                 LDA 0x67
+e15d  0x0015D  29 08                 AND #0x8
+e15f  0x0015F  D0 01                 BNE 0xe162
+e161  0x00161  60                    RTS
+LAB_e162:
+e162  0x00162  8D 08 27              STA 0x2708
+e165  0x00165  82                    CLX
+e166  0x00166  A9 09                 LDA #0x9
+e168  0x00168  9D 11 29              STA 0x2911,X
+e16b  0x0016B  4C 59 E8              JMP 0xe859
+
+; ---- FUN_e16e ----
+FUN_e16e:
+e16e  0x0016E  AD F2 26              LDA 0x26f2
+e171  0x00171  29 03                 AND #0x3
+e173  0x00173  AA                    TAX
+e174  0x00174  BD 83 E1              LDA 0xe183,X
+e177  0x00177  8D 04 27              STA 0x2704
+e17a  0x0017A  A9 87                 LDA #0x87
+e17c  0x0017C  85 49                 STA 0x49
+e17e  0x0017E  A9 E1                 LDA #0xe1
+e180  0x00180  85 4A                 STA 0x4a
+e182  0x00182  60                    RTS
+
+; ---- FUN_e188 ----
+FUN_e188:
+e188  0x00188  A5 46                 LDA 0x46
+e18a  0x0018A  C5 45                 CMP 0x45
+e18c  0x0018C  F0 FA                 BEQ 0xe188
+e18e  0x0018E  A8                    TAY
+e18f  0x0018F  B9 11 28              LDA 0x2811,Y
+e192  0x00192  85 24                 STA 0x24
+e194  0x00194  C8                    INY
+e195  0x00195  B9 11 28              LDA 0x2811,Y
+e198  0x00198  85 25                 STA 0x25
+e19a  0x0019A  C8                    INY
+e19b  0x0019B  B9 11 28              LDA 0x2811,Y
+e19e  0x0019E  85 22                 STA 0x22
+e1a0  0x001A0  C8                    INY
+e1a1  0x001A1  B9 11 28              LDA 0x2811,Y
+e1a4  0x001A4  85 23                 STA 0x23
+e1a6  0x001A6  C8                    INY
+e1a7  0x001A7  84 46                 STY 0x46
+e1a9  0x001A9  60                    RTS
+
+; ---- FUN_e1aa ----
+FUN_e1aa:
+e1aa  0x001AA  A4 45                 LDY 0x45
+e1ac  0x001AC  A5 24                 LDA 0x24
+e1ae  0x001AE  99 11 28              STA 0x2811,Y
+e1b1  0x001B1  C8                    INY
+e1b2  0x001B2  A5 25                 LDA 0x25
+e1b4  0x001B4  99 11 28              STA 0x2811,Y
+e1b7  0x001B7  C8                    INY
+e1b8  0x001B8  A5 22                 LDA 0x22
+e1ba  0x001BA  99 11 28              STA 0x2811,Y
+e1bd  0x001BD  C8                    INY
+e1be  0x001BE  A5 23                 LDA 0x23
+e1c0  0x001C0  99 11 28              STA 0x2811,Y
+e1c3  0x001C3  C8                    INY
+e1c4  0x001C4  84 45                 STY 0x45
+e1c6  0x001C6  60                    RTS
+
+; ---- FUN_e1c7 ----
+FUN_e1c7:
+e1c7  0x001C7  AD D7 22              LDA 0x22d7
+e1ca  0x001CA  F0 05                 BEQ 0xe1d1
+e1cc  0x001CC  AD 08 27              LDA 0x2708
+e1cf  0x001CF  F0 0E                 BEQ 0xe1df
+LAB_e1d1:
+e1d1  0x001D1  A9 04                 LDA #0x4
+e1d3  0x001D3  49 FF                 EOR #0xff
+e1d5  0x001D5  85 22                 STA 0x22
+e1d7  0x001D7  A5 67                 LDA 0x67
+e1d9  0x001D9  25 22                 AND 0x22
+e1db  0x001DB  85 67                 STA 0x67
+e1dd  0x001DD  80 2B                 BRA 0xe20a
+LAB_e1df:
+e1df  0x001DF  A5 08                 LDA 0x8
+e1e1  0x001E1  85 09                 STA 0x9
+e1e3  0x001E3  B2 49                 LDA (0x49)
+e1e5  0x001E5  85 08                 STA 0x8
+e1e7  0x001E7  85 5D                 STA 0x5d
+e1e9  0x001E9  AD 02 27              LDA 0x2702
+e1ec  0x001EC  29 03                 AND #0x3
+e1ee  0x001EE  D0 12                 BNE 0xe202
+e1f0  0x001F0  A5 5D                 LDA 0x5d
+e1f2  0x001F2  29 04                 AND #0x4
+e1f4  0x001F4  D0 0C                 BNE 0xe202
+e1f6  0x001F6  A5 49                 LDA 0x49
+e1f8  0x001F8  18                    CLC
+e1f9  0x001F9  69 01                 ADC #0x1
+e1fb  0x001FB  85 49                 STA 0x49
+e1fd  0x001FD  62                    CLA
+e1fe  0x001FE  65 4A                 ADC 0x4a
+e200  0x00200  85 4A                 STA 0x4a
+LAB_e202:
+e202  0x00202  A5 08                 LDA 0x8
+e204  0x00204  45 09                 EOR 0x9
+e206  0x00206  25 08                 AND 0x8
+e208  0x00208  85 67                 STA 0x67
+LAB_e20a:
+e20a  0x0020A  05 07                 ORA 0x7
+e20c  0x0020C  85 07                 STA 0x7
+e20e  0x0020E  60                    RTS
+
+; ---- FUN_e48a ----
+FUN_e48a:
+e48a  0x0048A  64 47                 STZ 0x47
+e48c  0x0048C  64 48                 STZ 0x48
+e48e  0x0048E  62                    CLA
+e48f  0x0048F  A2 3F                 LDX #0x3f
+LAB_e491:
+e491  0x00491  20 AA E4              JSR 0xe4aa
+e494  0x00494  1A                    INC A
+e495  0x00495  CA                    DEX
+e496  0x00496  D0 F9                 BNE 0xe491
+e498  0x00498  20 C8 E4              JSR 0xe4c8
+e49b  0x0049B  20 C8 E4              JSR 0xe4c8
+e49e  0x0049E  A9 01                 LDA #0x1
+e4a0  0x004A0  8D 11 29              STA 0x2911
+e4a3  0x004A3  9C 50 29              STZ 0x2950
+e4a6  0x004A6  9C 8F 29              STZ 0x298f
+e4a9  0x004A9  60                    RTS
+
+; ---- FUN_e4aa ----
+FUN_e4aa:
+e4aa  0x004AA  A4 47                 LDY 0x47
+e4ac  0x004AC  99 F1 30              STA 0x30f1,Y
+e4af  0x004AF  E6 47                 INC 0x47
+e4b1  0x004B1  67 47                 RMB6 0x47
+e4b3  0x004B3  60                    RTS
+
+; ---- FUN_e4c8 ----
+FUN_e4c8:
+e4c8  0x004C8  A5 48                 LDA 0x48
+e4ca  0x004CA  C5 47                 CMP 0x47
+e4cc  0x004CC  D0 01                 BNE 0xe4cf
+e4ce  0x004CE  60                    RTS
+LAB_e4cf:
+e4cf  0x004CF  A8                    TAY
+e4d0  0x004D0  B9 F1 30              LDA 0x30f1,Y
+e4d3  0x004D3  E6 48                 INC 0x48
+e4d5  0x004D5  67 48                 RMB6 0x48
+e4d7  0x004D7  8D 0B 22              STA 0x220b
+e4da  0x004DA  60                    RTS
+
+; ---- isr_reset ----
+isr_reset:
+e521  0x00521  78                    SEI
+e522  0x00522  D4                    CSH
+e523  0x00523  D8                    CLD
+e524  0x00524  A9 FF                 LDA #0xff
+e526  0x00526  53 01                 TAM #0x1
+e528  0x00528  A9 F8                 LDA #0xf8
+e52a  0x0052A  53 02                 TAM #0x2
+e52c  0x0052C  A9 04                 LDA #0x4
+e52e  0x0052E  8D 00 04              STA 0x0400
+e531  0x00531  9C 01 0C              STZ 0xc01
+e534  0x00534  9C 02 14              STZ 0x1402
+e537  0x00537  A2 3F                 LDX #0x3f
+e539  0x00539  9A                    TXS
+e53a  0x0053A  A9 00                 LDA #0x0
+e53c  0x0053C  85 00                 STA 0x0
+e53e  0x0053E  73 00 20 01 20 FF 1F  TII 0x2000,0x2001,0x1fff
+e545  0x00545  43 80                 TMA #0x80
+e547  0x00547  62                    CLA
+e548  0x00548  85 00                 STA 0x0
+e54a  0x0054A  A5 00                 LDA 0x0
+e54c  0x0054C  1A                    INC A
+e54d  0x0054D  53 04                 TAM #0x4
+e54f  0x0054F  1A                    INC A
+e550  0x00550  53 08                 TAM #0x8
+e552  0x00552  1A                    INC A
+e553  0x00553  53 10                 TAM #0x10
+e555  0x00555  1A                    INC A
+e556  0x00556  53 20                 TAM #0x20
+e558  0x00558  1A                    INC A
+e559  0x00559  53 40                 TAM #0x40
+e55b  0x0055B  20 6A F8              JSR 0xf86a
+e55e  0x0055E  20 CC F8              JSR 0xf8cc
+e561  0x00561  64 45                 STZ 0x45
+e563  0x00563  64 46                 STZ 0x46
+e565  0x00565  9C F2 26              STZ 0x26f2
+e568  0x00568  9C F3 26              STZ 0x26f3
+e56b  0x0056B  20 6E E1              JSR 0xe16e
+e56e  0x0056E  20 8A E4              JSR 0xe48a
+e571  0x00571  20 55 E6              JSR 0xe655
+e574  0x00574  20 7F 6B              JSR 0x6b7f
+e577  0x00577  20 BB 64              JSR 0x64bb
+e57a  0x0057A  A9 05                 LDA #0x5
+e57c  0x0057C  85 01                 STA 0x1
+e57e  0x0057E  8D 00 00              STA 0x0000
+e581  0x00581  A9 CC                 LDA #0xcc
+e583  0x00583  8D 02 00              STA 0x0002
+e586  0x00586  A9 01                 LDA #0x1
+e588  0x00588  85 6C                 STA 0x6c
+e58a  0x0058A  58                    CLI
+e58b  0x0058B  A9 E5                 LDA #0xe5
+e58d  0x0058D  48                    PHA
+e58e  0x0058E  A9 8A                 LDA #0x8a
+e590  0x00590  48                    PHA
+e591  0x00591  20 88 E1              JSR 0xe188
+e594  0x00594  6C 24 20              JMP 0x2024
+
+; ---- FUN_e597 ----
+FUN_e597:
+e597  0x00597  20 00 E0              JSR 0xe000
+e59a  0x0059A  58                    CLI
+e59b  0x0059B  20 61 E6              JSR 0xe661
+e59e  0x0059E  AD 07 27              LDA 0x2707
+e5a1  0x005A1  F0 01                 BEQ 0xe5a4
+e5a3  0x005A3  60                    RTS
+LAB_e5a4:
+e5a4  0x005A4  20 30 E1              JSR 0xe130
+e5a7  0x005A7  20 4F E1              JSR 0xe14f
+e5aa  0x005AA  20 C7 E1              JSR 0xe1c7
+e5ad  0x005AD  64 2F                 STZ 0x2f
+e5af  0x005AF  AD 15 22              LDA 0x2215
+e5b2  0x005B2  29 01                 AND #0x1
+e5b4  0x005B4  F0 04                 BEQ 0xe5ba
+e5b6  0x005B6  A9 30                 LDA #0x30
+e5b8  0x005B8  85 2F                 STA 0x2f
+LAB_e5ba:
+e5ba  0x005BA  A9 00                 LDA #0x0
+e5bc  0x005BC  8D DE 26              STA 0x26de
+e5bf  0x005BF  A9 7F                 LDA #0x7f
+e5c1  0x005C1  8D DF 26              STA 0x26df
+e5c4  0x005C4  A9 00                 LDA #0x0
+e5c6  0x005C6  8D E0 26              STA 0x26e0
+e5c9  0x005C9  A9 80                 LDA #0x80
+e5cb  0x005CB  8D E1 26              STA 0x26e1
+e5ce  0x005CE  A9 40                 LDA #0x40
+e5d0  0x005D0  8D 06 27              STA 0x2706
+e5d3  0x005D3  20 B7 E7              JSR 0xe7b7
+e5d6  0x005D6  AD E0 26              LDA 0x26e0
+e5d9  0x005D9  38                    SEC
+e5da  0x005DA  ED DE 26              SBC 0x26de
+e5dd  0x005DD  8D E0 26              STA 0x26e0
+e5e0  0x005E0  AD E1 26              LDA 0x26e1
+e5e3  0x005E3  ED DF 26              SBC 0x26df
+e5e6  0x005E6  8D E1 26              STA 0x26e1
+e5e9  0x005E9  90 27                 BCC 0xe612
+e5eb  0x005EB  A9 00                 LDA #0x0
+e5ed  0x005ED  85 02                 STA 0x2
+e5ef  0x005EF  8D 00 00              STA 0x0000
+e5f2  0x005F2  AD DE 26              LDA 0x26de
+e5f5  0x005F5  8D 02 00              STA 0x0002
+e5f8  0x005F8  AD DF 26              LDA 0x26df
+e5fb  0x005FB  8D 03 00              STA 0x0003
+e5fe  0x005FE  A9 02                 LDA #0x2
+e600  0x00600  85 02                 STA 0x2
+e602  0x00602  8D 00 00              STA 0x0000
+e605  0x00605  AD E0 26              LDA 0x26e0
+LAB_e608:
+e608  0x00608  9C 02 00              STZ 0x2
+e60b  0x0060B  9C 03 00              STZ 0x3
+e60e  0x0060E  3A                    DEC A
+e60f  0x0060F  D0 F7                 BNE 0xe608
+e611  0x00611  58                    CLI
+LAB_e612:
+e612  0x00612  AD 16 22              LDA 0x2216
+e615  0x00615  D0 FB                 BNE 0xe612
+e617  0x00617  20 2F E0              JSR 0xe02f
+e61a  0x0061A  60                    RTS
+
+; ---- FUN_e61b ----
+FUN_e61b:
+e61b  0x0061B  43 04                 TMA #0x4
+e61d  0x0061D  85 33                 STA 0x33
+e61f  0x0061F  43 08                 TMA #0x8
+e621  0x00621  85 34                 STA 0x34
+e623  0x00623  43 10                 TMA #0x10
+e625  0x00625  85 35                 STA 0x35
+e627  0x00627  43 20                 TMA #0x20
+e629  0x00629  85 36                 STA 0x36
+e62b  0x0062B  43 40                 TMA #0x40
+e62d  0x0062D  85 37                 STA 0x37
+e62f  0x0062F  A9 01                 LDA #0x1
+e631  0x00631  53 04                 TAM #0x4
+e633  0x00633  1A                    INC A
+e634  0x00634  53 08                 TAM #0x8
+e636  0x00636  1A                    INC A
+e637  0x00637  53 10                 TAM #0x10
+e639  0x00639  1A                    INC A
+e63a  0x0063A  53 20                 TAM #0x20
+e63c  0x0063C  1A                    INC A
+e63d  0x0063D  53 40                 TAM #0x40
+e63f  0x0063F  60                    RTS
+
+; ---- FUN_e640 ----
+FUN_e640:
+e640  0x00640  A5 33                 LDA 0x33
+e642  0x00642  53 04                 TAM #0x4
+e644  0x00644  A5 34                 LDA 0x34
+e646  0x00646  53 08                 TAM #0x8
+e648  0x00648  A5 35                 LDA 0x35
+e64a  0x0064A  53 10                 TAM #0x10
+e64c  0x0064C  A5 36                 LDA 0x36
+e64e  0x0064E  53 20                 TAM #0x20
+e650  0x00650  A5 37                 LDA 0x37
+e652  0x00652  53 40                 TAM #0x40
+e654  0x00654  60                    RTS
+
+; ---- FUN_e655 ----
+FUN_e655:
+e655  0x00655  A9 4C                 LDA #0x4c
+e657  0x00657  53 04                 TAM #0x4
+e659  0x00659  20 49 40              JSR 0x4049
+e65c  0x0065C  A9 01                 LDA #0x1
+e65e  0x0065E  53 04                 TAM #0x4
+e660  0x00660  60                    RTS
+
+; ---- FUN_e661 ----
+FUN_e661:
+e661  0x00661  43 04                 TMA #0x4
+e663  0x00663  48                    PHA
+e664  0x00664  43 08                 TMA #0x8
+e666  0x00666  48                    PHA
+e667  0x00667  43 10                 TMA #0x10
+e669  0x00669  48                    PHA
+e66a  0x0066A  A9 4C                 LDA #0x4c
+e66c  0x0066C  53 04                 TAM #0x4
+e66e  0x0066E  1A                    INC A
+e66f  0x0066F  53 08                 TAM #0x8
+e671  0x00671  1A                    INC A
+e672  0x00672  53 10                 TAM #0x10
+e674  0x00674  20 78 42              JSR 0x4278
+e677  0x00677  68                    PLA
+e678  0x00678  53 10                 TAM #0x10
+e67a  0x0067A  68                    PLA
+e67b  0x0067B  53 08                 TAM #0x8
+e67d  0x0067D  68                    PLA
+e67e  0x0067E  53 04                 TAM #0x4
+e680  0x00680  60                    RTS
+
+; ---- isr_timer ----
+isr_timer:
+e681  0x00681  8D 03 14              STA 0x1403
+e684  0x00684  58                    CLI
+e685  0x00685  48                    PHA
+e686  0x00686  43 04                 TMA #0x4
+e688  0x00688  48                    PHA
+e689  0x00689  43 08                 TMA #0x8
+e68b  0x0068B  48                    PHA
+e68c  0x0068C  A9 09                 LDA #0x9
+e68e  0x0068E  53 04                 TAM #0x4
+e690  0x00690  1A                    INC A
+e691  0x00691  53 08                 TAM #0x8
+e693  0x00693  5A                    PHY
+e694  0x00694  20 00 51              JSR 0x5100
+e697  0x00697  7A                    PLY
+e698  0x00698  68                    PLA
+e699  0x00699  53 08                 TAM #0x8
+e69b  0x0069B  68                    PLA
+e69c  0x0069C  53 04                 TAM #0x4
+e69e  0x0069E  68                    PLA
+e69f  0x0069F  40                    RTI
+
+; ---- isr_irq2_brk_nmi ----
+isr_irq2_brk_nmi:
+e6a0  0x006A0  40                    RTI
+
+; ---- isr_irq1 ----
+isr_irq1:
+e6a1  0x006A1  48                    PHA
+e6a2  0x006A2  AD 00 00              LDA 0x0000
+e6a5  0x006A5  89 20                 BIT #0x20
+e6a7  0x006A7  F0 03                 BEQ 0xe6ac
+e6a9  0x006A9  4C 2B E7              JMP 0xe72b
+LAB_e6ac:
+e6ac  0x006AC  89 04                 BIT #0x4
+e6ae  0x006AE  D0 02                 BNE 0xe6b2
+e6b0  0x006B0  68                    PLA
+e6b1  0x006B1  40                    RTI
+LAB_e6b2:
+e6b2  0x006B2  A5 0C                 LDA 0xc
+e6b4  0x006B4  F0 4A                 BEQ 0xe700
+e6b6  0x006B6  A5 0D                 LDA 0xd
+e6b8  0x006B8  29 01                 AND #0x1
+e6ba  0x006BA  D0 22                 BNE 0xe6de
+e6bc  0x006BC  A9 07                 LDA #0x7
+e6be  0x006BE  8D 00 00              STA 0x0000
+e6c1  0x006C1  A5 55                 LDA 0x55
+e6c3  0x006C3  8D 02 00              STA 0x0002
+e6c6  0x006C6  A5 56                 LDA 0x56
+e6c8  0x006C8  8D 03 00              STA 0x0003
+e6cb  0x006CB  A9 06                 LDA #0x6
+e6cd  0x006CD  8D 00 00              STA 0x0000
+e6d0  0x006D0  A5 0E                 LDA 0xe
+e6d2  0x006D2  8D 02 00              STA 0x0002
+e6d5  0x006D5  A5 0F                 LDA 0xf
+e6d7  0x006D7  8D 03 00              STA 0x0003
+e6da  0x006DA  E6 0D                 INC 0xd
+e6dc  0x006DC  80 31                 BRA 0xe70f
+LAB_e6de:
+e6de  0x006DE  A9 07                 LDA #0x7
+e6e0  0x006E0  8D 00 00              STA 0x0000
+e6e3  0x006E3  A5 4F                 LDA 0x4f
+e6e5  0x006E5  8D 02 00              STA 0x0002
+e6e8  0x006E8  A5 50                 LDA 0x50
+e6ea  0x006EA  8D 03 00              STA 0x0003
+e6ed  0x006ED  A9 06                 LDA #0x6
+e6ef  0x006EF  8D 00 00              STA 0x0000
+e6f2  0x006F2  A9 70                 LDA #0x70
+e6f4  0x006F4  8D 02 00              STA 0x0002
+e6f7  0x006F7  A9 00                 LDA #0x0
+e6f9  0x006F9  8D 03 00              STA 0x0003
+e6fc  0x006FC  E6 0D                 INC 0xd
+e6fe  0x006FE  80 19                 BRA 0xe719
+LAB_e700:
+e700  0x00700  A9 07                 LDA #0x7
+e702  0x00702  8D 00 00              STA 0x0000
+e705  0x00705  A5 4F                 LDA 0x4f
+e707  0x00707  8D 02 00              STA 0x0002
+e70a  0x0070A  A5 50                 LDA 0x50
+e70c  0x0070C  8D 03 00              STA 0x0003
+LAB_e70f:
+e70f  0x0070F  A9 05                 LDA #0x5
+e711  0x00711  8D 00 00              STA 0x0000
+e714  0x00714  A9 CC                 LDA #0xcc
+e716  0x00716  8D 02 00              STA 0x0002
+LAB_e719:
+e719  0x00719  9C 16 22              STZ 0x2216
+e71c  0x0071C  A5 04                 LDA 0x4
+e71e  0x0071E  D0 04                 BNE 0xe724
+e720  0x00720  A5 01                 LDA 0x1
+e722  0x00722  80 02                 BRA 0xe726
+LAB_e724:
+e724  0x00724  A5 02                 LDA 0x2
+LAB_e726:
+e726  0x00726  8D 00 00              STA 0x0000
+e729  0x00729  68                    PLA
+e72a  0x0072A  40                    RTI
+LAB_e72b:
+e72b  0x0072B  A5 04                 LDA 0x4
+e72d  0x0072D  F0 20                 BEQ 0xe74f
+e72f  0x0072F  A9 05                 LDA #0x5
+e731  0x00731  8D 00 00              STA 0x0000
+e734  0x00734  A9 8C                 LDA #0x8c
+e736  0x00736  8D 02 00              STA 0x0002
+e739  0x00739  A9 07                 LDA #0x7
+e73b  0x0073B  8D 00 00              STA 0x0000
+e73e  0x0073E  A5 51                 LDA 0x51
+e740  0x00740  8D 02 00              STA 0x0002
+e743  0x00743  A5 52                 LDA 0x52
+e745  0x00745  8D 03 00              STA 0x0003
+e748  0x00748  A5 02                 LDA 0x2
+e74a  0x0074A  8D 00 00              STA 0x0000
+e74d  0x0074D  68                    PLA
+e74e  0x0074E  40                    RTI
+LAB_e74f:
+e74f  0x0074F  DA                    PHX
+e750  0x00750  5A                    PHY
+e751  0x00751  E6 04                 INC 0x4
+e753  0x00753  A9 05                 LDA #0x5
+e755  0x00755  85 02                 STA 0x2
+e757  0x00757  8D 00 00              STA 0x0000
+e75a  0x0075A  A9 8C                 LDA #0x8c
+e75c  0x0075C  8D 02 00              STA 0x0002
+e75f  0x0075F  A9 07                 LDA #0x7
+e761  0x00761  85 02                 STA 0x2
+e763  0x00763  8D 00 00              STA 0x0000
+e766  0x00766  A5 51                 LDA 0x51
+e768  0x00768  8D 02 00              STA 0x0002
+e76b  0x0076B  A5 52                 LDA 0x52
+e76d  0x0076D  8D 03 00              STA 0x0003
+e770  0x00770  A9 FF                 LDA #0xff
+e772  0x00772  8D 16 22              STA 0x2216
+e775  0x00775  20 02 F8              JSR 0xf802
+e778  0x00778  AD 08 27              LDA 0x2708
+e77b  0x0077B  F0 16                 BEQ 0xe793
+e77d  0x0077D  A5 0B                 LDA 0xb
+e77f  0x0077F  D0 12                 BNE 0xe793
+e781  0x00781  A5 0A                 LDA 0xa
+e783  0x00783  F0 0E                 BEQ 0xe793
+e785  0x00785  A5 67                 LDA 0x67
+e787  0x00787  C9 08                 CMP #0x8
+e789  0x00789  D0 08                 BNE 0xe793
+e78b  0x0078B  AD 07 27              LDA 0x2707
+e78e  0x0078E  49 FF                 EOR #0xff
+e790  0x00790  8D 07 27              STA 0x2707
+LAB_e793:
+e793  0x00793  20 1B E6              JSR 0xe61b
+e796  0x00796  73 22 20 28 20 06 00  TII 0x2022,0x2028,0x6
+e79d  0x0079D  20 97 E5              JSR 0xe597
+e7a0  0x007A0  73 28 20 22 20 06 00  TII 0x2028,0x2022,0x6
+e7a7  0x007A7  78                    SEI
+e7a8  0x007A8  C6 04                 DEC 0x4
+e7aa  0x007AA  20 40 E6              JSR 0xe640
+e7ad  0x007AD  A5 01                 LDA 0x1
+e7af  0x007AF  8D 00 00              STA 0x0000
+e7b2  0x007B2  58                    CLI
+e7b3  0x007B3  7A                    PLY
+e7b4  0x007B4  FA                    PLX
+e7b5  0x007B5  68                    PLA
+e7b6  0x007B6  40                    RTI
+
+; ---- FUN_e7b7 ----
+FUN_e7b7:
+e7b7  0x007B7  A2 00                 LDX #0x0
+LAB_e7b9:
+e7b9  0x007B9  20 D4 E7              JSR 0xe7d4
+e7bc  0x007BC  BD 50 29              LDA 0x2950,X
+e7bf  0x007BF  29 1F                 AND #0x1f
+e7c1  0x007C1  A8                    TAY
+e7c2  0x007C2  BD 8F 29              LDA 0x298f,X
+e7c5  0x007C5  22                    SAX
+e7c6  0x007C6  99 31 31              STA 0x3131,Y
+e7c9  0x007C9  8D 0E 22              STA 0x220e
+e7cc  0x007CC  BD 50 29              LDA 0x2950,X
+e7cf  0x007CF  29 1F                 AND #0x1f
+e7d1  0x007D1  D0 E6                 BNE 0xe7b9
+e7d3  0x007D3  60                    RTS
+
+; ---- FUN_e7d4 ----
+FUN_e7d4:
+e7d4  0x007D4  BD 11 29              LDA 0x2911,X
+e7d7  0x007D7  64 27                 STZ 0x27
+e7d9  0x007D9  0A                    ASL A
+e7da  0x007DA  26 27                 ROL 0x27
+e7dc  0x007DC  85 26                 STA 0x26
+e7de  0x007DE  A5 26                 LDA 0x26
+e7e0  0x007E0  18                    CLC
+e7e1  0x007E1  69 80                 ADC #0x80
+e7e3  0x007E3  85 26                 STA 0x26
+e7e5  0x007E5  A5 27                 LDA 0x27
+e7e7  0x007E7  69 6C                 ADC #0x6c
+e7e9  0x007E9  85 27                 STA 0x27
+e7eb  0x007EB  C2                    CLY
+e7ec  0x007EC  B1 26                 LDA (0x26),Y
+e7ee  0x007EE  8D 0F 22              STA 0x220f
+e7f1  0x007F1  C8                    INY
+e7f2  0x007F2  B1 26                 LDA (0x26),Y
+e7f4  0x007F4  8D 10 22              STA 0x2210
+e7f7  0x007F7  6C 0F 22              JMP 0x220f
+
+; ---- FUN_e859 ----
+FUN_e859:
+e859  0x00859  48                    PHA
+e85a  0x0085A  A9 1F                 LDA #0x1f
+e85c  0x0085C  9D 11 29              STA 0x2911,X
+e85f  0x0085F  BD 50 29              LDA 0x2950,X
+e862  0x00862  09 40                 ORA #0x40
+e864  0x00864  9D 50 29              STA 0x2950,X
+e867  0x00867  A9 7A                 LDA #0x7a
+e869  0x00869  85 24                 STA 0x24
+e86b  0x0086B  A9 E8                 LDA #0xe8
+e86d  0x0086D  85 25                 STA 0x25
+e86f  0x0086F  20 AA E1              JSR 0xe1aa
+e872  0x00872  86 24                 STX 0x24
+e874  0x00874  68                    PLA
+e875  0x00875  85 22                 STA 0x22
+e877  0x00877  4C AA E1              JMP 0xe1aa
+
+; ---- FUN_f802 ----
+FUN_f802:
+f802  0x01802  C2                    CLY
+f803  0x01803  A9 01                 LDA #0x1
+f805  0x01805  8D 00 10              STA 0x1000
+f808  0x01808  A9 03                 LDA #0x3
+f80a  0x0180A  8D 00 10              STA 0x1000
+LAB_f80d:
+f80d  0x0180D  A9 01                 LDA #0x1
+f80f  0x0180F  8D 00 10              STA 0x1000
+f812  0x01812  48                    PHA
+f813  0x01813  68                    PLA
+f814  0x01814  EA                    NOP
+f815  0x01815  B9 5D 20              LDA 0x205d,Y
+f818  0x01818  99 62 20              STA 0x2062,Y
+f81b  0x0181B  AD 00 10              LDA 0x1000
+f81e  0x0181E  0A                    ASL A
+f81f  0x0181F  0A                    ASL A
+f820  0x01820  0A                    ASL A
+f821  0x01821  0A                    ASL A
+f822  0x01822  99 5D 20              STA 0x205d,Y
+f825  0x01825  9C 00 10              STZ 0x1000
+f828  0x01828  48                    PHA
+f829  0x01829  68                    PLA
+f82a  0x0182A  EA                    NOP
+f82b  0x0182B  AD 00 10              LDA 0x1000
+f82e  0x0182E  29 0F                 AND #0xf
+f830  0x01830  19 5D 20              ORA 0x205d,Y
+f833  0x01833  49 FF                 EOR #0xff
+f835  0x01835  99 5D 20              STA 0x205d,Y
+f838  0x01838  59 62 20              EOR 0x2062,Y
+f83b  0x0183B  39 5D 20              AND 0x205d,Y
+f83e  0x0183E  99 67 20              STA 0x2067,Y
+f841  0x01841  C8                    INY
+f842  0x01842  C0 05                 CPY #0x5
+f844  0x01844  90 C7                 BCC 0xf80d
+f846  0x01846  C2                    CLY
+LAB_f847:
+f847  0x01847  A5 6C                 LDA 0x6c
+f849  0x01849  39 65 F8              AND 0xf865,Y
+f84c  0x0184C  F0 11                 BEQ 0xf85f
+f84e  0x0184E  B9 67 20              LDA 0x2067,Y
+f851  0x01851  C9 04                 CMP #0x4
+f853  0x01853  D0 0A                 BNE 0xf85f
+f855  0x01855  B9 5D 20              LDA 0x205d,Y
+f858  0x01858  C9 0C                 CMP #0xc
+f85a  0x0185A  D0 03                 BNE 0xf85f
+f85c  0x0185C  4C 21 E5              JMP 0xe521
+LAB_f85f:
+f85f  0x0185F  C8                    INY
+f860  0x01860  C0 05                 CPY #0x5
+f862  0x01862  90 E3                 BCC 0xf847
+f864  0x01864  60                    RTS
+
+; ---- FUN_f86a ----
+FUN_f86a:
+f86a  0x0186A  C2                    CLY
+LAB_f86b:
+f86b  0x0186B  B9 A8 F8              LDA 0xf8a8,Y
+f86e  0x0186E  C8                    INY
+f86f  0x0186F  8D 00 00              STA 0x0000
+f872  0x01872  B9 A8 F8              LDA 0xf8a8,Y
+f875  0x01875  C8                    INY
+f876  0x01876  8D 02 00              STA 0x0002
+f879  0x01879  B9 A8 F8              LDA 0xf8a8,Y
+f87c  0x0187C  C8                    INY
+f87d  0x0187D  8D 03 00              STA 0x0003
+f880  0x01880  C0 24                 CPY #0x24
+f882  0x01882  D0 E7                 BNE 0xf86b
+f884  0x01884  A9 00                 LDA #0x0
+f886  0x01886  85 01                 STA 0x1
+f888  0x01888  8D 00 00              STA 0x0000
+f88b  0x0188B  9C 02 00              STZ 0x2
+f88e  0x0188E  9C 03 00              STZ 0x3
+f891  0x01891  A9 02                 LDA #0x2
+f893  0x01893  85 01                 STA 0x1
+f895  0x01895  8D 00 00              STA 0x0000
+f898  0x01898  A2 80                 LDX #0x80
+LAB_f89a:
+f89a  0x0189A  C2                    CLY
+LAB_f89b:
+f89b  0x0189B  9C 02 00              STZ 0x2
+f89e  0x0189E  9C 03 00              STZ 0x3
+f8a1  0x018A1  88                    DEY
+f8a2  0x018A2  D0 F7                 BNE 0xf89b
+f8a4  0x018A4  CA                    DEX
+f8a5  0x018A5  D0 F3                 BNE 0xf89a
+f8a7  0x018A7  60                    RTS
+
+; ---- FUN_f8cc ----
+FUN_f8cc:
+f8cc  0x018CC  9C 02 04              STZ 0x402
+f8cf  0x018CF  9C 03 04              STZ 0x403
+f8d2  0x018D2  A9 02                 LDA #0x2
+f8d4  0x018D4  82                    CLX
+LAB_f8d5:
+f8d5  0x018D5  9C 04 04              STZ 0x404
+f8d8  0x018D8  9C 05 04              STZ 0x405
+f8db  0x018DB  CA                    DEX
+f8dc  0x018DC  D0 F7                 BNE 0xf8d5
+f8de  0x018DE  3A                    DEC A
+f8df  0x018DF  D0 F4                 BNE 0xf8d5
+f8e1  0x018E1  60                    RTS

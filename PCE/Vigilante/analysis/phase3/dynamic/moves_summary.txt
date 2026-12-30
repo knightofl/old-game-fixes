@@ -1,0 +1,97 @@
+== punch  handler calls/frame other than 1: none  peak height 0.00px
+  t= -3 state=$23 anim=$C04D frames= 4 dx=+0.00px vx=0 cnt=00..00 
+  t=  1 state=$24 anim=$C050 frames=22 dx=+0.00px vx=0 cnt=06..84 box(24,16,40,8)@6-13
+  t= 23 state=$23 anim=$C04D frames=20 dx=+0.00px vx=0 cnt=00..00 
+== kick  handler calls/frame other than 1: none  peak height 0.00px
+  t= -3 state=$23 anim=$C04D frames= 4 dx=+0.00px vx=0 cnt=00..00 
+  t=  1 state=$25 anim=$C071 frames=22 dx=+0.00px vx=0 cnt=06..84 box(8,12,30,22)@0-2,11-21 box(24,16,52,8)@3-10
+  t= 23 state=$23 anim=$C04D frames=20 dx=+0.00px vx=0 cnt=00..00 
+== crouch_punch  handler calls/frame other than 1: none  peak height 0.00px
+  t= -3 state=$23 anim=$C04D frames= 4 dx=+0.00px vx=0 cnt=00..00 
+  t=  1 state=$22 anim=$C0E5 frames=10 dx=+0.00px vx=0 cnt=01..0A 
+  t= 11 state=$24 anim=$C0F9 frames=22 dx=+0.00px vx=0 cnt=06..84 box(18,16,28,8)@6-13
+  t= 33 state=$22 anim=$C0E5 frames=16 dx=+0.00px vx=0 cnt=01..10 
+== crouch_kick  handler calls/frame other than 1: none  peak height 0.00px
+  t= -3 state=$23 anim=$C04D frames= 4 dx=+0.00px vx=0 cnt=00..00 
+  t=  1 state=$22 anim=$C0E5 frames=10 dx=+0.00px vx=0 cnt=01..0A 
+  t= 11 state=$25 anim=$C0E8 frames=22 dx=+0.00px vx=0 cnt=06..84 box(24,16,4,8)@3-10
+  t= 33 state=$22 anim=$C0E5 frames=16 dx=+0.00px vx=0 cnt=01..10 
+== walk_punch  handler calls/frame other than 1: none  peak height 0.00px
+  t= -3 state=$23 anim=$C04D frames= 5 dx=+0.00px vx=19 cnt=00..00 
+  t=  2 state=$20 anim=$C039 frames= 1 dx=+0.00px vx=19 cnt=00..00 
+  t=  3 state=$21 anim=$C039 frames=18 dx=+20.19px vx=19 cnt=04..48 
+  t= 21 state=$24 anim=$C050 frames=22 dx=+1.19px vx=19 cnt=06..84 box(24,16,40,8)@6-13
+  t= 43 state=$23 anim=$C04D frames= 1 dx=+0.00px vx=19 cnt=00..00 
+  t= 44 state=$20 anim=$C039 frames= 1 dx=+0.00px vx=19 cnt=00..00 
+  t= 45 state=$21 anim=$C039 frames=14 dx=+15.44px vx=19 cnt=04..38 
+== walk_kick  handler calls/frame other than 1: none  peak height 0.00px
+  t= -3 state=$23 anim=$C04D frames= 5 dx=+0.00px vx=19 cnt=00..00 
+  t=  2 state=$20 anim=$C039 frames= 1 dx=+0.00px vx=19 cnt=00..00 
+  t=  3 state=$21 anim=$C039 frames=18 dx=+20.19px vx=19 cnt=04..48 
+  t= 21 state=$25 anim=$C071 frames=22 dx=+1.19px vx=19 cnt=06..84 box(8,12,30,22)@0-2,11-21 box(24,16,52,8)@3-10
+  t= 43 state=$23 anim=$C04D frames= 1 dx=+0.00px vx=19 cnt=00..00 
+  t= 44 state=$20 anim=$C039 frames= 1 dx=+0.00px vx=19 cnt=00..00 
+  t= 45 state=$21 anim=$C039 frames=14 dx=+15.44px vx=19 cnt=04..38 
+== weapon_punch  handler calls/frame other than 1: none  peak height 0.00px
+  t= -3 state=$23 anim=$C04D frames= 4 dx=+0.00px vx=0 cnt=00..00 
+  t=  1 state=$24 anim=$C11D frames=15 dx=+0.00px vx=0 cnt=09..87 box(32,16,40,16)@2-8
+  t= 16 state=$23 anim=$C04D frames=17 dx=+0.00px vx=0 cnt=00..00 
+== weapon_cpunch  handler calls/frame other than 1: none  peak height 0.00px
+  t= -3 state=$23 anim=$C04D frames= 4 dx=+0.00px vx=0 cnt=00..00 
+  t=  1 state=$22 anim=$C12E frames=10 dx=+0.00px vx=0 cnt=01..0A 
+  t= 11 state=$24 anim=$C131 frames=15 dx=+0.00px vx=0 cnt=09..87 box(32,16,21,16)@0-10
+  t= 26 state=$22 anim=$C12E frames=17 dx=+0.00px vx=0 cnt=01..11 
+== punch_chain  handler calls/frame other than 1: none  peak height 0.00px
+  t= -3 state=$23 anim=$C04D frames= 4 dx=+0.00px vx=0 cnt=00..00 
+  t=  1 state=$24 anim=$C050 frames=19 dx=+0.00px vx=0 cnt=06..82 box(24,16,40,8)@6-10
+  t= 20 state=$23 anim=$C04D frames=31 dx=+0.00px vx=0 cnt=00..00 
+== punch_chain2  handler calls/frame other than 1: none  peak height 0.00px
+  t= -3 state=$23 anim=$C04D frames= 4 dx=+0.00px vx=0 cnt=00..00 
+  t=  1 state=$24 anim=$C050 frames=38 dx=+0.00px vx=0 cnt=06..04 box(24,16,40,8)@6-13,22-29
+  t= 39 state=$23 anim=$C04D frames=30 dx=+0.00px vx=0 cnt=00..00 
+== jump  handler calls/frame other than 1: none  peak height 29.06px
+  t= -3 state=$23 anim=$C04D frames= 4 dx=+0.00px vx=0 cnt=00..00 
+  t=  1 state=$2C anim=$C082 frames= 3 dx=+0.00px vx=0 cnt=07..15 
+  t=  4 state=$2D anim=$C082 frames=15 dx=+0.00px vx=0 cnt=1C..7E 
+  t= 19 state=$2E anim=$C082 frames=16 dx=+0.00px vx=0 cnt=85..EE 
+  t= 35 state=$2F anim=$C082 frames= 1 dx=+0.00px vx=0 cnt=F5..F5 
+  t= 36 state=$23 anim=$C04D frames=12 dx=+0.00px vx=0 cnt=00..00 
+== jump_right  handler calls/frame other than 1: none  peak height 29.06px
+  t= -3 state=$23 anim=$C04D frames= 4 dx=+0.00px vx=0 cnt=00..00 
+  t=  1 state=$2C anim=$C082 frames= 3 dx=+2.38px vx=19 cnt=07..15 
+  t=  4 state=$2D anim=$C082 frames=15 dx=+17.81px vx=19 cnt=1C..7E 
+  t= 19 state=$2E anim=$C082 frames=16 dx=+19.00px vx=19 cnt=85..EE 
+  t= 35 state=$2F anim=$C082 frames= 1 dx=+1.19px vx=19 cnt=F5..F5 
+  t= 36 state=$20 anim=$C039 frames= 1 dx=+1.19px vx=19 cnt=00..00 
+  t= 37 state=$21 anim=$C039 frames=11 dx=-9.50px vx=-19 cnt=04..2C 
+== jump_punch_e  handler calls/frame other than 1: none  peak height 29.06px
+  t= -3 state=$23 anim=$C04D frames= 4 dx=+0.00px vx=0 cnt=00..00 
+  t=  1 state=$2C anim=$C082 frames= 3 dx=+0.00px vx=0 cnt=07..15 
+  t=  4 state=$2D anim=$C082 frames= 4 dx=+0.00px vx=0 cnt=1C..31 
+  t=  8 state=$2D anim=$C0A3 frames=11 dx=+0.00px vx=0 cnt=38..7E box(24,16,48,8)@9-10
+  t= 19 state=$2E anim=$C0A3 frames=16 dx=+0.00px vx=0 cnt=85..EE box(24,16,48,8)@0-4
+  t= 35 state=$2F anim=$C0A3 frames= 1 dx=+0.00px vx=0 cnt=F5..F5 
+  t= 36 state=$23 anim=$C04D frames=13 dx=+0.00px vx=0 cnt=00..00 
+== jump_punch_l  handler calls/frame other than 1: none  peak height 29.06px
+  t= -3 state=$23 anim=$C04D frames= 4 dx=+0.00px vx=0 cnt=00..00 
+  t=  1 state=$2C anim=$C082 frames= 3 dx=+0.00px vx=0 cnt=07..15 
+  t=  4 state=$2D anim=$C082 frames=15 dx=+0.00px vx=0 cnt=1C..7E 
+  t= 19 state=$2E anim=$C082 frames=16 dx=+0.00px vx=0 cnt=85..EE 
+  t= 35 state=$2F anim=$C082 frames= 1 dx=+0.00px vx=0 cnt=F5..F5 
+  t= 36 state=$24 anim=$C050 frames=13 dx=+0.00px vx=0 cnt=06..4E box(24,16,40,8)@6-12
+== jump_kick_e  handler calls/frame other than 1: none  peak height 29.06px
+  t= -3 state=$23 anim=$C04D frames= 4 dx=+0.00px vx=0 cnt=00..00 
+  t=  1 state=$2C anim=$C082 frames= 3 dx=+0.00px vx=0 cnt=07..15 
+  t=  4 state=$2D anim=$C082 frames= 4 dx=+0.00px vx=0 cnt=1C..31 
+  t=  8 state=$2D anim=$C0C4 frames=11 dx=+0.00px vx=0 cnt=38..7E box(20,24,32,16)@7-10
+  t= 19 state=$2E anim=$C0C4 frames=16 dx=+0.00px vx=0 cnt=85..EE box(20,24,32,16)@0-7
+  t= 35 state=$2F anim=$C0C4 frames= 1 dx=+0.00px vx=0 cnt=F5..F5 
+  t= 36 state=$23 anim=$C04D frames=13 dx=+0.00px vx=0 cnt=00..00 
+== weapon_jpunch  handler calls/frame other than 1: none  peak height 29.06px
+  t= -3 state=$23 anim=$C04D frames= 4 dx=+0.00px vx=0 cnt=00..00 
+  t=  1 state=$2C anim=$C082 frames= 3 dx=+0.00px vx=0 cnt=07..15 
+  t=  4 state=$2D anim=$C082 frames= 4 dx=+0.00px vx=0 cnt=1C..31 
+  t=  8 state=$2D anim=$C142 frames=11 dx=+0.00px vx=0 cnt=3A..94 box(32,16,40,32)@2-10
+  t= 19 state=$2E anim=$C142 frames=16 dx=+0.00px vx=0 cnt=9D..F7 box(32,16,40,32)@0-3
+  t= 35 state=$2F anim=$C142 frames= 1 dx=+0.00px vx=0 cnt=F7..F7 
+  t= 36 state=$23 anim=$C04D frames=13 dx=+0.00px vx=0 cnt=00..00 

@@ -1,0 +1,100 @@
+openjdk version "25.0.5.1" 2026-11-17
+OpenJDK Runtime Environment (build 25.0.5.1+2-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 25.0.5.1+2-1-deb13u1-Debian, mixed mode)
+INFO  Using log config file: jar:file:/home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/nightpilot/rea-work/vigilante_1/analysis/ghidra_config/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/nightpilot/rea-work/vigilante_1/analysis/ghidra_config/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (842 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Loaded 148 trusted CA certificate(s) from /etc/ssl/certs/ca-certificates.crt (UnixSystemTrustKeyStoreUtil)  
+INFO  Loaded 148 trusted CA certificates from the OS trust store. (DefaultTrustManagerFactory)  
+INFO  Loaded 150 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (1859 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 60 extension points (19 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/Swift/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/nightpilot/rea-work/vigilante_1/analysis/scripts/ghidra
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/nightpilot/apps/ghidra_12.2_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /home/nightpilot/rea-work/vigilante_1/analysis/ghidra_project/vigilante (HeadlessAnalyzer)  
+INFO  Opening project: /home/nightpilot/rea-work/vigilante_1/analysis/ghidra_project/vigilante (HeadlessProject)  
+INFO  REPORT: Processing project file: /Vigilante (Japan) (En).pce (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: Phase2Banks.java '/home/nightpilot/rea-work/vigilante_1/Vigilante (Japan) (En).pce' '/home/nightpilot/rea-work/vigilante_1/analysis/phase2'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /home/nightpilot/rea-work/vigilante_1/analysis/scripts/ghidra/Phase2Banks.java (HeadlessAnalyzer)  
+WARN  Decompiling CFG_4C::4348, pcode error at 31ae: Could not follow disassembly flow into non-existing memory at 31ae (DecompileCallback)  
+WARN  Decompiling CFG_4C::4348, pcode error at CFG_4C::682f: Unable to resolve constructor at CFG_4C::682f (DecompileCallback)  
+INFO  -----------------------------------------------------
+    Basic Constant Reference Analyzer          0.635 secs
+    Call-Fixup Installer                       0.004 secs
+    Create Function                            0.056 secs
+    Decompiler Switch Analysis                 0.455 secs
+    Non-Returning Functions - Discovered       0.037 secs
+    Shared Return Calls                        0.056 secs
+    Stack                                      0.189 secs
+    Subroutine References                      0.014 secs
+-----------------------------------------------------
+     Total Time   1 secs
+-----------------------------------------------------
+ (AutoAnalysisManager)  
+WARN  Decompiling CFG_4C::43e9, pcode error at 002c: Could not follow disassembly flow into non-existing memory at 002c (DecompileCallback)  
+WARN  Decompiling CFG_4C::43e9, pcode error at 0025: Could not follow disassembly flow into non-existing memory at 0025 (DecompileCallback)  
+WARN  Decompiling CFG_4C::413b, pcode error at 0c01: Could not follow disassembly flow into non-existing memory at 0c01 (DecompileCallback)  
+WARN  Decompiling CFG_4C::413b, pcode error at CFG_4C::8d01: Unable to resolve constructor at CFG_4C::8d01 (DecompileCallback)  
+WARN  Decompiling CFG_4C::413b, pcode error at CFG_4C::682f: Unable to resolve constructor at CFG_4C::682f (DecompileCallback)  
+WARN  Decompiling CFG_4C::413b, pcode error at CFG_4C::6893: Unable to resolve constructor at CFG_4C::6893 (DecompileCallback)  
+WARN  Decompiling CFG_4C::45ab, pcode error at 0017: Could not follow disassembly flow into non-existing memory at 0017 (DecompileCallback)  
+WARN  Decompiling CFG_4C::45ab, pcode error at 0018: Could not follow disassembly flow into non-existing memory at 0018 (DecompileCallback)  
+WARN  Decompiling CFG_4C::45ab, pcode error at 0019: Could not follow disassembly flow into non-existing memory at 0019 (DecompileCallback)  
+WARN  Decompiling CFG_4C::45ab, pcode error at 001a: Could not follow disassembly flow into non-existing memory at 001a (DecompileCallback)  
+WARN  Decompiling CFG_4C::45ab, pcode error at 001b: Could not follow disassembly flow into non-existing memory at 001b (DecompileCallback)  
+WARN  Decompiling efe7, pcode error at 038d: Could not follow disassembly flow into non-existing memory at 038d (DecompileCallback)  
+WARN  Decompiling efe7, pcode error at 25a5: Could not follow disassembly flow into non-existing memory at 25a5 (DecompileCallback)  
+WARN  Decompiling efe7, pcode error at 0002: Could not follow disassembly flow into non-existing memory at 0002 (DecompileCallback)  
+WARN  Decompiling efe7, pcode error at 008d: Could not follow disassembly flow into non-existing memory at 008d (DecompileCallback)  
+WARN  Decompiling efe7, pcode error at 0185: Could not follow disassembly flow into non-existing memory at 0185 (DecompileCallback)  
+WARN  Decompiling 822f, pcode error at 25a5: Could not follow disassembly flow into non-existing memory at 25a5 (DecompileCallback)  
+WARN  Decompiling 822f, pcode error at 2fb6: Could not follow disassembly flow into non-existing memory at 2fb6 (DecompileCallback)  
+WARN  Decompiling 822f, pcode error at 2025: Disassembly not permitted within uninitialized memory block (DecompileCallback)  
+WARN  Decompiling d018, pcode error at 2064: Disassembly not permitted within uninitialized memory block (DecompileCallback)  
+WARN  Decompiling d018, pcode error at 1dd0: Could not follow disassembly flow into non-existing memory at 1dd0 (DecompileCallback)  
+WARN  Decompiling d018, pcode error at 2060: Disassembly not permitted within uninitialized memory block (DecompileCallback)  
+WARN  Decompiling d018, pcode error at 01b0: Could not follow disassembly flow into non-existing memory at 01b0 (DecompileCallback)  
+WARN  Decompiling d018, pcode error at 2003: Disassembly not permitted within uninitialized memory block (DecompileCallback)  
+INFO  -----------------------------------------------------
+    Basic Constant Reference Analyzer          0.416 secs
+    Call-Fixup Installer                       0.003 secs
+    Create Function                            0.051 secs
+    Decompiler Switch Analysis                 0.675 secs
+    Non-Returning Functions - Discovered       0.038 secs
+    Shared Return Calls                        0.042 secs
+    Stack                                      0.144 secs
+    Subroutine References                      0.017 secs
+-----------------------------------------------------
+     Total Time   1 secs
+-----------------------------------------------------
+ (AutoAnalysisManager)  
+INFO  Phase2Banks.java> P2|functions=802|code={CFG_4C=1404, CFG_SND=31, ROM_BANK00=6639, ROM_BANK01_05=35111}|enqueue_sites=48|jobs=20|obj_handlers=188|errors=6|rounds=1 (GhidraScript)  
+INFO  REPORT: Save succeeded for processed file: /Vigilante (Japan) (En).pce (HeadlessAnalyzer)  

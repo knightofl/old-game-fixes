@@ -1,0 +1,58 @@
+E4DB frame=72 A=$D0 X=0 stack=F9 F1 BB E7 D5 E5 9F E7 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=121 A=$F0 X=0 stack=BB E7 D5 E5 9F E7 00 00 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=393 A=$62 X=3 stack=1C E1 10 E4 F5 BB E7 D5 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=404 A=$62 X=0 stack=1C E1 10 FD F2 BB E7 D5 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=711 A=$F4 X=0 stack=BB E7 D5 E5 9F E7 00 00 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=819 A=$63 X=6 stack=1C E1 06 BB E7 D5 E5 9F mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=1495 A=$30 X=0 stack=85 F4 BB E7 D5 E5 9F E7 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=1607 A=$60 X=8 stack=2C 4F BB E7 D5 E5 9F E7 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=1607 A=$A6 X=8 stack=31 4F BB E7 D5 E5 9F E7 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=1607 A=$64 X=9 stack=C4 58 BB E7 D5 E5 9F E7 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=1607 A=$64 X=9 stack=CD 58 BB E7 D5 E5 9F E7 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=1607 A=$6C X=9 stack=66 59 5E D9 58 1E 04 BB mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=1684 A=$68 X=12 stack=BB E7 D5 E5 9F E7 D0 90 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+ORDER frame=1700 0:$14 8:$23 10:$A7 9:$61 13:$6C 12:$65 14:$69 11:$65
+ORDER frame=1701 0:$14 8:$23 10:$A7 9:$61 13:$6C 12:$65 14:$69 11:$65
+ORDER frame=1702 0:$14 8:$23 10:$A7 9:$61 13:$6C 12:$65 14:$69 11:$65
+E4DB frame=1714 A=$68 X=12 stack=BB E7 D5 E5 9F E7 D0 90 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=1744 A=$68 X=12 stack=BB E7 D5 E5 9F E7 04 A8 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=1774 A=$68 X=12 stack=BB E7 D5 E5 9F E7 04 A8 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+ORDER frame=1800 0:$14 8:$23 10:$A7 9:$61 13:$6C 12:$65 17:$69 16:$A0 15:$A0 14:$A0 11:$65
+ORDER frame=1801 0:$14 8:$23 10:$A7 9:$61 13:$6C 12:$65 17:$69 16:$A0 15:$A0 14:$A0 11:$65
+ORDER frame=1802 0:$14 8:$23 10:$A7 9:$61 13:$6C 12:$65 17:$69 16:$A0 15:$A0 14:$A0 11:$65
+ORDER frame=1900 0:$14 8:$2A 10:$A7 9:$61 13:$6C 12:$65 17:$A0 16:$A1 15:$A1 14:$A1 11:$65
+ORDER frame=1901 0:$14 8:$2A 10:$A7 9:$61 13:$6C 12:$65 17:$A0 16:$A1 15:$A1 14:$A1 11:$65
+ORDER frame=1902 0:$14 8:$2A 10:$A7 9:$61 13:$6C 12:$65 17:$A0 16:$A1 15:$A1 14:$A1 11:$65
+E4DB frame=1932 A=$68 X=12 stack=BB E7 D5 E5 9F E7 00 B0 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=1949 A=$68 X=12 stack=BB E7 D5 E5 9F E7 00 B0 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=1968 A=$A6 X=8 stack=2A 54 BB E7 D5 E5 9F E7 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=1968 A=$66 X=8 stack=2F 54 BB E7 D5 E5 9F E7 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=1982 A=$68 X=12 stack=BB E7 D5 E5 9F E7 A0 90 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+ORDER frame=2000 0:$14 8:$20 21:$67 20:$A7 9:$61 13:$6C 12:$65 22:$69 17:$A0 16:$A0 15:$A0 14:$A0 11:$65
+ORDER frame=2001 0:$14 8:$20 21:$67 20:$A7 9:$61 13:$6C 12:$65 22:$69 17:$A0 16:$A0 15:$A0 14:$A0 11:$65
+ORDER frame=2002 0:$14 8:$20 21:$67 20:$A7 9:$61 13:$6C 12:$65 22:$69 17:$A0 16:$A0 15:$A0 14:$A0 11:$65
+E4DB frame=2012 A=$68 X=12 stack=BB E7 D5 E5 9F E7 A0 90 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=2042 A=$68 X=12 stack=BB E7 D5 E5 9F E7 A0 90 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+ORDER frame=2100 0:$14 8:$20 20:$A7 9:$61 13:$6C 12:$65 24:$A0 23:$A0 11:$65
+ORDER frame=2101 0:$14 8:$20 20:$A7 9:$61 13:$6C 12:$65 24:$A0 23:$A0 11:$65
+ORDER frame=2102 0:$14 8:$20 20:$A7 9:$61 13:$6C 12:$65 24:$A0 23:$A0 11:$65
+E4DB frame=2200 A=$68 X=12 stack=BB E7 D5 E5 9F E7 00 B0 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+ORDER frame=2200 0:$14 8:$2A 20:$A7 9:$61 13:$6C 12:$65 25:$68 24:$A1 23:$A1 11:$65
+ORDER frame=2201 0:$14 8:$2A 20:$A7 9:$61 13:$6C 12:$65 25:$69 24:$A1 23:$A1 11:$65
+ORDER frame=2202 0:$14 8:$2A 20:$A7 9:$61 13:$6C 12:$65 25:$69 24:$A1 23:$A1 11:$65
+E4DB frame=2230 A=$68 X=12 stack=BB E7 D5 E5 9F E7 00 B0 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=2260 A=$68 X=12 stack=BB E7 D5 E5 9F E7 00 B0 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=2290 A=$68 X=12 stack=BB E7 D5 E5 9F E7 00 B0 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+ORDER frame=2300 0:$14 8:$38 9:$61 13:$6C 12:$65 28:$69 26:$A0 25:$A0 24:$A0 23:$A0 11:$65
+ORDER frame=2301 0:$14 8:$38 9:$61 13:$6C 12:$65 28:$69 26:$A0 25:$A0 24:$A0 23:$A0 11:$65
+ORDER frame=2302 0:$14 8:$38 9:$61 13:$6C 12:$65 28:$69 26:$A0 25:$A0 24:$A0 23:$A0 11:$65
+E4DB frame=2306 A=$68 X=12 stack=BB E7 D5 E5 9F E7 00 B0 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=2325 A=$A6 X=8 stack=2A 54 BB E7 D5 E5 9F E7 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+E4DB frame=2325 A=$66 X=8 stack=2F 54 BB E7 D5 E5 9F E7 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+ORDER frame=2400 0:$14 8:$20 31:$67 30:$A7 9:$61 13:$6C 12:$65 26:$A0 25:$A3 11:$65
+ORDER frame=2401 0:$14 8:$20 31:$67 30:$A7 9:$61 13:$6C 12:$65 26:$A0 25:$A3 11:$65
+ORDER frame=2402 0:$14 8:$20 31:$67 30:$A7 9:$61 13:$6C 12:$65 26:$A0 25:$A3 11:$65
+E4DB frame=2452 A=$68 X=12 stack=BB E7 D5 E5 9F E7 04 A8 mpr2=1 mpr3=2 mpr4=3 mpr5=4 mpr6=5
+ORDER frame=2500 0:$14 8:$20 30:$A7 9:$61 13:$6C 12:$64 32:$B1 26:$A3 25:$A3 11:$65
+ORDER frame=2501 0:$14 8:$20 30:$A7 9:$61 13:$6C 12:$64 32:$B1 26:$A3 25:$A3 11:$65
+ORDER frame=2502 0:$14 8:$20 30:$A7 9:$61 13:$6C 12:$64 32:$B1 26:$A3 25:$A3 11:$65

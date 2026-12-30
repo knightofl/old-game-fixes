@@ -1,0 +1,7 @@
+address	category	comment
+e0f0	Bad Instruction	Could not follow disassembly flow into non-existing memory at 2200 (flow from e0f0)
+e674	Bad Instruction	Could not follow disassembly flow into non-existing memory at 4278 (flow from e674)
+e577	Bad Instruction	Could not follow disassembly flow into non-existing memory at 64bb (flow from e577)
+e574	Bad Instruction	Could not follow disassembly flow into non-existing memory at 6b7f (flow from e574)
+e659	Bad Instruction	Could not follow disassembly flow into non-existing memory at 4049 (flow from e659)
+e694	Bad Instruction	Could not follow disassembly flow into non-existing memory at 5100 (flow from e694)

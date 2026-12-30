@@ -1,0 +1,6 @@
+vector	name	target	target_file_offset
+$FFF6	vec_irq2_brk	$E6A0	0x006A0
+$FFF8	vec_irq1	$E6A1	0x006A1
+$FFFA	vec_timer	$E681	0x00681
+$FFFC	vec_nmi	$E6A0	0x006A0
+$FFFE	vec_reset	$E521	0x00521

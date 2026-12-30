@@ -1,0 +1,6 @@
+memType: pceAdpcmRam pceArcadeCardRam pceCardRam pceCdromRam pceDebug pceMemory pcePaletteRam pcePrgRom pceSaveRam pceSpriteRam pceSpriteRamVdc2 pceVideoRam pceVideoRamVdc2 pceWorkRam
+callbackType: exec read write
+eventType: codeBreak endFrame inputPolled irq nmi reset scriptEnded startFrame stateLoaded stateSaved
+cpuType: cx4 gameboy gba gsu necDsp nes pce sa1 sms snes spc st018 ws
+input: down=false i=false ii=false left=false right=false run=false select=false up=false
+state: cpu.a=12 cpu.cycleCount=14339246 cpu.pc=57738 cpu.ps=3 cpu.sp=59 cpu.x=6 cpu.y=0
