@@ -1,0 +1,243 @@
+type	table	state	handler	address	next_states	does	anim_bank:record
+$85	state_table_C452	0	state_c452_00	$C45E	1 5	attack	8:$C14D
+$85	state_table_C452	1	state_c452_01	$C49D	2 5		8:$C14D
+$85	state_table_C452	2	state_c452_02	$C4D9	3 5		8:$C14D
+$85	state_table_C452	3	state_c452_03	$C538	4	attack	8:$C14D
+$85	state_table_C452	4	state_c452_04	$C5C8	0 5	attack	8:$C14D
+$85	state_table_C452	5	state_c452_05	$C644			8:$C14D
+$87	state_table_C81D	0	state_c81d_00	$C825	1 2 3	vulnerable	8:$C153
+$87	state_table_C81D	1	state_c81d_01	$C87B	0 2 3	hp-1 spawn vulnerable	8:$C168
+$87	state_table_C81D	2	state_c81d_02	$C8C7	3		8:$C153
+$87	state_table_C81D	3	state_c81d_03	$C8A3			
+$8B	state_table_8EB9	0	state_8eb9_00	$8ECE	1		
+$8B	state_table_8EB9	1	state_8eb9_01	$8EF8	0 2		
+$8B	state_table_8EB9	2	state_8eb9_02	$8F34	0 3	spawn	
+$8B	state_table_8EB9	3	state_8eb9_03	$8F47			
+$8D	state_table_F944	0	state_f944_00	$F948	1		
+$8D	state_table_F944	1	state_f944_01	$F96D	0		
+$8F	state_table_9016	0	state_9016_00	$901E	1 2 3	attack vulnerable	7:$C272
+$8F	state_table_9016	1	state_9016_01	$9068	3		7:$C275
+$8F	state_table_9016	2	state_9016_02	$9091	3		7:$C27A
+$8F	state_table_9016	3	state_9016_03	$90B1			
+$91	state_table_A453	0	state_a453_00	$A489	1		
+$91	state_table_A453	1	state_a453_01	$A4C0	2		
+$91	state_table_A453	2	state_a453_02	$A4D3	3 8		8:$C0C6
+$91	state_table_A453	3	state_a453_03	$A512	4 8		8:$C000
+$91	state_table_A453	4	state_a453_04	$A550	3 4 5 8		8:$C012
+$91	state_table_A453	5	state_a453_05	$A5A7	3 4 7 8		8:$C009
+$91	state_table_A453	6	state_a453_06	$A60C	7 8		8:$C000
+$91	state_table_A453	7	state_a453_07	$A644	15 16 24 6 7 8 9		8:$C012
+$91	state_table_A453	8	state_a453_08	$A6D0	11 12 19 7 9	boss-damage vulnerable	8:$C000
+$91	state_table_A453	9	state_a453_09	$A95B	10 6 7	attack	8:$C037
+$91	state_table_A453	10	state_a453_10	$A9AA	15 16 24 6 7 8 9		8:$C009
+$91	state_table_A453	11	state_a453_11	$AB54	13 6 7		
+$91	state_table_A453	12	state_a453_12	$AB7B	12 26 6 7	vulnerable	8:$C097
+$91	state_table_A453	13	state_a453_13	$AD34	14 23		
+$91	state_table_A453	14	state_a453_14	$AD8D			
+$91	state_table_A453	15	state_a453_15	$AA53	10 11 12 6 7 8	boss-damage hp-1 vulnerable	8:$C06C
+$91	state_table_A453	16	state_a453_16	$AA99	10 11 12 6 7 8	boss-damage vulnerable	8:$C06F
+$91	state_table_A453	17	state_a453_17	$ABF8	21 6 7		8:$C072
+$91	state_table_A453	18	state_a453_18	$AC65	10 6 7		8:$C07C
+$91	state_table_A453	19	state_a453_19	$A767	10 11 12 20 6 7	attack boss-damage vulnerable	8:$C015
+$91	state_table_A453	20	state_a453_20	$A807	19 6 7	attack	8:$C02E
+$91	state_table_A453	21	state_a453_21	$AC31	18 22 6 7	boss-damage hp-1 vulnerable	8:$C079
+$91	state_table_A453	22	state_a453_22	$ACDB	13 18 22 6 7	boss-damage vulnerable	
+$91	state_table_A453	23	state_a453_23	$AD6A	14	hp-1	
+$91	state_table_A453	24	state_a453_24	$A8B0	10 25	hp-1	8:$C040
+$91	state_table_A453	25	state_a453_25	$A8F9	7	attack hp-1	8:$C04D
+$91	state_table_A453	26	state_a453_26	$ABD2	17 6 7		8:$C097
+$93	state_table_C984	0	state_c984_00	$C990	1 5		
+$93	state_table_C984	1	state_c984_01	$C9AB	2 5		
+$93	state_table_C984	2	state_c984_02	$C9F5	3		
+$93	state_table_C984	3	state_c984_03	$CA03	4 5		
+$93	state_table_C984	4	state_c984_04	$CA1E	0 5		
+$93	state_table_C984	5	state_c984_05	$CA86			
+$96	state_table_CC5D	0	state_cc5d_00	$CC99	2		
+$96	state_table_CC5D	1	state_cc5d_01	$D048	3		
+$96	state_table_CC5D	2	state_cc5d_02	$CCB6	4		
+$96	state_table_CC5D	3	state_cc5d_03	$D078	7		
+$96	state_table_CC5D	4	state_cc5d_04	$CD58	14 5		
+$96	state_table_CC5D	5	state_cc5d_05	$CDDB	14 6		
+$96	state_table_CC5D	6	state_cc5d_06	$CEA8	10 11 14 26		
+$96	state_table_CC5D	7	state_cc5d_07	$D108	11 8	attack boss-damage vulnerable	
+$96	state_table_CC5D	8	state_cc5d_08	$D1CC	14 9		
+$96	state_table_CC5D	9	state_cc5d_09	$D201	11 12		
+$96	state_table_CC5D	10	state_cc5d_10	$CF31	14 16		
+$96	state_table_CC5D	11	state_cc5d_11	$D60F	14 15 16 17 27	boss-damage vulnerable	
+$96	state_table_CC5D	12	state_cc5d_12	$D5A2	13		
+$96	state_table_CC5D	13	state_cc5d_13	$D5CA			
+$96	state_table_CC5D	14	state_cc5d_14	$D6B6	11 17 27	boss-damage vulnerable	
+$96	state_table_CC5D	15	state_cc5d_15	$D70D	11 14 16 17 18 20 27	boss-damage vulnerable	
+$96	state_table_CC5D	16	state_cc5d_16	$D798	11 14 27		
+$96	state_table_CC5D	17	state_cc5d_17	$D564	12 14 15		
+$96	state_table_CC5D	18	state_cc5d_18	$D2C4	14 17 19	boss-damage vulnerable	
+$96	state_table_CC5D	19	state_cc5d_19	$D31C	11 14 18 8	attack boss-damage vulnerable	
+$96	state_table_CC5D	20	state_cc5d_20	$D3D0	14 21		
+$96	state_table_CC5D	21	state_cc5d_21	$D415	22 7		
+$96	state_table_CC5D	22	state_cc5d_22	$D48F	23		
+$96	state_table_CC5D	23	state_cc5d_23	$D4C8	4		
+$96	state_table_CC5D	24	state_cc5d_24	$D505	7		
+$96	state_table_CC5D	25	state_cc5d_25	$D25D	11 14 17	boss-damage vulnerable	
+$96	state_table_CC5D	26	state_cc5d_26	$CEEF	10 14 24		
+$96	state_table_CC5D	27	state_cc5d_27	$CF6E	11 18 25 28 29 4		
+$96	state_table_CC5D	28	state_cc5d_28	$CFF7	11 18 25 27 4		
+$96	state_table_CC5D	29	state_cc5d_29	$CFB2	11 18 25 27 28 4		
+$99	state_table_B5E9	0	state_b5e9_00	$B633	28		
+$99	state_table_B5E9	1	state_b5e9_01	$B93C	2		
+$99	state_table_B5E9	2	state_b5e9_02	$B952	1 8 9		9:$C121
+$99	state_table_B5E9	3	state_b5e9_03	$BA27	4 5 8 9		9:$C121
+$99	state_table_B5E9	4	state_b5e9_04	$BA63	1 3 6 8 9		9:$C124
+$99	state_table_B5E9	5	state_b5e9_05	$BABF	3 6 7 8 9	boss-damage vulnerable	9:$C12D
+$99	state_table_B5E9	6	state_b5e9_06	$BB19	4 5 7 8 9	boss-damage vulnerable	9:$C121
+$99	state_table_B5E9	7	state_b5e9_07	$BBB8	3		9:$C141
+$99	state_table_B5E9	8	state_b5e9_08	$B9CA	0 3 7 9	boss-damage spawn vulnerable	9:$C136
+$99	state_table_B5E9	9	state_b5e9_09	$BBF8	10 12		
+$99	state_table_B5E9	10	state_b5e9_10	$BCB7	11 12	attack	
+$99	state_table_B5E9	11	state_b5e9_11	$BD37	12 14		
+$99	state_table_B5E9	12	state_b5e9_12	$BD8C	12 13 14 16 17 18 19 22 23	boss-damage vulnerable	
+$99	state_table_B5E9	13	state_b5e9_13	$BDFF	12 23		
+$99	state_table_B5E9	14	state_b5e9_14	$BE64	12 15 16 17 18 19 23 36	boss-damage vulnerable	
+$99	state_table_B5E9	15	state_b5e9_15	$C02E	14 16 17 18 19 20	attack boss-damage vulnerable	
+$99	state_table_B5E9	16	state_b5e9_16	$C143	12		
+$99	state_table_B5E9	17	state_b5e9_17	$C220	21 25		
+$99	state_table_B5E9	18	state_b5e9_18	$C1AA	17 20 25	boss-damage vulnerable	
+$99	state_table_B5E9	19	state_b5e9_19	$C281	20 25		
+$99	state_table_B5E9	20	state_b5e9_20	$C0A4	14	attack	
+$99	state_table_B5E9	21	state_b5e9_21	$C2CD	14 24		
+$99	state_table_B5E9	22	state_b5e9_22	$C31B	12 13 17 23	boss-damage vulnerable	
+$99	state_table_B5E9	23	state_b5e9_23	$BED9	20 24		
+$99	state_table_B5E9	24	state_b5e9_24	$BF50	14 16 17 18 19	attack boss-damage vulnerable	
+$99	state_table_B5E9	25	state_b5e9_25	$C381	26 27		
+$99	state_table_B5E9	26	state_b5e9_26	$C3AF	27		
+$99	state_table_B5E9	27	state_b5e9_27	$C3D2			
+$99	state_table_B5E9	28	state_b5e9_28	$B654	0 29		9:$C024 9:$C02F
+$99	state_table_B5E9	29	state_b5e9_29	$B6C0	16 17 18 19 30	boss-damage vulnerable	9:$C024 9:$C02F
+$99	state_table_B5E9	30	state_b5e9_30	$B70B	16 17 18 19 31	boss-damage vulnerable	9:$C024 9:$C02F
+$99	state_table_B5E9	31	state_b5e9_31	$B748	16 17 18 19 34	boss-damage vulnerable	9:$C000 9:$C009
+$99	state_table_B5E9	32	state_b5e9_32	$B817	16 17 18 19 29 33 35	boss-damage vulnerable	9:$C000 9:$C009
+$99	state_table_B5E9	33	state_b5e9_33	$B88F	16 17 18 19 32	boss-damage vulnerable	9:$C000 9:$C009
+$99	state_table_B5E9	34	state_b5e9_34	$B7AB	16 17 18 19 32 33	boss-damage vulnerable	9:$C012 9:$C01B
+$99	state_table_B5E9	35	state_b5e9_35	$B8F1	16 17 18 19 29	boss-damage vulnerable	9:$C000 9:$C009
+$99	state_table_B5E9	36	state_b5e9_36	$BC5E	10 12		
+$9B	state_table_DA21	0	state_da21_00	$DA3F	1		
+$9B	state_table_DA21	1	state_da21_01	$DA52	2		8:$C189
+$9B	state_table_DA21	2	state_da21_02	$DAA1	11 12 3 5	boss-damage vulnerable	8:$C18F
+$9B	state_table_DA21	3	state_da21_03	$DB33	1 7	attack	8:$C1AA
+$9B	state_table_DA21	4	state_da21_04	$DAF3	1 7	attack	8:$C1A1
+$9B	state_table_DA21	5	state_da21_05	$DD09	1 11 12	boss-damage vulnerable	8:$C198
+$9B	state_table_DA21	6	state_da21_06	$DB90	11 12 2 7 9	boss-damage hp-1 vulnerable	8:$C198
+$9B	state_table_DA21	7	state_da21_07	$DC05	11 12 2 6 8	boss-damage hp-1 vulnerable	8:$C18C
+$9B	state_table_DA21	8	state_da21_08	$DC74	11 12 2 5 7	boss-damage hp-1 vulnerable	8:$C18F
+$9B	state_table_DA21	9	state_da21_09	$DD81	10		8:$C1B3
+$9B	state_table_DA21	10	state_da21_10	$DDAC	7	attack	8:$C1BC
+$9B	state_table_DA21	11	state_da21_11	$DE16	12 13 7	boss-damage vulnerable	8:$C1C5
+$9B	state_table_DA21	12	state_da21_12	$DE77	13 7		8:$C1C5
+$9B	state_table_DA21	13	state_da21_13	$DEC9	14		
+$9B	state_table_DA21	14	state_da21_14	$DEF7			
+$9D	state_table_9F67	0	state_9f67_00	$9F7E	1		
+$9D	state_table_9F67	1	state_9f67_01	$9FA8	0 2 4		
+$9D	state_table_9F67	2	state_9f67_02	$A013	0 3 4	spawn	
+$9D	state_table_9F67	3	state_9f67_03	$A02D	0 3 4	spawn	
+$9D	state_table_9F67	4	state_9f67_04	$A04A			
+$9F	state_table_A07D	0	state_a07d_00	$A083	1		
+$9F	state_table_A07D	1	state_a07d_01	$A0A8	0 2	spawn	
+$9F	state_table_A07D	2	state_a07d_02	$A199			
+$A5	state_table_FA52	0	state_fa52_00	$FA58	0 1 2	hp-1	
+$A5	state_table_FA52	1	state_fa52_01	$FA9A	1 2	hp-1	
+$A5	state_table_FA52	2	state_fa52_02	$FAEB		hp-1	
+$B1	state_table_80F7	0	state_80f7_00	$87A9	0 2 5 6 7	hp-1 vulnerable	
+$B1	state_table_80F7	1	state_80f7_01	$8140	2 8		
+$B1	state_table_80F7	2	state_80f7_02	$81B7	0 1 3 5 6 7 8	hp-1 vulnerable	
+$B1	state_table_80F7	3	state_80f7_03	$822F	0 1 10 11 12 5 6 7 8 9	hp-1 vulnerable	
+$B1	state_table_80F7	4	state_80f7_04	$8660	0 10 11 12 2 5 6 7 8 9	hp-1 vulnerable	
+$B1	state_table_80F7	5	state_80f7_05	$8768	2		
+$B1	state_table_80F7	6	state_80f7_06	$8792	2		
+$B1	state_table_80F7	7	state_80f7_07	$880E			
+$B1	state_table_80F7	8	state_80f7_08	$885F	7		
+$B1	state_table_80F7	9	state_80f7_09	$832D	0 4 5 6 7 8 9	attack hp-1 vulnerable	
+$B1	state_table_80F7	10	state_80f7_10	$83E7	0 4 5 6 7 8	attack hp-1 vulnerable	
+$B1	state_table_80F7	11	state_80f7_11	$8480	0 4 5 6 7 8	attack hp-1 vulnerable	
+$B1	state_table_80F7	12	state_80f7_12	$855E	0 13 4 5 6 7 8	attack hp-1 vulnerable	
+$B1	state_table_80F7	13	state_80f7_13	$85CE	0 12 5 6 7	attack hp-1 vulnerable	
+$B9	state_table_AE84	0	state_ae84_00	$AEA2	1		
+$B9	state_table_AE84	1	state_ae84_01	$AECC	2 4		7:$C06E
+$B9	state_table_AE84	2	state_ae84_02	$AF54	13 3 7 8 9	hp-1 vulnerable	7:$C053
+$B9	state_table_AE84	3	state_ae84_03	$AFBB	13 14 2 4 7 8 9	hp-1 vulnerable	7:$C06E
+$B9	state_table_AE84	4	state_ae84_04	$B044	13 2 6 7 8 9	hp-1 vulnerable	7:$C05C
+$B9	state_table_AE84	5	state_ae84_05	$B1A2	13 3 6 7 8 9	hp-1 vulnerable	7:$C065
+$B9	state_table_AE84	6	state_ae84_06	$B122	13 5 6 7 8 9	attack hp-1 vulnerable	
+$B9	state_table_AE84	7	state_ae84_07	$B2AA	3		
+$B9	state_table_AE84	8	state_ae84_08	$B2C1	3		
+$B9	state_table_AE84	9	state_ae84_09	$B32F			
+$B9	state_table_AE84	10	state_ae84_10	$B3C8	11		
+$B9	state_table_AE84	11	state_ae84_11	$B419	12		7:$C053
+$B9	state_table_AE84	12	state_ae84_12	$B47F	13 14 4 7 8 9	hp-1 vulnerable	7:$C06E
+$B9	state_table_AE84	13	state_ae84_13	$B2F2	13 3 7 8 9	hp-1 vulnerable	
+$B9	state_table_AE84	14	state_ae84_14	$B370	9		7:$C065
+$BD	state_table_8935	0	state_8935_00	$8969			
+$BD	state_table_8935	1	L_03_896C	$896C			
+$BD	state_table_8935	2	L_03_896C	$896C			
+$BD	state_table_8935	3	state_8935_03	$8984	12 4		7:$C206
+$BD	state_table_8935	4	state_8935_04	$8A21	0 10 11 12 22 5 8 9	hp-1 spawn vulnerable	
+$BD	state_table_8935	5	state_8935_05	$8AFE	10 11 12 22 23 4 6 8 9	hp-1 vulnerable	7:$C218
+$BD	state_table_8935	6	state_8935_06	$8B6C	10 12 22 4 7 8 9	hp-1 vulnerable	7:$C20F
+$BD	state_table_8935	7	state_8935_07	$8BBE	10 11 12 22 23 4 6 8 9	hp-1 vulnerable	7:$C218
+$BD	state_table_8935	8	state_8935_08	$8CD5	11 6		
+$BD	state_table_8935	9	state_8935_09	$8CFC	11 6		
+$BD	state_table_8935	10	state_8935_10	$8D69	11		
+$BD	state_table_8935	11	state_8935_11	$8DD1			
+$BD	state_table_8935	12	state_8935_12	$8DA2	10 11		7:$C206
+$BD	state_table_8935	13	state_8935_13	$8DE1	11 19		
+$BD	state_table_8935	14	state_8935_13	$8DE1	11 19		
+$BD	state_table_8935	15	state_8935_13	$8DE1	11 19		
+$BD	state_table_8935	16	state_8935_13	$8DE1	11 19		
+$BD	state_table_8935	17	state_8935_17	$8DE6	11 19		
+$BD	state_table_8935	18	state_8935_17	$8DE6	11 19		
+$BD	state_table_8935	19	state_8935_19	$8E03	11 20		7:$C247
+$BD	state_table_8935	20	state_8935_20	$8E33	21		7:$C247
+$BD	state_table_8935	21	state_8935_21	$8E54	11 4		7:$C247
+$BD	state_table_8935	22	state_8935_22	$8D13	10 11 22 6 8 9	hp-1 vulnerable	
+$BD	state_table_8935	23	state_8935_23	$8C19	12 4 7		7:$C1FD
+$BD	state_table_8935	24	state_8935_00	$8969			
+$BD	state_table_8935	25	L_03_896C	$896C			
+$BF	state_table_962D	0	state_962d_00	$9687	15		
+$BF	state_table_962D	1	state_962d_01	$96E4	15 17 2 4	hp-1 vulnerable	7:$C098
+$BF	state_table_962D	2	state_962d_02	$975E	17 3	attack hp-1 vulnerable	7:$C0AC
+$BF	state_table_962D	3	state_962d_03	$97A6	1 17 2 4	hp-1 vulnerable	7:$C09B
+$BF	state_table_962D	4	state_962d_04	$982B	5		7:$C09E
+$BF	state_table_962D	5	state_962d_05	$987E	6		7:$C0A3
+$BF	state_table_962D	6	state_962d_06	$98B7	14 7		7:$C053
+$BF	state_table_962D	7	state_962d_07	$9924	11 12 13 14 16 6 8	hp-1 vulnerable	7:$C06E
+$BF	state_table_962D	8	state_962d_08	$9995	10 11 12 13 14 16 6	hp-1 vulnerable	7:$C05C
+$BF	state_table_962D	9	state_962d_09	$9AEE	10 11 12 13 16 7	hp-1 vulnerable	7:$C05C
+$BF	state_table_962D	10	state_962d_10	$9A7B	10 11 12 13 16 9	attack hp-1 vulnerable	
+$BF	state_table_962D	11	state_962d_11	$9BEC	7		
+$BF	state_table_962D	12	state_962d_12	$9C03	7		
+$BF	state_table_962D	13	state_962d_13	$9C80			
+$BF	state_table_962D	14	state_962d_14	$9CC2	13		7:$C065
+$BF	state_table_962D	15	state_962d_15	$96AF	1 4		7:$C095
+$BF	state_table_962D	16	state_962d_16	$9C2A	11 12 13 16 7	hp-1 vulnerable	
+$BF	state_table_962D	17	state_962d_17	$97F1	4		7:$C0B7
+$BF	state_table_962D	18	state_962d_18	$9653	4		
+$C1	state_table_9D31	0	state_9d31_00	$9D3B	1		
+$C1	state_table_9D31	1	state_9d31_01	$9D5E	2		7:$C000
+$C1	state_table_9D31	2	state_9d31_02	$9DBE	3		7:$C023
+$C1	state_table_9D31	3	state_9d31_03	$9DEE	4		7:$C028
+$C1	state_table_9D31	4	state_9d31_04	$9E2A	0		7:$C02B
+$C3	state_table_9E66	0	state_9e66_00	$9E74	1		
+$C3	state_table_9E66	1	state_9e66_01	$9E8E	0		7:$C039
+$C5	state_table_A209	0	state_a209_00	$A228	1		7:$C042
+$C5	state_table_A209	1	state_a209_01	$A27E	2 3 4	hp-1 vulnerable	7:$C049
+$C5	state_table_A209	2	state_a209_02	$A2CA	0 4	vulnerable	7:$C04C
+$C5	state_table_A209	3	state_a209_03	$A351	2 4	attack hp-1	7:$C049
+$C5	state_table_A209	4	state_a209_04	$A3BC			
+$C7	state_table_9256	0	state_9256_00	$929D	0 1 4 5	attack spawn vulnerable	7:$C281
+$C7	state_table_9256	1	state_9256_01	$9320	2 4	attack	7:$C286
+$C7	state_table_9256	2	state_9256_02	$936B	3 4		7:$C290
+$C7	state_table_9256	3	state_9256_03	$93B6	0 4	attack	7:$C286
+$C7	state_table_9256	4	state_9256_04	$94AA			
+$C7	state_table_9256	5	state_9256_05	$9429	0 4 6	attack spawn	7:$C293
+$C7	state_table_9256	6	state_9256_06	$9489	4		7:$C293
+$CF	state_table_9139	0	state_9139_00	$913F	1		
+$CF	state_table_9139	1	state_9139_01	$9172	0 2	spawn	
+$CF	state_table_9139	2	state_9139_02	$9208			

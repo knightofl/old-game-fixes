@@ -1,0 +1,6 @@
+stage	every_nth_is_armed	armed_type_cycle	wave_columns
+1	9	$B6 $B6 $B5 $B6 $B5 $B5 $B6 $B4	44
+2	7	$B4 $B0 $B4 $B0 $B4 $B0 $B4 $B0	47
+3	2	$B6 $B6 $B6 $B6 $B6 $B6 $B2 $B2	48
+4	2	$B5 $B6 $B5 $B6 $B5 $B4 $B4 $B4	45
+5	2	$B2 $B0 $B2 $B4 $B6 $B5 $B2 $B0	26

@@ -1,0 +1,223 @@
+type	state	site	kind	value
+$85	1	$C4CC	hp_set	?
+$85	4	$C622	hp_set	?
+$87	0	$C86E	hp_set	$B4
+$87	1	$C890	hp_dec	-1
+$8A	-	$8E86	hp_set	?
+$8C	-	$6AA9	hp_set	?
+$8E	-	$8FFB	hp_set	$00
+$91	7	$A8A3	hp_set	$06
+$91	7	$AA46	hp_set	$2D
+$91	8	$68F3	boss_hp_set	?
+$91	8	$AB2B	boss_damage	$A3F0 [kick punch jumpkick weapon] = 4 4 8 2
+$91	10	$A8A3	hp_set	$06
+$91	10	$AA46	hp_set	$2D
+$91	13	$AD51	hp_set	$80
+$91	15	$68F3	boss_hp_set	?
+$91	15	$AA83	hp_dec	-1
+$91	15	$AB2B	boss_damage	$A3F0 [kick punch jumpkick weapon] = 4 4 8 2
+$91	16	$68F3	boss_hp_set	?
+$91	16	$AB2B	boss_damage	$A3F0 [kick punch jumpkick weapon] = 4 4 8 2
+$91	17	$AC24	hp_set	$5A
+$91	19	$68F3	boss_hp_set	?
+$91	19	$AB2B	boss_damage	$A3F0 [kick punch jumpkick weapon] = 4 4 8 2
+$91	21	$68F3	boss_hp_set	?
+$91	21	$AC55	hp_dec	-1
+$91	21	$ACA9	boss_damage	$A3F0 [kick punch jumpkick weapon] = 4 4 8 2
+$91	22	$68F3	boss_hp_set	?
+$91	22	$ACA9	boss_damage	$A3F0 [kick punch jumpkick weapon] = 4 4 8 2
+$91	23	$AD7F	hp_dec	-1
+$91	24	$A8D0	hp_dec	-1
+$91	24	$A8EC	hp_set	$04
+$91	25	$A936	hp_dec	-1
+$96	7	$68F3	boss_hp_set	?
+$96	7	$D958	boss_damage	$CB8D [kick punch jumpkick weapon] = 4 4 4 2
+$96	11	$68F3	boss_hp_set	?
+$96	11	$D958	boss_damage	$CB8D [kick punch jumpkick weapon] = 4 4 4 2
+$96	14	$68F3	boss_hp_set	?
+$96	14	$D958	boss_damage	$CB8D [kick punch jumpkick weapon] = 4 4 4 2
+$96	15	$68F3	boss_hp_set	?
+$96	15	$D958	boss_damage	$CB8D [kick punch jumpkick weapon] = 4 4 4 2
+$96	18	$68F3	boss_hp_set	?
+$96	18	$D958	boss_damage	$CB8D [kick punch jumpkick weapon] = 4 4 4 2
+$96	19	$68F3	boss_hp_set	?
+$96	19	$D958	boss_damage	$CB8D [kick punch jumpkick weapon] = 4 4 4 2
+$96	25	$68F3	boss_hp_set	?
+$96	25	$D958	boss_damage	$CB8D [kick punch jumpkick weapon] = 4 4 4 2
+$96	27	$D234	hp_set	?
+$96	28	$D234	hp_set	?
+$96	29	$D234	hp_set	?
+$97	-	$B560	hp_set	$00
+$99	2	$B9BC	hp_set	?
+$99	3	$B9BC	hp_set	?
+$99	4	$B9BC	hp_set	?
+$99	5	$68F3	boss_hp_set	?
+$99	5	$B9BC	hp_set	?
+$99	5	$BB9F	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	6	$68F3	boss_hp_set	?
+$99	6	$B9BC	hp_set	?
+$99	6	$BB9F	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	8	$68F3	boss_hp_set	?
+$99	8	$BA0D	hp_set	?
+$99	8	$BB9F	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	9	$BC1F	hp_set	?
+$99	10	$BCEC	hp_set	?
+$99	12	$68F3	boss_hp_set	?
+$99	12	$C171	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	12	$C1F3	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	12	$C24E	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	14	$68F3	boss_hp_set	?
+$99	14	$C171	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	14	$C1F3	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	14	$C24E	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	15	$68F3	boss_hp_set	?
+$99	15	$C171	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	15	$C1F3	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	15	$C24E	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	18	$68F3	boss_hp_set	?
+$99	18	$C1F3	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	21	$BF1F	hp_set	?
+$99	21	$BF2B	hp_set	?
+$99	22	$68F3	boss_hp_set	?
+$99	22	$C1F3	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	23	$BF1F	hp_set	?
+$99	23	$BF2B	hp_set	?
+$99	24	$68F3	boss_hp_set	?
+$99	24	$BF95	hp_set	?
+$99	24	$BFC5	hp_set	?
+$99	24	$C171	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	24	$C1F3	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	24	$C24E	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	28	$B69A	hp_set	?
+$99	28	$B6A4	hp_set	?
+$99	29	$68F3	boss_hp_set	?
+$99	29	$B6FD	hp_set	?
+$99	29	$C0D6	hp_set	?
+$99	29	$C171	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	29	$C1F3	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	29	$C24E	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	30	$68F3	boss_hp_set	?
+$99	30	$C0D6	hp_set	?
+$99	30	$C171	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	30	$C1F3	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	30	$C24E	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	31	$68F3	boss_hp_set	?
+$99	31	$C0D6	hp_set	?
+$99	31	$C171	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	31	$C1F3	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	31	$C24E	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	32	$68F3	boss_hp_set	?
+$99	32	$B69A	hp_set	?
+$99	32	$B6A4	hp_set	?
+$99	32	$C0D6	hp_set	?
+$99	32	$C171	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	32	$C1F3	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	32	$C24E	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	33	$68F3	boss_hp_set	?
+$99	33	$C0D6	hp_set	?
+$99	33	$C171	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	33	$C1F3	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	33	$C24E	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	34	$68F3	boss_hp_set	?
+$99	34	$C0D6	hp_set	?
+$99	34	$C171	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	34	$C1F3	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	34	$C24E	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	35	$68F3	boss_hp_set	?
+$99	35	$B69A	hp_set	?
+$99	35	$B6A4	hp_set	?
+$99	35	$C0D6	hp_set	?
+$99	35	$C171	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	35	$C1F3	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	35	$C24E	boss_damage	$B517 [kick punch jumpkick weapon] = 4 4 4 2
+$99	36	$BC85	hp_set	?
+$9B	1	$DA7B	hp_set	random@$D9C9[78 1E B4 F0]
+$9B	2	$68F3	boss_hp_set	?
+$9B	2	$DE04	boss_damage	$D9CD [kick punch jumpkick weapon] = 4 4 12 2
+$9B	2	$DE61	boss_damage	$D9CD [kick punch jumpkick weapon] = 4 4 12 2
+$9B	5	$68F3	boss_hp_set	?
+$9B	5	$DE04	boss_damage	$D9CD [kick punch jumpkick weapon] = 4 4 12 2
+$9B	5	$DE61	boss_damage	$D9CD [kick punch jumpkick weapon] = 4 4 12 2
+$9B	6	$68F3	boss_hp_set	?
+$9B	6	$DA7B	hp_set	random@$D9C9[78 1E B4 F0]
+$9B	6	$DBBB	hp_dec	-1
+$9B	6	$DD6A	hp_set	random@$D9C9[78 1E B4 F0]
+$9B	6	$DE04	boss_damage	$D9CD [kick punch jumpkick weapon] = 4 4 12 2
+$9B	6	$DE61	boss_damage	$D9CD [kick punch jumpkick weapon] = 4 4 12 2
+$9B	7	$68F3	boss_hp_set	?
+$9B	7	$DA7B	hp_set	random@$D9C9[78 1E B4 F0]
+$9B	7	$DC2E	hp_dec	-1
+$9B	7	$DE04	boss_damage	$D9CD [kick punch jumpkick weapon] = 4 4 12 2
+$9B	7	$DE61	boss_damage	$D9CD [kick punch jumpkick weapon] = 4 4 12 2
+$9B	8	$68F3	boss_hp_set	?
+$9B	8	$DA7B	hp_set	random@$D9C9[78 1E B4 F0]
+$9B	8	$DC9C	hp_dec	-1
+$9B	8	$DE04	boss_damage	$D9CD [kick punch jumpkick weapon] = 4 4 12 2
+$9B	8	$DE61	boss_damage	$D9CD [kick punch jumpkick weapon] = 4 4 12 2
+$9B	11	$68F3	boss_hp_set	?
+$9B	11	$DE61	boss_damage	$D9CD [kick punch jumpkick weapon] = 4 4 12 2
+$9C	-	$9F44	hp_set	?
+$9E	-	$6AA9	hp_set	?
+$A4	-	$FA83	hp_set	?
+$A4	-	$FAC4	hp_set	$30
+$A4	-	$FAD4	hp_set	?
+$A5	0	$FA6C	hp_dec	-1
+$A5	0	$FA83	hp_set	?
+$A5	0	$FAC4	hp_set	$30
+$A5	0	$FAD4	hp_set	?
+$A5	1	$FAB0	hp_dec	-1
+$A5	1	$FAC4	hp_set	$30
+$A5	1	$FAD4	hp_set	?
+$A5	2	$FAEB	hp_dec	-1
+$AE	-	$FA04	hp_set	?
+$AF	-	$FA0B	hp_dec	-1
+$AF	-	$FA23	boss_hp_set	?
+$B0	-	$805C	hp_set	$04
+$B1	0	$86F4	hp_dec	-1
+$B1	2	$86F4	hp_dec	-1
+$B1	3	$86F4	hp_dec	-1
+$B1	4	$86F4	hp_dec	-1
+$B1	9	$86F4	hp_dec	-1
+$B1	10	$86F4	hp_dec	-1
+$B1	11	$86F4	hp_dec	-1
+$B1	12	$86F4	hp_dec	-1
+$B1	13	$86F4	hp_dec	-1
+$B2	-	$88C2	hp_set	$04
+$B4	-	$8082	hp_set	$04
+$B5	-	$80A1	hp_set	$04
+$B6	-	$80BA	hp_set	$04
+$B7	-	$ADF9	hp_set	$04
+$B8	-	$AE39	hp_set	$04
+$B9	2	$B253	hp_dec	-1
+$B9	3	$B253	hp_dec	-1
+$B9	4	$B253	hp_dec	-1
+$B9	5	$B253	hp_dec	-1
+$B9	6	$B253	hp_dec	-1
+$B9	12	$B253	hp_dec	-1
+$B9	13	$B253	hp_dec	-1
+$BC	-	$88F7	hp_set	$04
+$BD	4	$8C7E	hp_dec	-1
+$BD	5	$8C7E	hp_dec	-1
+$BD	6	$8C7E	hp_dec	-1
+$BD	7	$8C7E	hp_dec	-1
+$BD	22	$8C7E	hp_dec	-1
+$BE	-	$95BF	hp_set	$04
+$BF	1	$97DF	hp_dec	-1
+$BF	2	$97DF	hp_dec	-1
+$BF	3	$97DF	hp_dec	-1
+$BF	7	$9B95	hp_dec	-1
+$BF	8	$9B95	hp_dec	-1
+$BF	9	$9B95	hp_dec	-1
+$BF	10	$9B95	hp_dec	-1
+$BF	16	$9B95	hp_dec	-1
+$C0	-	$9CF7	hp_set	$00
+$C1	1	$9DAA	hp_set	?
+$C5	0	$A271	hp_set	$3C
+$C5	1	$A2AE	hp_dec	-1
+$C5	1	$A344	hp_set	$04
+$C5	3	$A376	hp_dec	-1
+$C6	-	$922F	hp_set	$00
+$C6	-	$9284	hp_set	?
+$C7	0	$9300	hp_set	?
+$C7	3	$9284	hp_set	?
+$CE	-	$6AA9	hp_set	?

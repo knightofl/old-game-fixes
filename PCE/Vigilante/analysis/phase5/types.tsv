@@ -1,0 +1,134 @@
+type	handler	address	becomes	state_table
+$40	obj_type_40	$5617	$41	
+$41	obj_type_41	$563B	$4E	
+$44	obj_type_44	$565C	$45	
+$45	obj_type_45	$567F	$4E	
+$48	obj_type_48	$56D2	$49	
+$49	obj_type_49	$5704	$4A	
+$4A	obj_type_4A	$5733	$4F	
+$4E	obj_type_4E	$5693	$4F	
+$4F	obj_type_4F	$56B1	$00	
+$50	obj_type_50	$5AF4	$51	
+$51	obj_type_51	$5B2D	$52	
+$52	obj_type_52	$5B37	$00	
+$54	obj_type_54	$62B7	$55	
+$55	obj_type_55	$62F7	$00	
+$58	obj_type_58	$5DE5	$59 $5A	
+$59	obj_type_59	$5E8F	$5A	
+$5A	obj_type_5A	$5ECA	$5B	
+$5B	obj_type_5B	$5F03	$00	
+$5C	obj_type_5C	$5B48	$5D	
+$5D	obj_type_5D	$5BAC	$5E	
+$5E	obj_type_5E	$5BF1	$00	
+$60	obj_type_60	$58B9	$61	
+$61	obj_type_61	$58EF		
+$62	obj_type_62	$F607		
+$63	obj_type_63	$F658	$00	
+$64	obj_type_64	$59A4	$65	
+$65	obj_type_65	$59BD	$64	
+$66	obj_type_66	$574D	$67	
+$67	obj_type_67	$5768	$00	
+$68	obj_type_68	$5A30	$69	
+$69	obj_type_69	$5A71	$00	
+$6C	obj_type_6C	$578B	$00 $6D	
+$6D	obj_type_6D	$57A0	$00 $6C	
+$6E	obj_type_6E	$57CD	$6F	
+$6F	obj_type_6F	$580E	$00	
+$78	obj_type_78	$5F37	$79	
+$79	obj_type_79	$5F52	$7A $7C	
+$7A	obj_type_7A	$5F8F	$7B	
+$7B	obj_type_7B	$5FE0		
+$7C	obj_type_7C	$600E	$00	
+$80	obj_type_80	$C3FF	$81	
+$81	obj_type_81	$C408		
+$82	obj_type_82	$C8F3	$83	
+$83	obj_type_83	$C908		
+$84	obj_type_84	$C40F	$85	
+$85	obj_type_85	$C435	$84	state_table_C452
+$86	obj_type_86	$C741	$87	
+$87	obj_type_87	$C812		state_table_C81D
+$88	obj_type_88	$90BB	$89	
+$89	obj_type_89	$90E9		
+$8A	obj_type_8A	$8E7A	$8B	
+$8B	obj_type_8B	$8EAE		state_table_8EB9
+$8C	obj_type_8C	$F92B	$8D	
+$8D	obj_type_8D	$F939		state_table_F944
+$8E	obj_type_8E	$8F51	$8F	
+$8F	obj_type_8F	$900B		state_table_9016
+$90	obj_type_90	$A412	$91	
+$91	obj_type_91	$A445		state_table_A453
+$92	obj_type_92	$C93D	$93	
+$93	obj_type_93	$C976		state_table_C984
+$94	obj_type_94	$CB95	$96	
+$95	obj_type_95	$CBED	$96	
+$96	obj_type_96	$CC45		state_table_CC5D
+$97	obj_type_97	$B54E	$99	
+$98	obj_type_98	$B59A	$99	
+$99	obj_type_99	$B5DE		state_table_B5E9
+$9A	obj_type_9A	$D9D1	$9B	
+$9B	obj_type_9B	$DA16		state_table_DA21
+$9C	obj_type_9C	$9ED4	$9D	
+$9D	obj_type_9D	$9F5C		state_table_9F67
+$9E	obj_type_9E	$A054	$9F	
+$9F	obj_type_9F	$A072		state_table_A07D
+$A0	obj_type_A0	$7D87	$1E $A1 $A2 $A3	
+$A1	obj_type_A1	$7E14	$A0 $A2	
+$A2	obj_type_A2	$7F02	$1E	
+$A3	obj_type_A3	$7F36	$1E $A2	
+$A4	obj_type_A4	$FA37	$A5	
+$A5	obj_type_A5	$FA47		state_table_FA52
+$A6	obj_type_A6	$F9AB	$A7	
+$A7	obj_type_A7	$F9B9		
+$AE	obj_type_AE	$FA01	$AF	
+$AF	obj_type_AF	$FA0B	$AE	
+$B0	obj_type_B0	$805A	$B1	
+$B1	obj_type_B1	$80EC		state_table_80F7
+$B2	obj_type_B2	$88C0	$BD	
+$B4	obj_type_B4	$8079	$B1	
+$B5	obj_type_B5	$809F	$B1	
+$B6	obj_type_B6	$80B8	$B1	
+$B7	obj_type_B7	$ADF7	$B9	
+$B8	obj_type_B8	$AE37	$B9	
+$B9	obj_type_B9	$AE6C		state_table_AE84
+$BC	obj_type_BC	$88F2	$BD	
+$BD	obj_type_BD	$892A		state_table_8935
+$BE	obj_type_BE	$95BD	$BF	
+$BF	obj_type_BF	$9622		state_table_962D
+$C0	obj_type_C0	$9CF3	$C1	
+$C1	obj_type_C1	$9D26	$A0	state_table_9D31
+$C2	obj_type_C2	$9E48	$C3	
+$C3	obj_type_C3	$9E5B	$A0	state_table_9E66
+$C4	obj_type_C4	$A1B7	$C5	
+$C5	obj_type_C5	$A1FE	$A0	state_table_A209
+$C6	obj_type_C6	$922B	$C7	
+$C7	obj_type_C7	$924B		state_table_9256
+$C8	obj_type_C8	$94C3	$C9	
+$C9	obj_type_C9	$94F1		
+$CE	obj_type_CE	$9105	$CF	
+$CF	obj_type_CF	$912E		state_table_9139
+$D0	obj_type_D0	$F761	$D1	
+$D1	obj_type_D1	$F771	$00	
+$DC	obj_type_DC	$61E2	$1F	
+$DD	obj_type_DD	$6216	$DE	
+$DE	obj_type_DE	$622F	$DF	
+$DF	obj_type_DF	$6263	$00	
+$E4	obj_type_E4	$6313		
+$E5	obj_type_E5	$6333	$00	
+$E8	obj_type_E8	$6166	$E9	
+$E9	obj_type_E9	$6178	$00	
+$EC	obj_type_EC	$60BF	$ED	
+$ED	obj_type_ED	$6114	$EE	
+$EE	obj_type_EE	$613D		
+$F0	obj_type_F0	$F562	$1F	
+$F1	obj_type_F1	$F57B	$1F	
+$F2	obj_type_F2	$F58B	$F3	
+$F3	obj_type_F3	$F5F3	$00	
+$F4	obj_type_F4	$5C29	$1F	
+$F5	obj_type_F5	$5C7F	$F6	
+$F6	obj_type_F6	$5CC3	$F7	
+$F7	obj_type_F7	$5CE9	$00	
+$F8	obj_type_F8	$5D06	$1F	
+$F9	obj_type_F9	$5D26	$FA	
+$FA	obj_type_FA	$5D5C	$00	
+$FC	obj_type_FC	$5D79	$1F	
+$FD	obj_type_FD	$5DBA	$58	
