@@ -1,0 +1,1381 @@
+box A 06 C1E4 31 0 0 0 8 30 60
+box A 06 C1E0 31 0 0 0 0 0 0
+box A 06 C1E4 31 0 1 0 8 30 60
+box A 06 C1E0 31 0 1 0 0 0 0
+box A 06 C1E4 31 0 2 0 8 30 60
+box A 06 C1E0 31 0 2 0 0 0 0
+box A 06 C1E4 31 0 3 0 8 30 60
+box A 06 C1E0 31 0 3 0 0 0 0
+box A 06 C1E4 31 0 4 0 8 30 60
+box A 06 C1E0 31 0 4 0 0 0 0
+box A 06 C1E4 31 0 5 0 8 30 60
+box A 06 C1E0 31 0 5 0 0 0 0
+box A 06 C1E4 31 0 6 0 8 30 60
+box A 06 C1E0 31 0 6 0 0 0 0
+box A 06 C1E4 31 0 7 0 8 30 60
+box A 06 C1E0 31 0 7 0 0 0 0
+box A 06 C1E4 31 0 8 0 8 30 60
+box A 06 C1E0 31 0 8 0 0 0 0
+box A 06 C1E4 31 0 9 0 8 30 60
+box A 06 C1E0 31 0 9 0 0 0 0
+box A 06 C1E4 31 0 10 0 8 30 60
+box A 06 C1E0 31 0 10 0 0 0 0
+box A 06 C1E4 31 0 11 0 8 30 60
+box A 06 C1E0 31 0 11 0 0 0 0
+box A 06 C1E4 31 0 12 0 8 30 60
+box A 06 C1E0 31 0 12 0 0 0 0
+box A 06 C1E4 31 0 13 0 8 30 60
+box A 06 C1E0 31 0 13 0 0 0 0
+box A 06 C1E4 31 0 14 0 8 30 60
+box A 06 C1E0 31 0 14 0 0 0 0
+box A 06 C1E4 31 0 15 0 8 30 60
+box A 06 C1E0 31 0 15 0 0 0 0
+box A 06 C1E4 32 0 4 0 8 30 60
+box A 06 C1E0 32 0 4 0 0 0 0
+box A 06 C1E4 23 0 0 0 8 30 60
+box A 06 C1E0 23 0 0 0 0 0 0
+box A 06 C1E4 20 0 0 0 8 30 60
+box A 06 C1E0 20 0 0 0 0 0 0
+box A 06 C1E4 21 2 0 0 8 30 60
+box A 06 C1E0 21 2 0 0 0 0 0
+box A 06 C1E4 21 2 1 0 8 30 60
+box A 06 C1E0 21 2 1 0 0 0 0
+box A 06 C1E4 21 2 2 0 8 30 60
+box A 06 C1E0 21 2 2 0 0 0 0
+box A 06 C1E4 21 2 3 0 8 30 60
+box A 06 C1E0 21 2 3 0 0 0 0
+box A 06 C1E4 21 2 4 0 8 30 60
+box A 06 C1E0 21 2 4 0 0 0 0
+box A 06 C1E4 21 2 5 0 8 30 60
+box A 06 C1E0 21 2 5 0 0 0 0
+box A 06 C1E4 21 2 6 0 8 30 60
+box A 06 C1E0 21 2 6 0 0 0 0
+box A 06 C1E4 21 2 7 0 8 30 60
+box A 06 C1E0 21 2 7 0 0 0 0
+box A 06 C1E4 21 2 8 0 8 30 60
+box A 06 C1E0 21 2 8 0 0 0 0
+box A 06 C1E4 21 2 9 0 8 30 60
+box A 06 C1E0 21 2 9 0 0 0 0
+box A 06 C1E4 21 2 10 0 8 30 60
+box A 06 C1E0 21 2 10 0 0 0 0
+box H 07 C2A5 A0 0 0 0 16 32 64
+box A 07 C2A5 A0 0 0 0 16 32 64
+box A 06 C1E4 21 2 11 0 8 30 60
+box A 06 C1E0 21 2 11 0 0 0 0
+box A 06 C1E4 20 0 11 0 8 30 60
+box A 06 C1E0 20 0 11 0 0 0 0
+box H 07 C2A5 A0 0 1 0 16 32 64
+box A 07 C2A5 A0 0 1 0 16 32 64
+box A 06 C1E4 21 2 12 0 8 30 60
+box A 06 C1E0 21 2 12 0 0 0 0
+box H 07 C2A5 A0 0 2 0 16 32 64
+box A 07 C2A5 A0 0 2 0 16 32 64
+box A 06 C1E4 21 2 13 0 8 30 60
+box A 06 C1E0 21 2 13 0 0 0 0
+box H 07 C2A5 A0 0 3 0 16 32 64
+box A 07 C2A5 A0 0 3 0 16 32 64
+box A 06 C1E4 21 2 14 0 8 30 60
+box A 06 C1E0 21 2 14 0 0 0 0
+box A 06 C1E4 21 2 15 0 8 30 60
+box A 06 C1E0 21 2 15 0 0 0 0
+box H 07 C2A5 A0 0 4 0 16 32 64
+box A 07 C2A5 A0 0 4 0 16 32 64
+box H 07 C2A5 A0 0 5 0 16 32 64
+box A 07 C2A5 A0 0 5 0 16 32 64
+box H 07 C2A5 A0 0 6 0 16 32 64
+box A 07 C2A5 A0 0 6 0 16 32 64
+box H 07 C2A5 A0 0 7 0 16 32 64
+box A 07 C2A5 A0 0 7 0 16 32 64
+box H 07 C2A5 A0 0 8 0 16 32 64
+box A 07 C2A5 A0 0 8 0 16 32 64
+box H 07 C2A5 A0 0 9 0 16 32 64
+box A 07 C2A5 A0 0 9 0 16 32 64
+box H 07 C2A5 A0 0 10 0 16 32 64
+box A 07 C2A5 A0 0 10 0 16 32 64
+hit A A0 0 10 07 C2A5
+box A 06 C1E4 24 32 0 0 8 30 60
+box A 06 C1E0 24 32 0 0 0 0 0
+box A 06 C1E4 24 32 1 0 8 30 60
+box A 06 C1E0 24 32 1 0 0 0 0
+box A 06 C1E4 24 32 2 0 8 30 60
+box A 06 C1E0 24 32 2 0 0 0 0
+box A 06 C1EC 24 32 2 24 16 40 8
+box A 06 C1E4 24 32 3 0 8 30 60
+box A 06 C1EC 24 32 3 24 16 40 8
+box A 06 C1E4 24 32 4 0 8 30 60
+box A 06 C1EC 24 32 4 24 16 40 8
+box A 06 C1E4 24 32 5 0 8 30 60
+box A 06 C1EC 24 32 5 24 16 40 8
+box A 06 C1E0 24 32 5 0 0 0 0
+box A 06 C1E4 24 32 6 0 8 30 60
+box A 06 C1E0 24 32 6 0 0 0 0
+box A 06 C1E4 24 32 7 0 8 30 60
+box A 06 C1E0 24 32 7 0 0 0 0
+box A 06 C1E4 24 32 8 0 8 30 60
+box A 06 C1E0 24 32 8 0 0 0 0
+box H 07 C2AD C5 1 0 0 16 0 16
+box A 07 C2AD C5 1 0 0 16 0 16
+hit A C5 1 0 07 C2AD
+box A 06 C210 22 4 0 0 14 21 42
+box A 06 C1E0 22 4 0 0 0 0 0
+box A 06 C1E4 25 128 0 0 8 30 60
+box A 06 C1F0 25 128 0 8 12 30 22
+box A 06 C1E4 25 128 1 0 8 30 60
+box A 06 C1F0 25 128 1 8 12 30 22
+box A 06 C1F4 25 128 1 24 16 52 8
+box A 06 C1E4 25 128 2 0 8 30 60
+box A 06 C1F4 25 128 2 24 16 52 8
+box A 06 C1E4 25 128 3 0 8 30 60
+box A 06 C1F4 25 128 3 24 16 52 8
+box A 06 C1E4 25 128 4 0 8 30 60
+box A 06 C1F4 25 128 4 24 16 52 8
+box A 06 C1E4 20 0 2 0 8 30 60
+box A 06 C1E0 20 0 2 0 0 0 0
+box A 06 C1E4 20 0 8 0 8 30 60
+box A 06 C1E0 20 0 8 0 0 0 0
+box A 06 C1F0 25 128 4 8 12 30 22
+box A 06 C1E4 25 128 5 0 8 30 60
+box A 06 C1F0 25 128 5 8 12 30 22
+box A 06 C1E4 25 128 6 0 8 30 60
+box A 06 C1F0 25 128 6 8 12 30 22
+box A 06 C1E4 25 128 7 0 8 30 60
+box A 06 C1F0 25 128 7 8 12 30 22
+box A 06 C1E4 25 128 8 0 8 30 60
+box A 06 C1F0 25 128 8 8 12 30 22
+box A 06 C1E4 20 0 10 0 8 30 60
+box A 06 C1E0 20 0 10 0 0 0 0
+box A 06 C1E4 20 0 5 0 8 30 60
+box A 06 C1E0 20 0 5 0 0 0 0
+box A 06 C1E4 20 0 7 0 8 30 60
+box A 06 C1E0 20 0 7 0 0 0 0
+box A 06 C1E4 20 0 9 0 8 30 60
+box A 06 C1E0 20 0 9 0 0 0 0
+box A 06 C238 6D 0 0 0 8 0 8
+box H 07 C2B1 C5 2 0 0 16 8 16
+box A 06 C210 22 4 1 0 14 21 42
+box A 06 C1E0 22 4 1 0 0 0 0
+box H 07 C2B1 C5 2 1 0 16 8 16
+box H 07 C2B5 C5 2 1 0 16 16 32
+box A 06 C1E4 20 0 1 0 8 30 60
+box A 06 C1E0 20 0 1 0 0 0 0
+box H 07 C2B5 C5 2 2 0 16 16 32
+box A 06 C1E4 2C 8 0 0 8 30 60
+box A 06 C1E0 2C 8 0 0 0 0 0
+box A 06 C1E4 2C 8 1 0 8 30 60
+box A 06 C1E0 2C 8 1 0 0 0 0
+box A 06 C1F8 2D 8 1 0 8 42 52
+box A 06 C1E0 2D 8 1 0 0 0 0
+box A 06 C1F8 2D 8 2 0 8 42 52
+box A 06 C1E0 2D 8 2 0 0 0 0
+box A 06 C1F8 2D 40 2 0 8 42 52
+box A 06 C1E0 2D 40 2 0 0 0 0
+box A 06 C1F8 2D 40 3 0 8 42 52
+box A 06 C1E0 2D 40 3 0 0 0 0
+box H 07 C2A5 A0 0 11 0 16 32 64
+box A 07 C2A5 A0 0 11 0 16 32 64
+box A 06 C1F8 2D 40 4 0 8 42 52
+box A 06 C1E0 2D 40 4 0 0 0 0
+box A 06 C200 2D 40 4 0 8 44 48
+box A 06 C200 2D 40 5 0 8 44 48
+box A 06 C1E0 2D 40 5 0 0 0 0
+box A 06 C200 2D 40 6 0 8 44 48
+box A 06 C1E0 2D 40 6 0 0 0 0
+box H 07 C2A5 A0 0 12 0 16 32 64
+box A 07 C2A5 A0 0 12 0 16 32 64
+box A 06 C200 2D 40 7 0 8 44 48
+box A 06 C1E0 2D 40 7 0 0 0 0
+box A 06 C204 2D 40 7 0 8 34 64
+box A 06 C208 2D 40 7 24 16 48 8
+box A 06 C204 2D 40 8 0 8 34 64
+box A 06 C208 2D 40 8 24 16 48 8
+box A 06 C204 2E 40 8 0 8 34 64
+box A 06 C208 2E 40 8 24 16 48 8
+box H 07 C2A5 A0 0 13 0 16 32 64
+box A 07 C2A5 A0 0 13 0 16 32 64
+box A 06 C204 2E 40 9 0 8 34 64
+box A 06 C208 2E 40 9 24 16 48 8
+box A 06 C204 2E 40 10 0 8 34 64
+box A 06 C208 2E 40 10 24 16 48 8
+box A 06 C1F8 2E 40 10 0 8 42 52
+box A 06 C1E0 2E 40 10 0 0 0 0
+hit A A0 0 13 07 C2A5
+box A 06 C1F8 2E 40 11 0 8 42 52
+box A 06 C1E0 2E 40 11 0 0 0 0
+box A 06 C1F8 2E 40 12 0 8 42 52
+box A 06 C1E0 2E 40 12 0 0 0 0
+box A 06 C1F8 2E 40 13 0 8 42 52
+box A 06 C1E0 2E 40 13 0 0 0 0
+box A 06 C1F8 2E 40 14 0 8 42 52
+box A 06 C1E0 2E 40 14 0 0 0 0
+hit A A0 0 9 07 C2A5
+box A 06 C1F8 2F 8 15 0 8 42 52
+box A 06 C1E0 2F 8 15 0 0 0 0
+box A 06 C1E4 20 0 4 0 8 30 60
+box A 06 C1E0 20 0 4 0 0 0 0
+box A 06 C1E4 20 0 12 0 8 30 60
+box A 06 C1E0 20 0 12 0 0 0 0
+box A 06 C1E4 20 0 6 0 8 30 60
+box A 06 C1E0 20 0 6 0 0 0 0
+box A 06 C1E4 20 0 14 0 8 30 60
+box A 06 C1E0 20 0 14 0 0 0 0
+box A 06 C1F8 2D 8 3 0 8 42 52
+box A 06 C1E0 2D 8 3 0 0 0 0
+box A 06 C1F8 2D 8 4 0 8 42 52
+box A 06 C1E0 2D 8 4 0 0 0 0
+box A 06 C1F8 2D 8 5 0 8 42 52
+box A 06 C1E0 2D 8 5 0 0 0 0
+box A 06 C1F8 2D 8 6 0 8 42 52
+box A 06 C1E0 2D 8 6 0 0 0 0
+box A 06 C200 2D 8 6 0 8 44 48
+box A 06 C200 2D 8 7 0 8 44 48
+box A 06 C1E0 2D 8 7 0 0 0 0
+box A 06 C200 2D 8 8 0 8 44 48
+box A 06 C1E0 2D 8 8 0 0 0 0
+box A 06 C200 2E 8 8 0 8 44 48
+box A 06 C1E0 2E 8 8 0 0 0 0
+box A 06 C200 2E 8 9 0 8 44 48
+box A 06 C1E0 2E 8 9 0 0 0 0
+box A 06 C200 2E 8 10 0 8 44 48
+box A 06 C1E0 2E 8 10 0 0 0 0
+box A 06 C1F8 2E 8 10 0 8 42 52
+box A 06 C1F8 2E 8 11 0 8 42 52
+box A 06 C1E0 2E 8 11 0 0 0 0
+box A 06 C1F8 2E 8 12 0 8 42 52
+box A 06 C1E0 2E 8 12 0 0 0 0
+box A 06 C1F8 2E 8 13 0 8 42 52
+box A 06 C1E0 2E 8 13 0 0 0 0
+box A 06 C1F8 2E 8 14 0 8 42 52
+box A 06 C1E0 2E 8 14 0 0 0 0
+box A 06 C1E4 20 0 13 0 8 30 60
+box A 06 C1E0 20 0 13 0 0 0 0
+box A 06 C1F8 3C 4 0 0 8 42 52
+box A 06 C1E0 3C 4 0 0 0 0 0
+box A 06 C1F8 3C 4 1 0 8 42 52
+box A 06 C1E0 3C 4 1 0 0 0 0
+box A 06 C1F8 3C 4 2 0 8 42 52
+box A 06 C1E0 3C 4 2 0 0 0 0
+box A 06 C200 3C 4 2 0 8 44 48
+box A 06 C228 3D 4 0 0 16 43 8
+box A 06 C1E0 3D 4 0 0 0 0 0
+box A 06 C228 3D 4 1 0 16 43 8
+box A 06 C1E0 3D 4 1 0 0 0 0
+box A 06 C228 3D 4 2 0 16 43 8
+box A 06 C1E0 3D 4 2 0 0 0 0
+box A 06 C228 3D 4 3 0 16 43 8
+box A 06 C1E0 3D 4 3 0 0 0 0
+box A 06 C228 3D 4 4 0 16 43 8
+box A 06 C1E0 3D 4 4 0 0 0 0
+box A 06 C228 3D 4 5 0 16 43 8
+box A 06 C1E0 3D 4 5 0 0 0 0
+box A 06 C228 3D 4 6 0 16 43 8
+box A 06 C1E0 3D 4 6 0 0 0 0
+box A 06 C228 3D 4 7 0 16 43 8
+box A 06 C1E0 3D 4 7 0 0 0 0
+box A 06 C228 3D 4 8 0 16 43 8
+box A 06 C1E0 3D 4 8 0 0 0 0
+box A 06 C228 3E 4 8 0 16 43 8
+box A 06 C1E0 3E 4 8 0 0 0 0
+box A 06 C228 3F 4 0 0 16 43 8
+box A 06 C1E0 3F 4 0 0 0 0 0
+box A 06 C228 3F 4 1 0 16 43 8
+box A 06 C1E0 3F 4 1 0 0 0 0
+box A 06 C1E4 3F 4 1 0 8 30 60
+box A 06 C1E4 3F 4 2 0 8 30 60
+box A 06 C1E0 3F 4 2 0 0 0 0
+box H 08 C277 9B 2 0 4 24 16 32
+box H 08 C277 9B 2 1 4 24 16 32
+box H 08 C27B 9B 2 1 4 24 48 32
+box H 08 C27B 9B 2 2 4 24 48 32
+box H 08 C27B 9B 2 3 4 24 48 32
+box H 08 C27F 9B 2 3 4 24 48 96
+hit H 9B 2 3 08 C27F flags 80
+box H 08 C1CF 9B 11 0 0 0 0 0
+box H 08 C277 9B 7 0 4 24 16 32
+box H 08 C27F 9B 6 0 4 24 48 96
+box H 08 C27F 9B 6 1 4 24 48 96
+box H 08 C27B 9B 6 1 4 24 48 32
+box A 06 C1F8 2D 136 3 0 8 42 52
+box A 06 C1E0 2D 136 3 0 0 0 0
+box A 06 C1F8 2D 136 4 0 8 42 52
+box A 06 C1E0 2D 136 4 0 0 0 0
+box A 06 C200 2D 136 4 0 8 44 48
+box A 06 C200 2D 136 5 0 8 44 48
+box A 06 C1E0 2D 136 5 0 0 0 0
+box A 06 C1F8 2D 136 5 0 8 42 52
+box A 06 C1F8 2D 136 6 0 8 42 52
+box A 06 C1E0 2D 136 6 0 0 0 0
+box A 06 C20C 2D 136 6 20 24 32 16
+box A 06 C1F8 2D 136 7 0 8 42 52
+box A 06 C20C 2D 136 7 20 24 32 16
+box A 06 C1F8 2D 136 8 0 8 42 52
+box A 06 C20C 2D 136 8 20 24 32 16
+box A 06 C1F8 2E 136 8 0 8 42 52
+box A 06 C20C 2E 136 8 20 24 32 16
+hit H 9B 2 1 08 C27B flags 88
+box A 08 C1CF 9B 3 0 0 0 0 0
+box A 04 A78F 9B 3 0 108 169 24 133
+box A FF 0FF7 9B 3 0 255 255 255 255
+box A 03 8F02 9B 3 0 38 173 186 39
+box A 08 D100 9B 3 0 0 213 255 171
+hit A 9B 3 0 08 D100
+box A 06 C200 2D 136 6 0 8 44 48
+box A 06 C200 2D 136 7 0 8 44 48
+box A 06 C1E0 2D 136 7 0 0 0 0
+box A 06 C200 2D 136 8 0 8 44 48
+box A 06 C1E0 2D 136 8 0 0 0 0
+box A 06 C200 2E 136 8 0 8 44 48
+box A 06 C1E0 2E 136 8 0 0 0 0
+box A 06 C200 2E 136 9 0 8 44 48
+box A 06 C1E0 2E 136 9 0 0 0 0
+box A 06 C200 2E 136 10 0 8 44 48
+box A 06 C1E0 2E 136 10 0 0 0 0
+box A 06 C1F8 2E 136 10 0 8 42 52
+box A 06 C1F8 2E 136 11 0 8 42 52
+box A 06 C1E0 2E 136 11 0 0 0 0
+box A 06 C1F8 2E 136 12 0 8 42 52
+box A 06 C1E0 2E 136 12 0 0 0 0
+box A 06 C1F8 2E 136 13 0 8 42 52
+box A 06 C1E0 2E 136 13 0 0 0 0
+box A 06 C1F8 2E 136 14 0 8 42 52
+box A 06 C1E0 2E 136 14 0 0 0 0
+box A 06 C1F8 2E 136 15 0 8 42 52
+box A 06 C1E0 2E 136 15 0 0 0 0
+box H 08 C27B 9B 6 2 4 24 48 32
+box A 06 C1E4 20 0 3 0 8 30 60
+box A 06 C1E0 20 0 3 0 0 0 0
+box H 08 C27B 9B 6 3 4 24 48 32
+box H 08 C277 9B 6 3 4 24 16 32
+box H 08 C277 9B 6 4 4 24 16 32
+box H 08 C27F 9B 6 4 4 24 48 96
+box H 08 C27F 9B 6 5 4 24 48 96
+box H 08 C27B 9B 6 5 4 24 48 32
+box H 08 C27B 9B 6 6 4 24 48 32
+box H 08 C27B 9B 6 7 4 24 48 32
+box H 08 C277 9B 6 7 4 24 16 32
+box A 04 A68F 9B 3 0 137 8 240 3
+box A 06 C1F8 2E 136 9 0 8 42 52
+box A 06 C20C 2E 136 9 20 24 32 16
+box A 06 C20C 2E 136 10 20 24 32 16
+box A 06 C20C 2E 136 11 20 24 32 16
+box A 06 C200 2E 136 12 0 8 44 48
+box A 06 C200 2E 136 13 0 8 44 48
+box A 06 C200 2E 136 14 0 8 44 48
+hit H 9B 6 1 08 C27B flags 80
+poke 3521 stage 4
+hit H 9B 6 0 08 C27F flags 80
+dead 3554 stage 4
+obj +0 slot 0 14/0
+obj +0 slot 9 25/0
+obj +0 slot 10 61/0
+obj +0 slot 11 A7/46
+obj +0 slot 12 65/0
+obj +0 slot 13 65/0
+obj +0 slot 14 9F/2
+obj +0 slot 15 A1/0
+obj +0 slot 28 6C/0
+obj +0 slot 34 A1/0
+obj +0 slot 36 A1/0
+obj +0 slot 54 9B/11
+obj +0 slot 55 AF/0
++0 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F68
+obj +1 slot 11 A7/45
++1 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F00
+obj +2 slot 11 A7/44
++2 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6E98
+obj +3 slot 11 A7/43
++3 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F30
+obj +4 slot 11 A7/42
++4 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EC8
+obj +5 slot 11 A7/41
++5 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F60
+obj +6 slot 11 A7/40
++6 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EF8
+obj +7 slot 11 A7/39
++7 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F90
+obj +8 slot 11 A7/38
++8 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F28
+obj +9 slot 11 A7/37
++9 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EC0
+obj +10 slot 11 A7/36
++10 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F58
+obj +11 slot 11 A7/35
+obj +11 slot 55 00/0
++11 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EF0
+obj +12 slot 11 A7/34
++12 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F88
+obj +13 slot 11 A7/33
++13 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F20
+obj +14 slot 11 A7/32
++14 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EB8
+obj +15 slot 11 A7/31
++15 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F50
+obj +16 slot 11 A7/30
++16 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EE8
+obj +17 slot 11 A7/29
++17 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F80
+obj +18 slot 11 A7/28
++18 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F18
+obj +19 slot 11 A7/27
++19 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EB0
+obj +20 slot 11 A7/26
++20 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F48
+obj +21 slot 11 A7/25
++21 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EE0
+obj +22 slot 9 23/0
+obj +22 slot 11 A7/24
++22 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F78
+obj +23 slot 9 20/0
+obj +23 slot 11 A7/23
++23 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F10
+obj +24 slot 9 21/0
+obj +24 slot 11 A7/22
++24 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EA8
+obj +25 slot 11 A7/21
++25 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F40
+obj +26 slot 11 A7/20
++26 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6ED8
+obj +27 slot 11 A7/19
++27 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F70
+obj +28 slot 11 A7/18
++28 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F08
+obj +29 slot 11 A7/17
++29 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EA0
+obj +30 slot 11 A7/16
++30 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F38
+obj +31 slot 11 A7/15
++31 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6ED0
+score 3586 4 9B 11 50 DEB6 total 0000
+obj +32 slot 11 A7/14
+obj +32 slot 54 9B/13
++32 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F68
+obj +33 slot 11 A7/13
++33 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F00
+obj +34 slot 11 A7/12
++34 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6E98
+obj +35 slot 11 A7/11
++35 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F30
+obj +36 slot 11 A7/10
++36 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EC8
+obj +37 slot 11 A7/9
++37 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F60
+obj +38 slot 11 A7/8
++38 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EF8
+obj +39 slot 11 A7/7
++39 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F90
+obj +40 slot 11 A7/6
+obj +40 slot 58 59/0
+obj +40 slot 59 78/0
++40 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F28
+obj +41 slot 11 A7/5
++41 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EC0
+obj +42 slot 11 A7/4
++42 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F58
+obj +43 slot 11 A7/3
++43 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EF0
+obj +44 slot 11 A7/2
++44 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F88
+obj +45 slot 11 A7/1
++45 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F20
+obj +46 slot 11 A7/120
++46 ev ca=00 db=03 dd=00 stage=4 timer=98 hp=6EB8
+obj +47 slot 11 A7/119
++47 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F50
+obj +48 slot 11 A7/118
+obj +48 slot 54 9B/14
++48 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EE8
+obj +49 slot 11 A7/117
++49 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F80
+obj +50 slot 11 A7/116
++50 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F18
+obj +51 slot 11 A7/115
++51 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EB0
+obj +52 slot 11 A7/114
++52 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F48
+obj +53 slot 11 A7/113
++53 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EE0
+obj +54 slot 11 A7/112
++54 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F78
+obj +55 slot 11 A7/111
++55 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F10
+obj +56 slot 11 A7/110
++56 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EA8
+obj +57 slot 11 A7/109
++57 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F40
+obj +58 slot 11 A7/108
++58 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6ED8
+obj +59 slot 11 A7/107
++59 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F70
+obj +60 slot 11 A7/106
++60 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F08
+obj +61 slot 11 A7/105
++61 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EA0
+obj +62 slot 11 A7/104
++62 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F38
+obj +63 slot 11 A7/103
++63 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6ED0
+obj +64 slot 11 A7/102
++64 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F68
+obj +65 slot 11 A7/101
++65 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F00
+obj +66 slot 11 A7/100
++66 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6E98
+obj +67 slot 11 A7/99
++67 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F30
+obj +68 slot 11 A7/98
++68 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EC8
+obj +69 slot 11 A7/97
++69 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F60
+obj +70 slot 11 A7/96
++70 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EF8
+obj +71 slot 11 A7/95
++71 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F90
+obj +72 slot 11 A7/94
++72 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F28
+obj +73 slot 11 A7/93
++73 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EC0
+obj +74 slot 11 A7/92
++74 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F58
+obj +75 slot 11 A7/91
++75 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EF0
+obj +76 slot 11 A7/90
++76 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F88
+obj +77 slot 11 A7/89
++77 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F20
+obj +78 slot 11 A7/88
++78 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EB8
+obj +79 slot 11 A7/87
++79 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F50
+obj +80 slot 11 A7/86
++80 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EE8
+obj +81 slot 11 A7/85
++81 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F80
+obj +82 slot 11 A7/84
++82 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F18
+obj +83 slot 9 20/0
+obj +83 slot 11 A7/83
++83 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EB0
+obj +84 slot 9 21/0
+obj +84 slot 11 A7/82
++84 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F48
+obj +85 slot 11 A7/81
++85 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EE0
+obj +86 slot 11 A7/80
++86 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F78
+obj +87 slot 11 A7/79
++87 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F10
+obj +88 slot 11 A7/78
++88 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EA8
+obj +89 slot 11 A7/77
++89 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F40
+obj +90 slot 11 A7/76
++90 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6ED8
+obj +91 slot 11 A7/75
++91 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F70
+obj +92 slot 11 A7/74
++92 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F08
+obj +93 slot 11 A7/73
++93 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EA0
+obj +94 slot 11 A7/72
++94 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F38
+obj +95 slot 11 A7/71
++95 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6ED0
+obj +96 slot 11 A7/70
++96 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F68
+obj +97 slot 11 A7/69
++97 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F00
+obj +98 slot 9 24/0
+obj +98 slot 11 A7/68
++98 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6E98
+obj +99 slot 11 A7/67
++99 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F30
+obj +100 slot 11 A7/66
++100 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EC8
+obj +101 slot 11 A7/65
++101 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F60
+obj +102 slot 11 A7/64
++102 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EF8
+obj +103 slot 11 A7/63
++103 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F90
+obj +104 slot 9 2C/0
+obj +104 slot 11 A7/62
++104 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F28
+obj +105 slot 11 A7/61
++105 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EC0
+obj +106 slot 11 A7/60
++106 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F58
+obj +107 slot 9 2D/0
+obj +107 slot 11 A7/59
++107 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EF0
+obj +108 slot 11 A7/58
++108 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F88
+obj +109 slot 11 A7/57
++109 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F20
+obj +110 slot 11 A7/56
++110 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EB8
+obj +111 slot 11 A7/55
++111 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F50
+obj +112 slot 11 A7/54
++112 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EE8
+obj +113 slot 11 A7/53
++113 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F80
+obj +114 slot 11 A7/52
++114 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F18
+obj +115 slot 11 A7/51
++115 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EB0
+obj +116 slot 11 A7/50
++116 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F48
+obj +117 slot 11 A7/49
++117 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EE0
+obj +118 slot 11 A7/48
++118 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F78
+obj +119 slot 11 A7/47
++119 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F10
+obj +120 slot 11 A7/46
++120 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EA8
+obj +121 slot 11 A7/45
++121 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F40
+obj +122 slot 9 2E/0
+obj +122 slot 11 A7/44
++122 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6ED8
+obj +123 slot 11 A7/43
++123 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F70
+obj +124 slot 11 A7/42
++124 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F08
+obj +125 slot 11 A7/41
++125 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EA0
+obj +126 slot 11 A7/40
++126 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F38
+obj +127 slot 11 A7/39
++127 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6ED0
+obj +128 slot 11 A7/38
++128 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F68
+obj +129 slot 11 A7/37
++129 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F00
+obj +130 slot 11 A7/36
++130 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6E98
+obj +131 slot 11 A7/35
++131 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F30
+obj +132 slot 11 A7/34
++132 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EC8
+obj +133 slot 11 A7/33
++133 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F60
+obj +134 slot 11 A7/32
++134 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EF8
+obj +135 slot 11 A7/31
++135 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F90
+obj +136 slot 11 A7/30
++136 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F28
+obj +137 slot 11 A7/29
++137 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EC0
+obj +138 slot 9 2F/0
+obj +138 slot 11 A7/28
++138 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F58
+obj +139 slot 9 20/0
+obj +139 slot 11 A7/27
++139 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EF0
+obj +140 slot 9 21/0
+obj +140 slot 11 A7/26
++140 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F88
+obj +141 slot 11 A7/25
++141 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F20
+obj +142 slot 11 A7/24
++142 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EB8
+obj +143 slot 11 A7/23
++143 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F50
+obj +144 slot 11 A7/22
++144 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EE8
+obj +145 slot 11 A7/21
++145 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F80
+obj +146 slot 11 A7/20
++146 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F18
+obj +147 slot 11 A7/19
++147 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EB0
+obj +148 slot 11 A7/18
++148 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F48
+obj +149 slot 11 A7/17
++149 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EE0
+obj +150 slot 11 A7/16
++150 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F78
+obj +151 slot 11 A7/15
++151 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F10
+obj +152 slot 11 A7/14
++152 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EA8
+obj +153 slot 11 A7/13
++153 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F40
+obj +154 slot 11 A7/12
++154 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6ED8
+obj +155 slot 11 A7/11
++155 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F70
+obj +156 slot 11 A7/10
++156 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F08
+obj +157 slot 11 A7/9
++157 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EA0
+obj +158 slot 11 A7/8
++158 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F38
+obj +159 slot 11 A7/7
++159 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6ED0
+obj +160 slot 11 A7/6
++160 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F68
+obj +161 slot 11 A7/5
++161 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F00
+obj +162 slot 11 A7/4
++162 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6E98
+obj +163 slot 11 A7/3
++163 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F30
+obj +164 slot 11 A7/2
++164 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EC8
+obj +165 slot 11 A7/1
++165 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F60
+obj +166 slot 11 A7/120
++166 ev ca=00 db=03 dd=00 stage=4 timer=98 hp=6EF8
+obj +167 slot 11 A7/119
++167 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F90
+obj +168 slot 11 A7/118
++168 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F28
+obj +169 slot 11 A7/117
++169 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EC0
+obj +170 slot 11 A7/116
++170 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F58
+obj +171 slot 11 A7/115
++171 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EF0
+obj +172 slot 11 A7/114
++172 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F88
+obj +173 slot 11 A7/113
++173 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F20
+obj +174 slot 11 A7/112
++174 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6EB8
+obj +175 slot 11 A7/111
++175 ev ca=00 db=03 dd=00 stage=4 timer=99 hp=6F50
+obj +176 slot 11 A7/110
+obj +176 slot 54 00/0
++176 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EE8
+obj +177 slot 11 A7/109
++177 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F80
+obj +178 slot 11 A7/108
++178 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F18
+obj +179 slot 11 A7/107
++179 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EB0
+obj +180 slot 11 A7/106
++180 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F48
+obj +181 slot 11 A7/105
++181 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EE0
+obj +182 slot 11 A7/104
++182 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F78
+obj +183 slot 11 A7/103
++183 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F10
+obj +184 slot 11 A7/102
++184 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EA8
+obj +185 slot 11 A7/101
++185 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F40
+obj +186 slot 11 A7/100
++186 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6ED8
+obj +187 slot 11 A7/99
++187 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F70
+obj +188 slot 11 A7/98
++188 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F08
+obj +189 slot 11 A7/97
++189 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EA0
+obj +190 slot 11 A7/96
++190 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F38
+obj +191 slot 11 A7/95
++191 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6ED0
+obj +192 slot 11 A7/94
++192 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F68
+obj +193 slot 11 A7/93
++193 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F00
+obj +194 slot 11 A7/92
++194 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6E98
+obj +195 slot 11 A7/91
++195 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F30
+obj +196 slot 11 A7/90
++196 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EC8
+obj +197 slot 11 A7/89
++197 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F60
+obj +198 slot 11 A7/88
++198 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EF8
+obj +199 slot 11 A7/87
++199 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F90
+obj +200 slot 11 A7/86
++200 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F28
+obj +201 slot 11 A7/85
++201 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EC0
+obj +202 slot 11 A7/84
++202 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F58
+obj +203 slot 11 A7/83
++203 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EF0
+obj +204 slot 11 A7/82
++204 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F88
+obj +205 slot 11 A7/81
++205 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F20
+obj +206 slot 11 A7/80
++206 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EB8
+obj +207 slot 11 A7/79
++207 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F50
+obj +208 slot 11 A7/78
++208 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EE8
+obj +209 slot 11 A7/77
++209 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F80
+obj +210 slot 11 A7/76
++210 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F18
+obj +211 slot 11 A7/75
++211 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EB0
+obj +212 slot 11 A7/74
++212 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F48
+obj +213 slot 11 A7/73
++213 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EE0
+obj +214 slot 11 A7/72
++214 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F78
+obj +215 slot 11 A7/71
++215 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F10
+obj +216 slot 11 A7/70
++216 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EA8
+obj +217 slot 11 A7/69
++217 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F40
+obj +218 slot 9 20/0
+obj +218 slot 11 A7/68
++218 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6ED8
+obj +219 slot 9 21/0
+obj +219 slot 11 A7/67
++219 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F70
+obj +220 slot 11 A7/66
++220 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F08
+obj +221 slot 11 A7/65
++221 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EA0
+obj +222 slot 11 A7/64
++222 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F38
+obj +223 slot 11 A7/63
++223 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6ED0
+obj +224 slot 11 A7/62
++224 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F68
+obj +225 slot 11 A7/61
++225 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F00
+obj +226 slot 11 A7/60
++226 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6E98
+obj +227 slot 9 20/0
+obj +227 slot 11 A7/59
++227 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F30
+obj +228 slot 9 21/0
+obj +228 slot 11 A7/58
++228 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EC8
+obj +229 slot 11 A7/57
++229 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F60
+obj +230 slot 11 A7/56
++230 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EF8
+obj +231 slot 11 A7/55
++231 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F90
+obj +232 slot 11 A7/54
++232 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F28
+obj +233 slot 11 A7/53
++233 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EC0
+obj +234 slot 11 A7/52
++234 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F58
+obj +235 slot 11 A7/51
++235 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EF0
+obj +236 slot 9 20/0
+obj +236 slot 11 A7/50
++236 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F88
+obj +237 slot 9 21/0
+obj +237 slot 11 A7/49
++237 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F20
+obj +238 slot 11 A7/48
++238 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EB8
+obj +239 slot 11 A7/47
++239 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F50
+obj +240 slot 11 A7/46
++240 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EE8
+obj +241 slot 11 A7/45
++241 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F80
+obj +242 slot 11 A7/44
++242 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F18
+obj +243 slot 11 A7/43
++243 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EB0
+obj +244 slot 11 A7/42
++244 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F48
+obj +245 slot 9 20/0
+obj +245 slot 11 A7/41
++245 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EE0
+obj +246 slot 9 21/0
+obj +246 slot 11 A7/40
++246 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F78
+obj +247 slot 11 A7/39
++247 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F10
+obj +248 slot 11 A7/38
++248 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EA8
+obj +249 slot 11 A7/37
++249 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F40
+obj +250 slot 11 A7/36
++250 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6ED8
+obj +251 slot 11 A7/35
++251 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F70
+obj +252 slot 11 A7/34
++252 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F08
+obj +253 slot 11 A7/33
++253 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EA0
+obj +254 slot 9 20/0
+obj +254 slot 11 A7/32
++254 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F38
+obj +255 slot 9 21/0
+obj +255 slot 11 A7/31
++255 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6ED0
+obj +256 slot 11 A7/30
++256 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F68
+obj +257 slot 11 A7/29
++257 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F00
+obj +258 slot 11 A7/28
++258 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6E98
+obj +259 slot 11 A7/27
++259 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F30
+obj +260 slot 11 A7/26
++260 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EC8
+obj +261 slot 11 A7/25
++261 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F60
+obj +262 slot 11 A7/24
++262 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EF8
+obj +263 slot 9 20/0
+obj +263 slot 11 A7/23
++263 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F90
+obj +264 slot 9 21/0
+obj +264 slot 11 A7/22
++264 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F28
+obj +265 slot 11 A7/21
++265 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EC0
+obj +266 slot 11 A7/20
++266 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F58
+obj +267 slot 11 A7/19
++267 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EF0
+obj +268 slot 11 A7/18
++268 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F88
+obj +269 slot 11 A7/17
++269 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F20
+obj +270 slot 11 A7/16
++270 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EB8
+obj +271 slot 11 A7/15
++271 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F50
+box A 06 C1E4 20 0 15 0 8 30 60
+box A 06 C1E0 20 0 15 0 0 0 0
+obj +272 slot 9 20/0
+obj +272 slot 11 A7/14
++272 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EE8
+obj +273 slot 9 21/0
+obj +273 slot 11 A7/13
++273 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F80
+obj +274 slot 11 A7/12
++274 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F18
+obj +275 slot 11 A7/11
++275 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EB0
+obj +276 slot 11 A7/10
++276 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F48
+obj +277 slot 11 A7/9
++277 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EE0
+obj +278 slot 11 A7/8
++278 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F78
+obj +279 slot 11 A7/7
++279 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F10
+obj +280 slot 11 A7/6
++280 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EA8
+obj +281 slot 9 20/0
+obj +281 slot 11 A7/5
++281 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F40
+obj +282 slot 9 21/0
+obj +282 slot 11 A7/4
++282 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6ED8
+obj +283 slot 11 A7/3
++283 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F70
+obj +284 slot 11 A7/2
++284 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F08
+obj +285 slot 11 A7/1
++285 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EA0
+obj +286 slot 11 A7/120
++286 ev ca=00 db=03 dd=80 stage=4 timer=98 hp=6F38
+obj +287 slot 11 A7/119
++287 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6ED0
+obj +288 slot 11 A7/118
++288 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F68
+obj +289 slot 11 A7/117
++289 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F00
+obj +290 slot 9 20/0
+obj +290 slot 11 A7/116
++290 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6E98
+obj +291 slot 9 21/0
+obj +291 slot 11 A7/115
++291 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F30
+obj +292 slot 11 A7/114
++292 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EC8
+obj +293 slot 11 A7/113
++293 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F60
+obj +294 slot 11 A7/112
++294 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EF8
+obj +295 slot 11 A7/111
++295 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F90
+obj +296 slot 11 A7/110
++296 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F28
+obj +297 slot 11 A7/109
++297 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EC0
+obj +298 slot 11 A7/108
++298 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F58
+obj +299 slot 9 20/0
+obj +299 slot 11 A7/107
++299 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6EF0
+obj +300 slot 9 21/0
+obj +300 slot 11 A7/106
++300 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F88
+obj +301 slot 11 A7/105
+obj +302 slot 11 A7/104
+obj +303 slot 11 A7/103
+obj +304 slot 11 A7/102
+obj +305 slot 11 A7/101
+obj +306 slot 11 A7/100
+obj +307 slot 11 A7/99
+obj +308 slot 9 20/0
+obj +308 slot 11 A7/98
+obj +309 slot 9 21/0
+obj +309 slot 11 A7/97
+obj +310 slot 11 A7/96
+obj +311 slot 11 A7/95
+obj +312 slot 11 A7/94
+obj +313 slot 11 A7/93
+obj +314 slot 11 A7/92
+obj +315 slot 11 A7/91
+obj +316 slot 11 A7/90
+obj +317 slot 9 20/0
+obj +317 slot 11 A7/89
+obj +318 slot 9 21/0
+obj +318 slot 11 A7/88
+obj +319 slot 11 A7/87
+obj +320 slot 11 A7/86
++320 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F68
+obj +321 slot 11 A7/85
+obj +322 slot 11 A7/84
+obj +323 slot 11 A7/83
+obj +324 slot 11 A7/82
+obj +325 slot 11 A7/81
+obj +326 slot 9 20/0
+obj +326 slot 11 A7/80
+obj +327 slot 9 21/0
+obj +327 slot 11 A7/79
+obj +328 slot 11 A7/78
+obj +329 slot 11 A7/77
+obj +330 slot 11 A7/76
+obj +330 slot 58 5A/0
+obj +331 slot 11 A7/75
+obj +332 slot 11 A7/74
+obj +333 slot 11 A7/73
+obj +334 slot 11 A7/72
+obj +335 slot 9 20/0
+obj +335 slot 11 A7/71
+obj +336 slot 9 21/0
+obj +336 slot 11 A7/70
+obj +337 slot 11 A7/69
+obj +338 slot 11 A7/68
+obj +339 slot 11 A7/67
+obj +340 slot 11 A7/66
++340 ev ca=00 db=03 dd=80 stage=4 timer=99 hp=6F48
+obj +341 slot 11 A7/65
+obj +342 slot 11 A7/64
+obj +343 slot 11 A7/63
+obj +344 slot 11 A7/62
+obj +345 slot 11 A7/61
+obj +346 slot 11 A7/60
+obj +347 slot 11 A7/59
+obj +348 slot 11 A7/58
+obj +349 slot 11 A7/57
+obj +350 slot 11 A7/56
+obj +351 slot 11 A7/55
+obj +352 slot 11 A7/54
+obj +353 slot 11 A7/53
+obj +354 slot 11 A7/52
+obj +354 slot 58 5B/0
+obj +354 slot 59 79/0
+box A 06 C1E4 48 0 2 0 8 30 60
+box A 06 C1E0 48 0 2 0 0 0 0
+obj +355 slot 9 48/0
+obj +355 slot 11 00/0
+obj +355 slot 15 A0/0
+obj +355 slot 34 A0/0
+obj +355 slot 36 A0/0
+obj +356 slot 15 A3/0
+obj +356 slot 34 A3/128
+obj +356 slot 36 A3/128
+obj +357 slot 15 A2/0
+obj +357 slot 34 A2/128
+obj +357 slot 36 A2/128
+box A 06 C1E4 48 0 3 0 8 30 60
+box A 06 C1E0 48 0 3 0 0 0 0
++360 ev ca=88 db=0B dd=80 stage=4 timer=99 hp=7098
+box A 06 C1E4 48 0 4 0 8 30 60
+box A 06 C1E0 48 0 4 0 0 0 0
+box A 06 C1E4 48 0 5 0 8 30 60
+box A 06 C1E0 48 0 5 0 0 0 0
+box A 06 C1E4 48 0 6 0 8 30 60
+box A 06 C1E0 48 0 6 0 0 0 0
+box A 06 C1E4 48 0 7 0 8 30 60
+box A 06 C1E0 48 0 7 0 0 0 0
+box A 06 C1E4 48 0 8 0 8 30 60
+box A 06 C1E0 48 0 8 0 0 0 0
+box A 06 C1E4 48 0 9 0 8 30 60
+box A 06 C1E0 48 0 9 0 0 0 0
+box A 06 C1E4 48 0 10 0 8 30 60
+box A 06 C1E0 48 0 10 0 0 0 0
+box A 06 C1E4 48 0 11 0 8 30 60
+box A 06 C1E0 48 0 11 0 0 0 0
+box A 06 C1E4 48 0 12 0 8 30 60
+box A 06 C1E0 48 0 12 0 0 0 0
+obj +395 slot 15 1E/0
+obj +395 slot 34 1E/0
+obj +395 slot 36 1E/0
+obj +396 slot 15 00/0
+obj +396 slot 34 00/0
+obj +396 slot 36 00/0
+box A 06 C1E4 48 0 13 0 8 30 60
+box A 06 C1E0 48 0 13 0 0 0 0
+obj +398 slot 14 00/0
+box A 06 C1E4 48 0 14 0 8 30 60
+box A 06 C1E0 48 0 14 0 0 0 0
+box A 06 C1E4 48 0 15 0 8 30 60
+box A 06 C1E0 48 0 15 0 0 0 0
+box A 06 C1E4 48 0 0 0 8 30 60
+box A 06 C1E0 48 0 0 0 0 0 0
+box A 06 C1E4 48 0 1 0 8 30 60
+box A 06 C1E0 48 0 1 0 0 0 0
+box A 06 C1E4 49 0 0 0 8 30 60
+box A 06 C1E0 49 0 0 0 0 0 0
+obj +416 slot 9 49/0
++420 ev ca=8C db=0B dd=80 stage=4 timer=99 hp=7098
+obj +717 slot 59 7A/0
+obj +733 slot 59 7B/0
+box A 06 C851 4A 0 0 0 208 0 128
+box A FF 18F8 4A 0 0 255 255 255 255
+score 4288 4 A5 0 08 FA8C total 0050
+obj +734 slot 9 4A/0
+obj +734 slot 60 A5/0
++740 ev ca=8E db=0B dd=80 stage=4 timer=99 hp=6A98
+score 4296 4 A5 0 08 FA8C total 0058
+score 4304 4 A5 0 08 FA8C total 0066
+score 4312 4 A5 0 08 FA8C total 0074
++760 ev ca=8E db=0B dd=80 stage=4 timer=99 hp=5698
+score 4320 4 A5 0 08 FA8C total 0082
+score 4328 4 A5 0 08 FA8C total 0090
++780 ev ca=8E db=0B dd=80 stage=4 timer=99 hp=4298
+score 4336 4 A5 0 08 FA8C total 0098
+score 4344 4 A5 0 08 FA8C total 0106
+score 4352 4 A5 0 08 FA8C total 0114
++800 ev ca=8E db=0B dd=80 stage=4 timer=99 hp=2E98
+score 4360 4 A5 0 08 FA8C total 0122
+score 4368 4 A5 0 08 FA8C total 0130
++820 ev ca=8E db=0B dd=80 stage=4 timer=99 hp=1A98
+score 4376 4 A5 0 08 FA8C total 0138
+score 4384 4 A5 0 08 FA8C total 0146
+score 4392 4 A5 0 08 FA8C total 0154
++840 ev ca=8E db=0B dd=80 stage=4 timer=99 hp=0698
+score 4400 4 A5 0 08 FADD total 0162
+obj +846 slot 60 A5/1
+score 4408 4 A5 1 08 FADD total 0170
++860 ev ca=8E db=0B dd=80 stage=4 timer=85 hp=0098
+score 4416 4 A5 1 08 FADD total 0178
+score 4424 4 A5 1 08 FADD total 0186
+score 4432 4 A5 1 08 FADD total 0194
++880 ev ca=8E db=0B dd=80 stage=4 timer=65 hp=0098
+score 4440 4 A5 1 08 FADD total 0202
+score 4448 4 A5 1 08 FADD total 0210
++900 ev ca=8E db=0B dd=80 stage=4 timer=45 hp=0098
+score 4456 4 A5 1 08 FADD total 0218
+score 4464 4 A5 1 08 FADD total 0226
+score 4472 4 A5 1 08 FADD total 0234
++920 ev ca=8E db=0B dd=80 stage=4 timer=25 hp=0098
+score 4480 4 A5 1 08 FADD total 0242
+score 4488 4 A5 1 08 FADD total 0250
++940 ev ca=8E db=0B dd=80 stage=4 timer=05 hp=0098
+score 4496 4 A5 1 08 FADD total 0258
+obj +945 slot 60 A5/2
++960 ev ca=8E db=0B dd=80 stage=4 timer=00 hp=0098
+obj +990 slot 9 4F/0
+box A 06 C851 4F 0 0 0 208 0 128
+box A FF 18F8 4F 0 0 255 255 255 255
+obj +993 slot 60 00/0
+obj +995 slot 10 00/0
+obj +995 slot 58 00/0
+obj +995 slot 59 00/0
+obj +997 slot 28 00/0
+obj +998 slot 13 00/0
+obj +999 slot 12 00/0
+obj +1001 slot 9 00/0
+obj +1002 slot 0 15/0
+obj +1003 slot 0 16/0
+obj +1004 slot 0 17/0
+obj +1004 slot 61 DD/0
+obj +1005 slot 61 DE/0
+obj +1005 slot 62 63/152
+obj +1015 slot 62 63/162
++1020 ev ca=8F db=0B dd=80 stage=0 timer=00 hp=0098
+obj +1025 slot 62 63/172
+obj +1035 slot 62 63/182
+obj +1045 slot 62 63/192
+obj +1055 slot 62 63/202
+obj +1065 slot 62 63/212
+obj +1075 slot 62 63/222
+obj +1085 slot 62 63/232
+obj +1095 slot 62 63/242
+obj +1105 slot 62 63/252
+obj +1115 slot 62 63/6
+obj +1125 slot 62 63/16
+obj +1135 slot 62 63/26
+obj +1145 slot 62 63/36
+obj +1155 slot 62 63/46
+obj +1165 slot 62 63/56
+obj +1175 slot 62 63/66
+obj +1185 slot 62 63/76
+obj +1195 slot 62 63/86
+obj +1205 slot 62 63/96
+obj +1215 slot 62 63/106
+obj +1225 slot 62 63/116
+obj +1235 slot 62 63/126
+obj +1245 slot 62 63/136
+obj +1255 slot 62 63/146
+obj +1265 slot 62 63/156
+obj +1275 slot 62 63/166
+obj +1285 slot 62 63/176
+obj +1295 slot 62 63/186
+obj +1305 slot 62 63/196
+obj +1315 slot 62 63/206
+obj +1325 slot 62 63/216
+obj +1335 slot 62 63/226
+obj +1345 slot 62 63/236
+obj +1355 slot 62 63/246
+obj +1365 slot 62 63/0
+obj +1375 slot 62 63/10
+obj +1385 slot 62 63/20
+obj +1395 slot 62 63/30
+obj +1405 slot 62 63/40
+obj +1415 slot 62 63/50
+obj +1425 slot 62 63/60
+obj +1435 slot 62 63/70
+obj +1445 slot 62 63/80
+obj +1455 slot 62 63/90
+obj +1465 slot 62 63/100
+obj +1475 slot 62 63/110
+obj +1485 slot 62 63/120
+obj +1495 slot 62 63/130
+obj +1505 slot 62 63/140
+obj +1515 slot 62 63/150
+obj +1525 slot 62 63/160
+obj +1535 slot 62 63/170
+obj +1545 slot 62 63/180
+obj +1555 slot 62 63/190
+obj +1565 slot 62 63/200
+obj +1575 slot 62 63/210
+obj +1585 slot 62 63/220
+obj +1595 slot 62 63/230
+obj +1605 slot 62 63/240
+obj +1615 slot 62 63/250
+obj +1625 slot 62 63/4
+obj +1635 slot 62 63/14
+obj +1645 slot 62 63/24
+obj +1655 slot 62 63/34
+obj +1665 slot 62 63/44
+obj +1675 slot 62 63/54
+obj +1685 slot 62 63/64
+obj +1695 slot 62 63/74
+obj +1705 slot 62 63/84
+obj +1715 slot 62 63/94
+obj +1725 slot 62 63/104
+obj +1735 slot 62 63/114
+obj +1745 slot 62 63/124
+obj +1755 slot 62 63/134
+obj +1765 slot 62 63/144
+obj +1775 slot 62 63/154
+obj +1785 slot 62 63/164
+obj +1795 slot 62 63/174
+obj +1805 slot 62 63/184
+obj +1815 slot 62 63/194
+obj +1825 slot 62 63/204
+obj +1835 slot 62 63/214
+obj +1845 slot 62 63/224
+obj +1855 slot 62 63/234
+obj +1865 slot 62 63/244
+obj +1875 slot 62 63/254
+obj +1885 slot 62 63/8
+obj +1895 slot 62 63/18
+obj +1905 slot 62 63/28
+obj +1915 slot 62 63/38
+obj +1925 slot 62 63/48
+obj +1935 slot 62 63/58
+obj +1945 slot 62 63/68
+obj +1955 slot 62 63/78
+obj +1965 slot 62 63/88
+obj +1975 slot 62 63/98
+obj +1985 slot 62 63/108
+obj +1995 slot 62 63/118
+obj +2005 slot 62 63/128
+obj +2015 slot 62 63/138
+obj +2025 slot 62 63/148
+obj +2035 slot 62 63/158
+obj +2045 slot 62 63/168
+obj +2055 slot 62 63/178
+obj +2065 slot 62 63/188
+obj +2075 slot 62 63/198
+obj +2085 slot 62 63/208
+obj +2095 slot 62 63/218
+obj +2105 slot 62 63/228
+obj +2115 slot 62 63/238
+obj +2125 slot 62 63/248
+obj +2135 slot 62 63/2
+obj +2145 slot 62 63/12
+obj +2155 slot 62 63/22
+obj +2165 slot 62 63/32
+obj +2175 slot 62 63/42
+obj +2185 slot 62 63/52
+obj +2195 slot 62 63/62
+obj +2205 slot 62 63/72
+obj +2215 slot 62 63/82
+obj +2225 slot 62 63/92
+obj +2235 slot 62 63/102
+obj +2245 slot 62 63/112
+obj +2255 slot 62 63/122
+obj +2265 slot 62 63/132
+obj +2275 slot 62 00/0
+obj +2277 slot 61 DF/0
+hit A A0 0 12 07 C2A5
+box H 07 C2A5 A0 0 14 0 16 32 64
+box A 07 C2A5 A0 0 14 0 16 32 64
+box H 07 C2A5 A0 0 15 0 16 32 64
+box A 07 C2A5 A0 0 15 0 16 32 64
+box A 06 C210 22 4 2 0 14 21 42
+box A 06 C1E0 22 4 2 0 0 0 0
+box A 06 C210 22 4 3 0 14 21 42
+box A 06 C1E0 22 4 3 0 0 0 0
+box A 06 C210 22 4 4 0 14 21 42
+box A 06 C1E0 22 4 4 0 0 0 0
+box H 07 C2C1 B9 2 0 251 16 32 64
+box H 07 C2C1 B9 3 0 251 16 32 64
+box H 07 C2C1 B9 4 0 251 16 32 64
+box H 07 C2C1 B9 6 0 251 16 32 64
+box A 07 C2A1 B9 6 0 0 0 0 0
+box H 07 C2C1 B9 6 1 251 16 32 64
+box A 07 C2A1 B9 6 1 0 0 0 0
+box H 07 C2C5 B9 6 1 255 16 30 60
+box H 07 C2C5 B9 6 2 255 16 30 60
+box A 07 C2A1 B9 6 2 0 0 0 0
+box A 07 C2C9 B9 6 2 32 30 52 8
+hit A B9 6 2 07 C2C9
+box H 07 C2C5 B9 6 3 255 16 30 60
+box A 07 C2C9 B9 6 3 32 30 52 8
+box A 07 C2A1 B9 6 3 0 0 0 0
+box H 07 C2C5 B9 6 4 255 16 30 60
+box A 07 C2A1 B9 6 4 0 0 0 0
+box H 07 C2C1 B9 6 4 251 16 32 64
+box H 07 C2C1 B9 6 5 251 16 32 64
+box A 07 C2A1 B9 6 5 0 0 0 0
+box H 07 C2C1 B9 5 0 251 16 32 64
+box H 07 C2C1 B9 5 1 251 16 32 64
+box H 07 C2C1 B9 5 2 251 16 32 64
+box H 07 C2C1 B9 5 3 251 16 32 64
+box H 07 C2C1 B9 5 4 251 16 32 64
+box H 07 C2C1 B9 5 5 251 16 32 64
+box H 07 C2C1 B9 5 6 251 16 32 64
+box H 07 C2C1 B9 4 1 251 16 32 64
+box H 07 C2C1 B9 4 2 251 16 32 64
+box A 06 C1F8 2D 136 2 0 8 42 52
+box A 06 C1E0 2D 136 2 0 0 0 0
+box H 07 C2C1 B9 4 3 251 16 32 64
+poke 10903 stage 0
+box H 07 C2C1 B9 4 4 251 16 32 64
