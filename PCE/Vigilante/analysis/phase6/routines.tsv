@@ -1,0 +1,1146 @@
+# group	addr	name	description (merged by scripts/disasm/merge_parts.py; edit parts/)
+bank00	E000	vce_upload_pending	대기 중인 팔레트 버퍼를 VCE로 한 묶음만 전송한다. palette_bg_pending이면 배경 256색(CTA $000), 아니면 palette_spr_pending이면 스프라이트 256색(CTA $100)을 TIA $200바이트로 보내고 플래그를 0으로 한다.
+bank00	E02F	dyn_sprites_upload	이번 프레임에 요청된 동적 스프라이트 패턴($2217 목록, 개수 $2F)을 VRAM에 복사한다. | $2215 bit0이 0이면 VRAM $4000, 1이면 $4C00에 쓰는 이중 버퍼이고 각 최대 $30(48)개다. | 패턴 번호 N의 원본은 N*96바이트, 뱅크 $0D+(N*96>>13)이며 16x16 한 개당 48워드(3플레인)만 보내고 64워드씩 전진한다. RAM $2200에 복사한 TIA 코드를 쓴다.
+bank00	E10A	vram_copy_template	dyn_sprites_upload가 $2200(8바이트)으로 복사해 원본 주소만 바꿔 실행하는 TIA 코드 원형(길이 $60, 목적지 VDC 데이터) + RTS.
+bank00	E112	spawn_blink_text	깜빡이는 문구 객체 $62를 만든다. A=토글 간격(프레임), $22/$23=텍스트 스크립트 주소. 자식의 obj_hit_latch=간격, obj_state=다음 동작 시각(루트 프레임 카운터 하위 바이트).
+bank00	E117	spawn_typewriter_text	한 글자씩 찍는 문구 객체 $63을 만든다. A=글자 간격(프레임), $22/$23=텍스트 스크립트 주소. 필드 초기화는 spawn_blink_text와 같다.
+bank00	E130	frame_counters_tick	프레임 카운터 3개를 1씩 올린다: $2702, 슬롯 0의 obj_anim_speed($2C83), $2215. | $2703과 $2CC2에는 각각 0→1로 바뀐 비트((old^new)&new)를 저장한다. $2703·$2CC2를 읽는 코드는 찾지 못했다.
+bank00	E14F	attract_check_run	로고가 끝났고($22D7≠0) 게임 중이 아닐 때($2708=0) RUN이 새로 눌리면 $2708=8로 하고 루트 객체를 $09(타이틀 대기)로 바꾼다. 타이틀 인트로와 데모를 건너뛰는 처리다.
+bank00	E16E	settings_init	$26F2&3으로 dat_00_E183(2,3,4,5)에서 시작 잔기 $2704를 고르고, 데모 입력 포인터 $49/$4A를 표 바로 뒤의 종료 바이트 $04로 둔다. $26F2는 리셋 때 0으로만 쓰이므로 항상 2다.
+bank00	E183	start_lives_table	시작 잔기 후보 4개(2,3,4,5). 뒤의 $E187은 데모 입력 종료값 $04. | $26F2로 고르는 설정(딥 스위치 자리) [추정].
+bank00	E188	job_dequeue	작업 큐가 빌 때까지 기다렸다가(바쁜 대기) 4바이트 레코드를 꺼낸다: $24/$25=핸들러, $22/$23=인자. 읽기 인덱스 $46을 4 올린다.
+bank00	E1AA	job_enqueue	$24/$25(핸들러)와 $22/$23(인자)을 256바이트 링 $2811에 넣고 쓰기 인덱스 $45를 4 올린다. 최대 64건이며 넘침 검사는 없다. Y가 바뀐다.
+bank00	E1C7	input_update	이번 프레임의 입력을 정한다. 게임 중이거나 로고 중이면 $67에서 SELECT를 지운다. 데모 중($22D7≠0, $2708=0)이면 $49/$4A의 입력열에서 1바이트를 $5D(누름)로, 상승 엣지를 $67로 만든다. | 입력열은 4프레임마다 1바이트 전진하고 bit2($04)가 든 바이트에서 멈춘다. 끝으로 $67을 $07에 누적(OR)한다.
+bank00	E20F	box_list_next_to_screen	$27D4 목록에서 상자 포인터 하나를 $24/$25로 꺼내고 목록을 2 전진시킨 뒤 box_to_screen으로 이어진다.
+bank00	E233	box_to_screen	$24의 상자(dx,dy,w,h; dx·dy는 부호 있는 값)를 객체 화면 좌표 $27E1–E4에 더해 $27E6/7=x, $27E8/9=y, $27EA=w, $27EB=h로 낸다. 좌우 반전($27E5≠0)이면 dx의 부호를 바꾼다.
+bank00	E29F	box_list_enemy_attack	뱅크 $43을 MPR6에 놓고 box_list_enemy_attack_body를 실행한 뒤 MPR6을 뱅크 5로 되돌린다. 겹치면 C=0.
+bank00	E2AA	box_list_enemy_attack_body	$27D4 목록에서 상자 포인터를 꺼내 플레이어 피격 상자와 비교한다(box_overlap_enemy_attack의 $E2E3로 합류). 겹치면 C=0.
+bank00	E2D0	box_overlap_enemy_attack_banked	뱅크 $43을 MPR6에 놓고 box_overlap_enemy_attack을 부른 뒤 뱅크 5로 되돌린다. 결과 C는 그대로다.
+bank00	E2DB	box_overlap_enemy_attack	$26의 적 공격 상자와 player_hurtbox($27EE: w,x16,h,y16,바이트 2개)를 두 축으로 비교한다. 겹치면 C=0이고 피격 상자의 남은 2바이트를 $27EC/ED에 둔다. 어느 쪽 폭이 0이면 C=1.
+bank00	E32A	box_axis_overlap	한 축 겹침 검사. A=상자1 크기, $26/27=상자1 중심, ($24),y=상자2 크기·시작(16비트). 겹치면 C=0. Y가 3 전진한다.
+bank00	E372	box_list_player_attack	뱅크 $43을 MPR6에 놓고 box_list_player_attack_body를 실행한 뒤 뱅크 5로 되돌린다. 겹치면 C=0.
+bank00	E37D	box_list_player_attack_body	$27D4 목록에서 적 피격 상자 포인터를 $26/27로 꺼내 box_overlap_player_attack으로 넘어간다.
+bank00	E3A3	box_overlap_player_attack_banked	뱅크 $43을 MPR6에 놓고 box_overlap_player_attack을 부른 뒤 뱅크 5로 되돌린다.
+bank00	E3AE	box_overlap_player_attack	$26의 적 피격 상자를 화면 좌표로 옮겨 플레이어 공격 상자(중심 $27FA/$27FD, 크기 $27FC/$27FF)와 비교한다. 겹치면 C=0, hit_events bit7을 세운다. 플레이어 공격 상자의 폭이 0이면 C=1.
+bank00	E48A	objects_init	빈 슬롯 큐에 번호 0–$3E(63개)를 넣고 두 개(0, 1)를 꺼낸다. 슬롯 0을 게임 흐름 루트로 정해 obj_type=1, 깊이 0, 다음 슬롯 0으로 둔다. | 꺼낸 슬롯 1을 쓰는 코드는 찾지 못했다.
+bank00	E4AA	obj_slot_free	A=슬롯 번호를 빈 슬롯 큐 $30F1의 끝($47)에 넣는다. 인덱스는 64로 순환한다.
+bank00	E4B4	obj_get_ancestor	현재 객체 X의 $22단계 위 조상 슬롯을 $3131(깊이별 슬롯)에서 찾아 Y와 $220B에 낸다. 깊이가 모자라면 바꾸지 않고 돌아간다.
+bank00	E4C8	obj_slot_alloc	빈 슬롯 큐의 앞($48)에서 번호를 꺼내 $220B에 둔다. 큐가 비어 있으면 Z=1로 돌아가고 $220B는 이전 값이 남는다.
+bank00	E4DB	obj_spawn	A=객체 번호, $22/$23=인자(obj_param0/1). 현재 객체 X의 바로 뒤에 깊이+1인 자식으로 연결하고 방향·애니 속도·애니 카운터·상태를 0으로 한다. 자식 슬롯은 $220B. | 속도·좌표·타이머 등 다른 필드는 이전 값이 남는다. 슬롯이 없으면 아무것도 하지 않는다.
+bank00	E521	isr_reset	리셋 진입점(SELECT+RUN 소프트 리셋도 여기로 온다). 고속 모드, MPR0=$FF·MPR1=$F8·MPR2–6=뱅크 1–5, 스택 $3F, RAM 8KiB 0으로 채움, VDC·VCE·큐·객체·사운드·난수·하이스코어 초기화 후 VDC CR=$CC로 켜고 main_loop로 이어진다.
+bank00	E58B	main_loop	자기 주소를 복귀 주소로 쌓고 작업 하나를 꺼내 job_vector로 점프하기를 반복한다. 게임 논리는 VBlank 인터럽트에서, 무거운 VRAM 전송은 여기서 실행된다.
+bank00	E597	game_vblank_logic	한 프레임의 처리: 팔레트 전송 → 사운드 → (일시정지 $2707≠0이면 끝) → 프레임 카운터 → RUN 검사 → 입력 → 객체 전체 갱신 → 남은 SATB 칸 0으로 채움 → 첫 래스터 분할 대기($2216) → 동적 패턴 전송. | SATB는 VRAM $7F00부터 앞($26DE)과 $8000부터 뒤($26E0) 양쪽에서 채우고, 남은 스프라이트 수는 $2706=64로 시작한다.
+bank00	E61B	mpr_save_set_default	MPR2–6을 $33–$37에 저장하고 기본값(뱅크 1–5)으로 바꾼다. VBlank 처리 시작용.
+bank00	E640	mpr_restore	$33–$37에서 MPR2–6을 되돌린다. VBlank 처리 끝용.
+bank00	E655	snd_init_call	MPR2에 사운드 뱅크 $4C를 놓고 다음 라벨로 이어져 사운드를 초기화한다. 리셋 때만 호출된다.
+bank00	E659	call_snd_bank4c_a	snd_entry_4049(사운드 초기화)를 부르고 MPR2를 뱅크 1로 되돌린다.
+bank00	E661	snd_vblank_call	MPR2–4를 저장하고 뱅크 $4C–$4E를 놓은 뒤 다음 라벨로 이어진다. 매 VBlank 호출.
+bank00	E674	call_snd_bank4c_b	snd_vblank를 부르고 MPR2–4를 스택에서 되돌린다.
+bank00	E681	isr_timer	타이머 인터럽트. 요청을 지우고 인터럽트를 허용한 뒤 MPR2/3에 뱅크 $09/$0A를 놓고 snd_timer로 이어진다.
+bank00	E694	call_snd_bank09	snd_timer를 부르고 Y, MPR3, MPR2, A를 되돌린 뒤 RTI.
+bank00	E6A0	isr_irq2_brk_nmi	RTI만 한다. IRQ2/BRK와 NMI 벡터가 가리킨다.
+bank00	E6A1	isr_irq1	VDC 인터럽트. 상태 bit5(VBlank)면 $E72B로, bit2(래스터)면 화면 분할을 처리한다. | 분할이 하나면 줄 48에서 BXR=$4F/50, CR=$CC(스프라이트 켬). $0C≠0(시차 스크롤, 3면·5면)이면 줄 48에서 BXR=$55/56, 다음 분할($0E/0F)에서 BXR=$4F/50으로 두 번 나눈다. $0D bit0이 순서를 센다.
+bank00	E72B	irq1_vblank_entry	$04≠0(이전 프레임 처리가 아직 실행 중)이면 CR=$8C와 HUD용 BXR만 다시 쓰고 끝내 그 프레임의 논리를 건너뛴다. 0이면 vblank_handler로 간다.
+bank00	E74F	vblank_handler	$04를 올리고 CR=$8C(스프라이트 끔), BXR=$51/52(HUD 구역)를 쓴 뒤 패드를 읽는다. 게임 중 RUN만 새로 눌리면 일시정지 $2707을 뒤집는다($0A≠0, $0B=0일 때). | MPR과 $22–$27을 저장하고 game_vblank_logic을 부른 뒤 되돌린다.
+bank00	E7B7	objects_update	슬롯 0부터 $298F 연결을 따라 모든 객체의 핸들러를 실행한다. 각 깊이의 현재 슬롯을 $3131에, 직전 슬롯을 $220E에 두며 깊이 0(루트)으로 돌아오면 끝난다.
+bank00	E7D4	object_dispatch	obj_type[X]*2로 object_handler_table을 찾아 그 핸들러로 점프한다. $26/27, $220F/10을 쓴다.
+bank00	E7FA	obj_remove_children	자식이 없으면 C=1. 있으면 바로 뒤 자식의 번호를 0으로 해서 한 프레임에 하나씩 없애고 C=0. | 자식의 $2950 bit5(삭제 보호)나 bit6(작업 대기로 정지)이 서 있으면 없애지 않고 C=0으로 기다린다.
+bank00	E818	obj_00_unlink	삭제 처리. 자기 자식부터 모두 없앤 뒤 연결 목록에서 자신을 빼고 슬롯을 큐에 돌려준다. X는 직전 슬롯($220E)이 된다.
+bank00	E82A	obj_remove	현재 객체의 번호를 0으로 한다. 다음 갱신 때 obj_type_00이 슬롯을 회수한다.
+bank00	E830	obj_remove_tree	현재 객체의 번호를 $1E로 한다. 자식이 모두 사라진 뒤 자신도 제거된다.
+bank00	E83B	obj_1f_frozen	정지 상태. 아무것도 하지 않는다. obj_change_after_jobs가 번호를 바꿔 줄 때까지 쓰인다.
+bank00	E83C	obj_1e_remove_when_childless	자식이 없어질 때까지 기다렸다가 자신을 제거한다(번호 0).
+bank00	E842	obj_default_e842	핸들러가 없는 번호의 기본 처리. 자신을 즉시 제거한다.
+bank00	E845	obj_has_no_child	바로 뒤 슬롯의 깊이가 자신보다 깊지 않으면(자식 없음) C=1, 자식이 있으면 C=0. Y=다음 슬롯, $22=그 깊이, $23=그 $2950 전체.
+bank00	E859	obj_change_after_jobs	A=바꿀 번호. 자신을 $1F로 바꾸고 $2950 bit6을 세운 뒤 큐에 레코드 2개(job_apply_obj_change, 슬롯·번호)를 넣는다. 앞서 넣은 작업이 모두 끝나야 번호가 바뀐다.
+bank00	E87A	job_apply_obj_change	큐에서 레코드를 하나 더 꺼내 $24=슬롯의 obj_type을 $22로 바꾸고 $2950 bit6(정지)을 푼다.
+bank00	E88D	job_vram_clear	vram_clear로 BAT를 지운다. 이어서 인자 $22 bit7을 검사하지만 양쪽 다 RTS라 인자는 효과가 없다.
+bank00	E898	job_load_company_logo	전원 직후 화면: 글꼴 타일, 배경 팔레트 세트 8, 타일 $21개(원본 $3A6A→VRAM $0D00), script_057CD(16x8칸 그림)를 올린다. 타일을 풀어 보면 "irem / IREM CORPORATION" 로고다.
+bank00	E8C9	job_load_title	타이틀 화면: 글꼴 타일, 배경 팔레트 세트 5, 타일 $13F개(원본 $082C→VRAM $0D00), script_05484(32x13칸 VIGILANTE 로고와 도시)를 올린다.
+bank00	E8FA	job_load_palettes	$22=배경 팔레트 세트, $23=스프라이트 팔레트 세트를 함께 올린다.
+bank00	E906	job_load_bg_palette	$22=배경 팔레트 세트 번호를 올린다.
+bank00	E90B	job_load_spr_palette	$22=스프라이트 팔레트 세트 번호를 올린다. 보스·오토바이 등장 때 쓴다.
+bank00	E910	job_intro_picture_draw	면 사이 그림(16x16타일)을 BAT (열 8, 행 8)에 그린다. 타일은 이미 올라가 있어야 한다. $22≠0이면 screen_0, 0이면 $20 뒤의 screen_1.
+bank00	E915	job_intro_picture_load	배경·스프라이트 팔레트 세트 6과 타일 $75개(원본 $2DC2→VRAM $0D00)를 올린 뒤 job_intro_picture_draw와 같은 그리기를 한다. $22의 뜻도 같다.
+bank00	E943	intro_picture_draw_body	스택의 선택값으로 screen_0/screen_1을 고르고 4x4 메타타일(한 개 4x4타일)을 뱅크 $4F에서 읽어 BAT $0208부터 그린다. $41=남은 행, $42=남은 열.
+bank00	E9B5	job_load_stage	스테이지 화면 전체를 올린다: 글꼴, 스테이지 타일, 스프라이트 목록, 팔레트, 지도 시작 $53/54, 지도 16열, 카메라 시작 위치, HUD 문구, 하이스코어, 점수, 보스 게이지.
+bank00	EA23	job_draw_timer	script_0522B로 남은 시간 2자리를 (열 $17, 행 5)에 쓴다.
+bank00	EA2E	job_draw_lives	$23=잔기 수. 열 $1B, 행 4부터 두 칸 높이 아이콘(문자 $5B/$5C)을 잔기 수만큼 그리고 3개까지의 남는 자리는 공백으로 지운다. 팔레트 $A.
+bank00	EAA8	job_draw_player_gauge	$23=플레이어 체력(0–112). (열 6, 행 4)에 게이지를 그린다. 칸 표는 gauge_tiles_player.
+bank00	EABA	job_draw_boss_gauge	$23=보스 체력(0–112). (열 6, 행 5)에 게이지를 그린다. 양 끝 문자 $18/$40 사이 14칸, 한 칸이 8이며 가득 찬 칸·부분 칸(값&7)·빈 칸 순서다.
+bank00	EB14	gauge_tiles_player	플레이어 게이지 문자 9개. 색인 0=빈 칸($25), 1–7=부분, 8=가득($19).
+bank00	EB1D	gauge_tiles_boss	보스 게이지 문자 9개. 색인 0=빈 칸($25), 1–7=부분, 8=가득($26).
+bank00	EB26	stage_map_table	스테이지별 지도 시작 주소(뱅크 $4F, $C000 창). 지도는 32픽셀 열마다 메타타일 6개(12바이트).
+bank00	EB30	job_draw_map_column	$22=지도 열, $23=스테이지(로드 때는 0). 메타타일 6개를 세로로 BAT 행 6부터 그린다. BAT 열은 ((열-4)*4)&$3F. | $23=2(3면)이면 행 17부터, $23=4(5면)이면 행 23부터만 그려 위쪽 시차 배경을 덮지 않는다.
+bank00	EBEE	map_next_metatile	($22)에서 메타타일 번호를 읽어 $22를 2 전진시키고, 번호*32 + 메타타일 기준 주소 $2710/11을 $26/27에 낸다.
+bank00	EC21	metatile_map_bank	$26/27의 상위 2비트로 뱅크 $0B–$0E를 골라 MPR6에 놓고 주소를 $C000 창으로 바꾼다.
+bank00	EC37	metatile_draw_bottom_rows	A=그릴 행 수(1–3). 메타타일의 아래쪽 A행만 BAT $24/25에 그린다. 시차 배경 경계에서 쓴다.
+bank00	EC51	metatile_draw	$26/27의 4x4 메타타일(워드 16개)에 $0050을 더해 BAT $24/25에 그린다. $24/25는 한 줄 $40씩 전진하고 $07FF 안에서 순환한다.
+bank00	EC9D	load_stage_palettes	stage_palette_sets에서 현재 스테이지의 배경·스프라이트 팔레트 세트 번호를 읽어 둘 다 올린다.
+bank00	ECAF	stage_palette_sets	스테이지별 2바이트: 배경 세트 0–4, 스프라이트 세트 0. 뒤의 $05,$00은 쓰이지 않는다.
+bank00	ECBB	load_bg_palette_set	A=세트 번호. 이전 전송이 끝날 때까지 기다린 뒤 palette_bg_buf에 16팔레트를 펼치고 palette_bg_pending=$FF.
+bank00	ECDB	load_spr_palette_set	A=세트 번호. 이전 전송이 끝날 때까지 기다린 뒤 palette_spr_buf에 16팔레트를 펼치고 palette_spr_pending=$FF.
+bank00	ECFB	palette_set_expand	$26=세트 번호, $24/25=세트 표, $10/11=버퍼. 뱅크 $4F의 세트(팔레트 번호 16개)를 읽어 번호*32 위치의 16색씩 총 512바이트를 버퍼에 복사한다.
+bank00	ED73	job_load_sprite_set5	sprite_list_5를 올린다: ROM $3E240의 16x16 패턴 47개를 VRAM $5800에 쓴다. | 호출은 두 곳뿐이다: 5면 시작 연출 객체 $FC와 5면 보스 객체 $9A. 면 로드 때 $5800에 올린 공용 패턴 앞부분을 덮어쓴다.
+bank00	ED77	load_stage_sprites	현재 스테이지의 스프라이트 패턴 목록을 VRAM에 올린다. 레코드 7바이트(개수, 원본, VRAM 주소, 뱅크 더하기), 개수 0이면 끝. | 한 패턴은 48워드를 쓰고 VRAM 주소만 16 더 건너뛴다(4번째 플레인은 쓰지 않음). 원본 뱅크=$0D+(주소>>13)+더하기.
+bank00	EE37	sprite_list_table	스프라이트 패턴 목록 6개의 주소. 0–4는 스테이지, 5는 job_load_sprite_set5용.
+bank00	EE43	sprite_list_0	1면 목록: ROM $20A20에서 114개→VRAM $5800, ROM $3B7E0에서 10개→$7480.
+bank00	EE53	sprite_list_1	2면 목록. 내용은 1면과 같다.
+bank00	EE63	sprite_list_2	3면 목록. 공통 2건에 ROM $3C080에서 59개→VRAM $7700이 더해진다.
+bank00	EE7A	sprite_list_3	4면 목록. 내용은 3면과 같다.
+bank00	EE91	sprite_list_4	5면 목록. 내용은 1면과 같다(보스 때 목록 5가 $5800을 덮어씀).
+bank00	EEA1	sprite_list_5	5면 시작 연출과 5면 보스용 목록: ROM $3E240에서 패턴 47개→VRAM $5800. job_load_sprite_set5만 쓴다.
+bank00	EEAA	load_font_tiles	글꼴·HUD 타일 $50개(ROM $40000)를 VRAM $0800에 푼다. 타일 $80–$CF가 문자 코드 $10–$5F에 해당한다.
+bank00	EEC6	load_stage_tiles	stage_tiles_table의 5바이트 레코드로 현재 스테이지 배경 타일을 VRAM $0D00(타일 $D0)에 푼다.
+bank00	EEF1	tiles_unpack_to_vram	압축 배경 타일을 VRAM에 푼다. $26/27=원본, $22/23=타일 수, $24/25=VRAM 주소, $10=뱅크 더하기(뱅크=$40+(주소>>13)+$10). | 타일 하나는 4묶음이고, 묶음마다 제어 바이트 1개와 출력 8바이트다. 제어 비트가 1이면 새 바이트를 읽고 0이면 직전 바이트를 반복한다(묶음 시작의 직전 값은 0). 끝나면 MPR2–5를 뱅크 1–4로 되돌린다.
+bank00	EF93	map_4_banks_mpr2	A부터 연속한 4뱅크를 MPR2–5($4000–$BFFF)에 놓는다. A=1이면 기본 배치로 되돌린다.
+bank00	EF9F	stage_tiles_table	스테이지별 5바이트: 압축 타일 원본 주소(2), 타일 수(2), 뱅크 더하기(1).
+bank00	EFA1	stage_tiles_count	stage_tiles_table 레코드의 타일 수 필드(2바이트). 1,3,4,5면은 다음 면의 데이터까지 넘겨 읽는 값이다.
+bank00	EFA3	stage_tiles_bank_add	stage_tiles_table 레코드의 뱅크 더하기 필드. 1–3면 0, 4–5면 8.
+bank00	EFB8	job_script_erase	$22/23=스크립트. 속성 $A8(bit3=지우기)로 실행해 글자 자리마다 빈 타일 $0080을 쓴다. 스크립트의 속성 명령은 무시된다.
+bank00	EFCB	job_script_draw	$22/23=스크립트. 속성 $A0(팔레트 $A)으로 시작해 0이 나올 때까지 스크립트를 실행한다.
+bank00	EFE7	script_interpret	A=스크립트 바이트. bit7이 0이면 그 문자를 그리고, 1이면 A&7로 script_op_table에서 명령을 고른다. $26/27+Y=읽기 위치, $24/25=BAT 주소, $22=속성.
+bank00	EFF3	script_op_table	스크립트 명령 8칸. $80·$87은 문자 그리기 처리로 가지만 확인한 스크립트에는 나오지 않는다.
+bank00	F003	script_put_hex_digit	A 하위 4비트를 16진 숫자 한 글자로 그린다(0–9는 $30+, A–F는 $41+).
+bank00	F00E	script_put_char	문자 A를 BAT 워드 ($22<<8)|(A+$70)로 $24/25에 쓰고 주소를 1 올린다. $22 bit3이면 대신 빈 타일 $0080을 쓴다. 스크립트 명령 표의 0번이기도 하다.
+bank00	F05C	script_op_81_attr	명령 $81: 다음 바이트를 속성(상위 4비트=팔레트) $22에 넣는다. 지우기 모드($22 bit3)이면 읽기만 하고 바꾸지 않는다.
+bank00	F06B	script_op_82_position	명령 $82: 다음 두 바이트(열, 행)를 읽어 BAT 주소로 바꾼다.
+bank00	F075	bat_addr_from_col_row	$24=열, $25=행 → $24/25 = 행*64+열. BAT 폭은 64칸이다.
+bank00	F08C	script_op_83_tile_block	명령 $83: 폭, 높이, 타일 워드 폭*높이개를 읽어 네모 그림을 그린다. 각 워드에 $00D0을 더하고 상위 바이트에 속성 $22를 OR한다. 한 줄 뒤 64-폭만큼 건너뛴다.
+bank00	F11A	script_op_84_hiscore	명령 $84: 하이스코어 $2712/13의 BCD 4자리를 쓰고 문자 0을 하나 덧붙인다. 표시값은 BCD 값의 10배.
+bank00	F12A	print_bcd4_blank_zero	$10/11=BCD 2바이트 중 상위 바이트 주소. 앞자리 0을 공백으로 바꿔 4자리를 쓴다.
+bank00	F190	script_op_85_score	명령 $85: 점수 $2780/81의 BCD 4자리와 고정 문자 0을 쓴다. 표시값은 BCD 값의 10배.
+bank00	F1A0	script_op_86_timer	명령 $86: game_timer의 BCD 2자리를 앞자리 0도 포함해 쓴다.
+bank00	F1B0	job_draw_score	script_05226으로 점수를 (열 3, 행 3)에 다시 쓴다.
+bank00	F1BB	job_draw_hiscore	script_05221로 하이스코어를 (열 $0E, 행 3)에 다시 쓴다.
+bank00	F1C6	flow_01_power_on	[흐름] 전원 직후. 스크롤을 0으로 하고 회사 로고 로드를 큐에 넣는다. 대기 카운터 $3F, 작업이 끝나면 $02.
+bank00	F1EF	flow_02_logo_wait	[흐름] 로고 표시. 63프레임이 지나거나 RUN이 눌리면 배경 페이드아웃 $D0을 만들고 $03으로 간다.
+bank00	F208	flow_03_logo_fade_wait	[흐름] 페이드가 끝나기를 기다린 뒤 $22D7=$FF(타이틀·데모 구간 허용)로 하고 $06으로 간다. 번호 $04·$05도 같은 핸들러다.
+bank00	F219	flow_06_title_clear	[흐름] 타이틀 순환의 시작. 자식이 없어지면 BAT를 지우고 $07로 간다.
+bank00	F237	flow_07_title_intro_start	[흐름] 시차 분할·컨티뉴·$275C·$2708(게임 중)을 0으로, x 한계를 0–$6F로 하고 타이틀 인트로 $F0을 만든 뒤 $08로 간다.
+bank00	F258	flow_08_demo_prepare	[흐름] 타이틀 인트로가 끝나면 데모 준비: 점수 0, 잔기 0, 무기 없음, 체력 112, 난수·프레임 카운터 초기화, 스테이지=(++$275A)&3. $11로 간다. | 초깃값이 0이므로 첫 데모는 2면이고 3면, 4면, 1면 순으로 돈다.
+bank00	F295	flow_09_run_pressed	[흐름] 타이틀·데모 중 RUN. 자식을 모두 없애고 시차 분할을 끈 뒤 BAT를 지우고 $0A로 간다.
+bank00	F2B5	flow_0a_start_screen	[흐름] 시작 대기 화면. 스크롤 0, 타이틀 그림과 저작권 문구, 16프레임 간격으로 깜빡이는 PUSH RUN BUTTON을 띄우고 점수를 지운다. 소리를 멈추고($FF) $0B로 간다.
+bank00	F30C	flow_0b_wait_run	[흐름] RUN 대기. 눌리면 효과음 $11, $2708=1, 잔기=$2704(2), 스테이지 0, 무기 없음, 컨티뉴 3으로 $0C. | 왼쪽을 누른 채 II를 누르면 $220A가 늘고, RUN 때 정확히 3이면 $2209를 $FF로 만든다. $2209를 읽는 코드는 없다.
+bank00	F351	flow_0c_start_clear	[흐름] 자식을 모두 없애고 BAT를 지운 뒤 카운터 $40으로 $0D.
+bank00	F373	flow_0d_start_delay	[흐름] 64프레임 기다린 뒤 $10.
+bank00	F37F	flow_10_stage_intro	[흐름] 면 시작 연출. 자식 정리 후 체력을 112로 채우고 연출 객체를 만든다: 1면 $F4, 2–4면 $F8, 5면 $FC. $11로 간다.
+bank00	F3AC	flow_11_intro_wait	[흐름] 연출 객체가 사라지면 큐를 비운 뒤 $12.
+bank00	F3B7	level_header_next_byte	($26),Y를 A로 읽고 Y를 1 올린다. obj_type_12의 스테이지 헤더 읽기용.
+bank00	F3BB	flow_12_load_stage	[흐름] level_table에서 스테이지 헤더 16바이트를 RAM에 펼치고 그 뒤 배치 데이터 주소를 $4B/4C에 둔다. 보스 체력 112, BAT 지우기와 job_load_stage를 큐에 넣고 끝나면 $13.
+bank00	F462	flow_13_spawn_player	[흐름] 열별 배치 비트맵 $2800–$280F, hit_events, $27DD, $27DB를 0으로, 출현 예산 $27DA=4로 하고 플레이어 $30을 만든다. $14로 간다. | 3면은 시차 분할 줄 $C8, 5면은 $F8을 켠다.
+bank00	F4C7	flow_14_playing	[흐름] 플레이 중. 게임이면 $0A=$FF(일시정지 허용). game_events bit0(플레이어 처리 끝)이 서면 일시정지를 막고, bit3(면 클리어)이면 $15, 아니면 $18로 간다.
+bank00	F4ED	flow_15_stage_cleared	[흐름] 면 클리어. 스테이지+1이 5 미만이면 저장하고 $275B=0으로 $1B, 5면이었으면 스테이지를 0으로 하고 엔딩 $16.
+bank00	F509	flow_16_ending_start	[흐름] 자식이 없어지면 엔딩 연출 $DC를 만들고 $17로 간다.
+bank00	F517	flow_17_ending_wait	[흐름] 엔딩 연출이 사라지면 소리를 멈추고 $19.
+bank00	F527	flow_18_play_ended	[흐름] 클리어 없이 끝남(게임오버 또는 데모 사망). 자식이 없어지면 $275B=1로 하고 $1B.
+bank00	F539	flow_19_back_to_title	[흐름] 엔딩 뒤 남은 자식을 모두 없애고 $06(타이틀)으로 돌아간다.
+bank00	F544	flow_1a_unused	RTS만 있는 빈 핸들러. 이 번호로 바꾸는 코드는 찾지 못했다.
+bank00	F545	flow_1b_next	[흐름] 다음 갈 곳 결정. 데모($2708=0)이거나 $275B≠0이면 $06(타이틀), 게임 중이고 $275B=0이면 $10(다음 면).
+bank00	F561	flow_1c_unused	RTS만 있는 빈 핸들러. 이 번호로 바꾸는 코드는 찾지 못했다.
+bank00	F562	title_f0_intro_init	타이틀 인트로 시작. 화면 스크롤을 $4F/50=$0100, $51/52=$00FF로 두고 $F1로 간다.
+bank00	F57B	title_f1_load	타이틀 그림 로드를 큐에 넣고 끝나면 $F2.
+bank00	F58B	title_f2_slide_in	두 스크롤 값을 프레임마다 1씩 줄여 256프레임 동안 타이틀을 밀어 넣는다. 끝나면 음악 1, 저작권 문구, 깜빡이는 PUSH RUN BUTTON을 띄우고 $F3.
+bank00	F5F3	title_f3_wait_fade	352프레임(96+256) 기다린 뒤 소리 $3F를 요청하고 사라진다. 이어서 흐름 객체 $08이 데모를 시작한다.
+bank00	F607	text_62_blink	깜빡이는 문구. 간격마다 job_script_draw와 job_script_erase를 번갈아 큐에 넣는다. | 문구가 지워져 있는 동안은 $2950 bit5(삭제 보호)를 세워 다음에 다시 그려진 뒤에만 삭제된다. obj_gravity=토글 횟수.
+bank00	F658	text_63_typewriter	타자기 문구. 간격마다 스크립트에서 한 글자를 VDC에 직접 쓴다. $81=속성, $82=열·행(그 회차는 글자 없음), $8C=BAT 지우기(확인한 스크립트에는 없음), 0이면 사라진다. | 진행 상태: obj_param0/1=읽기 위치, obj_gravity/obj_timer=BAT 주소, $2DFD=속성.
+bank00	F761	fade_d0_init	배경 팔레트 페이드아웃 시작. 간격 5프레임, 단계 9회를 정하고 $D1로 간다.
+bank00	F771	fade_d1_step	5프레임마다 palette_bg_buf 256색의 R·G·B를 1씩 줄여 다시 전송한다. 9회(45프레임) 뒤 사라진다.
+bank00	F7A7	color_fade_step	($26)의 9비트 색(GGGRRRBBB) 하나에서 0이 아닌 성분을 각각 1 줄인다.
+bank00	F802	joypad_read	멀티탭 5포트를 읽어 $5D+n=누르고 있는 버튼, $62+n=이전 값, $67+n=새로 눌린 버튼을 만든다. | $6C로 허용한 포트(리셋 때 1P만)에서 SELECT만 새로 눌리고 누른 값이 정확히 SELECT+RUN($0C)이면 isr_reset으로 간다.
+bank00	F865	pad_port_mask	포트 0–4의 비트 마스크 1,2,4,8,$10. $6C와 비교한다.
+bank00	F86A	vdc_init	vdc_init_table의 레지스터 12개를 쓰고 VRAM $8000워드를 0으로 채운다.
+bank00	F8A8	vdc_init_table	VDC (레지스터, 하위, 상위) 12개: CR=0, RCR=$70, BXR=0, BYR=0, MWR=$10(BAT 64x32), HSR=$0202, HDR=$031F, VPR=$0F02, VDW=$00EF, VCR=$0003, DCR=$10(SATB 자동 전송), DVSSR=$7F00.
+bank00	F8CC	vce_clear	VCE 색 512개를 모두 0(검정)으로 한다.
+bank00	F8E2	vram_clear	BAT 2048칸을 빈 타일 $0080으로 채운다. 이름과 달리 타일·스프라이트 패턴은 건드리지 않는다.
+bank00	F908	sound_request	A=소리 번호를 16칸 링 $3157(인덱스 $3177, 감소)에 넣는다. $FF(정지)는 그대로, 그 외 bit7이 서 있으면 데모 중에는 무시하고 게임 중에는 bit7을 지워 넣는다.
+bank00	F92B	no_spawn_zone_8c_init	졸개 출현 금지 구역 초기화. set_patrol_range로 왼쪽 끝(배치 x)과 오른쪽 끝(배치 x + obj_param*$200)을 만들고 상태 0, $8D로 바뀐다. 화면에 그리는 것이 없다.
+bank00	F939	no_spawn_zone_8d	졸개 출현 금지 구역. 플레이어가 구역 안에 있는 동안 $27DB bit1을 세워 출현기 $69가 졸개·무장 적을 만들지 않게 한다. 두 상태는 state_table_F944.
+bank00	F944	no_spawn_zone_state_table	$8D의 상태표(2개): 0=밖에서 대기, 1=구역 안.
+bank00	F948	spawnfree_s00_wait_enter	player_x가 왼쪽 끝 이상이 되면 상태 1로 가고 $27DB bit1을 세운다(game_events bit7이면 세우지 않음).
+bank00	F96D	spawnfree_s01_inside	오른쪽 끝 이상이면 bit1을 지우고 사라진다. 왼쪽 끝보다 앞으로 돌아가면 bit1을 지우고 상태 0. 그 사이면 매 프레임 bit1을 다시 세운다.
+bank00	F9AB	timer_a6_init	제한 시간 시작. game_timer=$99, 간격 120프레임, $A7로 간다. 플레이어 등장($32)과 부활($34) 때 생긴다.
+bank00	F9B9	timer_a7_count	제한 시간. 120프레임마다 BCD로 1 줄이고 다시 표시한다. 줄인 값이 10보다 작으면 매번 효과음 $14, 0이 되면 game_events bit4(시간 초과). | game_events bit0,1,2,3,5 중 하나라도 서면 사라진다. $26F3 bit6이 서 있으면 시간 초과를 무시하지만 $26F3은 리셋 때 0으로만 쓰인다.
+bank00	FA01	boss_regen_ae_reload	보스 체력 재생의 간격 재장전. obj_hp=obj_param0(간격)으로 하고 다음 프레임부터 $AF.
+bank00	FA0B	boss_regen_af_wait	간격이 끝나면 보스 체력에 obj_param1을 더해(최대 $70) 게이지를 다시 그리고 $AE로 돌아간다. 실제 주기는 간격+1프레임. 보스 체력이 0이면 사라진다.
+bank00	FA37	bonus_a4_init	면 클리어 정산 시작. $2950 bit5(삭제 보호)를 세우고 $A5로 바뀌며 bonus_next_hp_chunk로 이어진다.
+bank00	FA47	bonus_a5_count	면 클리어 정산. 남은 체력과 시간을 0까지 줄이며 점수를 더한다. 상태표 state_table_FA52.
+bank00	FA52	bonus_state_table	$A5의 상태표(3개): 0=체력, 1=시간, 2=끝 대기.
+bank00	FA58	bonus_s00_hp	매 프레임 체력을 1 줄이고 게이지를 다시 그린다. 묶음(최대 8)이 끝나면 다음 묶음으로 간다.
+bank00	FA72	bonus_next_hp_chunk	체력이 남아 있으면 min(체력,8)을 묶음 길이로 하고 점수 BCD 8(표시 80점)과 효과음 $12를 낸다. 0이면 시간 정산으로 간다. 가득 찬 체력 112는 14묶음, 1120점이다.
+bank00	FA9A	bonus_s01_time	매 프레임 시간을 BCD로 1 줄이고 다시 표시한다. 묶음(최대 8)마다 80점과 효과음 $12. 시간이 0이면 상태 2로 가고 48프레임을 센다.
+bank00	FAEB	bonus_s02_wait	48프레임 뒤 사라지며 $2208=0으로 한다(3면 끝 연출 객체 $5E가 이 값을 기다린다).
+bank00	FC1B	mon_vram_copy_step	[개발용 모니터] VRAM 복사의 원본·목적지를 X가 고른 ±1만큼 움직이고 남은 개수를 줄인다.
+bank00	FCDA	mon_copy_direction	[개발용 모니터] 원본 $20/21과 목적지 $22/23을 비교해 겹침에 안전한 방향을 고른다. X=2면 앞에서부터, X=0이면 양 끝 주소로 옮겨 뒤에서부터.
+bank00	FD12	mon_addr_to_physical	[개발용 모니터] $20/21의 논리 주소를 $2A–$31의 MPR 값으로 물리 주소($28:$21:$20)로 바꾼다.
+bank00	FD3D	mon_recv_addr1	[개발용 모니터] 2바이트를 받아 $20/21에 둔다.
+bank00	FD48	mon_recv_addr2	[개발용 모니터] 2바이트를 받아 $22/23에 둔다.
+bank00	FD53	mon_recv_count	[개발용 모니터] 2바이트를 받아 $24/25(개수)에 둔다.
+bank00	FD5E	mon_dec_count	[개발용 모니터] $24/25를 1 줄인다. 0이면 Z=1.
+bank00	FD6E	mon_swap_addr	[개발용 모니터] $20/21과 $22/23을 맞바꾼다.
+bank00	FD7F	mon_vram_set_write	[개발용 모니터] VRAM 쓰기 주소(MAWR)=A/X, 이후 데이터 레지스터 선택.
+bank00	FD84	mon_vram_set_read	[개발용 모니터] VRAM 읽기 주소(MARR)=A/X, 이후 데이터 레지스터 선택.
+bank00	FD97	mon_count_to_words	[개발용 모니터] 바이트 수 $24/25를 올림해 워드 수로 바꾼다.
+bank00	FDA8	mon_map_physical	[개발용 모니터] $28과 $20/21의 물리 주소를 뱅크와 $C000 창 주소로 나눠 MPR6에 놓는다. Y=하위 바이트.
+bank00	FDC4	mon_physical_next	[개발용 모니터] 물리 주소를 1 올린다. $E000에 닿으면 다음 뱅크로 넘어간다.
+bank00	FDDA	mon_map_src	[개발용 모니터] 논리 주소 $20/21을 $2A의 MPR 값으로 찾아 MPR6($C000)에 놓는다. Y=하위 바이트, $28=페이지.
+bank00	FDF8	mon_map_dst	[개발용 모니터] 논리 주소 $22/23을 $2A의 MPR 값으로 찾아 MPR5($A000)에 놓는다. Y=하위 바이트, $29=페이지.
+bank00	FE16	mon_src_next	[개발용 모니터] 원본 주소를 1 올리고 페이지를 넘으면 MPR6을 바꾼다.
+bank00	FE30	mon_dst_next	[개발용 모니터] 목적지 주소를 1 올리고 페이지를 넘으면 MPR5를 바꾼다.
+bank00	FE4A	mon_src_prev	[개발용 모니터] 원본 주소를 1 내리고 페이지를 넘으면 MPR6을 바꾼다.
+bank00	FE65	mon_dst_prev	[개발용 모니터] 목적지 주소를 1 내리고 페이지를 넘으면 MPR5를 바꾼다.
+bank00	FEA5	mon_recv_byte	[개발용 모니터] $1C02 bit3 핸드셰이크로 $1C00에서 1바이트를 받아 A에 낸다. 저속 모드로 동작한다.
+bank00	FEBF	mon_send_byte	[개발용 모니터] A를 $1C01에 쓰고 $1C02 bit2 핸드셰이크를 기다린다.
+bank00	FED7	mon_ctrl_recv_idle	[개발용 모니터] $1C03=9. 수신 확인 신호를 되돌린다 [추정].
+bank00	FEDD	mon_ctrl_recv_ack	[개발용 모니터] $1C03=8. 수신 확인 신호 [추정].
+bank00	FEE3	mon_ctrl_send_idle	[개발용 모니터] $1C03=$0B. 송신 신호를 되돌린다 [추정].
+bank00	FEE9	mon_ctrl_send_strobe	[개발용 모니터] $1C03=$0A. 송신 신호 [추정].
+bank00	FFF6	vector_table	CPU 벡터 5개: IRQ2/BRK, IRQ1, 타이머, NMI, 리셋.
+cfg4c	4000	snd_request_pop	요청 링 $3157(16칸)에서 하나를 꺼낸다. 읽기 인덱스 $3178, 쓰기 인덱스 $3177, 둘 다 15→0으로 줄어들며 돈다. 출력: 비었으면 Z=1, 아니면 A=소리 번호, Z=0.
+cfg4c	4017	snd_slot_alloc	빈 논리 슬롯 큐 $3167(16칸)에서 번호를 꺼내 X로 준다. 읽기 $317A, 쓰기 $3179. 남은 슬롯이 없으면 Z=1.
+cfg4c	4031	snd_slot_free	슬롯 X를 빈 슬롯 큐 $3167에 되돌리고 snd_slot_state와 snd_slot_is_sfx를 0으로 한다. 바로 앞 $402E–$4030은 실행되지 않는 `ldx $317B` 명령이다.
+cfg4c	4049	snd_init	리셋 때 한 번 호출($E659). 주 음량 $FF, LFO 끔, 템포 0, 빈 슬롯 큐에 1–11을 넣고(0번은 RAM이 0으로 지워진 덕에 첫 칸에 있음) PSG 6채널의 음량을 0으로 한다. $3155=$20은 읽는 곳이 없다.
+cfg4c	4076	snd_load_instrument	슬롯 X의 악기 번호($31F6)로 PSG 채널에 파형 32바이트(wave_table + (번호&$3F)*32)를 쓰고, instrument_table + 번호*8의 앞 5바이트를 엔벨로프 값 $321A/$3226/$3232/$323E/$324A에 복사한다. 채널을 껐다가($40, $00) 파형을 쓴다.
+cfg4c	4100	snd_write_pitch	슬롯 X의 음 $31C6을 PSG에 쓴다. 잡음 플래그 $3292=0이면 period_table[max(음-11,0)]을 주파수로, 아니면 $80 OR (음&$1F)를 잡음 레지스터로 쓴다.
+cfg4c	413B	snd_envelope_step	슬롯 X의 엔벨로프를 한 틱 진행한다. 단계 $320E&7로 dispatch_table_414F를 골라 점프.
+cfg4c	414F	snd_envelope_stage_table	엔벨로프 단계별 처리 8항목: 0 어택, 1 디케이, 2 서스테인 감쇠, 3 릴리스, 4–7 끝(아무것도 안 함).
+cfg4c	415F	snd_env_attack	단계 0: 레벨 $3202에 $321A를 더한다. 넘치면 $FF로 하고 단계 1로.
+cfg4c	416F	snd_env_decay	단계 1: 레벨에서 $3226을 뺀다. $3232(서스테인 레벨)보다 낮아지면 그 값으로 하고 단계 2로. 0 아래면 레벨 0, 단계 2.
+cfg4c	4185	snd_env_sustain	단계 2: 레벨에서 $323E를 뺀다. 0 아래면 레벨 0, 단계 4(끝).
+cfg4c	4197	snd_env_release	단계 3: 레벨에서 $324A를 뺀다. 0 아래면 레벨 0, 단계 4. 값이 0인 악기는 릴리스 중에도 레벨이 유지된다. | $41A4에서 레벨/8 OR $80을 PSG_CTRL(채널 음량 0–31)에 쓴다.
+cfg4c	41BA	snd_env_done	단계 4–7: rts.
+cfg4c	41BB	snd_envelope_release	슬롯 X의 엔벨로프 단계를 3(릴리스)으로 바꾼다.
+cfg4c	41C1	snd_write_volume	슬롯 X의 음량 $31EA(좌우 4비트씩)를 PSG_CHVOL에 쓴다. 음악 슬롯이면 전역 감쇠 $3154를 한 바이트로 빼고 0 아래는 0으로 자른다. 효과음은 감쇠하지 않는다. 음이 시작될 때만 호출된다.
+cfg4c	41E5	snd_channel_mute	슬롯 X가 쓰는 PSG 채널의 PSG_CHVOL을 0으로 한다.
+cfg4c	41F2	snd_tempo_step	$3151에 템포 $3153을 더한다. 자리올림이 없으면 $317C=1(이번 프레임에 음악 틱), 있으면 0. 음악 틱 속도 = 프레임률 × (256-템포)/256이라 템포 값이 클수록 느리다.
+cfg4c	4206	snd_check_song_current	슬롯 X가 계속 재생해도 되는지 본다. 효과음이거나 곡 번호가 $3152(현재 곡)와 같으면 C=1. 다르면 슬롯 상태를 5(정지)로 바꾸고 C=0. 새 음악이 옛 음악을 밀어내는 방법이다.
+cfg4c	421E	snd_play_pcm	소리 번호 A($20–$3E)의 아래 5비트로 pcm_table에서 포인터를 $6E/$6F에 넣고, PSG 채널 5를 DDA 모드(제어 $FF, 음량 $FF)로 켠 뒤 타이머 래치 2로 시작한다. 재생 중이면 즉시 덮어쓴다. 범위 검사는 없다(표는 12개).
+cfg4c	4251	snd_start_fade	소리 번호 $3F: 슬롯 하나를 상태 7(음악 페이드아웃)로 만든다. 간격 $31AE와 카운터 $31BA를 32로 둔다.
+cfg4c	4265	snd_pause_check	일시정지 플래그 $2707이 0이면 주 음량 $FF로 하고 돌아간다. 0이 아니면 주 음량을 0으로 하고 반환 주소를 버려 snd_vblank 전체를 끝낸다(음악 진행도 멈춤).
+cfg4c	4278	snd_vblank	매 프레임($E674, game_vblank_logic 안) 호출되는 드라이버 본체. 일시정지 확인, 템포 계산, 슬롯 11→0 갱신 뒤 요청을 하나만 꺼내 처리한다. | 요청: $FF 전부 정지, $40–$FE 번호&$1F 정지, $3F 페이드, $20–$3E PCM, $10–$1F 효과음, $00–$0F 음악.
+cfg4c	42D1	snd_start_streams	곡 헤더 $26의 스트림 포인터를 $0000이 나올 때까지 읽어 각각 슬롯을 잡는다. 첫 바이트가 $Cx면 음악: 현재 곡 $3152=번호, 상태 1. 아니면 효과음: 상태 8로 두고 끝낸다(스트림 하나만).
+cfg4c	431D	snd_stop_all	소리 번호 $FF: 상태가 0이나 5가 아닌 모든 슬롯을 5(정지)로 한다. 재생 중인 PCM 타이머는 멈추지 않는다.
+cfg4c	4331	snd_start_stop_song	소리 번호 $40–$FE: 아래 5비트를 정지할 번호로 하여 슬롯 하나를 상태 6으로 만든다. 요청하는 코드는 찾지 못했다.
+cfg4c	4348	snd_slot_update	슬롯 번호 $317B를 X로 한 프레임 갱신한다. 효과음($318A≠0)은 매 프레임, 그 외는 음악 틱($317C=1)에만 sound_op_table[$317E&$0F]로 점프.
+cfg4c	4368	snd_slot_state_table	슬롯 상태 16항목의 점프표. 0 비어 있음, 1 시작, 2 다음 음 읽기, 3 음 울림, 4 릴리스, 5 정지, 6 곡 정지 요청, 7 페이드, 8 효과음 대기, 9–15는 5와 같음.
+cfg4c	4388	snd_slot_s00_idle	상태 0: 아무것도 안 한다.
+cfg4c	4389	snd_slot_s01_start	상태 1: 스트림을 시작한다. 첫 바이트가 $Cx면 둘째 바이트를 PSG 채널로 하고 tempo_volume_table[곡 번호]로 $3153/$3154를 정한다. 아니면 효과음으로 표시($318A=1)하고 PSG 채널 4를 쓴다. 다음 상태 2.
+cfg4c	43E9	snd_slot_s02_next_note	상태 2: 엔벨로프를 처음부터 시작하도록 지우고 스트림에서 명령을 처리하다가 음표를 만나면 울린 뒤 상태 3으로 간다.
+cfg4c	43F5	snd_next_note_tied	엔벨로프를 지우지 않고 다음 음을 읽는 입구. 게이트가 길이보다 긴(또는 0인) 음 다음에 쓰여 이음줄 효과를 낸다.
+cfg4c	43FF	snd_stream_parse	$26의 바이트가 $80 이상이면 $317D에 두고 (값>>4)&7로 명령표를 골라 점프하고, 처리 뒤 다시 여기로 온다. $80 미만이면 4바이트 음표로 처리한다($4438).
+cfg4c	4419	snd_cmd_table	스트림 명령 $8x–$Fx의 점프표 8항목. $Bx와 $Ex는 2바이트를 건너뛰기만 한다.
+cfg4c	4429	snd_cmd_bx_ex_skip	명령 $Bx/$Ex: 인자 1바이트까지 2바이트를 건너뛴다. 효과 없음.
+cfg4c	4471	snd_slot_s03_note_on	상태 3: 길이 $31D2와 게이트 $31DE를 1씩 줄이고 엔벨로프를 진행한다. 길이가 먼저 끝나면 이음으로, 동시에 끝나면 새 어택으로 다음 음. 게이트가 먼저 끝나면 릴리스로 바꾸고 상태 4.
+cfg4c	449B	snd_slot_s04_released	상태 4: 남은 길이 $31D2 동안 릴리스 엔벨로프를 진행하고 끝나면 다음 음을 읽는다.
+cfg4c	44B2	snd_slot_s05_stop	상태 5(및 9–15): PSG 채널 음량을 0으로 하고 슬롯을 돌려준다.
+cfg4c	44B8	snd_slot_s06_stop_song	상태 6: 번호 $3196이 같은 재생 중 슬롯(상태 1–4)을 모두 5로 바꾸고 $3156을 1 늘린 뒤 자신을 돌려준다.
+cfg4c	44D9	snd_slot_s07_fade	상태 7: 음악 틱 32번마다 전역 감쇠 $3154에 $11을 더하고, 넘치면 슬롯을 돌려준다. 감쇠는 새로 시작하는 음에만 반영되며 음악을 멈추지는 않는다.
+cfg4c	44F4	snd_slot_s08_sfx_pending	상태 8: 재생 중인 효과음 슬롯을 찾는다. 없으면 상태 1. 있으면 번호를 비교해 새 번호가 작거나 같을 때만 옛 슬롯을 돌려주고 자신이 시작한다. 새 번호가 크면 자신을 버린다(번호가 작을수록 우선).
+cfg4c	4514	snd_cmd_9x_noise	명령 $9n: $3292=n. 0이 아니면 이후 음을 잡음으로 울리고, 0이면 PSG 잡음을 끈다. 둘째 바이트는 무시.
+cfg4c	452B	snd_cmd_dx_tempo	명령 $Dx nn: 템포 $3153=nn. 곡 데이터에서 쓰이지 않는다.
+cfg4c	4534	snd_cmd_8x_attenuation	명령 $8x nn: 음악 감쇠 $3154=nn. 곡 데이터에서 쓰이지 않는다. | $453B는 2바이트 전진 뒤 snd_stream_parse로 가는 공용 끝부분.
+cfg4c	454A	snd_cmd_ax_repeat	명령 $A0–$A7 nn: 반복 횟수 $3256=nn, 되돌아갈 위치를 다음 명령으로 기억한다. $A8–$AF: 횟수를 줄이고 0이 아니면 그 위치로 돌아간다. 전체 재생 횟수가 nn이며 중첩은 안 된다.
+cfg4c	4592	snd_cmd_cx_instrument	명령 $Cx nn: 악기 번호 $31F6=nn, 파형과 엔벨로프를 바로 읽어 들인다.
+cfg4c	45AB	snd_cmd_fx_extended	명령 $Fx: 아래 3비트로 sound_ext_table을 골라 점프.
+cfg4c	45BF	snd_cmd_ext_table	확장 명령 8항목: 0–4 2바이트 건너뛰기, 5 재시작 위치 지정, 6 재시작 위치로, 7 끝.
+cfg4c	45CF	snd_cmd_ext_skip	확장 명령 0–4($F0–$F4, $F8–$FC): 2바이트를 건너뛴다. 곡 데이터에 이 명령이 없어 실행된 적 없지만 유효한 코드다.
+cfg4c	45DE	snd_cmd_ff_end	$F7/$FF: 채널을 음소거하고 상태 5로 한다. 1바이트 명령.
+cfg4c	45E7	snd_cmd_fd_set_restart	$F5/$FD: 다음 명령의 위치를 $327A/$3286에 기억한다. 인자 1바이트는 무시(2바이트 명령).
+cfg4c	4600	snd_cmd_fe_restart	$F6/$FE: $327A/$3286의 위치로 돌아간다. 1바이트 명령. 곡 전체 반복에 쓴다.
+cfg4c	460D	period_table	PSG 주기값 96개(8옥타브×12음). 음 번호 11이 첫 항목 $0D5D(약 32.7 Hz)이고 12마다 한 옥타브 오른다.
+cfg4c	46CD	tempo_volume_table	음악 0–15마다 2바이트: 템포 $3153, 음량 감쇠 $3154($22 또는 $11). 기존 주석의 volume scale은 배율이 아니라 빼는 값이다.
+cfg4c	46ED	wave_table	32샘플 5비트 파형 47개. 악기 번호와 같은 번호를 쓴다.
+cfg4c	4CCD	instrument_table	악기 47개, 8바이트씩: 어택, 디케이, 서스테인 레벨, 서스테인 감쇠, 릴리스, 나머지 3바이트는 읽지 않고 모두 0.
+cfg4c	4E45	snd_song_table_music	소리 번호 $00–$0F(음악)의 곡 헤더 포인터 16개. 2번과 15번은 빈 헤더.
+cfg4c	4E65	song_00	소리 번호 $00의 헤더(스트림 포인터 4개와 $0000). 1면 배경음악. 템포 $18(초당 약 54.4틱), 가장 긴 채널 3768틱(약 69.3초), 반복.
+cfg4c	4E6F	song_01	소리 번호 $01의 헤더(스트림 포인터 4개와 $0000). 타이틀 화면 음악. 템포 $5F(초당 약 37.7틱), 가장 긴 채널 396틱(약 10.5초), 반복.
+cfg4c	4E79	song_02	소리 번호 $02의 헤더(스트림 포인터 0개와 $0000). 빈 곡(소리 없음). 스트림이 없어 요청해도 아무 일도 하지 않고 재생 중인 곡도 멈추지 않는다.
+cfg4c	4E7B	song_03	소리 번호 $03의 헤더(스트림 포인터 4개와 $0000). 2–4면 시작 장면 음악. 템포 $40(초당 약 45.0틱), 가장 긴 채널 384틱(약 8.5초), 한 번 재생.
+cfg4c	4E85	song_04	소리 번호 $04의 헤더(스트림 포인터 4개와 $0000). 컨티뉴가 끝난 뒤의 게임 오버 음악[추정]. 템포 $40(초당 약 45.0틱), 가장 긴 채널 216틱(약 4.8초), 한 번 재생.
+cfg4c	4E8F	song_05	소리 번호 $05의 헤더(스트림 포인터 4개와 $0000). 면 클리어 음악[추정]. 템포 $58(초당 약 39.4틱), 가장 긴 채널 234틱(약 5.9초), 한 번 재생.
+cfg4c	4E99	song_06	소리 번호 $06의 헤더(스트림 포인터 4개와 $0000). 컨티뉴 대기 음악[추정]. 템포 $20(초당 약 52.5틱), 가장 긴 채널 288틱(약 5.5초), 한 번 재생.
+cfg4c	4EA3	song_07	소리 번호 $07의 헤더(스트림 포인터 4개와 $0000). 면 시작 짧은 곡. 템포 $28(초당 약 50.6틱), 가장 긴 채널 80틱(약 1.6초), 한 번 재생.
+cfg4c	4EAD	song_08	소리 번호 $08의 헤더(스트림 포인터 4개와 $0000). 1면 시작 장면 첫 곡. 템포 $30(초당 약 48.8틱), 가장 긴 채널 80틱(약 1.6초), 한 번 재생.
+cfg4c	4EB7	song_09	소리 번호 $09의 헤더(스트림 포인터 4개와 $0000). 5면 시작 장면 음악. 템포 $60(초당 약 37.5틱), 가장 긴 채널 264틱(약 7.0초), 한 번 재생.
+cfg4c	4EC1	song_10	소리 번호 $0A의 헤더(스트림 포인터 4개와 $0000). 4면 배경음악. 템포 $40(초당 약 45.0틱), 가장 긴 채널 1152틱(약 25.6초), 반복.
+cfg4c	4ECB	song_11	소리 번호 $0B의 헤더(스트림 포인터 4개와 $0000). 엔딩 음악. 템포 $5F(초당 약 37.7틱), 가장 긴 채널 2016틱(약 53.4초), 한 번 재생.
+cfg4c	4ED5	song_12	소리 번호 $0C의 헤더(스트림 포인터 4개와 $0000). 2면 배경음악. 템포 $40(초당 약 45.0틱), 가장 긴 채널 2304틱(약 51.2초), 반복.
+cfg4c	4EDF	song_13	소리 번호 $0D의 헤더(스트림 포인터 4개와 $0000). 3면 배경음악. 템포 $24(초당 약 51.6틱), 가장 긴 채널 2112틱(약 41.0초), 반복.
+cfg4c	4EE9	song_14	소리 번호 $0E의 헤더(스트림 포인터 4개와 $0000). 5면 배경음악. 템포 $24(초당 약 51.6틱), 가장 긴 채널 1920틱(약 37.2초), 반복.
+cfg4c	4EF3	song_15	소리 번호 $0F의 헤더(스트림 포인터 0개와 $0000). 빈 곡(소리 없음). 스트림이 없어 요청해도 아무 일도 하지 않고 재생 중인 곡도 멈추지 않는다.
+cfg4c	4EF5	song_00_ch0	소리 번호 $00의 스트림 0. PSG 채널 0, 한 바퀴 3768틱, 처음 24틱 뒤부터 반복. 악기 1,4,6,8,16,19.
+cfg4c	564A	song_00_ch1	소리 번호 $00의 스트림 1. PSG 채널 1, 한 바퀴 120틱, 처음 24틱 뒤부터 반복. 악기 9,12,30,41.
+cfg4c	56F7	song_00_ch2	소리 번호 $00의 스트림 2. PSG 채널 2, 한 바퀴 120틱, 처음 24틱 뒤부터 반복. 악기 13,30,41.
+cfg4c	576A	song_00_ch3	소리 번호 $00의 스트림 3. PSG 채널 3, 한 바퀴 3768틱, 처음 24틱 뒤부터 반복. 악기 1,8,16,17,25.
+cfg4c	5EFF	song_01_ch0	소리 번호 $01의 스트림 0. PSG 채널 0, 한 바퀴 396틱, 처음 12틱 뒤부터 반복. 악기 0,4,8,9,19,35.
+cfg4c	5FD4	song_01_ch1	소리 번호 $01의 스트림 1. PSG 채널 1, 한 바퀴 96틱, 처음부터 반복. 악기 41.
+cfg4c	6029	song_01_ch2	소리 번호 $01의 스트림 2. PSG 채널 2, 한 바퀴 384틱, 처음부터 반복. 악기 12,30,44.
+cfg4c	6306	song_01_ch3	소리 번호 $01의 스트림 3. PSG 채널 3, 한 바퀴 396틱, 처음 12틱 뒤부터 반복. 악기 4,8,9,12,17,35.
+cfg4c	6497	song_03_ch0	소리 번호 $03의 스트림 0. PSG 채널 0, 한 바퀴 384틱, 끝에서 정지. 악기 15,34.
+cfg4c	64DE	song_03_ch1	소리 번호 $03의 스트림 1. PSG 채널 1, 한 바퀴 384틱, 끝에서 정지. 악기 12,17.
+cfg4c	65C1	song_03_ch2	소리 번호 $03의 스트림 2. PSG 채널 2, 한 바퀴 384틱, 끝에서 정지. 악기 36.
+cfg4c	670E	song_03_ch3	소리 번호 $03의 스트림 3. PSG 채널 3, 한 바퀴 384틱, 끝에서 정지. 악기 3,12,30,43.
+cfg4c	688D	song_04_ch0	소리 번호 $04의 스트림 0. PSG 채널 0, 한 바퀴 216틱, 끝에서 정지. 악기 8,26,39.
+cfg4c	68E6	song_04_ch1	소리 번호 $04의 스트림 1. PSG 채널 1, 한 바퀴 216틱, 끝에서 정지. 악기 8,9,39.
+cfg4c	6941	song_04_ch2	소리 번호 $04의 스트림 2. PSG 채널 2, 한 바퀴 216틱, 끝에서 정지. 악기 34.
+cfg4c	69CE	song_04_ch3	소리 번호 $04의 스트림 3. PSG 채널 3, 한 바퀴 216틱, 끝에서 정지. 악기 9,12,16,41,43.
+cfg4c	6A79	song_05_ch0	소리 번호 $05의 스트림 0. PSG 채널 0, 한 바퀴 234틱, 끝에서 정지. 악기 16.
+cfg4c	6AEE	song_05_ch1	소리 번호 $05의 스트림 1. PSG 채널 1, 한 바퀴 234틱, 끝에서 정지. 악기 41.
+cfg4c	6B67	song_05_ch2	소리 번호 $05의 스트림 2. PSG 채널 2, 한 바퀴 234틱, 끝에서 정지. 악기 8.
+cfg4c	6BDC	song_05_ch3	소리 번호 $05의 스트림 3. PSG 채널 3, 한 바퀴 234틱, 끝에서 정지. 악기 8.
+cfg4c	6C51	song_06_ch0	소리 번호 $06의 스트림 0. PSG 채널 0, 한 바퀴 288틱, 끝에서 정지. 악기 7.
+cfg4c	6D1A	song_06_ch1	소리 번호 $06의 스트림 1. PSG 채널 1, 한 바퀴 288틱, 끝에서 정지. 악기 9,12,30,41.
+cfg4c	6DCB	song_06_ch2	소리 번호 $06의 스트림 2. PSG 채널 2, 한 바퀴 288틱, 끝에서 정지. 악기 1.
+cfg4c	6E20	song_06_ch3	소리 번호 $06의 스트림 3. PSG 채널 3, 한 바퀴 288틱, 끝에서 정지. 악기 41.
+cfg4c	6E59	song_07_ch0	소리 번호 $07의 스트림 0. PSG 채널 0, 한 바퀴 80틱, 끝에서 정지. 악기 4.
+cfg4c	6EB2	song_07_ch1	소리 번호 $07의 스트림 1. PSG 채널 1, 한 바퀴 80틱, 끝에서 정지. 악기 8.
+cfg4c	6ECF	song_07_ch2	소리 번호 $07의 스트림 2. PSG 채널 2, 한 바퀴 80틱, 끝에서 정지. 악기 8.
+cfg4c	6EEC	song_07_ch3	소리 번호 $07의 스트림 3. PSG 채널 3, 한 바퀴 80틱, 끝에서 정지. 악기 8.
+cfg4c	6F09	song_08_ch0	소리 번호 $08의 스트림 0. PSG 채널 0, 한 바퀴 80틱, 끝에서 정지. 악기 16.
+cfg4c	6F24	song_08_ch1	소리 번호 $08의 스트림 1. PSG 채널 1, 한 바퀴 80틱, 끝에서 정지. 악기 34.
+cfg4c	6F3F	song_08_ch2	소리 번호 $08의 스트림 2. PSG 채널 2, 한 바퀴 80틱, 끝에서 정지. 악기 8.
+cfg4c	6F5A	song_08_ch3	소리 번호 $08의 스트림 3. PSG 채널 3, 한 바퀴 80틱, 끝에서 정지. 악기 8.
+cfg4c	6F75	song_09_ch0	소리 번호 $09의 스트림 0. PSG 채널 0, 한 바퀴 262틱, 끝에서 정지. 악기 41.
+cfg4c	7080	song_09_ch1	소리 번호 $09의 스트림 1. PSG 채널 1, 한 바퀴 264틱, 끝에서 정지. 악기 16.
+cfg4c	70FB	song_09_ch2	소리 번호 $09의 스트림 2. PSG 채널 2, 한 바퀴 264틱, 끝에서 정지. 악기 8.
+cfg4c	720A	song_09_ch3	소리 번호 $09의 스트림 3. PSG 채널 3, 한 바퀴 264틱, 끝에서 정지. 악기 8.
+cfg4c	7285	song_10_ch0	소리 번호 $0A의 스트림 0. PSG 채널 0, 한 바퀴 1152틱, 처음부터 반복. 악기 6,8,12,16.
+cfg4c	741C	song_10_ch1	소리 번호 $0A의 스트림 1. PSG 채널 1, 한 바퀴 1152틱, 처음부터 반복. 악기 1,8,12.
+cfg4c	7579	song_10_ch2	소리 번호 $0A의 스트림 2. PSG 채널 2, 한 바퀴 1152틱, 처음부터 반복. 악기 4,8,16,17,41.
+cfg4c	779A	song_10_ch3	소리 번호 $0A의 스트림 3. PSG 채널 3, 한 바퀴 1152틱, 처음부터 반복. 악기 9,44,45.
+cfg4c	7861	song_11_ch0	소리 번호 $0B의 스트림 0. PSG 채널 0, 한 바퀴 2016틱, 끝에서 정지. 악기 8,17,20,21.
+cfg4c	7AA8	song_11_ch1	소리 번호 $0B의 스트림 1. PSG 채널 1, 한 바퀴 2016틱, 끝에서 정지. 악기 17,18.
+cfg4c	7CD9	song_11_ch2	소리 번호 $0B의 스트림 2. PSG 채널 2, 한 바퀴 2016틱, 끝에서 정지. 악기 5,17,37,44,45.
+cfg4c	7FAA	song_11_ch3	소리 번호 $0B의 스트림 3. PSG 채널 3, 한 바퀴 2016틱, 끝에서 정지. 악기 20,41.
+cfg4c	81A9	song_12_ch0	소리 번호 $0C의 스트림 0. PSG 채널 0, 한 바퀴 2304틱, 처음부터 반복. 악기 44,45.
+cfg4c	84BE	song_12_ch1	소리 번호 $0C의 스트림 1. PSG 채널 1, 한 바퀴 2304틱, 처음부터 반복. 악기 12,41.
+cfg4c	88D7	song_12_ch2	소리 번호 $0C의 스트림 2. PSG 채널 2, 한 바퀴 2304틱, 처음부터 반복. 악기 8,16,17,35.
+cfg4c	8A80	song_12_ch3	소리 번호 $0C의 스트림 3. PSG 채널 3, 한 바퀴 2304틱, 처음부터 반복. 악기 1,8,17,35.
+cfg4c	8D5F	song_13_ch0	소리 번호 $0D의 스트림 0. PSG 채널 0, 한 바퀴 240틱, 처음 192틱 뒤부터 반복. 악기 44,45.
+cfg4c	8DD6	song_13_ch1	소리 번호 $0D의 스트림 1. PSG 채널 1, 한 바퀴 2112틱, 처음 192틱 뒤부터 반복. 악기 12,25,41.
+cfg4c	8F73	song_13_ch2	소리 번호 $0D의 스트림 2. PSG 채널 2, 한 바퀴 2112틱, 처음 192틱 뒤부터 반복. 악기 1,12.
+cfg4c	9190	song_13_ch3	소리 번호 $0D의 스트림 3. PSG 채널 3, 한 바퀴 2112틱, 처음 192틱 뒤부터 반복. 악기 17,34.
+cfg4c	93F3	song_14_ch0	소리 번호 $0E의 스트림 0. PSG 채널 0, 한 바퀴 1920틱, 처음 96틱 뒤부터 반복. 악기 8,12,17.
+cfg4c	963C	song_14_ch1	소리 번호 $0E의 스트림 1. PSG 채널 1, 한 바퀴 1920틱, 처음 96틱 뒤부터 반복. 악기 16,44,45.
+cfg4c	985F	song_14_ch2	소리 번호 $0E의 스트림 2. PSG 채널 2, 한 바퀴 1920틱, 처음 96틱 뒤부터 반복. 악기 1,8,17,33.
+cfg4c	9A34	song_14_ch3	소리 번호 $0E의 스트림 3. PSG 채널 3, 한 바퀴 1920틱, 처음 96틱 뒤부터 반복. 악기 8,17,33.
+cfg4c	9C09	snd_song_table_sfx	소리 번호 $10–$1F(PSG 효과음)의 헤더 포인터 16개.
+cfg4c	9C29	song_27	소리 번호 $1B의 헤더(스트림 포인터 1개와 $0000). 오토바이 등장과 방향 전환[추정]. PSG 채널 4에서 42프레임.
+cfg4c	9C2D	song_21	소리 번호 $15의 헤더(스트림 포인터 1개와 $0000). 무기·오토바이·쇠구슬 등에 플레이어가 맞음. PSG 채널 4에서 8프레임.
+cfg4c	9C31	song_30	소리 번호 $1E의 헤더(스트림 포인터 1개와 $0000). 쌍절곤 휘두름. PSG 채널 4에서 6프레임.
+cfg4c	9C35	song_31	소리 번호 $1F의 헤더(스트림 포인터 1개와 $0000). 맨손 공격·점프·적의 휘두르기 공용. PSG 채널 4에서 4프레임, 잡음 사용.
+cfg4c	9C39	song_22	소리 번호 $16의 헤더(스트림 포인터 1개와 $0000). 무장 적 상태 11(칼)[추정]의 공격에 맞음. PSG 채널 4에서 10프레임.
+cfg4c	9C3D	song_24	소리 번호 $18의 헤더(스트림 포인터 1개와 $0000). 착지·보스 동작 전환. PSG 채널 4에서 5프레임, 잡음 사용.
+cfg4c	9C41	song_23	소리 번호 $17의 헤더(스트림 포인터 1개와 $0000). 물체를 던짐(객체 $82 생성). PSG 채널 4에서 43프레임, 잡음 사용.
+cfg4c	9C45	song_25	소리 번호 $19의 헤더(스트림 포인터 1개와 $0000). 권총탄을 무기로 쳐냄[추정]. PSG 채널 4에서 11프레임.
+cfg4c	9C49	song_29	소리 번호 $1D의 헤더(스트림 포인터 1개와 $0000). 3면 쇠구슬이 돌고 있음(카운터 $30B2 32회 중 처음 2회)[추정]. PSG 채널 4에서 11프레임.
+cfg4c	9C4D	song_28	소리 번호 $1C의 헤더(스트림 포인터 1개와 $0000). 3면 쇠구슬이 날아가거나 돌아옴[추정]. PSG 채널 4에서 19프레임.
+cfg4c	9C51	song_26	소리 번호 $1A의 헤더(스트림 포인터 1개와 $0000). 사슬 공격 시작, 2면 보스의 점프 시작[추정]. PSG 채널 4에서 6프레임, 잡음 사용.
+cfg4c	9C55	song_19	소리 번호 $13의 헤더(스트림 포인터 1개와 $0000). 보스 상태 핸들러에서 애니가 일정 값에 이른 때(쓰러짐·격파 뒤)[추정]. PSG 채널 4에서 40프레임.
+cfg4c	9C59	song_17	소리 번호 $11의 헤더(스트림 포인터 1개와 $0000). 타이틀에서 RUN을 누름. PSG 채널 4에서 39프레임.
+cfg4c	9C5D	song_18	소리 번호 $12의 헤더(스트림 포인터 1개와 $0000). 면 클리어 뒤 남은 체력을 점수로 바꾸는 소리. PSG 채널 4에서 4프레임.
+cfg4c	9C61	song_20	소리 번호 $14의 헤더(스트림 포인터 1개와 $0000). 남은 시간이 10 미만일 때 1초마다의 경고. PSG 채널 4에서 22프레임.
+cfg4c	9C65	song_16	소리 번호 $10의 헤더(스트림 포인터 1개와 $0000). 1UP(점수 보너스 목숨). PSG 채널 4에서 41프레임.
+cfg4c	9C69	song_27_ch0	소리 번호 $1B의 스트림 0. PSG 채널 4, 한 바퀴 42틱, 끝에서 정지. 악기 3.
+cfg4c	9CAE	song_21_ch0	소리 번호 $15의 스트림 0. PSG 채널 4, 한 바퀴 8틱, 끝에서 정지. 악기 41,44.
+cfg4c	9CCF	song_30_ch0	소리 번호 $1E의 스트림 0. PSG 채널 4, 한 바퀴 6틱, 끝에서 정지. 악기 10.
+cfg4c	9CEC	song_31_ch0	소리 번호 $1F의 스트림 0. PSG 채널 4, 한 바퀴 4틱, 끝에서 정지. 악기 4. 잡음 모드 사용.
+cfg4c	9D03	song_22_ch0	소리 번호 $16의 스트림 0. PSG 채널 4, 한 바퀴 10틱, 끝에서 정지. 악기 3,29,38.
+cfg4c	9D34	song_24_ch0	소리 번호 $18의 스트림 0. PSG 채널 4, 한 바퀴 5틱, 끝에서 정지. 악기 22. 잡음 모드 사용.
+cfg4c	9D4B	song_23_ch0	소리 번호 $17의 스트림 0. PSG 채널 4, 한 바퀴 43틱, 끝에서 정지. 악기 0,2,41,44. 잡음 모드 사용.
+cfg4c	9DC4	song_25_ch0	소리 번호 $19의 스트림 0. PSG 채널 4, 한 바퀴 11틱, 끝에서 정지. 악기 31.
+cfg4c	9DD5	song_29_ch0	소리 번호 $1D의 스트림 0. PSG 채널 4, 한 바퀴 11틱, 끝에서 정지. 악기 30.
+cfg4c	9DF6	song_28_ch0	소리 번호 $1C의 스트림 0. PSG 채널 4, 한 바퀴 19틱, 끝에서 정지. 악기 30.
+cfg4c	9E47	song_26_ch0	소리 번호 $1A의 스트림 0. PSG 채널 4, 한 바퀴 6틱, 끝에서 정지. 악기 24. 잡음 모드 사용.
+cfg4c	9E66	song_19_ch0	소리 번호 $13의 스트림 0. PSG 채널 4, 한 바퀴 40틱, 끝에서 정지. 악기 11,38.
+cfg4c	9EB9	song_17_ch0	소리 번호 $11의 스트림 0. PSG 채널 4, 한 바퀴 39틱, 끝에서 정지. 악기 46.
+cfg4c	9F06	song_18_ch0	소리 번호 $12의 스트림 0. PSG 채널 4, 한 바퀴 4틱, 끝에서 정지. 악기 19.
+cfg4c	9F13	song_20_ch0	소리 번호 $14의 스트림 0. PSG 채널 4, 한 바퀴 22틱, 끝에서 정지. 악기 19.
+cfg4c	9F28	song_16_ch0	소리 번호 $10의 스트림 0. PSG 채널 4, 한 바퀴 41틱, 끝에서 정지. 악기 17.
+cfg4c	9F55	pcm_table	소리 번호 $20–$2B의 PCM 포인터 12개(뱅크 $09를 $4000에 둔 주소).
+main	4000	player_walk_speed	플레이어 걷기·점프 수평 속도 $13 = 19/16 px/프레임. 뒤로 밀리는 속도도 같은 값의 음수.
+main	4001	player_jump_speed	점프 초속 $3B = 59/16 px/프레임. player_start_jump가 obj_hp(점프 초속 칸)에 복사.
+main	4002	player_jump_gravity	점프 중력 4/16 px/프레임². 부호를 뒤집어 obj_gravity에 저장.
+main	4003	player_pit_fall_speed_x	5면 틈에 떨어질 때의 앞쪽 수평 속도 $26 = 38/16 px/프레임.
+main	4004	obj_screen_to_sat	화면 좌표 $27E1–$27E4를 스프라이트 표 좌표로 바꾼다. $3A/$3B = X−96, $38/$39 = 432−Y (화면 세로는 위가 +). 지면 Y=176이면 계산을 줄인 경로.
+main	4065	player_clear_start_stage5	5면 클리어 연출 시작: 음악 정지($FF), 효과음 $0B, 왼쪽으로 19/16 px/프레임, obj_dir_flags=왼쪽+7(경계·카메라 추적·피격 상자 해제), 상태 $48.
+main	4098	player_drop_weapon	무기를 갖고 있으면 weapon=0으로 만들고 날아가는 쌍절곤 객체 $6E를 생성. 없으면 아무 일도 안 함.
+main	40A6	player_take_hit_events	hit_events를 읽어 A로 돌려주고 hit_events·hit_reaction을 0으로 지운다. Z=0이면 bit0(정수 피해 적중)이 있었음.
+main	40B3	player_check_pit	5면(stage_index 4)에서 $5480 < x < $5700 (1352–1392 px)이면 C=0(틈 위), 그 외와 다른 면은 C=1.
+main	40E4	player_enter_grab_drain	상태 $2A(졸개에게 붙잡힘)로 들어간다. 애니 anim6_C163, 상태 플래그 = 기존 피격 bit4 + 잡힘 $40.
+main	4103	player_enter_grabbed	상태 $28로 들어간다. 공격자 쪽을 보고 16프레임 대기, 플래그 $40. hit_events bit3(보스 $91의 붙잡기)에서 온다.
+main	412D	player_enter_lifted	상태 $2B(들어올림)로 들어간다. 공격자 쪽을 보고 뒤로 12/16, 위로 24/16 px/프레임, 플래그 $40. hit_events bit4(보스 $9B)에서 온다.
+main	4159	player_react_to_hit	정수 피해를 맞은 뒤의 반응. 무기를 떨어뜨리고 hit_reaction을 bit2→3→4→5→7 순서로 검사해 상태 $26으로 보낸다. 경직 프레임: $04=32, $08=16, $10·$20=8, $80=48, 없음=16.
+main	418D	player_hit_default	hit_reaction 비트가 없을 때: 제자리 경직 16프레임. 앉기·잡힘 플래그($44)를 유지하므로 잡힌 채 맞으면 경직 뒤 상태 $2A로 돌아간다.
+main	41C4	player_hit_knockback_32	반응 $04와 던져짐: 공격자 쪽을 보고 뒤로 19/16 px/프레임, 경직 32프레임. 플래그를 $10만 남긴다.
+main	41F5	player_hit_knockback_16	반응 $08: 공격자 쪽을 보고 뒤로 19/16 px/프레임, 경직 16프레임. 앉기 유지.
+main	4239	player_hit_stagger_8	반응 $10·$20: 제자리 경직 8프레임. 앉기 유지.
+main	4272	player_hit_knockback_48	반응 $80: 뒤로 19/16 px/프레임, 경직 48프레임.
+main	42A0	player_enter_pit_fall	5면 틈에 떨어지기 시작: 무기를 떨어뜨리고 앞으로 38/16, 아래로 48/16 px/프레임, 상태 $3C.
+main	42C6	player_enter_death	사망 시작: 현재 x를 $27C0/1에 저장(부활 위치), 무기 떨어뜨림, 효과음 $2A, $27DB bit2(적 정지), 경계·카메라 해제, 뒤로 19/16·아래로 40/16 px/프레임, 상태 $38.
+main	431B	player_enter_clear	스테이지 클리어 시작: game_events bit7, $27DB bit3을 세우고 5면이 아니면 "STAGE CLEAR" 객체 $E4 생성. 4면은 $44, 5면은 $48, 나머지는 $40 상태로 간다.
+main	4345	player_clear_start_default	1–3면 클리어 시작: 음악 정지, 걷기 그림(속도 비트 2)으로 상태 $40.
+main	4370	player_clear_start_stage4	4면 클리어 시작: 음악 정지, 바라보는 방향 유지, 애니 anim6_C1A2, 상태 $44. 속도(−1, +2)를 적지만 $44는 이동 처리를 하지 않는다.
+main	439F	player_apply_damage	A의 피해를 체력에서 뺀다. bit6=0: A&$3F 정수, hit_events bit0. bit6=1: (A<<2)&$FF 소수(/256), hit_events bit1. 0 미만은 0. 체력 막대를 다시 그리고, 정수부가 0이고 game_events 하위 4비트가 0이면 game_events bit5. C=0이면 체력 소진.
+main	4417	obj_player_distance	$26 = 플레이어까지 거리의 절댓값 px(하위 8비트만), N=1이면 플레이어가 객체 등 뒤쪽. $27D2/3 사용.
+main	4435	obj_on_screen	화면 좌표가 96≤X<416, 64≤Y<352이면 C=1. 보이는 화면(X 128–383)보다 좌우 32px씩 넓다.
+main	4493	obj_move_camera_limits	x 상위 바이트 한계를 $270B/$270C(플레이어 이동 한계)로 놓고 obj_move_x_limits로 이어진다.
+main	449D	obj_move_x_limits	속도를 위치에 더한다. 새 x 상위 바이트가 $22 이상 $23 미만이 아니면 x는 되돌리고 C=0. y는 항상 적용. 끝에 화면 좌표를 갱신한다.
+main	4517	anim_step_draw	$26/$27의 애니 레코드를 obj_anim_speed & 헤더 하위 4비트만큼 진행하고 이어서 그린다.
+main	452A	anim_draw_frame	이름과 달리 공용 그리기: 카운터 상위 4비트로 프레임을 골라 스프라이트를 표에 쓴다. 프레임 첫 바이트 하위 5비트=조각 수, bit6=뒤쪽 목록($26E0)에 씀. 남은 수 $2706이 모자라면 그리지 않는다. $27D4에 상자 목록 주소. C=0 그림, C=1 생략.
+main	4655	sprite_part_write	$26의 6바이트 조각(dy, dx, 무늬 lo/hi, 색, 뒤집기) 하나를 스프라이트 표에 쓴다. $2E=0이면 이미 올라온 무늬, 아니면 $2217 목록에 넣어 이번 프레임에 전송.
+main	4845	player_physics	속도를 x·y에 더한다. obj_dir_flags bit0이 없으면 x 상위 바이트를 $270B–$270C로 제한. 좌표를 $27B9–$27BC에 공개하고 bit1이 없으면 카메라를 옮긴다.
+main	48E8	camera_follow_x	$26/$27(x)를 $0800–$67FF로 묶고 $1000을 빼 카메라로 쓴다. 이동 방향 앞쪽의 새 지도 열(오른쪽 +5, 왼쪽 −4 열)이 필요하면 job_eb30을 넣는다.
+main	4955	camera_set_x	$26/$27을 카메라 x $204D/E에 저장. 배경 스크롤 $204F/50 = 카메라/16, 먼 배경 스크롤 $2055/56 = (카메라 px+128)의 1/8(5면만 1/4).
+main	49B3	obj_to_screen	객체 X의 위치를 읽어 world_to_screen으로 이어진다.
+main	49C7	world_to_screen	월드 좌표 $26/27(x), $24/25(y)를 $27CE–$27D1에 남기고 화면 좌표 $27E1–$27E4(px)와 플레이어까지의 부호 있는 거리 $27D2/3을 만든다.
+main	4A3A	player_set_vel_x_forward	A(부호 있음)를 바라보는 방향 기준 속도로 obj_vel_x에 넣는다. 왼쪽이면 부호를 뒤집는다.
+main	4A4D	player_to_stand_or_crouch	A의 bit2가 1이면 앉기, 아니면 서기 상태로 간다.
+main	4A54	player_start_stand	상태 $20(서기)로 간다. 플래그 0.
+main	4A6A	player_start_walk	상태 $21(걷기)로 간다. 플래그 $02, 애니 속도 4.
+main	4A87	player_blocked_by_enemy	hit_events bit2(가까운 적이 막음)면 수평 속도를 0으로 만든다.
+main	4A96	player_poll_events	player_check_events를 부르고, 아무 사건도 없었으면 C=1, 상태가 바뀌었으면 C=0.
+main	4AA3	player_check_events	서기·걷기 중이면 game_events bit3(클리어)·bit4(시간 종료)를 먼저 본다. 이어서 5면 틈, hit_events bit0(타격)→bit1(졸개 잡기)→bit3(붙잡기)→bit4(들어올림) 순서로 처리. 사건이 없으면 $3C를 1 늘린다.
+main	4AEE	player_set_facing	A의 bit7을 obj_dir_flags bit7(왼쪽)에 옮긴다.
+main	4AFF	player_walk_input	누르고 있는 좌우 키로 수평 속도(±19/16)와 방향을 정한다. 둘 다 아니면 속도 0, 방향 유지.
+main	4B17	player_start_crouch	상태 $22(앉기)로 간다. 무기가 있으면 그림이 바뀐다. 플래그 $04.
+main	4B3E	player_start_jump	상태 $2C(점프 준비)로 간다. 초속·중력을 ROM 값에서 복사. 플래그 $08.
+main	4B6A	player_start_punch	상태 $24. 효과음 맨손 $1F, 무기 $1E. 이미 펀치 중이면 $275F를 늘리고 카운터를 다음 $40 단위로 건너뛰며, 아니면 $275F=0에서 시작. 플래그 $20(앉기 $04 유지).
+main	4BF2	player_start_kick	상태 $25. 효과음 $1F, 선 킥·앉은 킥 그림. 플래그 $80(앉기 $04 유지).
+main	4C2B	player_start_recover	앉아 있었으면 앉기로, 아니면 상태 $23(공격 후 자세)로 간다.
+main	4C4B	input_to_attack_flags	패드 비트 $22를 플레이어 상태 플래그 배치로 바꾼다: I→$80, II→$20. 나머지 비트 변환은 실행 기록에 없다.
+main	4C7B	bit_mask_7	상수 $80. bit 명령용.
+main	4C7C	bit_mask_6	상수 $40.
+main	4C7D	bit_mask_5	상수 $20.
+main	4C7E	bit_mask_4	상수 $10.
+main	4C7F	bit_mask_3	상수 $08.
+main	4C80	bit_mask_2	상수 $04.
+main	4C81	bit_mask_1	상수 $02.
+main	4C82	bit_mask_0	상수 $01.
+main	4C83	player_read_input	A = 누르고 있는 좌·우·아래($E0) + 새로 누른 위·I·II($13). $22=새로 눌린 키, $23=지난번 읽은 뒤 쌓인 새 입력($07, 읽고 지움). Select가 새로 눌려도 A를 그대로 돌려줄 뿐이며, 뒤의 게임 종료 코드 $4CA0에는 오는 곳이 없다.
+main	4CAD	player_make_attackbox	그림 뱅크 $43을 열고 player_make_attackbox_body를 부른다.
+main	4CB8	player_make_attackbox_body	다음 상자를 화면 좌표로 바꿔 $27F6–$27FF에 저장: 중심 x, 중심 y, 오른쪽 끝, 폭, 위 끝, 높이.
+main	4D1A	player_store_hurtbox	그림 뱅크 $43을 열고 player_store_hurtbox_body를 부른다.
+main	4D25	player_store_hurtbox_body	다음 상자를 $27EE–$27F5에 저장: 폭, 오른쪽 끝, 높이, 위 끝, 중심 x. obj_dir_flags bit2(클리어 연출)나 bit3(무적)이면 폭을 0으로 해서 맞지 않게 한다.
+main	4D75	player_draw_dynamic	그림 뱅크 6, 무늬 기준 $0040, 무늬 전송 방식($2E=1)으로 player_draw를 부른다.
+main	4D91	player_draw	$27BD의 애니를 진행하고 그린 뒤 피격 상자와 공격 상자를 만든다. 보이는 방향 $27BF는 속도 부호, 속도 0이면 obj_dir_flags. 무적(bit3)이면 두 프레임에 한 번만 그리고, 그리지 않는 프레임에는 상자도 갱신하지 않는다.
+main	4DF1	player_sync_position	이동 없이 화면 좌표·공개 좌표를 갱신하고 카메라를 맞춘다.
+main	4E25	player_place	플레이어를 $26/$27의 x, 지면 y $0B00에 놓고 속도를 $2709로 한다. 체력·시간($99)·목숨 표시를 갱신하고 hit_events와 붙잡은 졸개 수를 지운다.
+main	4E7E	player_set_state	상태 진입 공통부. A 하위 4비트=애니 속도, bit7=0이면 카운터를 0으로. $22를 obj_state·obj_hit_latch·player_public_flags에 저장. 플래그가 바뀌면 $27C7을 1 늘리고 같으면 0. 한 번 그리고 C=1.
+main	4EAC	player_30_enter	스테이지 등장 준비: 효과음 $07, 데모 입력 주소 설정, game_events=0, 시작 x=$270A00, 80프레임 걷기로 $31.
+main	4EF5	demo_input_table	스테이지별 데모 입력 스트림 주소. 4개뿐이다.
+main	4EFD	player_31_enter	자동으로 80프레임(약 95 px) 걸어 들어온다. 끝나면 32프레임 대기로 $32.
+main	4F1A	player_32_enter	32프레임 서 있다가 자식을 정리하고 출현 관리자 $60, 제한 시간 객체 $A6을 만들고 배경 음악 $2759를 튼 뒤 조작을 넘긴다.
+main	4F3D	player_20_stand	서기. 우선순위: 아래=앉기, 위=점프, II=펀치, I=킥, 좌우=걷기.
+main	4F73	player_21_walk	걷기. 우선순위는 서기와 같고 좌우를 떼면 서기.
+main	4FAF	player_22_crouch	앉기. 아래를 떼면 서기. 위(쌓인 입력)=점프, II/I=앉은 공격. 좌우는 방향만 바꾼다.
+main	4FE5	player_23_recover	공격·착지 후 자세. 이동하지 않고 좌우 키는 방향만 바꾼다. 좌우를 누른 채로는 유지되고 새로 눌러야 서기로 돌아가 걷는다. 다른 공격·점프·앉기는 바로 가능.
+main	5035	player_24_punch	펀치. 카운터 bit6이 1→0이 되면 끝나고 회복. 카운터 bit5가 1인 구간에서만 사건·입력을 처리해 점프·자세 변경·킥·연타 펀치로 넘어간다.
+main	5095	player_25_kick	킥. 카운터 $00–$3F는 사건·입력을 처리하지 않고 쌓인 왼쪽 입력을 지운다. $40부터 다음 동작 가능, $80에서 끝나 회복.
+main	50E9	player_26_hitstun	피격 경직. 막히지 않으면 뒤로 밀리고 지면 아래로는 안 내려간다. 8프레임째 효과음 $27. 8프레임부터 체력 0이면 사망, 5면 틈 위면 추락. obj_counter_limit 프레임 뒤 쌓인 hit_events를 버리고, 잡힘 플래그가 있으면 $2A, 아니면 서기·앉기.
+main	513E	player_28_grabbed	보스에게 붙잡힌 직후 16프레임. 끝나면 효과음 $29와 함께 $29로.
+main	5164	player_29_grabbed	붙잡힌 채 맞는 상태. 정수 피해를 받으면 무기를 잃고, 카운터 bit6이 서 있으면 던져져 32프레임 넉백, 아니면 맞는 그림. hit_events bit3이 더 안 오면 풀려난다. 좌·우·I·II를 새로 누른 프레임마다 공개 플래그 bit0.
+main	51CE	player_2a_grabbed_drain	졸개에게 붙잡혀 체력이 새는 상태. game_events bit4·5면 사망, 정수 피해면 피격 반응. hit_events bit1이 더 안 오면 효과음 $28과 함께 풀려난다. 좌·우·I·II를 새로 누르면 공개 플래그 bit0이 서고 몸을 반대로 튼다.
+main	5229	player_grab_released	졸개가 모두 떨어졌을 때. 효과음 $28 뒤 sound_request가 남긴 A의 bit2로 서기·앉기를 고르므로 보통은 서기, 효과음 링이 되감길 때(16번에 1번)는 앉기로 들어간다.
+main	5231	player_2b_lifted	보스 $9B에게 들어올려진 상태. 8프레임 대기, 14프레임 동안 위로 24/16·뒤로 12/16 px/프레임, 그 뒤 정지. 정수 피해를 받으면 무기를 잃고 32프레임 넉백. 버튼 연타로 빠져나올 수 없다.
+main	525B	player_2c_jump_prepare	점프 준비. 카운터 $10까지 기다린 뒤 좌우 입력으로 수평 속도를 정하고 상승 $2D로.
+main	527A	player_2d_jump_rise	상승. 매 프레임 중력을 더하고 음수가 되면 하강 $2E. 점프당 한 번 I=점프 킥, II=점프 펀치(무기). 맞거나 잡히면 수평 속도 0으로 바로 하강.
+main	5318	player_jump_kick_rebound	점프 킥 적중 반동. 뒤로 19/16 px/프레임(좌우 키를 누르면 방향만 바뀜), 위로 중력의 8배(32/16)로 다시 상승 $2D.
+main	5355	player_2e_jump_fall	하강. 킥 플래그와 hit_events bit7이 있으면 반동. 피격·잡힘이면 수평 속도 0. 반응 자체는 착지 뒤에 처리된다. y가 $0B00 아래면 착지 $2F.
+main	53C1	player_2f_jump_land	착지. 쌓인 사건을 먼저 처리하고, 앉기·공격 입력이 없으면 회복 자세(좌우를 누르고 있으면 서기).
+main	53FB	player_34_revive	부활. 체력 $7000(112), 저장한 x, 시간 $99, game_events 하위 4비트만 유지, 새 시간 객체 $A6과 무적 객체 $66 생성, 서기.
+main	5433	player_38_death	쓰러지며 화면 밖으로 떨어진다. 화면을 벗어나면 1프레임 뒤 $39. 졸개 출현 중지 상태면 효과음 $23과 32프레임 대기.
+main	5467	player_39_lose_life	사망 위치로 x를 되돌리고 목숨을 1 줄인다. 남아 있으면 $34 부활, 0에서 줄이면 컨티뉴 처리로.
+main	548F	player_out_of_lives	목숨이 없을 때: 일시정지 금지($200B=$FF), 음악 정지, 컨티뉴가 남아 있으면 카운트다운 객체 $E8 생성, 상태 $3A.
+main	54AC	player_3a_continue	RUN을 누르면 continues−1, 목숨을 처음 값 $2704로, 음악 재개, 부활. 카운트가 끝나거나 컨티뉴가 0이면 "GAME OVER" 객체 $EC(데모에서는 생략)와 $3B.
+main	54EF	player_3b_game_end	256프레임 기다린 뒤 $4F로 가서 스테이지를 끝낸다.
+main	5503	player_3c_gap_fall	5면 틈으로 떨어지는 중. 틈을 벗어나면 수평 속도 0. y 상위가 $08 미만이면 y를 지면 $0B00으로 되돌려 $3D(매달림)로. 추락 자체의 피해는 없다.
+main	5546	player_3d_gap_catch	가장자리에 매달려 64프레임 대기. 정수 피해를 받으면 매 프레임 63씩 더 깎인다(player_3e_gap_hang과 같은 구조).
+main	556A	player_3e_gap_hang	매달린 채 입력 대기. 아래를 누르고 있으면 유지. 위를 누르면 오른다. 좌우 키는 비교식 때문에 왼쪽을 보고 있을 때만 오르기가 된다. 정수 피해를 받으면 player_apply_damage(63)를 부르는데 그 루틴이 hit_events bit0을 다시 세우므로 다음 프레임에도 반복된다. 체력이 가득해도 2프레임에 0이 된다.
+main	55E1	player_3f_gap_climb	올라오는 동작. 카운터 $20에서 서기로. 정수 피해를 받으면 매 프레임 63씩 더 깎인다(player_3e_gap_hang과 같은 구조).
+main	5617	player_40_clear_wait	1–3면 클리어 대기. game_events bit2(목표 객체 신호)가 오면 효과음 $05, 32프레임으로 $41.
+main	563B	player_41_clear_pause	32프레임 서 있다가 타이머 0(=256프레임)으로 $4E.
+main	565C	player_44_clear_wait	4면 클리어 대기. game_events bit2가 오면 효과음 $05와 정지, $45.
+main	567F	player_45_clear_pause	한 프레임 뒤 타이머 0(=256프레임)으로 $4E.
+main	5693	player_4e_clear_hold	256프레임 서 있다가 보너스 정산 객체 $A4를 만들고 타이머 128로 $4F.
+main	56B1	player_4f_stage_exit	타이머(클리어 128, 게임 오버·5면은 1) 뒤 자식이 모두 없어질 때까지 정리하고 game_events bit0을 세워 스테이지를 끝낸 뒤 자신을 제거.
+main	56D2	player_48_clear_walk	5면 클리어. 왼쪽으로 걷다가 game_events bit2(크레인 조작기에서 약 88 px)에서 멈추고 돌아서서 $49. bit2 전에는 한 프레임에 두 번 그린다.
+main	5704	player_49_clear_wait	game_events bit1(크레인으로 마돈나가 다 내려옴)을 기다렸다가 마돈나를 안은 그림 anim6_C003으로 바꾸고 보너스 객체 $A4를 만들어 $4A.
+main	5733	player_4a_clear_carry	마돈나를 안고 256프레임 서 있다가 타이머 1로 $4F.
+main	574D	invincible_66_start	부활 무적 시작. 부모(플레이어) obj_dir_flags bit3을 세우고 타이머 $80.
+main	5768	invincible_67_timer	128프레임 뒤 무적 bit3을 지우고 $27DB bit2(적 정지)를 풀고 사라진다.
+main	578B	nunchaku_6c_wait	바닥의 쌍절곤, 화면 밖 대기. 화면에 들어올 때 이미 무기가 있으면 영구히 사라지고, 없으면 $6D.
+main	57A0	nunchaku_6d_pickup	바닥의 쌍절곤을 그린다. 플레이어가 앉은 상태(공개 플래그 bit2)에서 상자가 겹치면 weapon=1, 자신은 제거. 화면 밖이면 $6C로 돌아간다.
+main	57CD	nunchaku_6e_drop_start	떨어뜨린 쌍절곤. 플레이어 x, y=224 px에서 왼쪽 2 px/프레임, 위 2 px/프레임, 중력 2/16. 새 객체의 방향 플래그가 0이라 항상 왼쪽으로 날아간다.
+main	580E	nunchaku_6f_drop_fly	회전하며 날아가다가 화면을 벗어나면 제거. 다시 주울 수 없다.
+main	582F	draw_bank6_item	뱅크 6의 $26 애니를 미리 올라온 무늬(기준 $00CE)로 진행·그리기. 쌍절곤용.
+main	5847	draw_bank6_dynamic	뱅크 6의 $26 애니를 무늬 전송 방식(기준 $0591)으로 진행·그리기. 문구·장면 그림용.
+main	5865	draw_bank6_crane	뱅크 6의 $26 애니를 미리 올라온 무늬(기준 $FFEB)로 진행·그리기. 5면 크레인·마돈나용(스프라이트 목록 5가 올라와 있어야 한다).
+main	587D	stage_text_type	현재 면의 소개 문구를 한 글자씩 찍는 객체 $63을 만든다. A=글자당 프레임 수.
+main	5891	load_armed_interval	$2810 = armed_spawn_interval[$2751×5 + stage_index]. 이 수를 넘는 번째에 무장 적이 나온다.
+main	58B9	spawn_mgr_60_init	출현 관리자 시작. 무장 간격을 읽고 졸개 출현기 $64를 둘(왼쪽 $0E, 오른쪽 $F2) 만들고, 카메라 앞뒤 20열의 고정 배치를 생성한 뒤 $61.
+main	58EF	spawn_mgr_61_columns	화면 중심의 열이 바뀔 때마다 진행 방향으로 $0A(160 px) 앞 열의 고정 배치를 생성. obj_timer는 두 출현기가 함께 쓰는 무장 적 순환 번호.
+main	590F	spawn_column_object	A=x 상위 바이트. $70 이상이면 무시. 열 레코드 둘째 바이트>>2가 0이 아니고 $2800 비트맵에 없으면 표시하고 배치 레코드 4바이트로 객체를 만든다. 한 번 나온 열은 그 면에서 다시 나오지 않는다.
+main	59A4	wave_spawner_64_reset	자기가 낸 적이 모두 사라질 때까지 기다린 뒤 출현 수·무장 표시·타이머를 지우고 $65.
+main	59BD	wave_spawner_65_run	졸개 출현기. 프레임 카운터 bit7이 자기 쪽일 때만(128프레임 교대) 동작. 플레이어 ±224 px의 열 레코드에서 간격과 종류를 읽어 $68을 낸다. 플레이어 열이 바뀌면 16프레임 다시 기다린다. 무장 적이 나온 뒤에는 $64로.
+main	5A30	wave_enemy_68_start	출현기 위치, 지면에서 플레이어 쪽으로 26/16 px/프레임 달리기 시작. 그리지 않는다.
+main	5A71	wave_enemy_69_decide	화면 근처에 오면 정체를 정한다. 무장 적이 이미 나왔거나 출현 중지($27DB bit0·1)거나 예산이 없으면 제거. 예산 1을 쓰고 $2810번까지는 열의 종류, 그 다음은 무장 적 순환표에서 번호를 고른다.
+main	5AE5	wave_enemy_become	A=배치 레코드 번호. 그 첫 바이트를 자기 객체 번호로 삼는다. 0이면 제거된다.
+main	5AF4	goal_50_wait	1·2면 끝 목표. 보스 처치($27DD bit7) 뒤 플레이어가 왼쪽에서 obj_param2 px(96) 안에 오면 game_events bit3, $27DB bit0·1.
+main	5B2D	goal_51_wait_children	자식이 없으면 $52로. 자식을 만들지 않으므로 한 프레임 지연이다.
+main	5B37	goal_52_signal	game_events bit2를 세우고 제거.
+main	5B48	goal_van_5c_wait	3면 끝 목표. 작은 여자 얼굴 그림(밴 창문의 마돈나[추정])을 그리며, 보스 처치 뒤 플레이어 x가 $6900(1680 px) 이상이면 game_events bit3, $27DB bit0·1.
+main	5BAC	goal_van_5d_signal	그림을 계속 그리며 game_events bit2를 세우고 $2208=$FF로 $5E.
+main	5BF1	goal_van_5e_hold	보너스 정산이 끝나 $2208이 0이 될 때까지 그림을 유지한 뒤 제거.
+main	5C29	intro1_f4_setup	1면 소개 장면 준비. 화면을 지우고 열린 문 그림(screen_1)과 타일·팔레트를 올리고 효과음 $08.
+main	5C7F	intro1_f5_fall	여자(마돈나[추정])가 던져져 쓰러지는 그림. 16프레임 뒤 효과음 $25와 함께 문 닫힌 그림(screen_0)으로 교체. 쓰러진 뒤 80프레임 유지.
+main	5CC3	intro1_f6_text	음악 $03을 틀고 1면 소개 문구를 글자당 6프레임으로 시작.
+main	5CE9	intro1_f7_hold	문구가 끝난 뒤 160프레임 보여 주고 제거.
+main	5D06	intro_f8_setup	2–4면 소개 장면 준비. 화면을 지우고 음악 $03.
+main	5D26	intro_f9_text	문 닫힌 창고 그림을 올리고 면별 문구를 글자당 6프레임으로 시작. 누워 있는 마돈나[추정] 위치 설정.
+main	5D5C	intro_fa_hold	누워 있는 그림을 그리며 문구가 끝난 뒤 192프레임 보여 주고 제거.
+main	5D79	intro5_fc_setup	5면 소개 준비. 화면을 지우고 크레인·마돈나 무늬(스프라이트 목록 5)와 팔레트 6을 올린다.
+main	5DBA	intro5_fd_start	크레인 조작기를 화면 가운데에 놓고 카운터 $40(소개 표시)으로 $58이 된다. 효과음 $09, 5면 문구를 글자당 5프레임으로 시작.
+main	5DE5	crane_58_init	크레인 조작기 초기화. 매달린 마돈나 $78을 만든다. 5면 끝: 왼쪽 80 px·위 72 px에서 내려옴(−3), $59. 소개: 왼쪽 56 px 같은 높이에서 올라감(+3), 바로 $5A.
+main	5E8F	crane_59_wait	5면 끝 목표. 보스 처치 뒤 플레이어가 왼쪽에서 obj_param2 px(24) 안에 오면 졸개 출현을 막고 레버 동작 $5A.
+main	5ECA	crane_5a_lever	레버가 넘어가는 그림. 프레임 3에 닿으면 마돈나에게 시작 신호(obj_param0 bit0)를 주고 game_events bit3을 세운다.
+main	5F03	crane_5b_signal	조작기를 그리며, 물러나는 플레이어와의 거리가 88–91 px가 되면 game_events bit2. 마돈나 객체가 없어지면(소개 장면) 자신도 제거.
+main	5F37	hanging_78_wait	쇠사슬에 매달린 마돈나. 부모 crane의 신호 bit0을 기다린다.
+main	5F52	hanging_79_move	3/16 px/프레임으로 오르거나 내려간다. 멈추면 내려온 경우 16프레임 타이머로 $7A, 올라간 경우 64프레임으로 $7C.
+main	5F8F	hanging_7a_landed	내려온 마돈나와 갈고리를 16프레임 그린 뒤 game_events bit1을 세우고 $7B.
+main	5FE0	hanging_7b_hook_only	마돈나는 사라지고 갈고리만 그린다.
+main	600E	hanging_7c_raised	소개 장면에서 올라간 채 64프레임 보여 주고 제거.
+main	601D	hanging_draw_and_limit	부모와의 높이 차를 4 px 단위로 재서 흔들림 속도(최대 4)를 정하고 마돈나와 갈고리를 그린다. 내려올 때 4 px 미만, 올라갈 때 52 px 이상이면 세로 속도를 0으로.
+main	60BF	game_over_ec_start	"GAME OVER" 준비. 화면 가운데에 놓고 자식 정리에서 보호(bit5), 음악 정지.
+main	6114	game_over_ed_delay	16프레임 뒤 효과음 $04.
+main	613D	game_over_ee_hold	64+256프레임 보여 준 뒤 보호 bit5를 풀어 부모가 지울 수 있게 한다. 그동안 문구는 깜박인다(빈 프레임 포함).
+main	6166	continue_e8_start	컨티뉴 카운트다운 시작. 숫자 5(카운터 $50), 음악 $06.
+main	6178	continue_e9_countdown	"CONTINUE PLAY"와 숫자를 그린다. 64프레임마다 1 줄어 5→0, 총 384프레임. 끝나면 부모 플레이어의 obj_vel_y 소수 칸을 늘려 게임 오버로. 그 칸이 먼저 서면(컨티뉴 선택) 제거.
+main	61E2	ending_dc_setup	5면 뒤 엔딩 준비. 화면을 지우고 배경 팔레트 7, 카메라 0.
+main	6216	ending_dd_text	"WAY TO GO DUDE !!!" 문구를 글자당 10프레임으로 시작.
+main	622F	ending_de_draw	마돈나를 안은 주인공을 화면 (256,176)에 그리며 문구가 끝나기를 기다린다.
+main	6263	ending_df_hold	256×6 = 1536프레임 더 보여 주고 음악을 끄고 제거.
+main	6299	draw_bank6_player_tiles	뱅크 6의 $26 애니를 플레이어 무늬 기준 $0040, 전송 방식으로 그린다. 엔딩용.
+main	62B7	goal_54_wait	4면 끝 목표. 보스 처치 뒤 플레이어가 왼쪽에서 16 px 안이면 졸개 출현 중지, 5 px 미만이면 $27DB bit1과 game_events bit3을 세우고 $55.
+main	62F7	goal_55_signal	플레이어가 클리어 연출에 들어가 game_events bit7이 서면 bit2를 세우고 제거.
+main	6313	stage_clear_e4_draw	"STAGE CLEAR" 문구를 화면 (256,256)에 계속 그린다. 플레이어의 자식 정리 때 사라진다.
+main	6333	wave_stop_e5	고정 배치용. 이 열이 생성되면 졸개 출현을 막고($27DB bit0) 사라진다. 모든 면의 보스 앞에 있다.
+main	6339	cmp_26_with_24	$26/$27과 $24/$25의 16비트 비교. $26≥$24면 C=1, 같으면 Z=1.
+main	6351	obj_player_distance_div4	A=플레이어까지 거리의 절댓값/4 px. $26/$27은 보존.
+main	6386	object_state_dispatch	상태 디스패처. $26/27의 워드 표에서 obj_state,x 번째 주소로 점프한다. Y는 보존된다.
+main	6399	anim7_step_draw_obj_save_y	anim7_step_draw_obj를 Y를 보존하며 부른다.
+main	639F	anim7_step_draw_obj	obj_anim_ptr($2DFD/$2E3C,x)를 $26에 싣고 anim7_step_draw로 이어진다.
+main	63A9	anim7_step_draw	$26의 애니 레코드(뱅크 7을 MPR6에 매핑)를 진행·그린다. 패턴 번호 가산값 $2213/4=$011B, $202E=1(패턴 동적 전송 경로 $4739), 끝나면 MPR6을 5로 되돌린다.
+main	63C7	anim8_step_draw_obj	obj_anim_ptr를 $26에 싣고 anim8_step_draw_save_y로 이어진다.
+main	63D1	anim8_step_draw_save_y	anim8_step_draw를 Y를 보존하며 부른다.
+main	63D7	anim8_step_draw	$26의 애니 레코드를 뱅크 8로 진행·그린다. 패턴 가산값 $0304, 동적 전송 경로.
+main	63F5	anim8_step_draw_alt	anim8_step_draw와 같되 패턴 가산값이 $0591이다(던진 물체·쇠구슬 등 $83, $85, $87이 사용).
+main	6413	anim9_step_draw_weapon_obj	변종(obj_gravity) 0이면 무기 애니 $57/58을 프레임 진행 없이($59=1) 먼저 그린 뒤, obj_anim_ptr의 본체를 뱅크 9로 진행·그린다. 변종이 0이 아니면 본체만 그린다.
+main	6433	anim9_step_draw_save_y	anim9_step_draw를 Y를 보존하며 부른다.
+main	6439	anim9_step_draw	$26의 레코드를 뱅크 9로 그린다. 패턴 가산값 $0304. $59=0이면 카운터 진행(anim_step_draw), $59≠0이면 현재 카운터 그대로 그린다.
+main	6467	anim8_step_draw_obj_variant_pal	obj_anim_ptr를 뱅크 8로 진행·그린다. 변종 0이면 $3D=$3E=4로 두어 스프라이트 속성 바이트에서 4를 뺀다($47C2 경로), 그 밖은 일반 경로.
+main	649F	player_attack_kind	player_public_flags로 공격 종류를 A에 돌려준다: 0 킥, 1 펀치, 2 점프 킥(flags&$AC=$88), 3 무기(펀치 플래그 $20이고 weapon≠0).
+main	64BB	rng_seed	난수 상태를 $278A/B=$92B9, $278C/D=$92BA로 초기화한다. A 보존.
+main	64D2	rng_next	16비트 피보나치 난수. 새 값=(278A/B)+(278C/D)를 만들고 상태를 한 칸 민 뒤, 캐리를 넣어 오른쪽으로 1비트 돌린 값을 $26/27로 돌려준다. $16/17 파괴, A 보존.
+main	650E	rng_0_9	rng_next의 $27 하위 5비트로 rng_digit_table을 읽어 0–9를 A에 돌려준다. $26/27 보존.
+main	6526	rng_digit_table	32바이트 표. 5비트 난수를 0–9로 바꾼다.
+main	6546	shuffle10_init	$24/25=$000A(남은 개수 10, 뽑은 칸 비트 0)로 초기화한다. A 보존.
+main	6551	table_pick_shuffled10	$26의 10칸 표에서 중복 없이 한 칸을 뽑아 A로 돌려준다. $24 하위 4비트=남은 개수, 비트4–13=이미 뽑은 칸. 뽑힌 칸이면 다음 칸으로 밀고, 10개를 다 쓰면 초기 상태로 되돌린다. | 따라서 10회 묶음마다 표의 비율이 정확히 지켜진다. $18/19, $26/27 파괴, $22/23 보존.
+main	65D9	neg16	$26/27의 부호를 바꾼다(2의 보수). A 보존.
+main	65F4	accel_x_speed_up	latch bit6(정지 표시)을 지우고, 속도가 음수면 latch bit7을 세우고 양수면 지운다. 이어지는 accel_x가 속도와 같은 방향으로 가속한다. 사용처는 $93A9(오토바이 재가속) 하나다.
+main	6615	accel_x_slow_down	latch bit6을 지우고, 속도가 음수면 latch bit7을 지우고 양수면 세운다. 이어지는 accel_x가 0쪽으로 감속한다. 넉백과 오토바이 감속이 이 루틴 뒤에 latch bit6(정지)을 기다린다.
+main	6634	accel_x_save_y	accel_x를 Y를 보존하며 부른다.
+main	663A	accel_x	속도(정수 obj_vel_x, 소수 $2E7B)에 $26(소수)/$27(정수)을 더한다. latch bit7이면 뺀다. 결과의 부호가 이전과 다르면 latch bit6을 세운다. $24/25 파괴.
+main	66A2	gravity_begin	latch bit4를 지우고 bit5를 세운다. 이후 accel_y가 속도를 줄이는(아래로 가속하는) 방향으로 동작한다. y는 위쪽이 양수다.
+main	66B9	accel_y	세로 속도(obj_vel_y, 소수 $2EBA)에 $26/27을 더하고, latch bit5면 뺀다. 부호가 바뀌면 latch bit4(정점)를 세운다.
+main	671A	face_player	$27D3 부호로 플레이어 쪽을 보게 obj_dir_flags bit7을 고친다. 진행 방향이 반대였으면 obj_vel_x도 다시 쓰는데, 쓰는 값은 속도가 아니라 -($27D3)이다(Y에 든 거리 상위 바이트를 씀). 이 담당 구간의 이동 상태 진입부는 직후 속도를 새로 넣는다.
+main	675B	face_away	face_player의 분기를 뒤집어 플레이어 반대쪽을 보게 한다.
+main	6766	face_player_move_back	플레이어 쪽을 보되 obj_vel_x의 부호는 반대(물러남)가 되게 한다. 부호가 다를 때 쓰는 값은 face_player처럼 -($27D3)이다.
+main	67A7	anim_set_weapon_loop	무기 애니 $5B/5C를 $57/58에 복사하고 anim_set_loop로 이어진다.
+main	67AF	anim_set_loop	$26/27을 obj_anim_ptr에 넣고 속도 $0F, 카운터 0으로 시작한다. 실제 속도는 레코드 머리 바이트의 하위 4비트로 제한된다.
+main	67B9	anim_restart_loop	애니 포인터는 두고 속도 $0F, 카운터 0만 설정한다(애니를 코드에서 직접 지정하는 객체용).
+main	67C3	anim_set_weapon_hold	무기 애니를 $57/58에 복사하고 anim_set_hold로 이어진다.
+main	67CB	anim_set_hold	$26/27을 obj_anim_ptr에 넣고 속도 0, 카운터 0(정지 그림)으로 둔다.
+main	67D5	anim_restart_hold	애니 포인터는 두고 속도 0, 카운터 0만 설정한다.
+main	67DD	anim_set_weapon_frame	무기 애니를 $57/58에 복사하고 anim_set_frame으로 이어진다.
+main	67E5	anim_set_frame	$26/27을 obj_anim_ptr에 넣고 속도 0, 카운터=$22(상위 4비트가 프레임 번호)로 둔다.
+main	67EF	anim_restart_frame	애니 포인터는 두고 속도 0, 카운터=$22로 둔다.
+main	67F9	set_vel_x_forward_save_y	set_vel_x_forward를 Y를 보존하며 부른다.
+main	67FF	set_vel_x_forward	바라보는 방향으로 A(1/16px/프레임)를 obj_vel_x에 넣는다. 왼쪽이면 음수. 소수부 0.
+main	6814	set_vel_x_backward	바라보는 반대 방향으로 A를 obj_vel_x에 넣는다. 소수부 0.
+main	6821	box_list_next	$278E/F에 저장된 상자 목록 위치에 2를 더하고 box_list_read_ptr로 이어진다(다음 상자).
+main	6837	box_list_read_ptr	뱅크 $43을 매핑하고 $26/27이 가리키는 목록에서 상자 포인터를 읽어 $26/27로 바꾼다. 목록 위치는 $278E/F에 남긴다.
+main	6860	enemy_check_player_attack	Y를 보존하며 본체를 부른다. 맞으면 C=0.
+main	6866	enemy_check_player_attack_body	목록의 첫 상자(피격)를 플레이어 공격 상자와 비교한다. 새로 맞으면 latch bit1을 세우고 C=0, 안 맞았거나 이미 bit1이면 C=1. $278E/F에 목록 위치를 남겨 이어지는 enemy_attack_player가 둘째 상자를 쓰게 한다.
+main	6891	box_list_skip_player_attack	피격 판정 없이 목록 위치만 $278E/F에 저장하고 C=1. 맞지 않는 상태에서 enemy_attack_player 앞에 쓴다.
+main	689D	enemy_attack_box_check	목록의 다음 상자를 player_hurtbox와 비교한다. 겹치면 C=0이고 latch bit1을 세운다(호출자는 이어서 bit0도 세운다).
+main	68B1	set_vel_y_neg	-A를 obj_vel_y에 넣는다(아래 방향). 소수부 0.
+main	68B4	set_vel_y	A를 obj_vel_y에 넣는다. 소수부 0.
+main	68BB	player_attack_height	player_public_flags&$AC로 A를 정한다: $84→0(앉아 킥), $24→1(앉아 펀치), 그 외→2.
+main	68D0	boss_take_damage	공격 종류별 피해 표 $26을 읽어 boss_hp에서 뺀다. 0 이하면 0으로 막고 latch bit2를 세우며 효과음 $24, C=0. 남으면 C=1. 게이지를 다시 그리는 job_eaba를 넣는다.
+main	6906	enemy_attack_player_same_box	상자 목록 위치를 2 되돌려 저장하고 enemy_attack_player로 이어진다. 첫 상자를 공격 상자로 쓰게 된다.
+main	691D	enemy_attack_player	공격 상자가 플레이어에 닿으면 피해·반응을 준다. 입력 $22=효과음(0이면 없음), $23=피해, $25=hit_reaction에 OR할 값. 적중하면 C=0, latch bit0. bit0이 이미 서 있으면 판정 없이 C=0으로 돌아온다. | 이 공격으로 체력이 0이 되면 $27DD bit6을 세운다.
+main	6990	enemy_block_player	Y를 보존하며 본체를 부른다. 거리 24px 미만이면 C=0.
+main	6996	enemy_block_player_body	거리/4가 6 미만(24px)이면 C=0, 아니면 C=1. 그중 플레이어와 바라보는 방향(bit7)이 서로 다르면 hit_events bit2를 세워 플레이어의 가로 속도를 0으로 만든다($4A87). 방향이 같아도 C는 0이다.
+main	69B3	obj_x_in_range	x가 $26 표의 첫 워드(상한) 미만이고 둘째 워드(하한) 이상이면 A=0, Z=1, C=1. 상한 이상이면 C=1이지만 Z=0, 하한 미만이면 C=0, Z=0. | 두 호출부($D64E, $D760)는 Z로 판정한다.
+main	6A27	table_pick_random4	$26의 4칸 표에서 난수&3번째 값을 A로 돌려준다. $26/27 보존.
+main	6A3E	ptr2_by_variant	$26 표에서 변종별 포인터를 고른 뒤, 그 표의 A바이트 위치 워드를 $26/27로 돌려준다(A=짝수 색인).
+main	6A50	table_by_variant	변종(obj_gravity) 번째 바이트를 A로 돌려준다.
+main	6A57	ptr_by_variant	$26 워드 표의 변종 번째 포인터를 $26/27로 돌려준다.
+main	6A68	clamp_to_ground	$24/25=$0B00(지면)으로 clamp_y_min을 실행한다.
+main	6A70	clamp_y_min	y가 $24/25보다 작으면(아래면) 그 값으로 붙이고 C=0, 아니면 C=1.
+main	6A8B	player_attack_is_strong	킥 계열(player_public_flags bit7)이거나 weapon≠0이면 Z=0, 맨손 펀치면 Z=1. 넉백 여부를 고른다.
+main	6A97	cmp_x_with_24	객체 x와 $24/25를 16비트 비교한다. x≥값이면 C=1.
+main	6AA4	set_patrol_range	왼쪽 경계 obj_hp/$2F38=현재 x, 오른쪽 경계 $2F77/$2FB6=x+$2ACA×$200(배치 인자×32px).
+main	6AD5	copy_parent_position	부모(한 단계 위) 슬롯의 x, y를 복사한다. Y=부모 슬롯으로 돌아온다.
+main	6AF8	spawn_block_set	$27DB bit0을 세운다. 졸개 생성이 멈추고 졸개·무장 적·권총 적이 도망 상태로 간다.
+main	6B01	spawn_block_clear	$27DB bit0을 지운다.
+main	6B0A	zone_spawn_block_set	면 클리어 진행 중(game_events bit7)이 아니면 $27DB bit1을 세운다. 졸개 생성($5A92)만 막고 이미 나온 적은 도망가지 않는다. $8B, $CF, $8D가 자기 구역 안에서 쓴다.
+main	6B1B	zone_spawn_block_clear	game_events bit7이 아니면 $27DB bit1을 지운다.
+main	6B2C	obj_move_check_camera	x 상위 바이트 한계 $270B/$270C로 obj_move_check를 실행한다.
+main	6B38	obj_move_check_range	x 상위 바이트 한계 $270D/$270E로 obj_move_check를 실행한다. 걷는 적이 쓴다.
+main	6B42	obj_move_check	$22/$23 한계로 이동한다. latch bit3은 막혔을 때 세우고 아니면 지운다. C=화면 안 여부(1=안).
+main	6B63	obj_to_screen_check	이동 없이 화면 좌표와 거리를 계산하고 C=화면 안 여부를 돌려준다.
+main	6B6A	score_reset	점수 $2780/1=0, 추가 목숨 표 포인터 $2783/4=extend_score_table로 초기화한다.
+main	6B7F	hiscore_reset	최고 점수 $2712/3를 hiscore_default($0500)로 초기화한다.
+main	6B8C	score_add_by_attack	$26의 4바이트 표를 공격 종류(킥, 펀치, 점프 킥, 무기)로 읽어 score_add_index로 이어진다.
+main	6B92	score_add_index	A로 score_value_table을 읽어 $23에 넣고 score_add_bcd로 이어진다.
+main	6B98	score_add_bcd	$23(BCD)을 점수 $2780/1에 더한다. 9999를 넘는 덧셈은 버린다. 추가 목숨 기준에 닿으면 lives+1·효과음 $10, 최고 점수도 갱신한다. | 화면에는 끝에 0을 붙여 찍으므로($F190) 1단위=10점.
+main	6C37	hiscore_default	최고 점수 초기값의 하위 바이트 $00(워드 $0500, 화면 5000점).
+main	6C38	hiscore_default_hi	최고 점수 초기값의 상위 바이트 $05.
+main	6C3C	score_value_table	점수 지수 → BCD 값: 01, 02, 04, 25, 50(표시 10, 20, 40, 250, 500점). 지수 3(25)은 읽힌 기록과 호출부가 없다.
+main	6C44	extend_score_table	추가 목숨 기준 점수(BCD 워드): $0500(5000점), 다음은 $FFFF라 도달하지 않는다.
+main	6C48	weapon_anim_by_variant	$26 표에서 변종→$5A 색인 순으로 본체 애니를 $26/27에, 변종 0이면 $5B 표에서 $5A 색인의 무기 애니를 $5B/5C에 넣는다.
+main	6C6D	ptr_by_variant_a	ptr_by_variant와 같지만 A를 변종 번호로 돌려준다.
+main	6C80	object_handler_table	객체 번호 0–255의 핸들러 주소 표. object_dispatch가 읽는다. $E842는 빈 번호(제거).
+main	6E80	armed_spawn_interval	출현기 하나가 졸개를 이 수만큼 낸 다음에 무장 적을 낸다. 행은 armed_interval_row(항상 0), 열은 면.
+main	6E94	armed_type_cycle	무장 적으로 낼 배치 레코드 번호. 면×8 + (순번 & 7).
+main	6EBC	spawn_records	배치 레코드 44개: 객체 번호 / x 보정(하위 4비트×16px + 상위 4비트×1px) / y(하위 4비트+8이 상위 바이트, 상위 4비트×1px) / obj_param2.
+main	6F6C	level_table	면별 level_header 포인터 5개.
+main	6F76	level_header_0	1면 설정 16바이트: x 한계 $270B/C와 $270D/E, 시작 위치 $270A, 등장 속도 $2709, 음악 $2759, 메타타일 주소 등.
+main	6F86	level_objects_0	1면 배치. 32px 열마다 2바이트: 졸개 생성 간격(프레임), (배치 레코드<<2)|졸개 종류.
+main	6FF6	level_header_1	2면 설정 16바이트. 형식은 level_header_0과 같다.
+main	7D5C	grabber_leave	졸개가 화면을 벗어남: 출현 예산 $27DA에 1을 돌려주고 obj_remove_tree로 제거한다.
+main	7D62	grabber_turn	obj_dir_flags의 부호를 바꾸고 같은 값을 obj_vel_x에도 쓴다. 졸개는 방향 필드에 속도 값(±$1A 등)을 그대로 담는다.
+main	7D6F	anim7_step_draw_static	$26의 레코드를 뱅크 7로 진행·그린다. 패턴 가산값 $0060, $202E를 올리지 않아 정적 패턴 경로. 졸개 계열이 쓴다.
+main	7D87	grabber_walk	졸개 $A0: 걸어서 플레이어에게 접근한다. 피격 상자가 맞으면 죽고, 둘째 상자(폭 16, 높이 64)가 플레이어 피격 상자에 겹치면 붙잡는다. | 이동 한계에 막히거나 $27DB bit0/bit3이 서면 한 번 돌아서 $A3이 된다. 거리 64px 안팎으로 애니를 고르지만 두 레코드의 내용은 같다.
+main	7E14	grabber_hold	졸개 $A1: 붙잡은 상태. 플레이어 x에서 (순번+3)×4px 떨어진 곳에 붙고 매 프레임 $5E(120/256=0.47)의 피해를 준다. 피격 판정은 없다. | 몸부림(player_public_flags bit0) 4회면 떨어진다. 그쪽 붙잡은 수가 0이 되면 $A0으로, 클리어($27DB bit3)나 체력 0(game_events bit5)이면 돌아서 $A0으로 간다.
+main	7EA9	grabber_release	돌아서서 $3073=0, 번호를 $A0으로 되돌린다.
+main	7EB5	grabber_killed	맞아 죽음: 효과음 $26(킥이 아니면 두 번 요청), 연쇄 점수를 더하고 grabber_drop으로 이어진다.
+main	7ED5	grabber_drop	그쪽 붙잡은 수 $27CB/CC를 0으로 만들고, 가로 속도를 뒤집고 세로 속도 -3px/프레임으로 $A2가 된다. 점수 없음. 떨어지기만 하는 경로(몸부림, 벽)가 바로 여기로 온다.
+main	7F02	grabber_fall	졸개 $A2: 화면 밖으로 떨어진다. 죽을 때의 플레이어 플래그 bit2(앉음)로 애니를 고르지만 두 레코드의 내용은 같다. 카운터 $20에서 그림을 멈춘다.
+main	7F36	grabber_flee	졸개 $A3: 돌아서서 달아난다. 판정 없음. $270D/E 한계에 막히면 grabber_drop, 화면 밖이면 제거.
+main	7F66	score_add_combo	같은 종류($23) 연속 처치 단계 $27D9를 0→1→2로 올리고(최대 2) grabber_combo_score_table의 그 행으로 score_add_by_attack을 실행한다. $27D8은 직전 종류. 플레이어가 새 공격을 시작하면 둘 다 0이 된다. 호출부는 $7ED2 하나다.
+main	7F98	grabber_combo_score_table	연쇄 단계별 점수 지수 4바이트씩(킥, 펀치, 점프 킥, 무기): 첫째 00 01 01 00, 둘째 01 01 02 00, 셋째 이후 01 02 02 00.
+main	7FA4	armed_anim_table	변종별 애니 포인터 표 주소. 변종 0 곤봉, 1 사슬, 2 칼, 3 맨손.
+main	7FAC	armed_anims_club	곤봉 애니 8개: 걷기, 접근, 후퇴, 서기, 낮게 맞음, 높게 맞음, 펀치 경직 2종(내용 같음).
+main	7FBC	armed_anims_chain	사슬 애니 8개. 순서는 armed_anims_club과 같다.
+main	7FCC	armed_anims_knife	칼 애니 8개. 순서는 armed_anims_club과 같다.
+main	7FDC	armed_anims_barehand	맨손 애니 8개. 순서는 armed_anims_club과 같다.
+main	7FEC	armed_far_range	변종별 거리/4: 모두 $14(80px). 이 이상 멀어지면 상태 1(걷기)로 돌아간다.
+main	7FF0	armed_ready_range	변종별 거리/4: 모두 $0E(56px). 걷다가 이보다 가까우면 대기, 후퇴 중 이 이상이면 대기.
+main	7FF4	armed_attack_range	변종별 공격 거리/4: 0A 0A 09 06(40, 40, 36, 24px).
+main	7FF8	armed_walk_speed	변종별 걷기 속도 $18(1.5px/프레임).
+main	7FFC	armed_approach_speed	변종별 접근 속도 $0C(0.75px/프레임).
+main	8000	armed_retreat_speed	변종별 후퇴 속도 $0C(0.75px/프레임).
+main	8004	armed_flee_speed	변종별 도망 속도 $18(1.5px/프레임).
+main	8008	armed_wait_table	변종별 대기 시간 표 포인터. 네 변종이 같은 표를 쓴다.
+main	8010	armed_wait_frames	대기 상태의 시간 4칸. 모두 6프레임이라 난수의 효과가 없다.
+main	8014	armed_club_hits_deck	곤봉 연속 휘두르기 횟수 10칸: 1회×7, 2회×2, 3회×1.
+main	801E	armed_club_anim_deck	곤봉 공격 애니 선택 10칸: 0×3, 1×7. 두 애니의 내용이 같아 보이는 차이는 없다.
+main	8028	armed_chain_hits_deck	사슬 연속 횟수 10칸: 1회×8, 2회×2.
+main	8032	armed_chain_anim_deck	사슬 공격 애니 선택 10칸: 0×7, 1×3. 두 애니의 내용이 같다.
+main	803C	armed_knife_hits_deck	칼 연속 찌르기 횟수 10칸: 1회×2, 2회×4, 3회×4.
+main	8046	armed_barehand_hits_deck	맨손 연타 횟수 10칸: 1회×4, 2회×4, 3회×2.
+main	8050	armed_barehand_anim_deck	맨손 공격 애니 선택 10칸: 0×5, 1×5. 두 애니의 내용이 같다.
+main	805A	armed_init_club	$B0: 곤봉. HP 4, 변종 0, 난수 묶음 두 개를 초기화하고 armed_init_common으로 간다.
+main	8079	armed_init_chain	$B4: 사슬. HP 4, 변종 1. 첫머리의 카운터 비교 두 번은 결과를 쓰지 않는다.
+main	809F	armed_init_knife	$B5: 칼. HP 4, 변종 2. 둘째 난수 묶음($3034/$3073)은 초기화하지 않는다(칼은 $3034를 남은 횟수로 쓴다).
+main	80B8	armed_init_barehand	$B6: 맨손. HP 4, 변종 3.
+main	80D5	armed_init_common	출현 예산을 1 더 쓰고 음수가 되면 바로 제거, 아니면 $B1 상태 1로 시작한다.
+main	80EC	armed_main	$B1: 무장 적 본체. armed_state_table로 분기한다.
+main	80F7	armed_state_table	무장 적 상태 14개의 핸들러.
+main	8113	armed_enter_walk	플레이어를 보고 armed_walk_speed로 전진하는 상태 1로 들어간다.
+main	8140	armed_s01_walk	걷기. 거리 56px 미만이면 상태 2. $27DB bit0이나 벽이면 도망(8). 이 상태에서는 맞지 않는다.
+main	8178	armed_enter_ready	latch bit1을 지우고 플레이어를 보고 멈춰 상태 2로 들어간다. 대기 시간 $2F77=6프레임.
+main	81B7	armed_s02_ready	서서 대기. 피격 가능. 80px 이상이면 상태 1, 6프레임이 지나면 상태 3. $27DB bit0이면 도망, bit2(플레이어 사망)면 계속 대기.
+main	822F	armed_s03_approach	0.75px/프레임으로 접근. 피격 가능. 24px 미만이거나 변종별 공격 거리 안이면 공격, 80px 이상이면 상태 1, bit0이나 벽이면 도망.
+main	828A	armed_start_attack	latch bit1을 지우고 플레이어를 보고 멈춘 뒤 변종별 공격 시작 루틴으로 분기한다.
+main	82B1	armed_attack_table	변종별 공격 시작 루틴 4개.
+main	82B9	armed_attack_start_club	곤봉 횟수를 뽑아 $30B2에 넣고 armed_club_swing으로 이어진다.
+main	82DD	armed_club_swing	효과음 $1F, latch bit0을 지우고 애니를 골라 상태 9로 간다. 연속 공격 때 다시 들어온다.
+main	832D	armed_s09_club_swing	곤봉 휘두르기. 피해 24, 반응 $10, 효과음 $15. 판정은 카운터 $20–$2F(16–23프레임). 카운터 $40(32프레임)에 횟수가 남으면 다시 휘두르고, 아니면 $50(40프레임)에 후퇴.
+main	8373	armed_attack_start_chain	효과음 $1A, 사슬 횟수($30B2)와 애니를 뽑아 상태 10으로 간다.
+main	83E7	armed_s10_chain_swing	사슬 휘두르기. 피해 24, 반응 $10, 효과음 $15. 판정은 16–23프레임. 카운터 $40(32프레임)마다 횟수를 줄이고 남으면 처음부터 반복, 0이면 후퇴.
+main	8431	armed_attack_start_knife	효과음 $1F, 찌르기 횟수($3034)를 뽑아 상태 11로 간다.
+main	8480	armed_s11_knife_stab	칼 찌르기. 피해 40, 반응 0, 효과음 $16. 판정은 카운터 $30–$3F. $50(40프레임)에 횟수가 남으면 카운터를 $30으로 되돌려 16프레임 간격으로 다시 찌르고, 끝나면 $70(56프레임)에 후퇴.
+main	84E2	armed_attack_start_barehand	효과음 $1F, 연타 횟수($30B2)와 애니를 뽑아 상태 12로 간다.
+main	855E	armed_s12_punch_a	맨손 첫째 주먹. 피해 20, 반응 $10. 판정은 카운터 $10–$1F(8–15프레임). $30(24프레임)에 횟수가 남으면 상태 13, 아니면 $40에 후퇴.
+main	85CE	armed_s13_punch_b	맨손 둘째 주먹. 피해 16, 반응 $10. 카운터 $40에서 시작해 $50(8프레임)에 상태 12로 돌아간다. 횟수가 남으면 카운터 $10에서 한 번 더 치고, 아니면 $30에서 이어 후퇴한다.
+main	861A	armed_enter_retreat	플래그를 정리하고 플레이어를 본 채 0.75px/프레임으로 물러나는 상태 4로 간다. 재공격 금지 시간 $2F77=16프레임.
+main	8660	armed_s04_retreat	후퇴. 피격 가능. 16프레임이 지난 뒤 24px 미만이면 바로 재공격. 공격 거리 밖으로 나가면 $2F38 bit7을 세우고, 56px 이상이면 상태 2. bit7이 선 뒤 다시 공격 거리에 들면 공격한다.
+main	86DD	armed_take_hit	공격 종류와 무관하게 HP를 1 깎는다. 0이면 사망. 킥·점프 킥·무기는 넉백(5), 서서 친 펀치는 경직(0), 앉아 친 펀치는 경직(6).
+main	8768	armed_s05_knockback	뒤로 3px/프레임에서 3/16씩 감속해 멈추면(약 16프레임) 상태 2. 피격 판정 없음.
+main	8792	armed_s06_crouch_punch_stun	앉아 친 펀치에 맞은 경직. 16프레임 뒤 상태 2. 피격 판정 없음.
+main	87A9	armed_s00_punch_stun	서서 친 펀치에 맞은 경직. 카운터 $80(16프레임) 뒤 상태 2. 이 동안 다시 맞을 수 있다.
+main	87CA	armed_die	HP 0: armed_score_table로 점수를 주고 armed_enter_fall로 간다.
+main	87E1	armed_enter_fall	뒤로 2px/프레임, 세로 속도 0, 중력을 켜고 상태 7로 간다. 도망 중 벽에 막힌 경우도 점수 없이 여기로 온다.
+main	880A	armed_score_table	점수 지수(킥, 펀치, 점프 킥, 무기) 01 02 02 01 → BCD 02 04 04 02.
+main	880E	armed_s07_fall	사망 추락. 매 프레임 세로 속도를 3/16px씩 내리고, 화면을 벗어나면 제거된다. 카운터 $20에서 그림을 멈춘다.
+main	8832	armed_enter_flee	플레이어 반대쪽을 보고 1.5px/프레임으로 달아나는 상태 8로 간다.
+main	885F	armed_s08_flee	도망. 판정 없음. 화면 밖이면 제거, 벽이면 점수 없이 추락(7).
+main	887A	armed_remove	출현 예산에 2를 돌려주고 번호를 0으로 만든다.
+main	8884	sound_enemy_hit	적이 맞은 효과음 $26을 요청한다. 킥 여부로 갈라지지만 두 갈래의 동작이 같다.
+main	8893	gunman_reload_deck	한 번 겨눌 때 쏘는 발 수 10칸. 모두 1.
+main	889D	gunman_wait_frames	발사 뒤 다음 발사까지 대기 4칸: 12, 60, 60, 120프레임.
+main	88A1	anim7_step_draw_alt	$26의 레코드를 뱅크 7로 진행·그린다. 패턴 가산값 $0591, 동적 전송 경로. 탄과 총구 화염이 쓴다.
+main	88C0	gunman_init	$B2: 걸어 나오는 권총 적. HP 4, 예산을 1 더 쓰고(음수 검사 없음) $BD 상태 3으로 시작한다.
+main	88F2	gunman_init_drop	$BC: gunman_trigger가 부르는 권총 적. 부모 위치, HP 4, 변종 4, 예산 2를 쓰고 $BD 상태 18로 시작한다.
+main	892A	gunman_main	$BD: 권총 적 본체. gunman_state_table로 분기한다.
+main	8935	gunman_state_table	권총 적 상태 26개. 0–2, 24, 25는 리셋으로 가는 빈 칸이고 13–16, 17–18은 핸들러를 공유한다.
+main	8969	gunman_s00_trap_reset	상태 0, 24. isr_reset으로 점프한다. 들어가는 코드가 없고 실행 기록도 없다.
+main	896C	gunman_s01_trap_reset	상태 1, 2, 25. isr_reset으로 점프한다. 들어가는 코드가 없다.
+main	896F	gunman_enter_walk	플레이어를 보고 1.5px/프레임으로 전진하는 상태 3으로 들어간다.
+main	8984	gunman_s03_walk	걷기. 카운터 $10 이후 거리 72px 미만이면 3발 묶음으로 사격(4). $27DB bit0이나 벽이면 도망(12). 맞지 않는다.
+main	89BD	gunman_start_volley	남은 사격 횟수 $3034=3으로 하고 gunman_start_shot으로 이어진다.
+main	89C2	gunman_start_shot	latch와 발사 플래그를 지우고 플레이어를 보고 멈춰 상태 4로 들어간다.
+main	8A21	gunman_s04_shoot	사격. 피격 가능. 카운터 $40(약 22프레임)에 탄 $8E를 만들고 효과음 $2B. $60(32프레임)에 끝나 상태 5로 간다. 평생 10발째를 쏘면 도망(12)간다.
+main	8AFE	gunman_s05_aim_wait	겨눈 채 대기(12/60/60/120프레임). 피격 가능. 시간이 끝나면 다시 사격, 3번을 다 쏘면 후퇴(6). 88px 이상이면 접근(23).
+main	8B4B	gunman_enter_retreat	플레이어를 본 채 0.375px/프레임으로 물러나는 상태 6으로 들어간다. 시간은 $2F38을 이어 쓴다.
+main	8B6C	gunman_s06_retreat	후퇴. 피격 가능. 120프레임 타이머가 끝나면 사격, 80px 이상이면 정지(7).
+main	8B9F	gunman_enter_hold	멈춰서 상태 7로 들어간다.
+main	8BBE	gunman_s07_hold	거리 유지 정지. 피격 가능. 타이머가 끝나면 사격, 72px 미만이면 후퇴(6), 88px 이상이면 접근(23).
+main	8C04	gunman_enter_approach	플레이어를 보고 0.75px/프레임으로 전진하는 상태 23으로 들어간다.
+main	8C19	gunman_s23_approach	천천히 접근. 맞지 않는다. 타이머가 끝나면 사격, 카운터 $10 이후 80px 미만이면 정지(7), bit0이나 벽이면 도망.
+main	8C5D	gunman_take_hit	HP를 1 깎는다. 0이면 사망. 킥·점프 킥·무기는 넉백(8), 서서 친 펀치는 경직(22), 앉아 친 펀치는 경직(9).
+main	8CD5	gunman_s08_knockback	뒤로 3px/프레임에서 3/16씩 감속해 멈추면 120프레임 후퇴(6). 피격 판정 없음.
+main	8CFC	gunman_s09_crouch_punch_stun	앉아 친 펀치에 맞은 경직. 16프레임 뒤 후퇴(6).
+main	8D13	gunman_s22_punch_stun	서서 친 펀치에 맞은 경직. 카운터 $80(16프레임) 뒤 후퇴(6). 이 동안 다시 맞을 수 있다.
+main	8D34	gunman_die	HP 0: gunman_score_table로 점수를 주고 gunman_enter_fall로 간다.
+main	8D4B	gunman_enter_fall	뒤로 2px/프레임, 중력을 켜고 상태 10으로 간다.
+main	8D65	gunman_score_table	점수 지수(킥, 펀치, 점프 킥, 무기) 01 02 02 01 → BCD 02 04 04 02.
+main	8D69	gunman_s10_fall	사망 추락. 매 프레임 세로 속도를 3/16px씩 내리고 화면 밖이면 상태 11.
+main	8D8D	gunman_enter_flee	플레이어 반대쪽을 보고 1.5px/프레임으로 달아나는 상태 12로 들어간다.
+main	8DA2	gunman_s12_flee	도망. 판정 없음. 화면 밖이면 상태 11, 벽이면 점수 없이 추락(10).
+main	8DC9	gunman_enter_remove	상태 11로 보낸다.
+main	8DD1	gunman_s11_remove	자식 객체(탄)가 모두 사라지면 예산에 2를 돌려주고 번호를 0으로 만든다.
+main	8DE1	gunman_s13_wait_onscreen	상태 13–16. 카운터를 $30과 비교하지만 결과를 쓰지 않고 상태 17로 이어진다. 들어가는 코드가 없다.
+main	8DE6	gunman_s17_wait_onscreen	상태 17, 18. 화면에 들어올 때까지 기다렸다가 예산이 음수면 제거(11), 아니면 상태 19.
+main	8E03	gunman_s19_appear	공중에서 32프레임 동안 등장 애니를 보인 뒤 0.5px/프레임으로 내려간다(20).
+main	8E33	gunman_s20_descend	지면 $0B00에 닿을 때까지 내려간다. 판정 없음. 닿으면 상태 21.
+main	8E54	gunman_s21_land	16프레임 뒤 사격 횟수 1로 상태 4에 들어간다.
+main	8E7A	gunman_trigger_init	$8A: 구역 트리거 준비. 왼쪽 경계 $2F38:obj_hp, 오른쪽 경계=+$200(32px). | 경계 하위 바이트를 obj_x_lo에서 색인 없이 읽어 슬롯 0의 값을 쓴다(원본의 색인 누락[추정]).
+main	8EAE	gunman_trigger_main	$8B: gunman_trigger_state_table로 분기한다.
+main	8EB9	gunman_trigger_state_table	$8B의 상태 4개.
+main	8ECE	gunman_trigger_s00_wait	화면 안이고 플레이어 x가 왼쪽 경계 이상이면 상태 1.
+main	8EF8	gunman_trigger_s01_in_zone	구역 안. $27DB bit1로 졸개 생성을 막는다. 왼쪽으로 나가면 bit1을 지우고 상태 0, 오른쪽 경계를 넘으면 상태 2.
+main	8F34	gunman_trigger_s02_spawn	bit1을 지우고 권총 적 $BC를 만든 뒤 상태 3.
+main	8F47	gunman_trigger_s03_wait_child	자식이 모두 사라지면 번호를 0으로 만든다.
+main	8F51	bullet_init	$8E: 탄 준비. 부모의 방향을 따르고 앞쪽 40px, 위쪽 48px에서 시작한다(부모 $2ACA≠0이면 48px, 16px이나 실행 기록 없음). 총구 화염 $88을 만들고 속도 2px/프레임으로 $8F가 된다.
+main	900B	bullet_main	$8F: 탄 본체. bullet_state_table로 분기한다.
+main	9016	bullet_state_table	탄의 상태 4개.
+main	901E	bullet_s00_fly	날아간다. 플레이어에 닿으면 피해 56, 효과음·반응 0으로 상태 1. 무기를 든 펀치에 맞으면 상태 2로 지워진다. 화면 밖이나 벽이면 상태 3.
+main	9068	bullet_s01_hit_player	명중 표시를 약 5프레임(카운터 $20) 그린 뒤 상태 3.
+main	9082	bullet_deflected	효과음 $19를 내고 상태 2로 보낸다.
+main	9091	bullet_s02_deflected	지워지는 그림을 약 7프레임(카운터 $30) 그린 뒤 상태 3.
+main	90B1	bullet_s03_remove	자식(총구 화염)이 사라지면 번호를 0으로 만든다.
+main	90BB	muzzle_flash_init	$88: 부모 탄의 위치와 방향을 복사하고 $89가 된다.
+main	90E9	muzzle_flash_main	$89: 총구 화염[추정] 그림을 약 5프레임(카운터 $20) 그리고 사라진다. 판정 없음.
+main	9105	biker_spawner_init	$CE: 오토바이 구역. 스프라이트 팔레트 세트 3을 넣고, 구역을 현재 x부터 인자×32px로 정하고, 출현 예산을 4 줄인다.
+main	912E	biker_spawner_main	$CF: biker_spawner_state_table로 분기한다.
+main	9139	biker_spawner_state_table	$CF의 상태 3개.
+main	913F	biker_spawner_s00_wait	플레이어 x가 왼쪽 경계 이상이면 bit1로 졸개 생성을 막고 상태 1. 오토바이가 남아 있으면 기다리는 동안에도 bit1을 유지한다.
+main	9172	biker_spawner_s01_active	구역 안. 살아 있는 오토바이가 없으면 난수로 화면 좌우 중 한쪽(카메라+104px 또는 +408px)에 $C6을 만든다. 왼쪽으로 나가면 상태 0, 오른쪽 경계를 넘으면 상태 2.
+main	9208	biker_spawner_s02_finish	자식이 모두 사라지면 예산에 4를 돌려주고 bit1을 지우고 팔레트 세트 0으로 되돌린 뒤 없어진다.
+main	922B	biker_init	$C6: 부모 위치를 복사하고 부모 $2FF5 bit7(오토바이 있음)을 세우고 효과음 $1B, $C7이 된다.
+main	924B	biker_main	$C7: biker_state_table로 분기한다.
+main	9256	biker_state_table	오토바이 상태 7개.
+main	9264	biker_enter_charge	latch와 근접 표시(obj_hp bit0)를 지우고 플레이어 쪽으로 3px/프레임으로 달리는 상태 0에 들어간다.
+main	929D	biker_s00_charge	돌진. 피해 60, 반응 8, 효과음 $15. 피격 가능한 유일한 상태. 16px 안을 지난 뒤 48px 이상 멀어지면 감속(1). $27DB bit0/bit2면 돌아오지 않고 화면 밖으로 나간다.
+main	9320	biker_s01_brake	1/16px씩 감속하며 달린다. 피해 60, 피격 없음. 속력이 1.5px/프레임 아래면 상태 2.
+main	936B	biker_s02_turn	회전 그림으로 계속 감속해 멈추면 효과음 $1B를 내고 플레이어 쪽으로 돌아 상태 3. 공격·피격 판정 없음.
+main	93B6	biker_s03_accelerate	3/32px씩 가속한다. 피해 60, 피격 없음. 3px/프레임에 닿으면 상태 0.
+main	93FA	biker_take_hit	한 번 맞으면 점수를 주고 탄 사람 $C8을 떨어뜨린 뒤 상태 5로 간다. | 점수 지수를 lda $0000(VDC 상태 레지스터)으로 읽는다. 상태가 0이면 BCD 01이다. 원래 의도한 값은 미확정.
+main	9429	biker_s05_riderless_slide	탄 사람 없는 오토바이가 0.625/16px씩 감속하며 미끄러진다. 처음 16프레임의 그림에 공격 상자가 있어 피해 60을 줄 수 있다. 멈추면 $82를 만들고 상태 6.
+main	9489	biker_s06_wreck	멈춘 오토바이를 30프레임 그린 뒤 상태 4.
+main	94A2	biker_enter_remove	상태 4로 보낸다.
+main	94AA	biker_s04_remove	자식이 사라지면 부모 $2FF5 bit7을 지우고 번호를 0으로 만든다.
+main	94C3	biker_rider_init	$C8: 탄 사람. 부모의 위치와 방향으로 뒤쪽 1px/프레임, 중력을 켜고 $C9가 된다.
+main	94ED	biker_rider_score_unused	점수 지수 01 02 02 01. 이 표를 쓰는 $94E2–$94EC는 도달하지 않는 코드다.
+main	94F1	biker_rider_fall	$C9: 떨어진 사람. 매 프레임 세로 속도를 1/8px씩 내리고 화면 밖이면 사라진다. 판정 없음.
+main	9587	stickman_far_range	$BF 변종별 거리/4: 14 16(80, 88px). 이 이상이면 걷기로 돌아간다($9953, $99CF).
+main	9589	stickman_ready_range	$BF 변종별 거리/4: 0E 0E(56px). 이보다 가까우면 대기($98E1), 후퇴 판정에도 쓴다($9B63).
+main	958B	stickman_attack_range	$BF 변종별 공격 거리/4: 0A 0A(40px).
+main	958D	stickman_walk_speed	$BF 변종별 걷기 속도 $18(1.5px/프레임).
+main	958F	stickman_approach_speed	$BF 변종별 접근 속도 $0C(0.75px/프레임).
+main	9591	stickman_retreat_speed	$BF 변종별 후퇴 속도 $0C(0.75px/프레임).
+main	9593	stickman_flee_speed	$BF 변종별 도망 속도 $18(1.5px/프레임).
+main	9595	stickman_hits_table	$BF 연속 공격 횟수 묶음의 변종별 포인터. 둘 다 같은 표.
+main	9599	stickman_hits_deck	연속 공격 횟수 10칸: 1회×5, 2회×3, 3회×2.
+main	95A3	stickman_anim_table	$BF 공격 애니 선택 묶음의 변종별 포인터. 둘 다 같은 표.
+main	95A7	stickman_anim_deck	공격 애니 선택 10칸: 0×4, 1×6. 고르는 $C07C와 $C071의 내용이 같다.
+main	95B1	stickman_wait_table	$BF 대기 시간 표의 변종별 포인터. 둘 다 같은 표.
+main	95B5	stickman_wait_frames	$BF 상태 7의 대기 시간 4칸: 15, 30, 45, 60프레임.
+main	95B9	stickman_recover_frames	$BF 상태 2 공격 뒤 상태 3에서 쓰는 시간 4칸: 15, 30, 45, 60. $978E가 읽어 $30B2에 넣는다.
+main	95BD	obj_be_stickman_init	막대 적 초기화. HP(obj_hp)=4, 인자 $2ACA≠0이면 변종(obj_gravity)=1과 $3073 bit0(매복형). 난수 가방 2개 초기화. y가 $1500 이상이면 상태 18, 아니면 상태 0으로 시작하고 번호를 $BF로.
+main	9622	obj_bf_stickman	막대 적 본체. stickman_state_table(19상태)로 분기.
+main	962D	stickman_state_table	막대 적 $BF의 상태 핸들러 주소 19개.
+main	9653	stickman_s18_wait_high_perch	높은 곳(y≥$1500, 4면 배치)에서 숨어 대기, 그리지 않음. 변종0은 거리<80px, 변종1은 플레이어가 오른쪽으로 48px 이상 지나가면 예산 $27DA를 2 쓰고 뛰어내림(상태 4). 예산이 모자라면 제거.
+main	9687	stickman_s00_wait_onscreen	화면에 들어올 때까지 대기. 예산 $27DA를 2 쓰고(음수면 제거) 플레이어를 보며 상태 15로. $2ACA=0(256프레임 타이머).
+main	96AF	stickman_s15_perch_idle	발판 위 대기 자세. $2ACA가 0이 되면 뛰어내림(상태 4), 거리<72px이면 상태 1. 피격 판정 없음.
+main	96E4	stickman_s01_perch_watch	발판 위에서 노림(피격 가능). 거리≥72px이면 상태 15. 변종0은 바로 뛰어내림. 변종1은 거리<24px이면 내려치기(상태 2), 플레이어가 오른쪽으로 48px 이상 지나가면 뛰어내림. $2ACA 만료 때도 뛰어내림.
+main	975E	stickman_s02_perch_swing	발판 위에서 막대 내려치기. 피해 32, 효과음 $15, 반응 $10. 애니 카운터 $50(약 40프레임)에서 상태 3으로 가며 재공격 대기 15/30/45/60 난수.
+main	97A6	stickman_s03_perch_cooldown	내려친 뒤 대기(피격 가능). $30B2 만료면 다시 상태 2, 거리≥24px이면 상태 1, $2ACA 만료면 뛰어내림. 맞으면 HP-1 후 상태 17.
+main	97F1	stickman_s17_perch_hit	발판 위에서 맞은 경직 32프레임. 끝나면 뛰어내림(상태 4). 여기서는 HP 0 검사가 없다.
+main	982B	stickman_s04_jump_down	vy=$10으로 살짝 떠서 중력 $0220으로 낙하. 지면 $0B00에 닿으면 효과음 $18, 상태 5.
+main	987E	stickman_s05_land	착지 웅크림 약 24프레임(카운터 $30). 이후 플레이어 쪽 속도 $18로 상태 6.
+main	98B7	stickman_s06_run_in	속도 $18(1.5px/프레임)로 접근. 거리<56px이면 대기 난수(15/30/45/60)를 뽑아 상태 7. 출현 중지($27DB bit0)나 벽이면 도주(상태 14). 피격 판정 없음.
+main	9924	stickman_s07_stand_ready	정지해 간격을 봄(피격 가능, 전진 막음). 거리≥80px(변종1은 88px)이면 상태 6, 타이머 만료면 속도 $0C로 상태 8. 플레이어 사망 중($27DB bit2)엔 정지.
+main	9995	stickman_s08_creep_in	속도 $0C로 천천히 접근(피격 가능). 24px 안에서 마주보거나 거리<40px이면 공격(상태 10), 거리≥80/88px이면 상태 6, 벽·출현 중지면 도주.
+main	9A7B	stickman_s10_swing	막대 휘두르기. 피해 32, 효과음 $15, 반응 $10. 카운터 $40마다 연타 수($2F38)를 줄이며 반복, $50이면 상태 9로 물러남.
+main	9AEE	stickman_s09_back_off	속도 $0C로 후퇴(피격 가능). 16프레임 뒤에도 24px 안에서 마주보면 재공격. 40px 이상 벌어진 적이 있는데 다시 40px 안이면 재공격, 56px 이상이면 상태 7.
+main	9B79	stickman_take_hit	맞음 처리. HP-1, 0이면 점수와 상태 13. 킥·무기는 상태 12, 펀치는 자세와 관계없이 11. player_attack_height가 준 A를 바로 다음 lda가 덮어써(clubman_take_hit에는 있는 pha/pla가 없음) 서서 친 펀치용 상태 16으로 가는 비교가 성립하지 않는다.
+main	9BEC	stickman_s11_punch_stun	펀치(서서·앉아 모두)에 맞은 경직 16프레임, 이후 상태 7(L_03_98F4). 이 동안 피격 검사 없음.
+main	9C03	stickman_s12_knocked_back	킥·무기에 맞아 뒤로 속도 $30으로 밀림. accel_x_slow_down($6615) 뒤 매 프레임 $0300 감속(약 16프레임), 속도 부호가 바뀌면 상태 7.
+main	9C2A	stickman_s16_punch_stagger_unreached	서서 친 펀치용으로 만든 비틀거림 약 16프레임. 다시 맞을 수 있다. 유일한 진입 조건($9BA4 cmp #$02)이 항상 거짓이라 도달하지 않는다.
+main	9C7C	stickman_score_by_attack	막대 적 격파 점수 색인 4바이트(킥 1, 펀치 2, 점프 킥 2, 무기 1) = BCD 02/04/04/02.
+main	9C80	stickman_s13_dead_fall	사망. 뒤로 속도 $20, 중력 $0300으로 화면 밖까지 떨어진 뒤 제거, 예산 $27DA +2.
+main	9CA4	stickman_begin_flee	플레이어 반대쪽을 보고 속도 $18로 상태 14에 들어간다.
+main	9CC2	stickman_s14_flee	플레이어 반대쪽으로 속도 $18로 달아남. 화면 밖이면 제거, 벽에 닿으면 점수 없이 상태 13.
+main	9CE9	stickman_remove_refund	예산 $27DA를 2 돌려주고 막대 적을 제거한다.
+main	9CF3	obj_c0_ledge_jumper_init	높은 곳에서 달려오는 졸개의 초기화. 왼쪽 한계 $2F38/$2F77 = x-$0B00(176px).
+main	9D26	obj_c1_ledge_jumper	높은 곳(4면 배치 y=$1200)을 달리다 뛰어내리는 졸개. 5상태, 착지 후 $A0 졸개가 된다.
+main	9D31	ledge_jumper_state_table	$C1의 상태 핸들러 주소 5개.
+main	9D3B	ledge_jumper_s00_wait	화면에 들어오면 예산 $27DA -1(음수면 제거), 플레이어 쪽 속도 $18로 상태 1.
+main	9D5E	ledge_jumper_s01_run	높은 곳을 달림. 왼쪽 한계를 넘거나, 인자0은 거리<48px, 인자≠0은 거리<16px을 한 번 거친 뒤 32px 이상 지나치면 상태 2.
+main	9DBE	ledge_jumper_s02_crouch	뛰기 전 웅크림 약 16프레임. vx=0, vy=$10으로 상태 3.
+main	9DEE	ledge_jumper_s03_fall	중력 $0220으로 낙하. 정점을 지난 뒤 지면에 닿으면 상태 4.
+main	9E2A	ledge_jumper_s04_land	착지 자세 약 16프레임 뒤 $A0 졸개로 변환(L_03_9EA7).
+main	9E48	obj_c2_dropper_init	$9D가 만드는 졸개의 초기화. 부모 위치 복사, 예산 $27DA -1, 번호를 $C3으로.
+main	9E5B	obj_c3_dropper	배치 지점에서 바로 아래로 내려서는 졸개(2상태). 화면 확인상 건물 입구에서 나오는 연출[추정].
+main	9E66	dropper_state_table	$C3의 상태 핸들러 주소 2개.
+main	9E74	dropper_s00_begin	화면 안이면 vy=-$10(1px/프레임), vx=0으로 상태 1. 화면 밖이면 제거하고 예산 반환.
+main	9E8E	dropper_s01_descend	지면까지 내려오면 $A0 졸개로 변환. 화면 밖이면 제거.
+main	9EA7	entrance_become_grunt	등장 연출을 마친 $C1/$C3/$C5를 속도 $18로 플레이어를 향하는 $A0 졸개로 바꾼다.
+main	9ECD	entrance_remove_refund	예산 $27DA를 1 돌려주고 제거한다($C1/$C3/$C5 공용).
+main	9ED4	obj_9c_dropper_zone_init	졸개 $C2 출현 구역의 초기화. 인자0: 구역 [x-$300, x], 인자≠0: [x, x+$200]($2FF5 bit7). 왼쪽 끝은 obj_hp/$2F38, 오른쪽 끝은 $2F77/$2FB6.
+main	9F5C	obj_9d_dropper_zone	플레이어 위치에 따라 졸개 $C2를 만드는 구역 관리자. 5상태.
+main	9F67	dropper_zone_state_table	$9D의 상태 핸들러 주소 5개.
+main	9F7E	dropper_zone_s00_wait_enter	플레이어 x가 구역 왼쪽 끝을 넘으면 상태 1.
+main	9FA8	dropper_zone_s01_wait_budget	$27DB bit1을 세워 일반 졸개 출현을 막음. 플레이어가 왼쪽으로 나가면 해제 후 상태 0. 인자≠0이면 오른쪽 끝도 넘어야 함. 예산이 1–5면 그 수를 $30B2에 넣고 상태 2, $27DB bit0이면 상태 4.
+main	A013	dropper_zone_s02_spawn	$C2를 하나 만들고 $30B2 감소. 0이면 상태 4, 아니면 75프레임 대기 후 상태 3.
+main	A02D	dropper_zone_s03_interval	75프레임 간격 대기. 이후 예산이 1–5면 다시 $C2 생성, 아니면 상태 4.
+main	A04A	dropper_zone_s04_wait_children	자식이 모두 사라지면 자신을 제거. 진입할 때 $27DB bit1은 이미 해제됨.
+main	A054	obj_9e_riser_zone_init	아래에서 올라오는 졸개 구역의 초기화. 생성 간격 $2FF5=30프레임, 인자를 $10으로 덮어써 구역 폭을 $2000(512px)으로 고정.
+main	A072	obj_9f_riser_zone	졸개 $C4를 플레이어 근처에 만드는 구역 관리자(5면). 3상태.
+main	A07D	riser_zone_state_table	$9F의 상태 핸들러 주소 3개.
+main	A083	riser_zone_s00_wait_enter	플레이어가 왼쪽 끝을 넘으면 $27DB bit1을 세우고 상태 1.
+main	A0A8	riser_zone_s01_spawn	30프레임마다 예산이 2–5면 플레이어 위치(오른쪽을 보면 64px 앞)의 32px 칸을 고르고, 차 있으면 두 칸씩 왼쪽으로 모두 3번 시도해 빈 칸에 $C4 생성. 칸 점유 비트맵은 $3073(0–7), $30B2(8–15).
+main	A199	riser_zone_s02_wait_children	플레이어가 오른쪽 끝을 지난 뒤. 자식이 모두 사라지면 자신을 제거하고 $27DB bit1 해제.
+main	A1A6	riser_slot_bit_mask	A의 하위 3비트로 dat_04_A1AF에서 비트 마스크를 읽어 $24에 돌려준다.
+main	A1AF	riser_slot_bit_table	비트 마스크 표 01 02 04 08 10 20 40 80.
+main	A1B7	obj_c4_riser_init	아래에서 올라오는 졸개 초기화. 부모 위치와 칸 번호(obj_counter_limit)를 복사하고 부모 비트맵에 점유 표시, 예산 $27DA -1.
+main	A1FE	obj_c5_riser	아래에서 튀어 올라 매달린 뒤 기어오르는 졸개. 5상태, 끝나면 $A0 졸개가 된다.
+main	A209	riser_state_table	$C5의 상태 핸들러 주소 5개.
+main	A228	riser_s00_leap_up	vy=$40(4px/프레임), 감속 $0200으로 상승. 정점 뒤 지면 높이에 닿으면 타이머(obj_hp)=60, 상태 1.
+main	A27E	riser_s01_hang	가장자리에 매달려 60프레임 대기(피격 가능). 공격 상자가 플레이어에 닿으면 붙잡기(상태 3), 만료면 오르기(상태 2). 맞으면 탈락.
+main	A2CA	riser_s02_climb	기어오름(피격 가능). 약 32프레임 뒤 플레이어를 보고 칸 점유를 푼 다음 $A0 졸개로 변환.
+main	A313	riser_release_slot	부모 $9F 비트맵에서 자기 칸 비트를 지운다. 입력 X=자기 슬롯, 칸 번호는 obj_counter_limit.
+main	A351	riser_s03_grab_drain	플레이어를 붙잡고 매 프레임 피해 $72(200/256 = 0.78). 플레이어 입력 플래그 bit0이 4프레임 쌓이면 떨어져 나감, 플레이어 체력이 0이면 상태 2.
+main	A396	riser_defeated	점수 색인 0(BCD 01)을 더하고 상태 4로. $26/$27=애니. 직전 LDA #$20은 $6766이 A를 덮어써 vy로 쓰이지 않는다.
+main	A3BC	riser_s04_fall_off	맞거나 뿌리쳐져 중력 $0200으로 낙하. 화면 밖에서 칸 점유와 예산을 돌려주고 제거.
+main	A3F0	boss1_damage_by_attack	보스1이 받는 피해 [킥 4, 펀치 4, 점프 킥 8, 무기 2]. boss_take_damage의 $26 표.
+main	A3F4	boss1_combo_bag	10칸 난수 가방: 0이 7개, 1이 3개. 1이면 2단 연속 공격(30%).
+main	A3FE	boss1_trip_speed_x	다리 걸려 튈 때 뒤쪽 속도(남은 튐 횟수 색인) 05 06 07 08.
+main	A402	boss1_trip_speed_y	튈 때 위쪽 속도. 네 값 모두 $20.
+main	A406	boss1_trip_gravity	튈 때 중력 4워드(남은 튐 횟수 색인) $0500 $0400 $0300 $0200.
+main	A40E	boss1_rest_time_random	다음 돌진까지의 타이머 $3073 난수 6/30/60/90프레임.
+main	A412	obj_90_boss1_init	1면 보스 초기화. 졸개 $B7과 체력 재생 $AE(129프레임마다 +1)를 자식으로 만들고 난수 가방 초기화, 번호를 $91로.
+main	A445	obj_91_boss1	1면 보스 본체. $220C에 자기 슬롯을 두고 boss1_state_table(27상태)로 분기.
+main	A453	boss1_state_table	보스1의 상태 핸들러 주소 27개.
+main	A489	boss1_s00_wait_clubman	$30B2 bit0(곤봉 적 생성됨)을 기다림. 서면 졸개 출현 중지, 스프라이트 팔레트 세트 1, x를 32px 오른쪽으로 옮기고 상태 1.
+main	A4C0	boss1_s01_wait_onscreen	화면에 들어올 때까지 대기 후 플레이어를 보고 상태 2.
+main	A4D3	boss1_s02_stand_behind	곤봉 적 뒤에서 대기. $30B2 bit1(곤봉 적이 플레이어 64px 안)이면 상태 3, 자식이 없으면 바로 돌진(상태 8). 무적.
+main	A512	boss1_s03_follow	속도 $18로 따라옴. 거리<96px이면 상태 4, 곤봉 적이 사라졌으면($30B2 bit4) 상태 8. 무적.
+main	A550	boss1_s04_keep_distance	간격 유지. 거리 88px 미만이면 후퇴(상태 5), 104px 이상이면 상태 3. $30B2 bit4면 상태 8. 무적.
+main	A5A7	boss1_s05_step_back	속도 9로 물러나 96px 이상이면 상태 4. $30B2 bit4면 상태 8, 플레이어 사망 중이면 상태 7. 무적.
+main	A60C	boss1_s06_walk_in	속도 $18로 접근해 80px 안이면 상태 7. 타이머 $3073 만료면 돌진(상태 8). 무적.
+main	A644	boss1_s07_stand	서서 간격을 봄(무적). 거리<32px이면 붙잡기(24), 36px 안에서 마주본 채 공격 중이면 상태 15(앉은 공격이면 9), 32–80px에서 점프하면 16, 타이머 만료면 상태 8.
+main	A69C	boss1_begin_rush	돌진 시작. 타이머 난수, 효과음 $21, 맞음 비트 해제, 속도 $16으로 상태 8.
+main	A6D0	boss1_s08_rush	속도 $16으로 돌진(피격 가능). 거리<40px에서 플레이어가 앉아 있으면 상태 9, 아니면 상태 19. boss1_combo_bag이 1이면 2단 공격 예약.
+main	A767	boss1_s19_strike	서서 치기(피격 가능). 피해 24, 효과음 $26, 반응 $10(2단이면 0). 판정은 카운터 $30대. 2단 예약에 맞았으면 상태 20, 아니면 굳은 자세 뒤 후퇴(상태 10).
+main	A807	boss1_s20_followup	2단째 연속 치기(무적). 피해 24가 두 번 들어갈 수 있고 두 번째는 반응 $04(넘어뜨림). 끝나면 상태 19의 마무리로. A85D/A86B는 LDA $0040/$00A0(메모리 읽기)로 되어 있다.
+main	A881	boss1_begin_grab	붙잡기 시작. 효과음 $22, attacker_dir 설정, 뿌리치기 카운터(obj_hp)=6, 상태 24.
+main	A8B0	boss1_s24_grab_hold	붙잡기(무적). 매 프레임 hit_events bit3을 세워 약 80프레임 유지. 플레이어 입력 플래그 bit0이 6프레임 쌓이면 풀려 상태 10, 아니면 상태 25.
+main	A8F9	boss1_s25_grab_beat	붙잡은 뒤 때리기(무적). 카운터 $20/$60/$A0에서 피해 10씩 3회(합 30), 약 120프레임 뒤 상태 7. 판정 상자 없이 직접 피해를 준다.
+main	A95B	boss1_s09_low_strike	앉은 플레이어를 노린 낮은 공격(무적). 피해 24, 효과음 $26, 반응 $08. 판정은 카운터 $10대, 약 32프레임 뒤 상태 10. 킥으로 보임[추정].
+main	A98B	boss1_begin_retreat	$2F38 bit5를 지우고 속도 9로 물러나는 상태 10에 들어간다.
+main	A9AA	boss1_s10_retreat	속도 9로 후퇴(무적). 타이머 만료나 벽이면 상태 8, 80px 이상이면 상태 7. 가까우면 상태 7과 같은 붙잡기·피하기·점프 대응. $2F38 bit5면 붙잡기와 점프 대응을 하지 않음.
+main	AA53	boss1_s15_duck	플레이어 공격에 몸을 낮춤(피격 상자 높이 48→32px, 피격 가능). 45프레임이 지나거나 거리≥36px이면 상태 10, 타이머 만료면 상태 8.
+main	AA99	boss1_s16_watch_jump	플레이어 점프 동안 자세를 잡음(피격 가능). 점프가 끝나면 상태 10, 타이머 만료면 상태 8.
+main	AACA	boss1_take_hit	맞음 처리. 앉아 킥이나 앉아 무기면 피해 없이 상태 12, 그 외는 boss_take_damage 뒤 상태 11.
+main	AB54	boss1_s11_hit_recoil	맞고 속도 4로 밀림 약 16프레임(무적). HP 0이면 점수 50을 주고 상태 13, 아니면 상태 7.
+main	AB7B	boss1_s12_tripped_bounce	앉아 킥이나 앉아 무기에 걸려 뒤로 3번 튐. 이때 보스 HP는 줄지 않는다. 튀는 중 맞으면 상태 26, 다 튀면 상태 7.
+main	ABD2	boss1_s26_slammed_down	튀는 중 맞아 vy=-$20으로 떨어짐. 지면에 닿으면 상태 17. HP 변화 없음.
+main	ABF8	boss1_s17_floored	바닥에 쓰러지는 동작 약 24프레임. 이후 타이머 90으로 상태 21.
+main	AC31	boss1_s21_lying	90프레임 누워 있음. 앉아 펀치만 피해로 인정되어 상태 22. 시간이 지나면 상태 18.
+main	AC65	boss1_s18_get_up	일어나는 동작 약 32프레임 뒤 후퇴(상태 10).
+main	AC86	boss1_take_hit_lying	누운 상태의 피격. boss_take_damage 뒤 상태 22.
+main	ACDB	boss1_s22_lying_hit	누운 채 맞는 동작 약 16프레임. 이 동안은 모든 공격이 다시 피해가 된다. HP 0이면 상태 13, 아니면 상태 18.
+main	AD11	boss1_defeated	점수 색인 4(BCD 50)를 더하고 격파 자세로 상태 13.
+main	AD34	boss1_s13_defeated_fall	격파되어 쓰러짐 약 32프레임. 이후 효과음 $13, 타이머 128로 상태 23.
+main	AD6A	boss1_s23_defeated_blink	쓰러진 몸이 8프레임 간격으로 깜박임, 128프레임. 이후 상태 14.
+main	AD8D	boss1_s14_defeated_signal	자식이 모두 사라지면 졸개 출현 중지 해제, 팔레트 세트 0 복구, $27DD bit7(보스 격파)을 세우고 자신을 제거.
+main	ADAF	clubman_chase_distance	이 거리 이상이면 다시 쫓아감(상태 2). $12 = 72px, 변종별 2바이트.
+main	ADB1	clubman_ready_distance	접근을 멈추고 자세를 잡는 거리 $0E = 56px.
+main	ADB3	clubman_attack_distance	공격 거리 $0A = 40px.
+main	ADB5	clubman_run_speed	달리는 속도 $18(1.5px/프레임).
+main	ADB7	clubman_creep_speed	공격 직전 접근 속도 $0C.
+main	ADB9	clubman_back_speed	공격 뒤 후퇴 속도 $0C.
+main	ADBB	clubman_ready_time_ptrs	변종별 준비 시간 난수표 포인터 2개.
+main	ADBF	clubman_ready_time_v0	변종0 준비 시간 15/30/45/60프레임.
+main	ADC3	clubman_ready_time_v1	변종1 준비 시간. 값은 변종0과 같다.
+main	ADC7	clubman_swing_count_ptrs	변종별 연타 수 난수 가방 포인터 2개.
+main	ADCB	clubman_swing_anim_ptrs	변종별 휘두르기 애니 선택 난수 가방 포인터 2개.
+main	ADCF	clubman_swing_count_v0	변종0 연타 수 가방: 1회 50%, 2회 30%, 3회 20%.
+main	ADD9	clubman_swing_anim_v0	변종0 휘두르기 애니 선택 0/1 반반. 두 애니 레코드의 내용은 같다.
+main	ADE3	clubman_swing_count_v1	변종1 연타 수 가방. 값은 변종0과 같다.
+main	ADED	clubman_swing_anim_v1	변종1 휘두르기 애니 선택 가방. 값은 변종0과 같다.
+main	ADF7	obj_b7_clubman_init	보스1과 함께 나오는 곤봉 적(변종0) 초기화. HP 4, 부모 $30B2 bit0을 세우고 번호를 $B9, 상태 0으로.
+main	AE37	obj_b8_clubman_partner_init	곤봉 적 변종1(협공용) 초기화. HP 4, 상태 10으로 시작. 이 번호를 만드는 코드나 배치 데이터는 없다(미사용).
+main	AE6C	obj_b9_clubman	곤봉 적 본체. $220C에 부모(보스1) 슬롯을 두고 clubman_state_table(15상태)로 분기.
+main	AE84	clubman_state_table	곤봉 적의 상태 핸들러 주소 15개.
+main	AEA2	clubman_s00_wait_onscreen	화면에 들어오면 부모 $30B2 bit0을 세우고 플레이어를 보며 상태 1.
+main	AECC	clubman_s01_guard	서서 대기(피격 판정 없음). 거리<64px이면 부모 $30B2 bit1을 세워 보스를 부르고 다음 프레임 상태 2. 거리<40px이면 바로 상태 4. AF1C의 bit2 검사는 결과를 쓰지 않는다.
+main	AF54	clubman_s02_run_in	속도 $18로 접근(피격 가능). 거리<56px이면 준비 시간을 뽑아 상태 3.
+main	AFBB	clubman_s03_ready	정지 준비(피격 가능, 전진 막음). 거리≥72px이면 상태 2, 만료면 속도 $0C로 상태 4, 부모 $30B2 bit4면 도주(상태 14).
+main	B044	clubman_s04_creep_in	속도 $0C로 접근(피격 가능). 24px 안에서 마주보거나 거리<40px이면 공격(상태 6), 거리≥72px이면 상태 2.
+main	B122	clubman_s06_swing	곤봉 휘두르기(피격 가능). 피해 32, 효과음 $15, 반응 0. 카운터 $40마다 연타 수 $30B2를 줄이며 반복, $50이면 부모 $30B2 bit3을 세우고 상태 5.
+main	B1A2	clubman_s05_back_off	속도 $0C로 후퇴(피격 가능). 16프레임 뒤에도 24px 안에서 마주보면 재공격. 40px 이상 벌어졌다가 다시 안으로 들어오면 재공격, 56px 이상이면 상태 3.
+main	B235	clubman_take_hit	맞음 처리. HP-1, 0이면 점수 02와 상태 9. 킥·무기는 상태 8, 서서 친 펀치는 13, 앉아 펀치는 7.
+main	B2AA	clubman_s07_crouch_punch_stun	앉아 펀치에 맞은 경직 16프레임 뒤 상태 3.
+main	B2C1	clubman_s08_knocked_back	킥·무기에 맞아 뒤로 속도 $30으로 밀림. accel_x_slow_down($6615) 뒤 매 프레임 $0300 감속(약 16프레임), 속도 부호가 바뀌면 상태 3.
+main	B2F2	clubman_s13_punch_stagger	서서 친 펀치에 맞은 비틀거림 약 16프레임. 다시 맞을 수 있다(연타). 이후 상태 3.
+main	B32F	clubman_s09_dead_fall	사망. 뒤로 속도 $20, 중력 $0300으로 화면 밖까지 낙하한 뒤 제거하며 부모에 신호(변종0 $18, 변종1 $20).
+main	B370	clubman_s14_flee	플레이어를 본 채 속도 $18로 뒤로 물러남. 화면 밖이면 제거, 벽에 닿으면 점수 없이 상태 9.
+main	B3A1	clubman_remove_signal	제거하면서 부모 $30B2에 신호를 남긴다. 변종0은 $18(bit3·4), 변종1은 $20.
+main	B3C8	clubman_s10_partner_wait	변종1 전용. 부모 $30B2 bit1을 기다렸다가 카메라 왼쪽 끝 근처(카메라 x+$0680)로 옮겨 속도 $18로 상태 11. 도달 불가(생성되지 않음).
+main	B419	clubman_s11_partner_run_in	변종1 전용. 거리<56px까지 접근한 뒤 부모 $30B2 bit2를 세우고 상태 12. 도달 불가.
+main	B47F	clubman_s12_partner_ready	변종1 전용(피격 가능). 부모 bit3(짝이 공격함)이면 상태 4, bit4(짝이 사라짐)면 도주. 도달 불가.
+main	B4BF	boss34_anim_tables	ptr_by_variant용 애니 표 2개: 변종0(3면)=$B4DF, 변종1(4면)=$B4C3. $5A=표 안 오프셋(항목×2).
+main	B4C3	boss34_body_anims	몸통 애니 14개(뱅크 9). 오프셋: 00 서기, 02 걷기, 04 뒤로 걷기, 06/08 차기(발밑 높이 공격 상자), 0A 3연타, 0C 막기, 0E 피격 정지 그림, 10 밀려남, 12 점프 반응, 14 쓰러짐, 16/18/1A 도약·착지. | 변종0에서도 $5B/$57로 함께 그린다.
+main	B4DF	boss3_head_anims	변종0에서 obj_anim_ptr로 쓰는 애니 14개. 프레임마다 스프라이트 1개(속성 $8F)와 몸통과 같은 판정 상자를 가진다; 모히칸 머리 [추정]. | 14번째 뒤($B4FB부터)의 14개는 이 구간 코드가 쓰는 오프셋($00–$1A) 밖이라 읽히지 않는다.
+main	B517	boss34_damage_table	보스가 받는 피해: 킥 4, 펀치 4, 점프 킥 4, 무기 2.
+main	B51B	boss3_wait_frames	상태 32 대기 프레임 난수표: 6, 30, 30, 60.
+main	B51F	boss34_rush_delay_frames	접근전에서 돌진까지의 타이머 $2F77 난수표: 6, 30, 60, 90프레임.
+main	B523	boss34_guard_tables	막기 표 포인터 2개(변종0=$B527, 변종1=$B531).
+main	B527	boss3_guard_shuffle	변종0 막기 표 10칸. 0=맞음, 1=막음. 0과 1이 5개씩이고 중복 없이 뽑으므로 10번에 5번 막는다.
+main	B531	boss4_guard_shuffle	변종1 막기 표 10칸(내용은 $B527과 같음). | 이어지는 $B53B부터 19바이트는 다이너마이트 투척 간격 표: $96/$C8(150/200프레임) 교대. 색인은 1부터 19까지라 19번째는 표를 넘어 $B54E의 코드 바이트 $A9(169)를 읽는다.
+main	B54E	boss3_init	$97. 스프라이트 팔레트 세트 4 요청, 부모 $81 위치 복사, 쇠구슬 $84와 HP 재생기 $AE(간격 $C0, +1) 생성, 막기 난수 비트맵 초기화 후 $99 상태 0.
+main	B58F	boss3_go_wait_onscreen	출현 금지 후 상태 0.
+main	B59A	boss4_init	$98. 팔레트 세트 5 요청, 재생기 $AE(간격 $80, +1) 생성, 투척 횟수 $30B2=0, 변종=1, $99 상태 1.
+main	B5D3	boss4_go_wait_onscreen	출현 금지 후 상태 1.
+main	B5DE	boss34_update	$99. 상태표 $B5E9로 분기. obj_gravity가 변종(0=3면, 1=4면).
+main	B5E9	boss34_state_table	37상태 표. 28–35는 변종0(쇠구슬), 1–9는 변종1(다이너마이트), 10–27과 36은 접근전·격파용 공용 코드.
+main	B633	boss34_s00_wait_onscreen_v0	변종0 등장 대기. 화면에 들어오면 졸개 출현을 막고 플레이어를 향한 뒤 구슬 회전축을 머리 위 72px로 두고 상태 28.
+main	B654	boss34_s28_ball_swing_wait	변종0. 서서 구슬을 돌리며 기다린다. 거리 72px 미만이면 효과음 $21, obj_hp bit4로 투척을 요청하고 상태 29. 피격 검사 없음.
+main	B686	boss3_begin_throw	피격 표시와 bit5를 지우고 투척 요청 bit4를 세운다. 회전축 72px, 상태 29.
+main	B6C0	boss34_s29_ball_throw_ready	구슬이 투척 위상에 와서 bit4를 지울 때까지 기다린 뒤 bit5를 세워 구슬을 날리고 상태 30. 맞으면 $C0CD.
+main	B70B	boss34_s30_ball_throw_swing	투척 동작 40프레임(카운터 $50) 뒤 상태 31. 맞으면 $C0CD.
+main	B748	boss34_s31_ball_wait_return	구슬이 돌아와 bit5를 지울 때까지 정지. 그 뒤 회전축 84px로 상태 34. 뒤로 물러날 속도 $06은 face_player가 A를 덮어써서 적용되지 않는다(원본 버그). 맞으면 $C0CD.
+main	B7AB	boss34_s34_ball_retreat	뒷걸음질 상태. 첫 그리기가 성공하면 C=0이라 곧바로 상태 33으로 가므로 사실상 1프레임이다. | 스프라이트 한도로 몸통을 못 그린 경우에만 아래 거리 검사(80px 이상이면 상태 32)로 간다.
+main	B7E5	boss3_begin_stand_wait	$2F38에 난수 대기 시간을 넣고 상태 32.
+main	B817	boss34_s32_ball_stand_wait	서서 $2F38 타이머(6/30/30/60) 대기. 0이면 상태 35, 72px 미만이면 투척(29), 96px 이상이면 접근(33). 플레이어 사망 중($27DB bit2)이면 정지. 맞으면 $C0CD.
+main	B863	boss3_begin_approach	속도 앞 $18, 회전축 84px, 상태 33.
+main	B88F	boss34_s33_ball_approach	앞으로 1.5px/프레임 접근. 80px 미만이면 상태 32. 맞으면 $C0CD.
+main	B8C5	boss3_begin_advance_throw	속도 앞 $16, 회전축 84px, 상태 35.
+main	B8F1	boss34_s35_ball_advance_throw	앞으로 $16/16px 속도로 다가가 72px 미만이면 투척(29). 맞으면 $C0CD.
+main	B923	boss3_set_ball_pivot	구슬 회전축 설정. $25=앞쪽 dx(왼쪽을 보면 부호 반전)→obj_counter_limit, $24=dy→$3073. 단위 px.
+main	B93C	boss34_s01_wait_onscreen_v1	변종1 등장 대기. 화면에 들어오면 출현 금지, 플레이어를 향하고 상태 2.
+main	B952	boss34_s02_platform_wait	변종1. 처음 투척을 기다린다. 88px 미만이면 효과음 $21과 함께 투척. 화면 밖이면 상태 1. 피격 검사 없음.
+main	B972	boss4_begin_throw	투척 횟수 $30B2가 19면 $BBD4로 내려간다. 아니면 횟수+1, 다음 간격을 $2F77에 넣고 효과음 $1E, 상태 8.
+main	B9CA	boss34_s08_dynamite_throw	다이너마이트 투척. 16프레임째 $86을 앞으로 던지고 40프레임째 상태 3. | 던지기 전에 맞으면 그 자리에 $86을 떨어뜨리고, 어느 때든 맞으면 $BB92로 피해.
+main	BA1A	boss4_go_stand	플레이어를 향하고 상태 3.
+main	BA27	boss34_s03_platform_stand	제자리에서 $2F77을 줄이며 대기. 0이면 투척, 64px 미만이면 후퇴(5), 96px 이상이나 화면 밖이면 접근(4). 피격 검사 없음.
+main	BA4E	boss4_begin_approach	앞 $18 속도로 상태 4.
+main	BA63	boss34_s04_platform_approach	x 상위 $5C–$68 범위에서 1.5px/프레임 접근. $2F77이 0이면 투척, 한계에 닿으면 상태 6, 80px 미만이면 상태 3.
+main	BAA1	boss4_begin_retreat	뒤 $06 속도로 상태 5.
+main	BABF	boss34_s05_platform_retreat	같은 범위에서 뒤로 $06/16px 속도 후퇴. $2F77이 0이면 투척, 한계에 닿으면 6, 80px 이상이면 3. 맞으면 $BB92.
+main	BB00	boss4_go_edge_wait	상태 6.
+main	BB19	boss34_s06_platform_edge_wait	발판 끝에서 정지. $2F77이 0이면 투척. 플레이어가 x 범위 안에서 96px 이상이면 접근(4), 범위 밖에서 64px 미만이면 후퇴(5). 사망 연출 중 정지. 맞으면 $BB92.
+main	BB78	boss4_hit_during_throw	투척 중 피격. 아직 안 던졌으면 obj_dir_flags bit0을 세워 $86을 그 자리에 떨어뜨리고 $BB92로 이어진다.
+main	BB92	boss4_hit_on_platform	피해 적용. boss_take_damage가 돌려준 A(남은 HP)가 88 이상이면 경직(7), 미만이면 발판에서 내려온다(9).
+main	BBB8	boss34_s07_platform_stagger	투척 단계에서 맞고 남은 HP가 88 이상일 때 32프레임 경직 후 상태 3. 이 그림의 피격 상자는 0이다.
+main	BBD4	boss4_begin_jump_down	상태 9로. 투척 단계로 돌아오는 경로는 없다.
+main	BBF8	boss34_s09_jump_down_ready	투척 단계 종료. 16프레임 준비 후 뒤로 $05, 위로 $10 속도로 뛰어 상태 10. 피격 검사 없음.
+main	BC3A	boss34_begin_wall_leap	상태 36으로.
+main	BC5E	boss34_s36_wall_leap_ready	벽에 막혀 후퇴를 못 할 때의 도약 준비 16프레임. 앞으로 1px, 위로 3.5px/프레임으로 상태 10.
+main	BCB7	boss34_s10_fall_attack	공중. 감속도 $0200(프레임당 2/16px). 정점 이후에만 공격: 피해 16, 반응 $08, 상자 폭16×높이16(발 위 48px). 착지하면 효과음 $18, 상태 11. 피격 검사 없음.
+main	BD37	boss34_s11_landing	착지 16프레임 뒤 $2F77을 난수로 정하고 후퇴(14).
+main	BD4A	boss34_snap_ground_stand	y를 지면 $0B00에 놓고 상태 12.
+main	BD5C	boss34_begin_stand	피격 표시를 지우고 상태 12.
+main	BD8C	boss34_s12_stand	접근전 기본 대기. $2F77이 0이면 돌진(23), 64px 미만 후퇴(14), 64–79px에서 플레이어가 공중이면 22, 96px 이상 접근(13). 사망 연출 중 정지. 맞으면 $C0E8.
+main	BDD3	boss34_begin_approach	앞 $18 속도로 상태 13.
+main	BDFF	boss34_s13_approach	앞으로 1.5px/프레임. $2F77이 0이면 돌진, 80px 미만이면 상태 12. 피격 검사 없음.
+main	BE1E	boss34_retreat_new_delay	$2F77을 표 $B51F에서 난수로 정하고 상태 14로.
+main	BE2C	boss34_begin_retreat	뒤 $06 속도로 상태 14.
+main	BE64	boss34_s14_retreat	플레이어를 보며 뒤로 $06/16px 속도. 화면 밖이나 $2F77=0이면 돌진, 벽이면 36, 32px 미만이면 차기(15), 80px 이상이면 12. 맞으면 $C0E8.
+main	BE9C	boss34_begin_rush	효과음 $21, 앞 $16 속도로 상태 23.
+main	BED9	boss34_s23_rush	앞으로 $16/16px 돌진. 44px 미만에서 플레이어가 앉아 있으면 차기(20), 아니면 3연타(24). 피격 검사 없음.
+main	BEFA	boss34_begin_triple_hit	효과음 $1F, 단계 비트(obj_hp bit0/1)와 적중·피격 표시를 지우고 상태 24.
+main	BF50	boss34_s24_triple_hit	64프레임 3연타. 공격 상자는 16–23, 32–39, 48–55프레임, 폭32×높이16, 발 위 56px. 피해 20씩, 반응 0/0/$04. | 첫 타가 빗나가면 카운터를 $70으로 넘겨 끝낸다. 끝나면 후퇴(14). 맞으면 $C0E8.
+main	BFF0	boss34_begin_kick_24	효과음 $1F, 상태 15.
+main	C02E	boss34_s15_kick_24	40프레임, 16–23프레임에 공격 상자 폭24×높이16, 발 위 8px. 피해 24, 반응 $08. 끝날 때 32px 미만이면 상태 20, 아니면 14. 맞으면 $C0E8.
+main	C066	boss34_begin_counter_kick	효과음 $1F, 상태 20.
+main	C0A4	boss34_s20_counter_kick_20	상태 15와 같은 그림·상자의 차기 40프레임. 피해 20, 반응 $08, 피격 검사 없음(무적). 끝나면 후퇴(14).
+main	C0CD	boss3_hit_with_ball	쇠구슬 단계에서 피격. obj_hp bit6으로 구슬을 떼어 내고 $2F77을 새로 정한 뒤 $C0E8로 이어진다. 이후 구슬 단계로 돌아가지 않는다.
+main	C0E8	boss34_react_hit	player_attack_height로 분기: 0(앉아 킥)→$C243, 1(앉아 펀치)→$C15A, 2(그 외)→막기 추첨. 추첨이 1이면 막기(16), 0이면 $C1E8.
+main	C122	boss34_begin_guard	상태 16. 피해 없음.
+main	C143	boss34_s16_guard	막기 32프레임. 피해 없음. 끝나면 상태 12.
+main	C15A	boss34_hit_mid	피해 적용 후 $2F38=32, 상태 18.
+main	C1AA	boss34_s18_hurt_mid	앉아 펀치에 맞은 경직 32프레임. 이 동안 점프 킥은 피해를 주고(17) 다른 공격은 무시. HP 0이면 25, 아니면 20.
+main	C1E8	boss34_hit_high	피해 적용 후 $2F38=16, 상태 17.
+main	C220	boss34_s17_hurt_high	서기·점프 공격에 맞은 경직 16프레임. HP 0이면 25, 아니면 밀려남(21).
+main	C243	boss34_hit_low	피해 적용 후 $2F38=24, 뒤 $03 속도, 상태 19.
+main	C281	boss34_s19_hurt_low	앉아 킥에 맞아 뒤로 $03/16px 속도로 밀리는 24프레임. HP 0이면 25, 아니면 바로 차기(20)로 반격.
+main	C2A4	boss34_begin_knockback	뒤 $0A 속도로 상태 21.
+main	C2CD	boss34_s21_knockback	뒤로 $0A/16px 속도로 11프레임 밀림. 끝날 때 40px 미만이면 3연타(24), 아니면 후퇴(14).
+main	C2EE	boss34_begin_watch_jump	상태 22.
+main	C31B	boss34_s22_watch_jump	플레이어가 공중이면 카운터를 $10에 묶어 자세를 유지하고, 내려오면 풀려 상태 12. $2F77=0이면 돌진. 맞으면 막기 추첨 없이 $C1E8.
+main	C35B	boss34_defeat	점수 색인 4(BCD $50)를 더하고 상태 25.
+main	C381	boss34_s25_collapse	쓰러짐 32프레임. 효과음 $13 후 상태 26.
+main	C3AF	boss34_s26_blink_out	쓰러진 그림을 8프레임마다 켜고 끄며 128프레임 점멸 후 상태 27.
+main	C3D2	boss34_s27_finish_stage	자식(재생기 등)이 모두 사라질 때까지 대기. 출현 금지 해제, 팔레트 세트 복원(변종0=7, 변종1=0), $27DD bit7을 세우고 제거.
+main	C3FF	boss3_spawner	$80. 보스 $97을 자식으로 만들고 $81이 된다.
+main	C408	boss3_spawner_idle	$81. 화면 좌표만 갱신하고 아무 일도 하지 않는다. 보스의 부모 슬롯으로 남는다.
+main	C40F	ball_init	$84. $27DB bit0(출현 금지)이 서 있을 때만 $85로 바뀌고 $C41A로 이어진다.
+main	C41A	ball_begin_orbit	적중 표시를 지우고 회전 위상 $30B2=4, 상태 0.
+main	C435	ball_update	$85. 부모(보스)를 $220B에 구하고 상태표로 분기. $27DB bit0이 꺼지면 $84로 되돌아간다. 플레이어 공격 검사는 없다.
+main	C452	ball_state_table	쇠구슬 6상태.
+main	C45E	ball_s00_orbit	보스 머리 위를 돈다. 닿으면 피해 16, 효과음 $15. 보스 bit6이면 떨어져 나가고(5) bit4면 상태 1.
+main	C49D	ball_s01_sync_throw	공격 판정 없이 돌다가 위상 $30B2&$1E=$1A에서 보스 bit4를 지우고 상태 2. bit6이면 5.
+main	C4D9	ball_s02_launch	보스가 bit5를 세우면 효과음 $1C, 앞 3px·아래 3px/프레임으로 발사해 상태 3. bit6이면 5.
+main	C538	ball_s03_fly_out	앞 속도는 프레임당 1/16px 감소, 아래 속도는 1/16px 증가. 비행 프레임을 $3073에 센다. 피해 16. 지면 위 16px에 닿으면 x·y 속도를 뒤집어 상태 4.
+main	C5C8	ball_s04_fly_back	나간 프레임 수만큼 되돌아온다. 피해 16. 끝나면 보스 bit5를 지우고 회전(0)으로. bit6이면 5. | 가속도 $E0/256을 방향과 관계없이 x에 더한다.
+main	C628	ball_break_loose	효과음 $1C, 뒤 3px·위 1px/프레임으로 상태 5.
+main	C644	ball_s05_break_loose	보스가 맞아 떨어져 나간 구슬. 중력으로 날아가 화면을 벗어나면 제거. 공격 판정 없음.
+main	C66D	ball_update_orbit	위상 $30B2를 1 늘리고 (위상&$1E) 색인의 (dx,dy)를 보스 위치+회전축에 더한다. 한 바퀴 32프레임, 위상 0에서 효과음 $1D. 왼쪽을 보면 dx를 뒤집는다.
+main	C6F9	add_px_to_position	A(부호 있는 px)×16을 $26/$27에 더한다.
+main	C721	ball_orbit_offsets	(dx,dy) 부호 있는 px 16쌍. dx -20..+20, dy -12..+10.
+main	C741	dynamite_init	$86. 보스 y+72px에서 시작. | obj_dir_flags bit0=0: 앞 16px에서 앞으로 난수 1–31(1/16px), 위로 $18 속도로 던짐. bit0=1: 보스 x에서 속도 0으로 떨어뜨림.
+main	C812	dynamite_update	$87. 상태표로 분기.
+main	C81D	dynamite_state_table	다이너마이트 4상태.
+main	C825	dynamite_s00_fly	회전하며 중력 1/16px로 낙하. 지면에 닿으면 obj_hp=180을 넣고 상태 1. 맞으면 걷어차임(2). 화면 밖이면 3. 닿아도 피해는 없다.
+main	C87B	dynamite_s01_fuse	바닥에서 180프레임 카운트다운(obj_hp는 체력이 아니라 타이머). 0이면 폭발 $82를 만들고 상태 3. 맞으면 상태 2.
+main	C89B	dynamite_go_remove	상태 3.
+main	C8A3	dynamite_s03_remove	자식(폭발)이 끝나면 제거.
+main	C8AD	dynamite_kicked	플레이어 반대쪽 1px, 위 1.5px/프레임으로 상태 2.
+main	C8C7	dynamite_s02_kicked_away	걷어차여 날아간다. 지면 검사가 없어 바닥을 지나 화면 밖에서 제거되며 폭발하지 않는다.
+main	C8F3	explosion_init	$82. 부모 위치 복사, 효과음 $17, $83으로.
+main	C908	explosion_update	$83. 88프레임(카운터 $B0) 재생. 앞 40프레임의 프레임 5개에만 공격 상자가 있고 피해 40, 반응 0, 1회 적중.
+main	C931	boss2_ctl_wait_frames	30, 60, 60, 90. $C9DF에서 table_pick_random4로 뽑아 obj_counter_limit에 넣는다(객체 $93 상태 1). $99·$85는 쓰지 않으며, $93 담당 구간의 표라 이름은 유지.
+main	C935	boss2_command_table	2인조 명령 표(8칸, 난수&7). 상위 니블=변종0, 하위=변종1의 명령: $10×3(변종0만 킥) $11×3(둘 다) $01×2(변종1만).
+main	C93D	boss2_ctl_init	2면 보스 조율자 $92. 스프라이트 팔레트 세트 2, 협동 플래그 $30B2=$0F(둘 다 생존·준비), 자식 $95(변종1)·$94(변종0)·$AE(보스 HP +1/129프레임 타이머)를 만들고 $93이 된다.
+main	C976	boss2_ctl_update	$93. 화면에 나오지 않는 2인조 조율자. boss2_ctl_state_table로 분기한다.
+main	C984	boss2_ctl_state_table	$93의 상태표 6개.
+main	C990	boss2_ctl_s00_wait_idle	생존한 보스의 준비 비트가 모두 지워지면(동작이 끝나면) 상태 1. $30B2 bit7(전멸)이면 상태 5.
+main	C9AB	boss2_ctl_s01_gather_feint	집합 요청 bit4를 켜고 생존자가 모두 준비될 때까지 기다린다. 그 뒤 명령 0(그냥 풀기)을 주고 bit4·5를 지운 다음 타이머 {30,60,60,90}프레임을 난수로 골라 상태 2.
+main	C9F5	boss2_ctl_s02_delay	obj_counter_limit 프레임을 센 뒤 상태 3.
+main	CA03	boss2_ctl_s03_wait_idle	상태 0과 같은 대기. 끝나면 상태 4, 전멸이면 5.
+main	CA1E	boss2_ctl_s04_gather_command	다시 집합시킨 뒤 실제 명령을 $3073에 쓴다. 둘 다 살아 있으면 boss2_choose_command, 한 명이면 $11(생존자가 킥). bit4·5를 지우고 상태 0.
+main	CA86	boss2_ctl_s05_stage_end	자식이 모두 사라질 때까지 기다린 뒤 졸개 출현 재개, 팔레트 세트 0 복원, $27DD bit7(보스 격파)을 켜고 자신을 제거한다.
+main	CAA8	boss2_choose_command	명령 바이트를 A로 돌려준다. 플레이어 x 상위가 $10 미만/$60 이상이면 난수 표. 둘이 플레이어의 같은 쪽이면 $20(변종0이 뛰어넘어 협공). 양쪽이면 보고된 거리 등급(<72, <88, 그 이상 px)과 플레이어 방향으로 $01/$00/$43/$34/난수. | $43/$34는 둘 다 72–87px일 때.
+main	CB45	boss2_anim_sets	변종별 애니 목록 포인터(변종0, 변종1).
+main	CB49	boss2_anims_v0	변종0의 애니 17개. 오프셋: 00 서기, 02 도약 준비, 04 공중회전, 06 착지, 08 날아차기, 0A 공중 피격, 0C 쓰러짐/기상, 0E 격파, 10 전진, 12 후퇴, 14 경직, 16 뒤로 연속 회전, 1A 어깨 위 도약, 1C 자세, 1E 받침, 20 어깨 위. 18은 이 구간에서 쓰지 않는다. 동작 이름은 [추정].
+main	CB6B	boss2_anims_v1	변종1의 애니 17개. 첫 항목(서기)만 변종0과 다르다.
+main	CB8D	boss2_damage_table	플레이어 공격→2면 보스 피해: 킥 4, 펀치 4, 점프 킥 4, 무기 2.
+main	CB91	boss2_backflip_x_range	뒤로 회전을 허용하는 x 범위: x<$6500이고 x>=$0500.
+main	CB95	boss2_v0_init	$94: 변종0. 부모 x-$0100, y=$0F80(지면 위 72px)에 왼쪽을 보고 놓이며 상태 0의 $96이 된다.
+main	CBED	boss2_v1_init	$95: 변종1. 부모 x+$0100, y=$0F80, 왼쪽을 보고 상태 1의 $96이 된다.
+main	CC45	boss2_update	$96. 부모(조율자) 슬롯을 $220C에 넣고 boss2_state_table로 분기한다. obj_gravity=변종 0/1.
+main	CC5D	boss2_state_table	$96의 상태표 30개.
+main	CC99	boss2_s00_v0_appear	변종0 등장: 화면에 들어오면 서기 그림으로 상태 2.
+main	CCB6	boss2_s02_v0_wait_player	발판 위 대기. 졸개 출현을 막고, 플레이어가 64px 안이면 조율자 $30B2 bit5(신호)를 켜고 뛰어내리기(상태 4).
+main	CD00	boss2_cmd2_leap_over	명령 2: $3073 bit4를 켜고 높은 도약(4). 플레이어를 뛰어넘어 협공 위치로 간다.
+main	CD32	boss2_cmd3_mount	명령 3: $3073 bit5를 켜고 받치는 동료 위로 도약(4).
+main	CD58	boss2_s04_jump_crouch	도약 준비 16프레임. y를 $0400 올리고 회전 도약(상태 5). $3073 플래그별 vx/vy: 없음 $20/$28(내려오기), bit4 $20/$4B(뛰어넘기), bit5 $2A/$4B(동료 위로). 단위 1/16px.
+main	CDDB	boss2_s05_somersault	공중 회전, 중력 $0220. 회전 속도는 한 바퀴마다 2씩 는다. 착지 높이는 지면, bit5면 지면+48px(동료 위)이며 이때 x·방향을 조율자에 저장된 값으로 맞춘다. 상태 6으로.
+main	CEA8	boss2_s06_land	착지 16프레임. 보통은 자세(상태 11)로. bit5면 신호가 이미 있으면 떨어지고(10), 아니면 60프레임 타이머로 상태 26.
+main	CEEF	boss2_s26_mount_wait	동료 위에서 60프레임 대기. 신호가 오면 떨어지고(10), 시간이 다 되면 24.
+main	CF31	boss2_s10_mount_fall	동료 위에서 균형을 잃고 떨어짐. 착지하면 뒤로 회전(상태 16).
+main	CF6E	boss2_s27_gather_hold	집합 자세. 요청 bit4가 유지되는 동안 72–87px를 지킨다: <72px 28, >=88px 29. bit4가 지워지면 명령 실행. 피격 판정 없음.
+main	CFB2	boss2_s29_gather_forward	집합 중 전진 $18. <80px이면 27, bit4가 지워지면 명령 실행. 피격 판정 없음.
+main	CFF7	boss2_s28_gather_back	집합 중 후퇴 $18. >=80px이면 27, bit4가 지워지면 명령 실행. 피격 판정 없음.
+main	D018	boss2_run_command	조율자 $3073의 명령 니블을 꺼내 실행한다. 변종1은 하위, 변종0은 상위 니블.
+main	D03E	boss2_command_dispatch	조율자 명령 니블(0–4)의 점프 표: 자세, 날아차기, 뛰어넘기, 동료 위로 뛰기, 받침.
+main	D048	boss2_s01_v1_appear	변종1 등장: 화면에 들어오면 카운터 30을 넣고 상태 3.
+main	D078	boss2_s03_v1_wait_signal	변종0의 신호(bit5)를 기다렸다가 지우고, 30프레임 뒤 발판에서 날아차기(상태 7).
+main	D108	boss2_s07_drop_kick	발판이나 동료 위에서 날아차기. vx $10, vy $28. 적중 피해 10, 반응 $08, 1회. 맞히면 뒤로 튕긴다. 착지하면 상태 11, 공중에서 맞으면 상태 8.
+main	D19F	boss2_hit_air	공중 피격 공통: 효과음, 피해, 뒤로 튕기는 속도를 주고 상태 8.
+main	D1CC	boss2_s08_air_hit_fall	공중 피격: 뒤로 $12, 위로 $10으로 튕겨 떨어진다(중력 $0200). 착지하면 상태 9.
+main	D201	boss2_s09_down	쓰러짐 8프레임. latch bit2면 격파(상태 12), 아니면 상태 11.
+main	D222	boss2_cmd4_base	명령 4: 자기 x와 방향을 조율자의 $2EF9/$2F38/obj_dir_flags에 적고 받침 자세(25).
+main	D25D	boss2_s25_mount_base	동료를 받치는 자세, 피격 가능. 신호 bit5면 자세로 돌아간다. 맞으면 신호를 켜 위의 동료를 떨어뜨리고 경직(17).
+main	D297	boss2_cmd1_flying_kick	명령 1: 횟수 $2FF5=3을 넣고 날아차기 준비(18).
+main	D2C4	boss2_s18_kick_windup	날아차기 준비 8프레임, 피격 가능. vx $20, vy $30으로 상태 19.
+main	D31C	boss2_s19_flying_kick	날아차기. 피해 10, 반응 $08. 빗나가고 플레이어가 앞에 있으면 $2FF5 횟수(최대 3회)까지 18로 돌아가 이어 찬다. 맞히거나 지나치면 11, 공중에서 맞으면 8.
+main	D3D0	boss2_s20_platform_crouch	오른쪽 벽에서 도약 준비 16프레임 뒤 뒤쪽 vx 8, vy $50으로 상태 21.
+main	D415	boss2_s21_platform_jump	발판(y=$0F80)으로 뒤로 공중회전. 착지하면 상태 22.
+main	D48F	boss2_s22_platform_land	발판 착지 16프레임 뒤 왼쪽으로 vx $18, 상태 23.
+main	D4C8	boss2_s23_platform_walk	발판 위를 왼쪽으로 걷다가 x<$6C00이면 상태 4로 뛰어내린다.
+main	D505	boss2_s24_mount_windup	동료 위에서 8프레임 준비한 뒤 신호 bit5를 켜고 날아차기(7).
+main	D533	boss2_hit_ground	지상 피격 공통: 효과음, 피해, 맞은 높이에 따른 그림을 정하고 상태 17.
+main	D564	boss2_s17_stagger	지상 경직 16프레임. 앉아 공격에 맞으면 그림 0, 그 밖은 1. latch bit2면 격파(12), 아니면 후퇴(15).
+main	D586	boss2_defeated	격파 점수 $50(BCD)을 더하고 상태 12. 두 명 각각 한 번씩 지난다.
+main	D5A2	boss2_s12_defeat_fall	격파 동작 32프레임 뒤 효과음 $13, 카운터 $80으로 상태 13.
+main	D5CA	boss2_s13_defeat_blink	128프레임 동안 8프레임 간격으로 깜박인 뒤 준비 비트를 지우고 사라진다.
+main	D5E6	boss2_cmd0_stance	명령 0: 준비 비트와 피격 latch를 지우고 플레이어를 향해 자세(11). 여러 상태의 공통 종료점이다.
+main	D60F	boss2_s11_stance	기본 자세, 피격 가능. 집합 요청이면 위치를 보고하고 27. 거리 <24px이고 x<$6500이면 뒤로 회전(16), <72px 후퇴(15), >=88px 접근(14), 그 사이는 유지.
+main	D6B6	boss2_s14_approach	전진 $18(1.5px/프레임). 거리 <80px(변종1은 <76px)이면 자세(11). 피격 가능, 집합 요청이면 27.
+main	D70D	boss2_s15_retreat	후퇴 6(0.375px/프레임), 피격 가능. 벽에 닿으면 왼쪽을 볼 때 발판으로 뛰어오르고(20) 오른쪽을 볼 때 날아차기. <24px 뒤로 회전, >=80px 자세(11).
+main	D798	boss2_s16_backflip	뒤로 연속 회전: 4프레임마다 8px씩 10번, 40프레임에 80px. 피격 판정 없음. 끝났을 때 거리 <48px이면 반복, 아니면 자세(11)나 집합(27).
+main	D852	boss2_kick_anim_frame	날아차기 그림을 vy로 고른다: >=$18 0, 8–$17 1, 그 아래 2. y<=$0C00이면 3으로 하고 $3073 bit0을 켜 공격 판정을 끝낸다.
+main	D8AD	boss2_all_ready	Z=1이면 생존한 보스가 모두 준비됨($30B2 bit3-2 = bit1-0).
+main	D8C0	boss2_none_ready	Z=1이면 생존한 보스 중 준비 비트가 켜진 것이 없음.
+main	D8D1	boss2_report_ready	집합 응답: 거리/4를 bit7(보스가 플레이어 왼쪽)과 함께 조율자에 쓴다. 변종0은 $2FB6과 준비 bit3, 변종1은 $2FF5와 bit2.
+main	D911	boss2_clear_ready	조율자 $30B2에서 자기 준비 비트(변종0 bit3, 변종1 bit2)를 지운다.
+main	D944	boss2_take_damage	공유 게이지를 깎는다. 둘 다 생존한 상태에서 남은 HP가 8 미만이면 맞은 쪽이 먼저 격파(latch bit2, 생존 비트 제거). 혼자 남으면 HP 0에서 격파되고 $30B2 bit7(전멸)을 켠다.
+main	D9BF	boss5_dodge_table	5면 보스 피격 무효 표 10칸(중복 없이 뽑음): 1이 4개, 0이 6개. 1이면 맞지 않은 것으로 처리한다.
+main	D9C9	boss5_timer_table	행동 타이머 난수 표: 120, 30, 180, 240프레임.
+main	D9CD	boss5_damage_table	플레이어 공격→5면 보스 피해: 킥 4, 펀치 4, 점프 킥 12, 무기 2(무기 값은 다음 바이트 $D9D0).
+main	D9D1	boss5_init	$9A. 팔레트 세트 6, 보스 스프라이트 로드(job_ed73), HP +1/129프레임 타이머 $AE 생성, 회피 표의 셔플 상태를 $2FB6/$2FF5에 준비하고 $9B가 된다.
+main	DA16	boss5_update	$9B. boss5_state_table로 분기한다.
+main	DA21	boss5_state_table	$9B의 상태표 15개.
+main	DA3F	boss5_s00_appear	화면에 들어오면 플레이어를 향하고 상태 1.
+main	DA52	boss5_s01_wait_player	서서 대기, 피격 판정 없음. 거리 <80px이면 타이머를 새로 뽑고 상태 2.
+main	DAA1	boss5_s02_approach	전진 2(0.125px/프레임), 피격 가능. 거리 <40px이면 공격(3), 이동 한계 $59–$6C에 닿으면 5.
+main	DAF3	boss5_s04_punch_unused	상태 3과 비슷하나 상자 포인터를 바르게 넘기고 반응이 $80이다. 이 상태로 오는 코드가 없다.
+main	DB33	boss5_s03_punch	공격 32프레임: 피해 24, 반응 $08. 피격 판정 없음. | 상자 포인터 $278E를 갱신하지 않아 직전 값에서 호출마다 2바이트씩 전진하며 엉뚱한 상자를 읽는다. phase5 실행 기록의 타이머로 역산하면 402회 중 393회가 4–5번째 호출에서 적중했다. 끝나면 7.
+main	DB90	boss5_s06_retreat	후퇴 2, 피격 가능. 첫 동작(64프레임) 뒤 거리 <32px이면 잡기(9), >=80px이면 7. 타이머 0이면 접근(2).
+main	DC05	boss5_s07_stand	서서 간격 유지, 피격 가능. <80px 후퇴(6), >=96px 전진(8), 타이머 0이면 접근(2).
+main	DC74	boss5_s08_advance	전진 2, 피격 가능. 첫 동작(64프레임) 뒤 거리 <80px이면 7, 한계에 닿으면 5, 타이머 0이면 접근(2).
+main	DD09	boss5_s05_wall_retreat	한계에 닿은 뒤 후퇴 2. 첫 동작(64프레임) 뒤 x>=$5A00이면 상태 1. 피격 가능.
+main	DD81	boss5_s09_grab	잡기 32프레임: 매 프레임 hit_events bit4로 플레이어를 $2B 상태로 만든다. 피격 판정 없음. 상태 10으로.
+main	DDAC	boss5_s10_throw	던지기 32프레임. 카운터 $20(16번째 프레임)에 상자 판정 없이 피해 16, 효과음 $26. 끝나면 7.
+main	DDDC	boss5_hit	피격 공통: 앉아 펀치·무기면 $DE4A(상태 12), 아니면 피해를 주고 32프레임 경직(11).
+main	DE16	boss5_s11_stagger	경직 32프레임. 이 사이 앉아 펀치나 무기로 다시 맞으면 상태 12. HP 0이면 격파, 아니면 7.
+main	DE77	boss5_s12_stagger_strong	앉아 펀치·무기에 맞은 경직 32프레임, 추가 피격 없음. HP 0이면 격파, 아니면 7.
+main	DEA1	boss5_is_strong_hit	Z=0이면 앉아 펀치 또는 무기 공격, Z=1이면 킥이나 선 맨손 펀치.
+main	DEB2	boss5_defeated	격파 점수 $50(BCD)을 더하고 상태 13.
+main	DEC9	boss5_s13_defeat_fall	격파 동작 16프레임 뒤 효과음 $13, 카운터 $80으로 상태 14.
+main	DEF7	boss5_s14_defeat_blink	128프레임 깜박인 뒤 졸개 출현을 막은 채 $27DD bit7(보스 격파)을 켜고 사라진다.
+main	DF2F	boss5_block_spawns	졸개 출현을 막는다. 플레이어 x 상위를 $54와 비교하지만 두 갈래가 같은 함수를 불러 결과가 같다. A와 플래그 보존.
+main	DF47	boss5_check_hit_dodge	피격 검사 뒤 회피 표를 하나 뽑는다. C=0이면 피해 적용, C=1이면 맞지 않았거나 회피(10번 중 4번).
+snd	5100	snd_timer	타이머 IRQ($E694)마다 $6E/$6F의 바이트 하나를 PSG 채널 5의 DDA로 보내고 포인터를 1 올린다. 0을 만나면 타이머를 끈다. 래치 2라서 7159090/1024/3 = 약 2330 Hz.
+snd	511F	pcm_00	소리 번호 $20의 5비트 PCM, 1샘플, 약 0.000초. 샘플 1개(중앙값)라 사실상 무음. 요청 없음.
+snd	5121	pcm_01	소리 번호 $21의 5비트 PCM, 1694샘플, 약 0.727초. 보스가 거리 안에 들어와 공격을 준비하는 음성[추정].
+snd	57C0	pcm_02	소리 번호 $22의 5비트 PCM, 1801샘플, 약 0.773초. 1면 보스의 돌진 적중·5면 보스 동작의 음성[추정].
+snd	5ECA	pcm_03	소리 번호 $23의 5비트 PCM, 2345샘플, 약 1.006초. $27DB bit0이 선 채 쓰러짐.
+snd	67F4	pcm_04	소리 번호 $24의 5비트 PCM, 1049샘플, 약 0.450초. 보스 체력이 0이 됨.
+snd	6C0E	pcm_05	소리 번호 $25의 5비트 PCM, 625샘플, 약 0.268초. 1면 시작 장면의 음성[추정].
+snd	6E80	pcm_06	소리 번호 $26의 5비트 PCM, 465샘플, 약 0.200초. 보스의 타격 적중·졸개를 떼어 냄(타격음).
+snd	7052	pcm_07	소리 번호 $27의 5비트 PCM, 393샘플, 약 0.169초. 플레이어 피격 모션 시작.
+snd	71DC	pcm_08	소리 번호 $28의 5비트 PCM, 289샘플, 약 0.124초. 붙잡힌 상태에서 풀려남[추정].
+snd	72FE	pcm_09	소리 번호 $29의 5비트 PCM, 349샘플, 약 0.150초. 플레이어가 붙잡힘, 5면 보스 동작.
+snd	745C	pcm_10	소리 번호 $2A의 5비트 PCM, 1265샘플, 약 0.543초. 플레이어 체력 0(쓰러짐).
+snd	794E	pcm_11	소리 번호 $2B의 5비트 PCM, 1345샘플, 약 0.577초. 권총 발사(탄 $8E 생성).

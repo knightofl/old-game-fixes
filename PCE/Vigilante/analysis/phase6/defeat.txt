@@ -1,0 +1,136 @@
+# 보스 게이지 0 이후의 관측 (+프레임 객체.상태). 게이지는 시험용으로 3까지 낮췄고, 마지막 타격은 봇이 넣었다.
+
+stage 1 (r2.box)
+  +0    $14 $91.11 $50 [events=00 spawn=03 boss=00 stage=0]
+  +16   $91.13
+  +48   $91.23
+  +176  $91.14
+  +177  [events=00 spawn=02 boss=80 stage=0]
+  +178  $51 [events=08 spawn=03 boss=80 stage=0]
+  +179  $40 $52 $E4.0 [events=88 spawn=0B boss=80 stage=0]
+  +180  [events=8C spawn=0B boss=80 stage=0]
+  +181  $41
+  +213  $4E
+  +469  $4F $A5.0
+  +581  $A5.1
+  +680  $A5.2
+  +739  $15
+  +740  $1B [events=8D spawn=0B boss=80 stage=1]
+  +741  $10
+  +742  $11
+  +1352 $12
+  +1384 $13
+  +1385 $14 $31
+  +1400 [events=00 spawn=00 boss=00 stage=1]
+  +1465 $32
+  +1760 [events=00 spawn=02 boss=00 stage=1]
+  +1880 [events=00 spawn=00 boss=00 stage=1]
+  +2040 [events=00 spawn=02 boss=00 stage=1]
+  +2140 [events=00 spawn=00 boss=00 stage=1]
+  +2180 [events=00 spawn=02 boss=00 stage=1]
+  +2380 [events=00 spawn=00 boss=00 stage=1]
+
+stage 2 (r2.box)
+  +0    $14 $50 $93.0 $96.8 [events=00 spawn=01 boss=00 stage=1]
+  +1    $93.5
+  +23   $96.9
+  +31   $96.12
+  +63   $96.13
+  +193  [events=00 spawn=00 boss=80 stage=1]
+  +353  $51
+  +354  $E4.0 $40 $52
+  +356  $41
+  +360  [events=8C spawn=0B boss=80 stage=1]
+  +388  $4E
+  +644  $A5.0 $4F
+  +756  $A5.1
+  +855  $A5.2
+  +912  $15
+  +913  $1B
+  +914  $10
+  +915  $11
+  +920  [events=8D spawn=0B boss=80 stage=2]
+  +1489 $12
+  +1523 $13
+  +1524 $14 $31
+  +1540 [events=00 spawn=00 boss=00 stage=2]
+  +1604 $32
+  +1800 [events=00 spawn=02 boss=00 stage=2]
+
+stage 3 (y2.box)
+  +0    $14 $99.17 $5C [events=00 spawn=01 boss=00 stage=2]
+  +16   $99.25
+  +48   $99.26
+  +176  $99.27
+  +177  [events=00 spawn=00 boss=80 stage=2]
+  +178  $5D [events=08 spawn=03 boss=80 stage=2]
+  +179  $40 $5E $E4.0 [events=8C spawn=0B boss=80 stage=2]
+  +180  $41
+  +212  $4E
+  +468  $4F $A5.0
+  +580  $A5.1
+  +679  $A5.2
+  +737  $15
+  +738  $1B
+  +739  $10
+  +740  $11 [events=8D spawn=0B boss=80 stage=3]
+  +1392 $12
+  +1434 $13
+  +1435 $14 $31
+  +1440 [events=00 spawn=00 boss=00 stage=3]
+  +1515 $32
+
+stage 4 (y2.box)
+  +0    $14 $54 $99.17 [events=00 spawn=01 boss=00 stage=3]
+  +16   $99.25
+  +48   $99.26
+  +176  $99.27
+  +177  [events=00 spawn=00 boss=80 stage=3]
+  +227  [events=00 spawn=01 boss=80 stage=3]
+  +238  $55 [events=08 spawn=03 boss=80 stage=3]
+  +239  $E4.0 $44 [events=8C spawn=0B boss=80 stage=3]
+  +240  $45
+  +241  $4E
+  +497  $A5.0 $4F
+  +609  $A5.1
+  +708  $A5.2
+  +764  $15
+  +765  $1B
+  +766  $10
+  +767  $11
+  +771  $58
+  +772  $78 $5A
+  +780  [events=8D spawn=0B boss=80 stage=4]
+  +820  $79 $5B
+  +1098 $7C
+  +1166 $12
+  +1203 $13
+  +1204 $14 $31
+  +1220 [events=00 spawn=00 boss=00 stage=4]
+  +1284 $32
+  +1900 [events=00 spawn=02 boss=00 stage=4]
+
+stage 5 (x4.box)
+  +0    $14 $9B.11 $59 $78 [events=00 spawn=01 boss=00 stage=4]
+  +32   $9B.13
+  +48   $9B.14
+  +176  [events=00 spawn=01 boss=80 stage=4]
+  +391  $5A
+  +415  $5B $79
+  +416  $48
+  +420  [events=88 spawn=09 boss=80 stage=4]
+  +477  $49
+  +480  [events=8C spawn=09 boss=80 stage=4]
+  +838  $7A
+  +854  $7B
+  +855  $4A $A5.0
+  +860  [events=8E spawn=09 boss=80 stage=4]
+  +967  $A5.1
+  +1066 $A5.2
+  +1111 $4F
+  +1122 $15
+  +1123 $16
+  +1124 $17 $DD.0
+  +1125 $DE.0
+  +1140 [events=8F spawn=09 boss=80 stage=0]
+  +2397 $DF.0
