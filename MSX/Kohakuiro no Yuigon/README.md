@@ -115,6 +115,8 @@ If you find a problem or an awkward line, please open an issue with a screenshot
 ### Changelog
 
 - **v1.0** (2026-12-30): First public release. Full Korean text and pictures on all three disks, and fixes for the original music freeze and load-screen bugs.
+  - The disk 1 patch was replaced after the first upload. If the SHA-1 of your freshly patched disk 1 is `f0760166c24a5bb8665df5b1de2a5035356de1e6`, download the patch again. Disks 2 and 3 are unchanged.
+  - Fixed in the replacement: the top-left corner of the picture was corrupted on the "insert disk 2" screen after leaving the case analysis; Japanese labels remained on the evidence form; vertical text on the evidence and suspect forms was broken after spaces and digits.
 
 ### Fonts and rights
 
@@ -232,6 +234,8 @@ openMSX의 Panasonic FS-A1ST에서 부팅, 디스크 교체, 초반 대사와 �
 ### 변경 내역
 
 - **v1.0** (2026-12-30): 첫 공개. 디스크 3장의 글과 그림 전체 한글화, 원본의 음악 멈춤 버그와 불러오기 버그 수정.
+  - 처음 올린 뒤 디스크 1 패치를 교체했습니다. 원본에 막 패치한 디스크 1의 SHA-1이 `f0760166c24a5bb8665df5b1de2a5035356de1e6`이면 패치를 다시 받아 주세요. 디스크 2와 3은 그대로입니다.
+  - 교체하면서 고친 것: 수사 상황 분석에서 나올 때 "디스크 2를 드라이브에 넣어 주십시오" 화면의 왼쪽 위 그림이 깨지던 문제, 증거품 분석 양식에 남아 있던 일본어, 증거품과 용의자 분석의 세로글이 공백과 숫자 뒤에서 깨지던 문제.
 
 ### 글꼴과 권리
 
