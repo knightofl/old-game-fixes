@@ -1,0 +1,526 @@
+tr BF 0 15 frame 1467 player 23/00 hp4 4 boss 112
+tr BF 15 1 frame 1717 player 21/02 hp4 4 boss 112
+tr BF 1 4 frame 1718 player 21/02 hp4 4 boss 112
+tr BF 4 5 frame 1765 player 25/80 hp4 4 boss 112
+tr BF 5 6 frame 1789 player 2D/08 hp4 4 boss 112
+tr BF 6 7 frame 1790 player 2E/08 hp4 4 boss 112
+tr BF 7 8 frame 1820 player 2D/08 hp4 4 boss 112
+tr BF 8 10 frame 1821 player 2D/08 hp4 4 boss 112
+dmg frame 1838 player 2E A 20 hp 70D8 -> 50D8
+tr BF 10 9 frame 1861 player 2D/08 hp4 4 boss 112
+tr BF 9 10 frame 1893 player 2D/08 hp4 4 boss 112
+dmg frame 1910 player 2E A 20 hp 70D8 -> 50D8
+dmg frame 1942 player 2D A 20 hp 70D8 -> 50D8
+count BF 8 10 1
+count BF 9 10 2
+count BF 7 8 1
+count BF 4 5 2
+count BF 15 1 2
+count BF 10 9 2
+count BF 6 7 2
+count BF 0 15 2
+count BF 1 4 2
+count BF 5 6 2
+dmg frame 2001 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2033 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2052 player 21 A 20 hp 70D8 -> 50D8
+tr BF 9 12 frame 2071 player 25/80 hp4 3 boss 112
+tr BF 12 7 frame 2088 player 24/20 hp4 3 boss 112
+tr BF 9 7 frame 2098 player 24/20 hp4 4 boss 112
+dmg frame 2136 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2161 player 24 A 20 hp 70D8 -> 50D8
+dmg frame 2221 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2253 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2276 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2308 player 20 A 20 hp 70D8 -> 50D8
+dmg frame 2365 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2397 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2429 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2441 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2473 player 20 A 20 hp 70D8 -> 50D8
+dmg frame 2486 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2578 player 20 A 20 hp 70D8 -> 50D8
+dmg frame 2610 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2663 player 25 A 20 hp 70D8 -> 50D8
+dmg frame 2702 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2776 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2779 player 26 A 20 hp 70D8 -> 50D8
+dmg frame 2811 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2855 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2868 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2900 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 2932 player 24 A 20 hp 70D8 -> 50D8
+dmg frame 2964 player 21 A 20 hp 70D8 -> 50D8
+count BF 8 10 11
+count BF 9 10 7
+count BF 7 8 11
+count BF 4 5 2
+count BF 15 1 2
+count BF 9 7 7
+count BF 12 7 2
+count BF 9 12 2
+count BF 10 9 18
+count BF 6 7 2
+count BF 0 15 2
+count BF 1 4 2
+count BF 5 6 2
+dmg frame 3076 player 20 A 20 hp 70D8 -> 50D8
+tr BF 10 11 frame 3096 player 24/20 hp4 1 boss 112
+tr BF 11 7 frame 3112 player 23/00 hp4 1 boss 112
+tr BF 7 13 frame 3154 player 24/20 hp4 0 boss 112
+dmg frame 3191 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 3223 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 3281 player 21 A 20 hp 70D8 -> 50D8
+tr BF 9 11 frame 3311 player 24/20 hp4 3 boss 112
+dmg frame 3469 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 3528 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 3560 player 20 A 20 hp 70D8 -> 50D8
+dmg frame 3659 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 3691 player 23 A 20 hp 70D8 -> 50D8
+dmg frame 3723 player 21 A 20 hp 70D8 -> 50D8
+tr BF 15 4 frame 3769 player 21/02 hp4 4 boss 112
+dmg frame 3781 player 25 A 20 hp 70D8 -> 50D8
+dmg frame 3840 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 3897 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 3907 player 20 A 20 hp 70D8 -> 50D8
+dmg frame 3939 player 2E A 20 hp 70D8 -> 50D8
+dmg frame 3987 player 21 A 20 hp 70D8 -> 50D8
+count BF 10 11 2
+count BF 9 10 13
+count BF 7 8 18
+count BF 4 5 3
+count BF 9 11 1
+count BF 6 7 3
+count BF 7 13 1
+count BF 5 6 3
+count BF 8 10 18
+count BF 15 4 1
+count BF 0 15 3
+count BF 15 1 2
+count BF 1 4 2
+count BF 10 9 28
+count BF 11 7 3
+count BF 9 12 2
+count BF 9 7 12
+count BF 12 7 2
+dmg frame 4026 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4058 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4090 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4122 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4251 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4292 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4324 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4328 player 26 A 20 hp 70D8 -> 50D8
+dmg frame 4360 player 2C A 20 hp 70D8 -> 50D8
+dmg frame 4417 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4449 player 2D A 20 hp 70D8 -> 50D8
+dmg frame 4481 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4513 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4616 player 25 A 20 hp 70D8 -> 50D8
+dmg frame 4637 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4648 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4680 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4738 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4772 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4804 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4836 player 24 A 20 hp 70D8 -> 50D8
+dmg frame 4880 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4895 player 24 A 20 hp 70D8 -> 50D8
+dmg frame 4946 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 4954 player 26 A 20 hp 70D8 -> 50D8
+dmg frame 4986 player 21 A 20 hp 70D8 -> 50D8
+count BF 10 11 3
+count BF 9 10 18
+count BF 7 8 29
+count BF 4 5 3
+count BF 9 11 2
+count BF 6 7 3
+count BF 7 13 1
+count BF 5 6 3
+count BF 8 10 29
+count BF 15 4 1
+count BF 0 15 3
+count BF 15 1 2
+count BF 1 4 2
+count BF 10 9 43
+count BF 11 7 5
+count BF 9 12 2
+count BF 9 7 21
+count BF 12 7 2
+dmg frame 5078 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 5113 player 20 A 20 hp 70D8 -> 50D8
+dmg frame 5145 player 21 A 20 hp 70D8 -> 50D8
+tr BF 10 13 frame 5167 player 25/80 hp4 0 boss 112
+dmg frame 5236 player 21 A 20 hp 70D8 -> 50D8
+dmg frame 5353 player 21 A 20 hp 7060 -> 5060
+dmg frame 5385 player 21 A 20 hp 7060 -> 5060
+dmg frame 5497 player 2A A 20 hp 7060 -> 5060
+dmg frame 5599 player 2E A 20 hp 7008 -> 5008
+dmg frame 5631 player 24 A 20 hp 7008 -> 5008
+dmg frame 5771 player 2A A 20 hp 70F0 -> 50F0
+tr BF 9 13 frame 5807 player 25/80 hp4 0 boss 112
+count BF 10 11 3
+count BF 9 10 19
+count BF 7 8 35
+count BF 4 5 3
+count BF 10 13 1
+count BF 9 11 3
+count BF 6 7 3
+count BF 7 13 1
+count BF 5 6 3
+count BF 8 10 35
+count BF 15 4 1
+count BF 0 15 3
+count BF 15 1 2
+count BF 9 13 1
+count BF 1 4 2
+count BF 10 9 50
+count BF 11 7 6
+count BF 9 12 3
+count BF 9 7 24
+count BF 12 7 3
+tr BF 1 2 frame 6337 player 2D/88 hp4 4 boss 112
+dmg frame 6354 player 2E A 20 hp 7030 -> 5030
+tr BF 2 3 frame 6377 player 20/00 hp4 4 boss 112
+tr BF 3 2 frame 6392 player 20/00 hp4 4 boss 112
+dmg frame 6409 player 20 A 20 hp 7030 -> 5030
+dmg frame 6464 player 20 A 20 hp 7030 -> 5030
+dmg frame 6534 player 2E A 20 hp 70A0 -> 50A0
+dmg frame 6604 player 25 A 20 hp 7060 -> 5060
+tr BF 3 4 frame 6636 player 20/00 hp4 4 boss 112
+tr BF 7 12 frame 6704 player 25/80 hp4 3 boss 112
+dmg frame 6783 player 2A A 20 hp 70C8 -> 50C8
+tr BF 7 6 frame 6872 player 21/02 hp4 3 boss 112
+tr BF 8 6 frame 6994 player 21/02 hp4 3 boss 112
+count BF 10 11 3
+count BF 9 10 19
+count BF 7 8 37
+count BF 4 5 4
+count BF 10 13 1
+count BF 9 11 3
+count BF 2 3 5
+count BF 6 7 5
+count BF 8 6 1
+count BF 7 13 1
+count BF 5 6 4
+count BF 7 6 1
+count BF 1 2 1
+count BF 8 10 36
+count BF 15 4 1
+count BF 9 12 3
+count BF 0 15 4
+count BF 3 2 4
+count BF 15 1 3
+count BF 7 12 1
+count BF 9 13 1
+count BF 1 4 2
+count BF 10 9 51
+count BF 11 7 6
+count BF 3 4 1
+count BF 9 7 25
+count BF 12 7 4
+dmg frame 7077 player 2D A 20 hp 7060 -> 5060
+dmg frame 7187 player 24 A 20 hp 7098 -> 5098
+dmg frame 7349 player 20 A 20 hp 7088 -> 5088
+dmg frame 7381 player 20 A 20 hp 7088 -> 5088
+tr BF 7 14 frame 7414 player 21/02 hp4 3 boss 112
+tr B1 1 8 frame 7414 player 21/02 hp4 4 boss 112
+dmg frame 7933 player 20 A 0A hp 7088 -> 6688
+count BF 10 11 3
+count BF 9 10 19
+count BF 7 8 40
+count BF 4 5 4
+count B1 1 8 1
+count BF 10 13 1
+count BF 9 11 3
+count BF 2 3 5
+count BF 7 14 1
+count BF 6 7 7
+count BF 8 6 1
+count BF 7 13 1
+count BF 5 6 4
+count BF 7 6 2
+count BF 1 2 1
+count BF 8 10 39
+count BF 15 4 1
+count BF 9 12 3
+count BF 0 15 4
+count BF 3 2 4
+count BF 15 1 3
+count BF 7 12 1
+count BF 9 13 1
+count BF 1 4 2
+count BF 10 9 54
+count BF 11 7 6
+count BF 3 4 1
+count BF 9 7 28
+count BF 12 7 4
+dmg frame 8223 player 24 A 0A hp 7088 -> 6688
+dmg frame 8359 player 23 A 0A hp 7088 -> 6688
+dmg frame 8495 player 21 A 0A hp 7088 -> 6688
+dmg frame 8631 player 21 A 0A hp 7088 -> 6688
+dmg frame 8754 player 20 A 0A hp 7088 -> 6688
+dmg frame 8767 player 26 A 0A hp 7088 -> 6688
+dmg frame 8860 player 2D A 0A hp 7088 -> 6688
+dmg frame 8932 player 21 A 0A hp 7088 -> 6688
+count BF 10 11 3
+count BF 9 10 19
+count BF 7 8 40
+count BF 4 5 4
+count B1 1 8 1
+count BF 10 13 1
+count BF 9 11 3
+count BF 2 3 5
+count BF 7 14 1
+count BF 6 7 7
+count BF 8 6 1
+count BF 7 13 1
+count BF 5 6 4
+count BF 7 6 2
+count BF 1 2 1
+count BF 8 10 39
+count BF 15 4 1
+count BF 9 12 3
+count BF 0 15 4
+count BF 3 2 4
+count BF 15 1 3
+count BF 7 12 1
+count BF 9 13 1
+count BF 1 4 2
+count BF 10 9 54
+count BF 11 7 6
+count BF 3 4 1
+count BF 9 7 28
+count BF 12 7 4
+dmg frame 9045 player 2D A 0A hp 7088 -> 6688
+dmg frame 9182 player 21 A 0A hp 7088 -> 6688
+dmg frame 9318 player 21 A 0A hp 7088 -> 6688
+dmg frame 9318 player 21 A 0A hp 6688 -> 5C88
+dmg frame 9481 player 21 A 0A hp 7088 -> 6688
+dmg frame 9481 player 21 A 0A hp 6688 -> 5C88
+dmg frame 9553 player 23 A 0A hp 7088 -> 6688
+dmg frame 9646 player 21 A 0A hp 7088 -> 6688
+dmg frame 9782 player 21 A 0A hp 7088 -> 6688
+dmg frame 9918 player 25 A 0A hp 7088 -> 6688
+count BF 10 11 3
+count BF 9 10 19
+count BF 7 8 40
+count BF 4 5 4
+count B1 1 8 1
+count BF 10 13 1
+count BF 9 11 3
+count BF 2 3 5
+count BF 7 14 1
+count BF 6 7 7
+count BF 8 6 1
+count BF 7 13 1
+count BF 5 6 4
+count BF 7 6 2
+count BF 1 2 1
+count BF 8 10 39
+count BF 15 4 1
+count BF 9 12 3
+count BF 0 15 4
+count BF 3 2 4
+count BF 15 1 3
+count BF 7 12 1
+count BF 9 13 1
+count BF 1 4 2
+count BF 10 9 54
+count BF 11 7 6
+count BF 3 4 1
+count BF 9 7 28
+count BF 12 7 4
+dmg frame 10091 player 21 A 0A hp 7088 -> 6688
+dmg frame 10215 player 21 A 0A hp 7088 -> 6688
+dmg frame 10215 player 21 A 0A hp 6688 -> 5C88
+dmg frame 10307 player 2E A 0A hp 7088 -> 6688
+dmg frame 10440 player 21 A 0A hp 7088 -> 6688
+dmg frame 10562 player 21 A 0A hp 7088 -> 6688
+dmg frame 10698 player 21 A 0A hp 7088 -> 6688
+dmg frame 10830 player 2D A 0A hp 7088 -> 6688
+dmg frame 10830 player 2D A 0A hp 6688 -> 5C88
+dmg frame 10967 player 21 A 0A hp 7088 -> 6688
+dmg frame 10994 player 21 A 0A hp 7088 -> 6688
+count BF 10 11 3
+count BF 9 10 19
+count BF 7 8 40
+count BF 4 5 4
+count B1 1 8 1
+count BF 10 13 1
+count BF 9 11 3
+count BF 2 3 5
+count BF 7 14 1
+count BF 6 7 7
+count BF 8 6 1
+count BF 7 13 1
+count BF 5 6 4
+count BF 7 6 2
+count BF 1 2 1
+count BF 8 10 39
+count BF 15 4 1
+count BF 9 12 3
+count BF 0 15 4
+count BF 3 2 4
+count BF 15 1 3
+count BF 7 12 1
+count BF 9 13 1
+count BF 1 4 2
+count BF 10 9 54
+count BF 11 7 6
+count BF 3 4 1
+count BF 9 7 28
+count BF 12 7 4
+dmg frame 11113 player 21 A 0A hp 7088 -> 6688
+dmg frame 11205 player 21 A 0A hp 7088 -> 6688
+dmg frame 11341 player 20 A 0A hp 7088 -> 6688
+dmg frame 11460 player 21 A 0A hp 7088 -> 6688
+dmg frame 11676 player 25 A 0A hp 7088 -> 6688
+dmg frame 11809 player 21 A 0A hp 7088 -> 6688
+dmg frame 11809 player 21 A 0A hp 6688 -> 5C88
+dmg frame 11905 player 24 A 0A hp 7088 -> 6688
+count BF 10 11 3
+count BF 9 10 19
+count BF 7 8 40
+count BF 4 5 4
+count B1 1 8 1
+count BF 10 13 1
+count BF 9 11 3
+count BF 2 3 5
+count BF 7 14 1
+count BF 6 7 7
+count BF 8 6 1
+count BF 7 13 1
+count BF 5 6 4
+count BF 7 6 2
+count BF 1 2 1
+count BF 8 10 39
+count BF 15 4 1
+count BF 9 12 3
+count BF 0 15 4
+count BF 3 2 4
+count BF 15 1 3
+count BF 7 12 1
+count BF 9 13 1
+count BF 1 4 2
+count BF 10 9 54
+count BF 11 7 6
+count BF 3 4 1
+count BF 9 7 28
+count BF 12 7 4
+dmg frame 12158 player 21 A 0A hp 7088 -> 6688
+dmg frame 12294 player 25 A 0A hp 7088 -> 6688
+dmg frame 12430 player 21 A 0A hp 7088 -> 6688
+dmg frame 12457 player 21 A 0A hp 7088 -> 6688
+dmg frame 12610 player 21 A 0A hp 7088 -> 6688
+dmg frame 12894 player 21 A 0A hp 7088 -> 6688
+dmg frame 13000 player 21 A 0A hp 7088 -> 6688
+count BF 10 11 3
+count BF 9 10 19
+count BF 7 8 40
+count BF 4 5 4
+count B1 1 8 1
+count BF 10 13 1
+count BF 9 11 3
+count BF 2 3 5
+count BF 7 14 1
+count BF 6 7 7
+count BF 8 6 1
+count BF 7 13 1
+count BF 5 6 4
+count BF 7 6 2
+count BF 1 2 1
+count BF 8 10 39
+count BF 15 4 1
+count BF 9 12 3
+count BF 0 15 4
+count BF 3 2 4
+count BF 15 1 3
+count BF 7 12 1
+count BF 9 13 1
+count BF 1 4 2
+count BF 10 9 54
+count BF 11 7 6
+count BF 3 4 1
+count BF 9 7 28
+count BF 12 7 4
+dmg frame 13136 player 21 A 0A hp 7088 -> 6688
+dmg frame 13272 player 21 A 0A hp 7088 -> 6688
+dmg frame 13435 player 21 A 0A hp 7088 -> 6688
+dmg frame 13540 player 21 A 0A hp 7088 -> 6688
+dmg frame 13557 player 20 A 0A hp 7088 -> 6688
+dmg frame 13652 player 21 A 0A hp 7088 -> 6688
+count BF 10 11 3
+count BF 9 10 19
+count BF 7 8 40
+count BF 4 5 4
+count B1 1 8 1
+count BF 10 13 1
+count BF 9 11 3
+count BF 2 3 5
+count BF 7 14 1
+count BF 6 7 7
+count BF 8 6 1
+count BF 7 13 1
+count BF 5 6 4
+count BF 7 6 2
+count BF 1 2 1
+count BF 8 10 39
+count BF 15 4 1
+count BF 9 12 3
+count BF 0 15 4
+count BF 3 2 4
+count BF 15 1 3
+count BF 7 12 1
+count BF 9 13 1
+count BF 1 4 2
+count BF 10 9 54
+count BF 11 7 6
+count BF 3 4 1
+count BF 9 7 28
+count BF 12 7 4
+dmg frame 14011 player 20 A 0A hp 7088 -> 6688
+dmg frame 14295 player 21 A 0A hp 7088 -> 6688
+dmg frame 14431 player 21 A 0A hp 7088 -> 6688
+dmg frame 14431 player 21 A 0A hp 6688 -> 5C88
+dmg frame 14594 player 21 A 0A hp 7088 -> 6688
+dmg frame 14594 player 21 A 0A hp 6688 -> 5C88
+dmg frame 14666 player 21 A 0A hp 7088 -> 6688
+dmg frame 14796 player 20 A 0A hp 7088 -> 6688
+count BF 10 11 3
+count BF 9 10 19
+count BF 7 8 40
+count BF 4 5 4
+count B1 1 8 1
+count BF 10 13 1
+count BF 9 11 3
+count BF 2 3 5
+count BF 7 14 1
+count BF 6 7 7
+count BF 8 6 1
+count BF 7 13 1
+count BF 5 6 4
+count BF 7 6 2
+count BF 1 2 1
+count BF 8 10 39
+count BF 15 4 1
+count BF 9 12 3
+count BF 0 15 4
+count BF 3 2 4
+count BF 15 1 3
+count BF 7 12 1
+count BF 9 13 1
+count BF 1 4 2
+count BF 10 9 54
+count BF 11 7 6
+count BF 3 4 1
+count BF 9 7 28
+count BF 12 7 4
+dmg frame 15237 player 21 A 0A hp 7088 -> 6688
+dmg frame 15370 player 24 A 0A hp 7088 -> 6688
+dmg frame 15506 player 21 A 0A hp 7088 -> 6688
+dmg frame 15506 player 21 A 0A hp 6688 -> 5C88
+dmg frame 15602 player 21 A 0A hp 7088 -> 6688
+dmg frame 15735 player 21 A 0A hp 7088 -> 6688
+dmg frame 15849 player 2E A 0A hp 7088 -> 6688
+dmg frame 15986 player 21 A 0A hp 7088 -> 6688

@@ -1,0 +1,490 @@
+tr BD 3 4 frame 1527 player 21/02 hp4 4 boss 112
+dmg frame 1550 player 21 A 38 hp 7070 -> 3870
+tr 8F 0 1 frame 1550 player 21/02 hp4 0 boss 112
+tr 8F 1 3 frame 1555 player 26/10 hp4 0 boss 112
+tr BD 4 5 frame 1560 player 26/10 hp4 4 boss 112
+tr BD 5 4 frame 1620 player 21/02 hp4 4 boss 112
+tr BD 5 22 frame 1676 player 24/20 hp4 3 boss 112
+tr BD 22 6 frame 1692 player 23/00 hp4 3 boss 112
+tr 8F 0 3 frame 1711 player 21/02 hp4 0 boss 112
+tr BD 6 4 frame 1812 player 21/02 hp4 3 boss 112
+dmg frame 1835 player 21 A 38 hp 70D8 -> 38D8
+dmg frame 1973 player 2A A 38 hp 6F48 -> 3748
+tr BD 5 6 frame 1995 player 2A/50 hp4 3 boss 112
+count BD 22 6 1
+count BD 5 4 3
+count BD 5 6 1
+count BD 3 4 1
+count 8F 0 1 3
+count 8F 1 3 3
+count BD 4 5 5
+count BD 6 4 1
+count 8F 0 3 1
+count BD 5 22 1
+tr BD 4 22 frame 2148 player 24/20 hp4 2 boss 112
+tr BD 6 22 frame 2200 player 24/20 hp4 1 boss 112
+dmg frame 2359 player 2A A 38 hp 7050 -> 3850
+dmg frame 2452 player 2A A 38 hp 6FB8 -> 37B8
+dmg frame 2497 player 2A A 38 hp 6FA0 -> 37A0
+tr BD 4 12 frame 2779 player 21/02 hp4 1 boss 112
+tr BD 12 11 frame 2905 player 2A/40 hp4 1 boss 112
+count BD 12 11 1
+count BD 22 6 3
+count BD 5 4 5
+count BD 5 6 2
+count BD 3 4 1
+count 8F 0 1 6
+count 8F 1 3 6
+count BD 4 5 8
+count BD 4 22 1
+count BD 4 12 1
+count BD 6 22 1
+count BD 6 4 4
+count 8F 0 3 4
+count BD 5 22 1
+tr B1 1 2 frame 3691 player 2A/40 hp4 4 boss 112
+tr B1 2 3 frame 3697 player 2A/40 hp4 4 boss 112
+tr B1 3 9 frame 3717 player 2A/40 hp4 4 boss 112
+dmg frame 3734 player 2A A 18 hp 7060 -> 5860
+tr B1 9 4 frame 3757 player 2A/50 hp4 4 boss 112
+tr B1 4 2 frame 3758 player 2A/50 hp4 4 boss 112
+dmg frame 3782 player 2A A 18 hp 70E0 -> 58E0
+dmg frame 3830 player 2A A 18 hp 70B8 -> 58B8
+dmg frame 3878 player 2A A 18 hp 7030 -> 5830
+dmg frame 3926 player 2A A 18 hp 70B0 -> 58B0
+dmg frame 3974 player 2A A 18 hp 7030 -> 5830
+count B1 1 2 1
+count BD 22 6 3
+count B1 4 2 5
+count 8F 1 3 6
+count BD 4 5 8
+count B1 3 9 6
+count BD 4 12 1
+count BD 6 4 4
+count BD 12 11 1
+count BD 5 4 5
+count BD 5 6 2
+count BD 3 4 1
+count B1 9 4 5
+count 8F 0 1 6
+count BD 4 22 1
+count BD 5 22 1
+count BD 6 22 1
+count 8F 0 3 4
+count B1 2 3 6
+dmg frame 4006 player 21 A 18 hp 7030 -> 5830
+tr B1 4 9 frame 4049 player 21/02 hp4 4 boss 112
+dmg frame 4066 player 20 A 18 hp 7030 -> 5830
+dmg frame 4069 player 26 A 38 hp 7030 -> 3830
+tr BD 5 23 frame 4093 player 21/02 hp4 4 boss 112
+tr BD 23 7 frame 4120 player 21/02 hp4 4 boss 112
+dmg frame 4124 player 21 A 18 hp 7030 -> 5830
+tr BD 7 6 frame 4141 player 21/02 hp4 4 boss 112
+tr BD 6 7 frame 4155 player 21/02 hp4 4 boss 112
+tr BD 7 23 frame 4162 player 21/02 hp4 4 boss 112
+dmg frame 4191 player 21 A 18 hp 7030 -> 5830
+tr BD 7 4 frame 4213 player 21/02 hp4 4 boss 112
+dmg frame 4223 player 21 A 18 hp 7030 -> 5830
+dmg frame 4249 player 21 A 38 hp 7030 -> 3830
+dmg frame 4313 player 21 A 18 hp 7030 -> 5830
+dmg frame 4352 player 20 A 18 hp 7030 -> 5830
+dmg frame 4377 player 21 A 18 hp 7030 -> 5830
+dmg frame 4435 player 21 A 18 hp 7030 -> 5830
+dmg frame 4435 player 21 A 38 hp 5830 -> 2030
+dmg frame 4467 player 21 A 18 hp 7030 -> 5830
+tr B1 9 5 frame 4522 player 25/80 hp4 3 boss 112
+tr B1 5 2 frame 4539 player 25/80 hp4 3 boss 112
+dmg frame 4564 player 21 A 18 hp 7030 -> 5830
+dmg frame 4594 player 24 A 38 hp 7030 -> 3830
+dmg frame 4596 player 26 A 18 hp 7030 -> 5830
+dmg frame 4654 player 21 A 18 hp 7030 -> 5830
+tr BD 23 4 frame 4701 player 21/02 hp4 4 boss 112
+dmg frame 4711 player 21 A 18 hp 7030 -> 5830
+dmg frame 4739 player 21 A 38 hp 7030 -> 3830
+dmg frame 4743 player 26 A 18 hp 7030 -> 5830
+dmg frame 4775 player 21 A 18 hp 7030 -> 5830
+tr B1 4 0 frame 4799 player 24/20 hp4 2 boss 112
+tr B1 0 2 frame 4815 player 21/02 hp4 2 boss 112
+dmg frame 4832 player 21 A 38 hp 7030 -> 3830
+dmg frame 4839 player 26 A 18 hp 7030 -> 5830
+dmg frame 4897 player 21 A 18 hp 7030 -> 5830
+dmg frame 4955 player 21 A 18 hp 7030 -> 5830
+count B1 1 2 1
+count BD 22 6 3
+count B1 0 2 1
+count B1 4 2 5
+count B1 2 3 8
+count BD 7 6 1
+count 8F 1 3 12
+count BD 4 5 14
+count B1 3 9 8
+count B1 5 2 1
+count BD 4 12 1
+count B1 9 5 1
+count BD 6 4 4
+count BD 7 4 4
+count BD 6 7 1
+count BD 12 11 1
+count BD 7 23 5
+count BD 5 4 6
+count BD 5 6 2
+count BD 3 4 2
+count B1 9 4 17
+count 8F 0 1 12
+count BD 23 4 1
+count BD 23 7 9
+count BD 4 22 1
+count BD 5 23 5
+count B1 4 9 10
+count BD 5 22 1
+count BD 6 22 1
+count 8F 0 3 4
+count B1 4 0 1
+dmg frame 5087 player 21 A 18 hp 7030 -> 5830
+dmg frame 5094 player 26 A 38 hp 7030 -> 3830
+dmg frame 5145 player 21 A 18 hp 7030 -> 5830
+dmg frame 5214 player 21 A 18 hp 7030 -> 5830
+dmg frame 5241 player 24 A 38 hp 7030 -> 3830
+dmg frame 5246 player 26 A 18 hp 7030 -> 5830
+dmg frame 5292 player 21 A 38 hp 7030 -> 3830
+dmg frame 5303 player 26 A 18 hp 7030 -> 5830
+dmg frame 5335 player 21 A 18 hp 7030 -> 5830
+dmg frame 5394 player 21 A 18 hp 7030 -> 5830
+dmg frame 5426 player 20 A 18 hp 7030 -> 5830
+dmg frame 5438 player 20 A 38 hp 7030 -> 3830
+dmg frame 5458 player 20 A 18 hp 7030 -> 5830
+tr B1 4 7 frame 5482 player 25/80 hp4 0 boss 112
+tr B1 3 10 frame 5645 player 21/02 hp4 4 boss 112
+dmg frame 5662 player 21 A 18 hp 7038 -> 5838
+tr B1 10 4 frame 5677 player 21/02 hp4 4 boss 112
+tr B1 3 1 frame 5699 player 21/02 hp4 4 boss 112
+tr B1 3 8 frame 5753 player 2D/08 hp4 4 boss 112
+tr 9B 0 1 frame 5867 player 21/02 hp4 0 boss 112
+ev frame 5893 state 3C x 1352 hp 70
+ev frame 5910 state 3D x 1392 hp 70
+first 5546 frame 5911
+ev frame 5974 state 3E x 1392 hp 70
+near 6000 db 01 da 04: A7/60@-1392 9B/1@88 AF/0@-932
+exec 5546 64 5911
+count B1 1 2 3
+count BD 22 6 3
+count B1 4 2 7
+count BD 7 6 1
+count B1 3 9 10
+count B1 3 1 1
+count BD 12 11 2
+count BD 7 23 7
+count B1 2 3 13
+count B1 4 7 1
+count BD 23 4 1
+count B1 5 2 1
+count B1 10 4 1
+count 8F 1 3 16
+count BD 4 5 17
+count B1 4 9 13
+count BD 4 12 2
+count BD 6 4 4
+count B1 0 2 2
+count 8F 0 3 4
+count B1 9 5 1
+count B1 3 10 1
+count BD 7 4 6
+count BD 6 22 1
+count BD 5 6 2
+count BD 3 4 2
+count B1 9 4 22
+count 8F 0 1 16
+count B1 3 8 1
+count 9B 0 1 1
+count BD 4 22 1
+count BD 5 23 7
+count BD 23 7 13
+count BD 5 4 7
+count BD 6 7 1
+count BD 5 22 1
+count B1 4 0 2
+near 6400 db 01 da 04: A7/20@-1392 9B/1@88 AF/0@-932
+near 6800 db 01 da 04: A7/100@-1392 9B/1@88 AF/0@-932
+exec 5546 64 5911
+count B1 1 2 3
+count BD 22 6 3
+count B1 4 2 7
+count BD 7 6 1
+count B1 3 9 10
+count B1 3 1 1
+count BD 12 11 2
+count BD 7 23 7
+count B1 2 3 13
+count B1 4 7 1
+count BD 23 4 1
+count B1 5 2 1
+count B1 10 4 1
+count 8F 1 3 16
+count BD 4 5 17
+count B1 4 9 13
+count BD 4 12 2
+count BD 6 4 4
+count B1 0 2 2
+count 8F 0 3 4
+count B1 9 5 1
+count B1 3 10 1
+count BD 7 4 6
+count BD 6 22 1
+count BD 5 6 2
+count BD 3 4 2
+count B1 9 4 22
+count 8F 0 1 16
+count B1 3 8 1
+count 9B 0 1 1
+count BD 4 22 1
+count BD 5 23 7
+count BD 23 7 13
+count BD 5 4 7
+count BD 6 7 1
+count BD 5 22 1
+count B1 4 0 2
+near 7200 db 01 da 04: A7/60@-1392 9B/1@88 AF/0@-932
+near 7600 db 01 da 04: A7/80@-1392 9B/1@88 AF/0@-932
+near 8000 db 01 da 04: A7/40@-1392 9B/1@88 AF/0@-932
+exec 5546 64 5911
+count B1 1 2 3
+count BD 22 6 3
+count B1 4 2 7
+count BD 7 6 1
+count B1 3 9 10
+count B1 3 1 1
+count BD 12 11 2
+count BD 7 23 7
+count B1 2 3 13
+count B1 4 7 1
+count BD 23 4 1
+count B1 5 2 1
+count B1 10 4 1
+count 8F 1 3 16
+count BD 4 5 17
+count B1 4 9 13
+count BD 4 12 2
+count BD 6 4 4
+count B1 0 2 2
+count 8F 0 3 4
+count B1 9 5 1
+count B1 3 10 1
+count BD 7 4 6
+count BD 6 22 1
+count BD 5 6 2
+count BD 3 4 2
+count B1 9 4 22
+count 8F 0 1 16
+count B1 3 8 1
+count 9B 0 1 1
+count BD 4 22 1
+count BD 5 23 7
+count BD 23 7 13
+count BD 5 4 7
+count BD 6 7 1
+count BD 5 22 1
+count B1 4 0 2
+near 8400 db 01 da 04: A7/120@-1392 9B/1@88 AF/0@-932
+near 8800 db 01 da 04: A7/80@-1392 9B/1@88 AF/0@-932
+exec 5546 64 5911
+count B1 1 2 3
+count BD 22 6 3
+count B1 4 2 7
+count BD 7 6 1
+count B1 3 9 10
+count B1 3 1 1
+count BD 12 11 2
+count BD 7 23 7
+count B1 2 3 13
+count B1 4 7 1
+count BD 23 4 1
+count B1 5 2 1
+count B1 10 4 1
+count 8F 1 3 16
+count BD 4 5 17
+count B1 4 9 13
+count BD 4 12 2
+count BD 6 4 4
+count B1 0 2 2
+count 8F 0 3 4
+count B1 9 5 1
+count B1 3 10 1
+count BD 7 4 6
+count BD 6 22 1
+count BD 5 6 2
+count BD 3 4 2
+count B1 9 4 22
+count 8F 0 1 16
+count B1 3 8 1
+count 9B 0 1 1
+count BD 4 22 1
+count BD 5 23 7
+count BD 23 7 13
+count BD 5 4 7
+count BD 6 7 1
+count BD 5 22 1
+count B1 4 0 2
+near 9200 db 01 da 04: A7/40@-1392 9B/1@88 AF/0@-932
+near 9600 db 01 da 04: A7/120@-1392 9B/1@88 AF/0@-932
+near 10000 db 01 da 04: A7/81@-1392 9B/1@88 AF/0@-932
+exec 5546 64 5911
+count B1 1 2 3
+count BD 22 6 3
+count B1 4 2 7
+count BD 7 6 1
+count B1 3 9 10
+count B1 3 1 1
+count BD 12 11 2
+count BD 7 23 7
+count B1 2 3 13
+count B1 4 7 1
+count BD 23 4 1
+count B1 5 2 1
+count B1 10 4 1
+count 8F 1 3 16
+count BD 4 5 17
+count B1 4 9 13
+count BD 4 12 2
+count BD 6 4 4
+count B1 0 2 2
+count 8F 0 3 4
+count B1 9 5 1
+count B1 3 10 1
+count BD 7 4 6
+count BD 6 22 1
+count BD 5 6 2
+count BD 3 4 2
+count B1 9 4 22
+count 8F 0 1 16
+count B1 3 8 1
+count 9B 0 1 1
+count BD 4 22 1
+count BD 5 23 7
+count BD 23 7 13
+count BD 5 4 7
+count BD 6 7 1
+count BD 5 22 1
+count B1 4 0 2
+near 10400 db 01 da 04: A7/100@-1392 9B/1@88 AF/0@-932
+near 10800 db 01 da 04: A7/60@-1392 9B/1@88 AF/0@-932
+exec 5546 64 5911
+count B1 1 2 3
+count BD 22 6 3
+count B1 4 2 7
+count BD 7 6 1
+count B1 3 9 10
+count B1 3 1 1
+count BD 12 11 2
+count BD 7 23 7
+count B1 2 3 13
+count B1 4 7 1
+count BD 23 4 1
+count B1 5 2 1
+count B1 10 4 1
+count 8F 1 3 16
+count BD 4 5 17
+count B1 4 9 13
+count BD 4 12 2
+count BD 6 4 4
+count B1 0 2 2
+count 8F 0 3 4
+count B1 9 5 1
+count B1 3 10 1
+count BD 7 4 6
+count BD 6 22 1
+count BD 5 6 2
+count BD 3 4 2
+count B1 9 4 22
+count 8F 0 1 16
+count B1 3 8 1
+count 9B 0 1 1
+count BD 4 22 1
+count BD 5 23 7
+count BD 23 7 13
+count BD 5 4 7
+count BD 6 7 1
+count BD 5 22 1
+count B1 4 0 2
+near 11200 db 01 da 04: A7/20@-1392 9B/1@88 AF/0@-932
+near 11600 db 01 da 04: A7/100@-1392 9B/1@88 AF/0@-932
+near 12000 db 01 da 04: A7/60@-1392 9B/1@88 AF/0@-932
+exec 5546 64 5911
+count B1 1 2 3
+count BD 22 6 3
+count B1 4 2 7
+count BD 7 6 1
+count B1 3 9 10
+count B1 3 1 1
+count BD 12 11 2
+count BD 7 23 7
+count B1 2 3 13
+count B1 4 7 1
+count BD 23 4 1
+count B1 5 2 1
+count B1 10 4 1
+count 8F 1 3 16
+count BD 4 5 17
+count B1 4 9 13
+count BD 4 12 2
+count BD 6 4 4
+count B1 0 2 2
+count 8F 0 3 4
+count B1 9 5 1
+count B1 3 10 1
+count BD 7 4 6
+count BD 6 22 1
+count BD 5 6 2
+count BD 3 4 2
+count B1 9 4 22
+count 8F 0 1 16
+count B1 3 8 1
+count 9B 0 1 1
+count BD 4 22 1
+count BD 5 23 7
+count BD 23 7 13
+count BD 5 4 7
+count BD 6 7 1
+count BD 5 22 1
+count B1 4 0 2
+near 12400 db 01 da 04: A7/20@-1392 9B/1@88 AF/0@-932
+near 12800 db 01 da 04: A7/40@-1392 9B/1@88 AF/0@-932
+exec 5546 64 5911
+count B1 1 2 3
+count BD 22 6 3
+count B1 4 2 7
+count BD 7 6 1
+count B1 3 9 10
+count B1 3 1 1
+count BD 12 11 2
+count BD 7 23 7
+count B1 2 3 13
+count B1 4 7 1
+count BD 23 4 1
+count B1 5 2 1
+count B1 10 4 1
+count 8F 1 3 16
+count BD 4 5 17
+count B1 4 9 13
+count BD 4 12 2
+count BD 6 4 4
+count B1 0 2 2
+count 8F 0 3 4
+count B1 9 5 1
+count B1 3 10 1
+count BD 7 4 6
+count BD 6 22 1
+count BD 5 6 2
+count BD 3 4 2
+count B1 9 4 22
+count 8F 0 1 16
+count B1 3 8 1
+count 9B 0 1 1
+count BD 4 22 1
+count BD 5 23 7
+count BD 23 7 13
+count BD 5 4 7
+count BD 6 7 1
+count BD 5 22 1
+count B1 4 0 2
+near 13200 db 01 da 04: A7/120@-1392 9B/1@88 AF/0@-932
+near 13600 db 01 da 04: A7/80@-1392 9B/1@88 AF/0@-932

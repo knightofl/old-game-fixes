@@ -1,0 +1,782 @@
+tr B1 1 2 frame 2597 player 2D/08 hp4 4 boss 112
+tr B1 2 3 frame 2603 player 2D/08 hp4 4 boss 112
+tr B1 3 12 frame 2634 player 21/02 hp4 4 boss 112
+dmg frame 2643 player 21 A 14 hp 7060 -> 5C60
+tr B1 12 13 frame 2658 player 21/02 hp4 4 boss 112
+dmg frame 2659 player 21 A 10 hp 7060 -> 6060
+tr B1 13 12 frame 2666 player 26/10 hp4 4 boss 112
+tr B1 12 4 frame 2674 player 21/02 hp4 4 boss 112
+tr B1 4 2 frame 2675 player 21/02 hp4 4 boss 112
+dmg frame 2691 player 21 A 14 hp 7060 -> 5C60
+dmg frame 2707 player 21 A 10 hp 7060 -> 6060
+dmg frame 2740 player 21 A 14 hp 7060 -> 5C60
+dmg frame 2756 player 21 A 10 hp 7060 -> 6060
+tr B1 4 5 frame 2772 player 25/80 hp4 3 boss 112
+tr B1 5 2 frame 2789 player 2A/40 hp4 3 boss 112
+dmg frame 2833 player 24 A 14 hp 7010 -> 5C10
+dmg frame 2873 player 21 A 14 hp 7010 -> 5C10
+dmg frame 2914 player 21 A 14 hp 7010 -> 5C10
+dmg frame 2957 player 21 A 14 hp 7010 -> 5C10
+dmg frame 2973 player 21 A 10 hp 7010 -> 6010
+count B1 5 2 1
+count B1 2 3 8
+count B1 12 13 4
+count B1 12 4 7
+count B1 13 12 4
+count B1 3 12 8
+count B1 4 5 1
+count B1 1 2 1
+count B1 4 2 6
+dmg frame 3006 player 21 A 14 hp 7010 -> 5C10
+dmg frame 3022 player 21 A 10 hp 7010 -> 6010
+dmg frame 3030 player 26 A 14 hp 7050 -> 5C50
+dmg frame 3071 player 21 A 14 hp 7020 -> 5C20
+dmg frame 3087 player 21 A 10 hp 7020 -> 6020
+dmg frame 3095 player 26 A 14 hp 7020 -> 5C20
+tr B1 12 5 frame 3133 player 25/80 hp4 2 boss 112
+dmg frame 3181 player 21 A 14 hp 7020 -> 5C20
+dmg frame 3221 player 25 A 14 hp 7020 -> 5C20
+dmg frame 3263 player 21 A 14 hp 7020 -> 5C20
+dmg frame 3279 player 25 A 10 hp 7020 -> 6020
+dmg frame 3287 player 26 A 14 hp 7020 -> 5C20
+dmg frame 3328 player 2A A 14 hp 70C8 -> 5CC8
+dmg frame 3344 player 26 A 10 hp 7048 -> 6048
+dmg frame 3376 player 21 A 14 hp 7098 -> 5C98
+dmg frame 3392 player 21 A 10 hp 7098 -> 6098
+dmg frame 3425 player 21 A 14 hp 7098 -> 5C98
+dmg frame 3468 player 21 A 14 hp 7098 -> 5C98
+dmg frame 3484 player 21 A 10 hp 7098 -> 6098
+dmg frame 3492 player 26 A 14 hp 7098 -> 5C98
+dmg frame 3533 player 21 A 14 hp 7098 -> 5C98
+dmg frame 3549 player 2A A 10 hp 7090 -> 6090
+dmg frame 3580 player 22 A 14 hp 70F8 -> 5CF8
+dmg frame 3623 player 21 A 14 hp 70F8 -> 5CF8
+dmg frame 3639 player 21 A 10 hp 70F8 -> 60F8
+dmg frame 3671 player 2A A 14 hp 7010 -> 5C10
+dmg frame 3687 player 26 A 10 hp 7090 -> 6090
+dmg frame 3719 player 2A A 14 hp 7090 -> 5C90
+dmg frame 3735 player 26 A 10 hp 7010 -> 6010
+dmg frame 3743 player 2A A 14 hp 7050 -> 5C50
+dmg frame 3810 player 2D A 14 hp 7078 -> 5C78
+dmg frame 3826 player 26 A 10 hp 7078 -> 6078
+dmg frame 3834 player 25 A 14 hp 7078 -> 5C78
+dmg frame 3874 player 21 A 14 hp 7078 -> 5C78
+dmg frame 3915 player 21 A 14 hp 7038 -> 5C38
+dmg frame 3955 player 21 A 14 hp 7038 -> 5C38
+count B1 5 2 3
+count B1 2 3 26
+count B1 12 5 1
+count B1 12 13 15
+count B1 12 4 25
+count B1 13 12 15
+count B1 3 12 26
+count B1 4 5 2
+count B1 1 2 1
+count B1 4 2 23
+dmg frame 4025 player 21 A 14 hp 7038 -> 5C38
+dmg frame 4041 player 24 A 10 hp 7038 -> 6038
+dmg frame 4073 player 21 A 14 hp 7038 -> 5C38
+dmg frame 4089 player 21 A 10 hp 7038 -> 6038
+tr B1 4 7 frame 4106 player 24/20 hp4 0 boss 112
+tr B1 3 11 frame 4722 player 2A/40 hp4 4 boss 112
+dmg frame 4747 player 21 A 28 hp 7070 -> 4870
+dmg frame 4763 player 26 A 28 hp 7070 -> 4870
+tr B1 11 4 frame 4810 player 21/02 hp4 4 boss 112
+tr B1 2 1 frame 4812 player 21/02 hp4 4 boss 112
+dmg frame 4991 player 21 A 28 hp 70B0 -> 48B0
+count B1 5 2 3
+count B1 2 3 30
+count B1 12 5 1
+count B1 12 13 17
+count B1 3 11 2
+count B1 2 1 1
+count B1 11 4 1
+count B1 4 7 1
+count B1 12 4 27
+count B1 13 12 17
+count B1 3 12 28
+count B1 4 5 2
+count B1 1 2 3
+count B1 4 2 25
+dmg frame 5067 player 26 A 28 hp 70B0 -> 48B0
+dmg frame 5529 player 2F A 28 hp 7018 -> 4818
+dmg frame 5545 player 26 A 28 hp 7018 -> 4818
+dmg frame 5561 player 20 A 28 hp 7018 -> 4818
+tr BD 18 19 frame 5728 player 21/02 hp4 4 boss 112
+tr B1 3 1 frame 5752 player 21/02 hp4 4 boss 112
+tr BD 19 20 frame 5760 player 21/02 hp4 4 boss 112
+tr BD 20 21 frame 5777 player 24/20 hp4 4 boss 112
+tr BD 21 4 frame 5793 player 24/20 hp4 4 boss 112
+dmg frame 5821 player 21 A 38 hp 7018 -> 3818
+tr 8F 0 1 frame 5821 player 21/02 hp4 0 boss 112
+tr 8F 1 3 frame 5826 player 26/10 hp4 0 boss 112
+tr BD 4 5 frame 5826 player 26/10 hp4 4 boss 112
+tr BD 5 23 frame 5858 player 21/02 hp4 4 boss 112
+tr BD 23 12 frame 5874 player 21/02 hp4 4 boss 112
+tr B1 3 8 frame 5874 player 21/02 hp4 4 boss 112
+tr BD 12 11 frame 5900 player 20/00 hp4 4 boss 112
+tr B9 0 1 frame 5996 player 21/02 hp4 4 boss 112
+tr 91 0 1 frame 5997 player 21/02 hp4 0 boss 112
+count B1 5 2 3
+count B1 2 3 36
+count 8F 0 1 1
+count B1 12 5 1
+count BD 18 19 1
+count BD 20 21 1
+count BD 5 23 1
+count B1 4 7 1
+count BD 19 20 1
+count BD 12 11 1
+count B1 1 2 5
+count B1 3 11 6
+count BD 4 5 1
+count B1 3 1 1
+count 91 0 1 1
+count 8F 1 3 1
+count B1 4 5 2
+count B1 12 13 17
+count BD 23 12 1
+count B1 2 1 2
+count B1 11 4 6
+count B9 0 1 1
+count BD 21 4 1
+count B1 12 4 27
+count B1 3 12 28
+count B1 3 8 1
+count B1 13 12 17
+count B1 4 2 30
+tr 91 1 2 frame 6024 player 21/02 hp4 0 boss 112
+tr 91 2 3 frame 6082 player 21/02 hp4 0 boss 112
+tr B9 1 2 frame 6082 player 21/02 hp4 4 boss 112
+tr 91 3 4 frame 6083 player 21/02 hp4 0 boss 112
+tr B9 2 3 frame 6085 player 21/02 hp4 4 boss 112
+tr 91 4 5 frame 6086 player 21/02 hp4 0 boss 112
+tr B9 3 4 frame 6145 player 21/02 hp4 4 boss 112
+tr B9 4 6 frame 6146 player 21/02 hp4 4 boss 112
+dmg frame 6166 player 20 A 20 hp 7018 -> 5018
+tr B9 6 5 frame 6186 player 20/00 hp4 4 boss 112
+tr B9 5 6 frame 6362 player 21/02 hp4 4 boss 112
+dmg frame 6379 player 21 A 20 hp 7018 -> 5018
+dmg frame 6436 player 21 A 20 hp 7018 -> 5018
+tr B9 6 13 frame 6477 player 24/20 hp4 3 boss 112
+tr B9 13 3 frame 6493 player 20/00 hp4 3 boss 112
+tr B9 3 8 frame 6615 player 25/80 hp4 1 boss 112
+tr B9 8 3 frame 6632 player 25/80 hp4 1 boss 112
+dmg frame 6665 player 21 A 20 hp 7018 -> 5018
+dmg frame 6697 player 21 A 20 hp 7018 -> 5018
+dmg frame 6754 player 24 A 20 hp 7018 -> 5018
+dmg frame 6786 player 21 A 20 hp 7018 -> 5018
+dmg frame 6818 player 20 A 20 hp 7018 -> 5018
+dmg frame 6875 player 21 A 20 hp 7018 -> 5018
+dmg frame 6907 player 21 A 20 hp 7018 -> 5018
+dmg frame 6964 player 21 A 20 hp 7018 -> 5018
+tr B9 5 9 frame 6993 player 24/20 hp4 0 boss 112
+count B1 2 3 36
+count 8F 0 1 1
+count 91 4 5 1
+count BD 18 19 1
+count BD 20 21 1
+count B9 5 9 1
+count B1 4 7 1
+count B1 4 5 2
+count BD 4 5 1
+count 8F 1 3 1
+count 91 3 4 1
+count 91 1 2 1
+count BD 23 12 1
+count B9 6 5 7
+count BD 21 4 1
+count B1 5 2 3
+count B1 12 4 27
+count B1 12 5 1
+count B9 3 4 3
+count BD 5 23 1
+count B9 8 3 1
+count BD 19 20 1
+count BD 12 11 1
+count B1 1 2 5
+count B1 3 11 6
+count B9 2 3 1
+count B9 13 3 2
+count B9 6 13 2
+count B9 5 6 6
+count B1 11 4 6
+count B9 3 8 1
+count B1 3 1 1
+count B1 12 13 17
+count B9 1 2 1
+count B1 2 1 2
+count 91 0 1 1
+count B9 0 1 1
+count 91 2 3 1
+count B1 13 12 17
+count B1 3 12 28
+count B1 3 8 1
+count B9 4 6 3
+count B1 4 2 30
+tr 91 5 8 frame 7029 player 21/02 hp4 0 boss 112
+tr 91 8 19 frame 7030 player 21/02 hp4 0 boss 112
+dmg frame 7056 player 20 A 18 hp 7018 -> 5818
+tr 91 19 10 frame 7078 player 22/04 hp4 0 boss 112
+tr 91 10 24 frame 7079 player 22/04 hp4 6 boss 112
+tr 91 24 10 frame 7110 player 29/41 hp4 0 boss 112
+tr 91 10 8 frame 7112 player 22/04 hp4 0 boss 112
+tr 91 8 9 frame 7113 player 25/84 hp4 0 boss 112
+dmg frame 7122 player 25 A 18 hp 7018 -> 5818
+tr 91 9 10 frame 7145 player 21/02 hp4 0 boss 112
+dmg frame 7176 player 20 A 18 hp 7018 -> 5818
+dmg frame 7261 player 20 A 18 hp 7018 -> 5818
+dmg frame 7352 player 20 A 18 hp 7018 -> 5818
+dmg frame 7416 player 22 A 18 hp 7018 -> 5818
+dmg frame 7469 player 20 A 18 hp 7018 -> 5818
+dmg frame 7621 player 20 A 18 hp 7018 -> 5818
+tr 91 19 20 frame 7628 player 26/10 hp4 0 boss 112
+dmg frame 7637 player 26 A 18 hp 7018 -> 5818
+dmg frame 7653 player 20 A 18 hp 7018 -> 5818
+tr 91 20 19 frame 7660 player 26/10 hp4 0 boss 112
+dmg frame 7801 player 22 A 18 hp 7018 -> 5818
+dmg frame 7854 player 20 A 18 hp 7018 -> 5818
+dmg frame 7870 player 26 A 18 hp 7018 -> 5818
+dmg frame 7886 player 20 A 18 hp 7018 -> 5818
+count B1 2 3 36
+count 8F 0 1 1
+count 91 4 5 1
+count BD 18 19 1
+count BD 20 21 1
+count B9 5 9 1
+count B1 4 7 1
+count 91 9 10 3
+count B1 4 5 2
+count BD 4 5 1
+count 8F 1 3 1
+count 91 3 4 1
+count 91 1 2 1
+count 91 8 19 7
+count BD 23 12 1
+count 91 20 19 2
+count 91 19 20 2
+count 91 8 9 3
+count B9 6 5 7
+count 91 10 8 9
+count BD 21 4 1
+count B1 5 2 3
+count B1 12 4 27
+count B9 5 6 6
+count 91 10 24 7
+count B1 12 5 1
+count 91 19 10 7
+count B9 3 4 3
+count 91 5 8 1
+count BD 5 23 1
+count B9 8 3 1
+count BD 19 20 1
+count BD 12 11 1
+count B1 1 2 5
+count B1 3 11 6
+count B9 2 3 1
+count B9 13 3 2
+count B9 6 13 2
+count 91 24 10 6
+count B1 11 4 6
+count B9 3 8 1
+count B1 3 1 1
+count B1 12 13 17
+count B9 1 2 1
+count B1 2 1 2
+count 91 0 1 1
+count B9 0 1 1
+count 91 2 3 1
+count B1 13 12 17
+count B1 3 12 28
+count B1 3 8 1
+count B9 4 6 3
+count B1 4 2 30
+dmg frame 8054 player 20 A 18 hp 7018 -> 5818
+dmg frame 8135 player 20 A 18 hp 7018 -> 5818
+dmg frame 8148 player 26 A 18 hp 7018 -> 5818
+dmg frame 8167 player 20 A 18 hp 7018 -> 5818
+dmg frame 8308 player 22 A 18 hp 7018 -> 5818
+dmg frame 8361 player 20 A 18 hp 7018 -> 5818
+dmg frame 8448 player 20 A 18 hp 7018 -> 5818
+dmg frame 8513 player 22 A 18 hp 7018 -> 5818
+dmg frame 8567 player 20 A 18 hp 7018 -> 5818
+dmg frame 8655 player 20 A 18 hp 7018 -> 5818
+dmg frame 8719 player 22 A 18 hp 7018 -> 5818
+dmg frame 8772 player 20 A 18 hp 7018 -> 5818
+dmg frame 8857 player 20 A 18 hp 7018 -> 5818
+dmg frame 8870 player 26 A 18 hp 7018 -> 5818
+dmg frame 8889 player 20 A 18 hp 7018 -> 5818
+count B1 2 3 36
+count 8F 0 1 1
+count 91 4 5 1
+count BD 18 19 1
+count BD 20 21 1
+count B9 5 9 1
+count B1 4 7 1
+count 91 9 10 6
+count B1 4 5 2
+count BD 4 5 1
+count 8F 1 3 1
+count 91 3 4 1
+count 91 1 2 1
+count 91 8 19 15
+count BD 23 12 1
+count 91 20 19 4
+count 91 19 20 4
+count 91 8 9 6
+count B9 6 5 7
+count 91 10 8 20
+count BD 21 4 1
+count B1 5 2 3
+count B1 12 4 27
+count B9 5 6 6
+count 91 10 24 15
+count B1 12 5 1
+count 91 19 10 15
+count B9 3 4 3
+count 91 5 8 1
+count BD 5 23 1
+count B9 8 3 1
+count BD 19 20 1
+count BD 12 11 1
+count B1 1 2 5
+count B1 3 11 6
+count B9 2 3 1
+count B9 13 3 2
+count B9 6 13 2
+count 91 24 10 14
+count B1 11 4 6
+count B9 3 8 1
+count B1 3 1 1
+count B1 12 13 17
+count B9 1 2 1
+count B1 2 1 2
+count 91 0 1 1
+count B9 0 1 1
+count 91 2 3 1
+count B1 13 12 17
+count B1 3 12 28
+count B1 3 8 1
+count B9 4 6 3
+count B1 4 2 30
+dmg frame 9034 player 22 A 18 hp 7018 -> 5818
+dmg frame 9087 player 20 A 18 hp 7018 -> 5818
+dmg frame 9103 player 26 A 18 hp 7018 -> 5818
+dmg frame 9119 player 20 A 18 hp 7018 -> 5818
+dmg frame 9283 player 20 A 18 hp 7018 -> 5818
+dmg frame 9348 player 22 A 18 hp 7018 -> 5818
+dmg frame 9406 player 20 A 18 hp 7018 -> 5818
+dmg frame 9419 player 26 A 18 hp 7018 -> 5818
+dmg frame 9438 player 20 A 18 hp 7018 -> 5818
+dmg frame 9598 player 20 A 18 hp 7018 -> 5818
+dmg frame 9680 player 20 A 18 hp 7018 -> 5818
+dmg frame 9750 player 22 A 18 hp 7018 -> 5818
+dmg frame 9804 player 20 A 18 hp 7018 -> 5818
+dmg frame 9890 player 20 A 18 hp 7018 -> 5818
+dmg frame 9971 player 20 A 18 hp 7018 -> 5818
+count B1 2 3 36
+count 8F 0 1 1
+count 91 4 5 1
+count BD 18 19 1
+count BD 20 21 1
+count B9 5 9 1
+count B1 4 7 1
+count 91 9 10 9
+count B1 4 5 2
+count BD 4 5 1
+count 8F 1 3 1
+count 91 3 4 1
+count 91 1 2 1
+count 91 8 19 23
+count BD 23 12 1
+count 91 20 19 6
+count 91 19 20 6
+count 91 8 9 9
+count B9 6 5 7
+count 91 10 8 31
+count BD 21 4 1
+count B1 5 2 3
+count B1 12 4 27
+count B9 5 6 6
+count 91 10 24 23
+count B1 12 5 1
+count 91 19 10 23
+count B9 3 4 3
+count 91 5 8 1
+count BD 5 23 1
+count B9 8 3 1
+count BD 19 20 1
+count BD 12 11 1
+count B1 1 2 5
+count B1 3 11 6
+count B9 2 3 1
+count B9 13 3 2
+count B9 6 13 2
+count 91 24 10 22
+count B1 11 4 6
+count B9 3 8 1
+count B1 3 1 1
+count B1 12 13 17
+count B9 1 2 1
+count B1 2 1 2
+count 91 0 1 1
+count B9 0 1 1
+count 91 2 3 1
+count B1 13 12 17
+count B1 3 12 28
+count B1 3 8 1
+count B9 4 6 3
+count B1 4 2 30
+dmg frame 10093 player 22 A 18 hp 7018 -> 5818
+dmg frame 10147 player 20 A 18 hp 7018 -> 5818
+dmg frame 10234 player 20 A 18 hp 7018 -> 5818
+dmg frame 10313 player 20 A 18 hp 7018 -> 5818
+dmg frame 10326 player 26 A 18 hp 7018 -> 5818
+dmg frame 10345 player 20 A 18 hp 7018 -> 5818
+dmg frame 10505 player 20 A 18 hp 7018 -> 5818
+dmg frame 10519 player 26 A 18 hp 7018 -> 5818
+dmg frame 10537 player 20 A 18 hp 7018 -> 5818
+dmg frame 10698 player 20 A 18 hp 7018 -> 5818
+dmg frame 10780 player 20 A 18 hp 7018 -> 5818
+dmg frame 10851 player 22 A 18 hp 7018 -> 5818
+dmg frame 10904 player 20 A 18 hp 7018 -> 5818
+dmg frame 10920 player 26 A 18 hp 7018 -> 5818
+dmg frame 10936 player 20 A 18 hp 7018 -> 5818
+count B1 2 3 36
+count 8F 0 1 1
+count 91 4 5 1
+count BD 18 19 1
+count BD 20 21 1
+count B9 5 9 1
+count B1 4 7 1
+count 91 9 10 11
+count B1 4 5 2
+count BD 4 5 1
+count 8F 1 3 1
+count 91 3 4 1
+count 91 1 2 1
+count 91 8 19 30
+count BD 23 12 1
+count 91 20 19 9
+count 91 19 20 9
+count 91 8 9 11
+count B9 6 5 7
+count 91 10 8 40
+count BD 21 4 1
+count B1 5 2 3
+count B1 12 4 27
+count B9 5 6 6
+count 91 10 24 29
+count B1 12 5 1
+count 91 19 10 29
+count B9 3 4 3
+count 91 5 8 1
+count BD 5 23 1
+count B9 8 3 1
+count BD 19 20 1
+count BD 12 11 1
+count B1 1 2 5
+count B1 3 11 6
+count B9 2 3 1
+count B9 13 3 2
+count B9 6 13 2
+count 91 24 10 29
+count B1 11 4 6
+count B9 3 8 1
+count B1 3 1 1
+count B1 12 13 17
+count B9 1 2 1
+count B1 2 1 2
+count 91 0 1 1
+count B9 0 1 1
+count 91 2 3 1
+count B1 13 12 17
+count B1 3 12 28
+count B1 3 8 1
+count B9 4 6 3
+count B1 4 2 30
+dmg frame 11103 player 20 A 18 hp 7018 -> 5818
+dmg frame 11168 player 22 A 18 hp 7018 -> 5818
+dmg frame 11222 player 20 A 18 hp 7018 -> 5818
+dmg frame 11307 player 20 A 18 hp 7018 -> 5818
+dmg frame 11393 player 20 A 18 hp 7018 -> 5818
+dmg frame 11477 player 20 A 18 hp 7018 -> 5818
+dmg frame 11490 player 26 A 18 hp 7018 -> 5818
+dmg frame 11509 player 20 A 18 hp 7018 -> 5818
+dmg frame 11668 player 20 A 18 hp 7018 -> 5818
+dmg frame 11683 player 26 A 18 hp 7018 -> 5818
+dmg frame 11700 player 20 A 18 hp 7018 -> 5818
+dmg frame 11860 player 20 A 18 hp 7018 -> 5818
+dmg frame 11924 player 22 A 18 hp 7018 -> 5818
+dmg frame 11977 player 20 A 18 hp 7018 -> 5818
+count B1 2 3 36
+count 8F 0 1 1
+count 91 4 5 1
+count BD 18 19 1
+count BD 20 21 1
+count B9 5 9 1
+count B1 4 7 1
+count 91 9 10 13
+count B1 4 5 2
+count BD 4 5 1
+count 8F 1 3 1
+count 91 3 4 1
+count 91 1 2 1
+count 91 8 19 38
+count BD 23 12 1
+count 91 20 19 11
+count 91 19 20 11
+count 91 8 9 13
+count B9 6 5 7
+count 91 10 8 50
+count BD 21 4 1
+count B1 5 2 3
+count B1 12 4 27
+count B9 5 6 6
+count 91 10 24 37
+count B1 12 5 1
+count 91 19 10 38
+count B9 3 4 3
+count 91 5 8 1
+count BD 5 23 1
+count B9 8 3 1
+count BD 19 20 1
+count BD 12 11 1
+count B1 1 2 5
+count B1 3 11 6
+count B9 2 3 1
+count B9 13 3 2
+count B9 6 13 2
+count 91 24 10 37
+count B1 11 4 6
+count B9 3 8 1
+count B1 3 1 1
+count B1 12 13 17
+count B9 1 2 1
+count B1 2 1 2
+count 91 0 1 1
+count B9 0 1 1
+count 91 2 3 1
+count B1 13 12 17
+count B1 3 12 28
+count B1 3 8 1
+count B9 4 6 3
+count B1 4 2 30
+dmg frame 12070 player 20 A 18 hp 7018 -> 5818
+dmg frame 12086 player 26 A 18 hp 7018 -> 5818
+dmg frame 12102 player 20 A 18 hp 7018 -> 5818
+dmg frame 12250 player 22 A 18 hp 7018 -> 5818
+dmg frame 12308 player 20 A 18 hp 7018 -> 5818
+dmg frame 12393 player 20 A 18 hp 7018 -> 5818
+dmg frame 12457 player 22 A 18 hp 7018 -> 5818
+dmg frame 12570 player 20 A 18 hp 7018 -> 5818
+dmg frame 12586 player 26 A 18 hp 7018 -> 5818
+dmg frame 12602 player 20 A 18 hp 7018 -> 5818
+dmg frame 12768 player 20 A 18 hp 7018 -> 5818
+dmg frame 12830 player 22 A 18 hp 7018 -> 5818
+dmg frame 12888 player 20 A 18 hp 7018 -> 5818
+dmg frame 12971 player 20 A 18 hp 7018 -> 5818
+dmg frame 12984 player 26 A 18 hp 7018 -> 5818
+count B1 2 3 36
+count 8F 0 1 1
+count 91 4 5 1
+count BD 18 19 1
+count BD 20 21 1
+count B9 5 9 1
+count B1 4 7 1
+count 91 9 10 16
+count B1 4 5 2
+count BD 4 5 1
+count 8F 1 3 1
+count 91 3 4 1
+count 91 1 2 1
+count 91 8 19 45
+count BD 23 12 1
+count 91 20 19 13
+count 91 19 20 14
+count 91 8 9 16
+count B9 6 5 7
+count 91 10 8 60
+count BD 21 4 1
+count B1 5 2 3
+count B1 12 4 27
+count B9 5 6 6
+count 91 10 24 44
+count B1 12 5 1
+count 91 19 10 44
+count B9 3 4 3
+count 91 5 8 1
+count BD 5 23 1
+count B9 8 3 1
+count BD 19 20 1
+count BD 12 11 1
+count B1 1 2 5
+count B1 3 11 6
+count B9 2 3 1
+count B9 13 3 2
+count B9 6 13 2
+count 91 24 10 44
+count B1 11 4 6
+count B9 3 8 1
+count B1 3 1 1
+count B1 12 13 17
+count B9 1 2 1
+count B1 2 1 2
+count 91 0 1 1
+count B9 0 1 1
+count 91 2 3 1
+count B1 13 12 17
+count B1 3 12 28
+count B1 3 8 1
+count B9 4 6 3
+count B1 4 2 30
+dmg frame 13003 player 20 A 18 hp 7018 -> 5818
+dmg frame 13169 player 20 A 18 hp 7018 -> 5818
+dmg frame 13185 player 26 A 18 hp 7018 -> 5818
+dmg frame 13201 player 20 A 18 hp 7018 -> 5818
+dmg frame 13366 player 20 A 18 hp 7018 -> 5818
+dmg frame 13428 player 22 A 18 hp 7018 -> 5818
+dmg frame 13486 player 20 A 18 hp 7018 -> 5818
+dmg frame 13568 player 20 A 18 hp 7018 -> 5818
+dmg frame 13631 player 22 A 18 hp 7018 -> 5818
+dmg frame 13685 player 20 A 18 hp 7018 -> 5818
+dmg frame 13772 player 20 A 18 hp 7018 -> 5818
+dmg frame 13787 player 26 A 18 hp 7018 -> 5818
+dmg frame 13804 player 20 A 18 hp 7018 -> 5818
+dmg frame 13967 player 20 A 18 hp 7018 -> 5818
+count B1 2 3 36
+count 8F 0 1 1
+count 91 4 5 1
+count BD 18 19 1
+count BD 20 21 1
+count B9 5 9 1
+count B1 4 7 1
+count 91 9 10 18
+count B1 4 5 2
+count BD 4 5 1
+count 8F 1 3 1
+count 91 3 4 1
+count 91 1 2 1
+count 91 8 19 52
+count BD 23 12 1
+count 91 20 19 16
+count 91 19 20 16
+count 91 8 9 18
+count B9 6 5 7
+count 91 10 8 69
+count BD 21 4 1
+count B1 5 2 3
+count B1 12 4 27
+count B9 5 6 6
+count 91 10 24 52
+count B1 12 5 1
+count 91 19 10 52
+count B9 3 4 3
+count 91 5 8 1
+count BD 5 23 1
+count B9 8 3 1
+count BD 19 20 1
+count BD 12 11 1
+count B1 1 2 5
+count B1 3 11 6
+count B9 2 3 1
+count B9 13 3 2
+count B9 6 13 2
+count 91 24 10 51
+count B1 11 4 6
+count B9 3 8 1
+count B1 3 1 1
+count B1 12 13 17
+count B9 1 2 1
+count B1 2 1 2
+count 91 0 1 1
+count B9 0 1 1
+count 91 2 3 1
+count B1 13 12 17
+count B1 3 12 28
+count B1 3 8 1
+count B9 4 6 3
+count B1 4 2 30
+dmg frame 14029 player 22 A 18 hp 7018 -> 5818
+dmg frame 14083 player 20 A 18 hp 7018 -> 5818
+dmg frame 14099 player 26 A 18 hp 7018 -> 5818
+dmg frame 14115 player 20 A 18 hp 7018 -> 5818
+dmg frame 14278 player 20 A 18 hp 7018 -> 5818
+dmg frame 14364 player 20 A 18 hp 7018 -> 5818
+dmg frame 14427 player 22 A 18 hp 7018 -> 5818
+dmg frame 14481 player 20 A 18 hp 7018 -> 5818
+dmg frame 14572 player 20 A 18 hp 7018 -> 5818
+dmg frame 14652 player 20 A 18 hp 7018 -> 5818
+dmg frame 14666 player 26 A 18 hp 7018 -> 5818
+dmg frame 14684 player 20 A 18 hp 7018 -> 5818
+dmg frame 14845 player 20 A 18 hp 7018 -> 5818
+dmg frame 14929 player 20 A 18 hp 7018 -> 5818
+dmg frame 14991 player 22 A 18 hp 7018 -> 5818
+count B1 2 3 36
+count 8F 0 1 1
+count 91 4 5 1
+count BD 18 19 1
+count BD 20 21 1
+count B9 5 9 1
+count B1 4 7 1
+count 91 9 10 20
+count B1 4 5 2
+count BD 4 5 1
+count 8F 1 3 1
+count 91 3 4 1
+count 91 1 2 1
+count 91 8 19 60
+count BD 23 12 1
+count 91 20 19 18
+count 91 19 20 18
+count 91 8 9 21
+count B9 6 5 7
+count 91 10 8 80
+count BD 21 4 1
+count B1 5 2 3
+count B1 12 4 27
+count B9 5 6 6
+count 91 10 24 60
+count B1 12 5 1
+count 91 19 10 60
+count B9 3 4 3
+count 91 5 8 1
+count BD 5 23 1
+count B9 8 3 1
+count BD 19 20 1
+count BD 12 11 1
+count B1 1 2 5
+count B1 3 11 6
+count B9 2 3 1
+count B9 13 3 2
+count B9 6 13 2
+count 91 24 10 60
+count B1 11 4 6
+count B9 3 8 1
+count B1 3 1 1
+count B1 12 13 17
+count B9 1 2 1
+count B1 2 1 2
+count 91 0 1 1
+count B9 0 1 1
+count 91 2 3 1
+count B1 13 12 17
+count B1 3 12 28
+count B1 3 8 1
+count B9 4 6 3
+count B1 4 2 30
+dmg frame 15104 player 20 A 18 hp 7018 -> 5818
+dmg frame 15191 player 20 A 18 hp 7018 -> 5818
+dmg frame 15272 player 20 A 18 hp 7018 -> 5818
+dmg frame 15334 player 22 A 18 hp 7018 -> 5818
+dmg frame 15388 player 20 A 18 hp 7018 -> 5818
+dmg frame 15475 player 20 A 18 hp 7018 -> 5818
+dmg frame 15491 player 26 A 18 hp 7018 -> 5818
+dmg frame 15507 player 20 A 18 hp 7018 -> 5818
+dmg frame 15671 player 20 A 18 hp 7018 -> 5818
+dmg frame 15684 player 26 A 18 hp 7018 -> 5818
+dmg frame 15703 player 20 A 18 hp 7018 -> 5818
+dmg frame 15846 player 22 A 18 hp 7018 -> 5818
+dmg frame 15900 player 20 A 18 hp 7018 -> 5818
+dmg frame 15916 player 26 A 18 hp 7018 -> 5818
+dmg frame 15932 player 20 A 18 hp 7018 -> 5818

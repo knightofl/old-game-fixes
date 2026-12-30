@@ -1,0 +1,223 @@
+tr 9B 0 1 frame 2974 player 21/02 hp4 0 boss 112
+count 9B 0 1 1
+first 5546 frame 3020
+tr 9B 1 2 frame 3174 player 21/02 hp4 30 boss 112
+tr 9B 2 3 frame 3223 player 20/00 hp4 30 boss 112
+dmg frame 3227 player 20 A 18 hp 70D0 -> 58D0
+tr 9B 3 7 frame 3255 player 20/00 hp4 30 boss 112
+tr 9B 7 6 frame 3256 player 20/00 hp4 29 boss 112
+tr 9B 6 2 frame 3285 player 20/00 hp4 180 boss 112
+dmg frame 3317 player 2C A 18 hp 7070 -> 5870
+tr 9B 6 9 frame 3409 player 21/02 hp4 120 boss 112
+tr 9B 9 10 frame 3441 player 21/02 hp4 120 boss 112
+dmg frame 3457 player 21 A 10 hp 7030 -> 6030
+tr 9B 10 7 frame 3473 player 2D/08 hp4 120 boss 112
+tr 9B 7 8 frame 3565 player 21/02 hp4 28 boss 112
+tr 9B 8 2 frame 3593 player 21/02 hp4 180 boss 112
+exec 5546 64 3020
+count 9B 7 6 2
+count 9B 8 2 1
+count 9B 6 9 1
+count 9B 6 2 1
+count 9B 3 7 2
+count 9B 0 1 1
+count 9B 9 10 1
+count 9B 2 3 2
+count 9B 10 7 1
+count 9B 1 2 1
+count 9B 7 8 1
+tr 9B 2 5 frame 4031 player 24/20 hp4 180 boss 112
+tr 9B 5 1 frame 4726 player 21/02 hp4 180 boss 112
+dmg frame 4868 player 21 A 18 hp 7060 -> 5860
+tr 9B 6 7 frame 4961 player 20/00 hp4 115 boss 112
+exec 5546 64 3020
+count 9B 6 7 1
+count 9B 5 1 1
+count 9B 2 5 1
+count 9B 7 6 3
+count 9B 8 2 1
+count 9B 6 9 1
+count 9B 6 2 1
+count 9B 3 7 3
+count 9B 0 1 1
+count 9B 9 10 1
+count 9B 2 3 3
+count 9B 10 7 1
+count 9B 1 2 2
+count 9B 7 8 2
+exec 5546 64 3020
+count 9B 6 7 1
+count 9B 5 1 1
+count 9B 2 5 1
+count 9B 7 6 3
+count 9B 8 2 2
+count 9B 6 9 1
+count 9B 6 2 1
+count 9B 3 7 3
+count 9B 0 1 1
+count 9B 9 10 1
+count 9B 2 3 3
+count 9B 10 7 1
+count 9B 1 2 2
+count 9B 7 8 2
+dmg frame 6282 player 21 A 18 hp 7000 -> 5800
+tr 9B 6 11 frame 6318 player 25/80 hp4 23 boss 108
+tr 9B 11 7 frame 6350 player 24/20 hp4 23 boss 108
+dmg frame 6378 player 21 A 18 hp 7000 -> 5800
+dmg frame 6861 player 21 A 18 hp 7030 -> 5830
+exec 5546 64 3020
+count 9B 6 11 1
+count 9B 2 5 1
+count 9B 6 7 2
+count 9B 5 1 1
+count 9B 11 7 1
+count 9B 7 6 7
+count 9B 8 2 3
+count 9B 6 9 1
+count 9B 6 2 2
+count 9B 3 7 6
+count 9B 0 1 1
+count 9B 9 10 1
+count 9B 2 3 6
+count 9B 10 7 1
+count 9B 1 2 2
+count 9B 7 8 3
+dmg frame 7036 player 22 A 18 hp 7020 -> 5820
+dmg frame 7381 player 21 A 18 hp 70B0 -> 58B0
+dmg frame 7582 player 21 A 10 hp 7080 -> 6080
+dmg frame 7739 player 23 A 18 hp 7050 -> 5850
+dmg frame 7863 player 20 A 18 hp 7010 -> 5810
+exec 5546 64 3020
+count 9B 6 11 2
+count 9B 2 5 1
+count 9B 6 7 2
+count 9B 5 1 1
+count 9B 11 7 2
+count 9B 7 6 13
+count 9B 8 2 3
+count 9B 6 9 2
+count 9B 6 2 6
+count 9B 3 7 10
+count 9B 0 1 1
+count 9B 9 10 2
+count 9B 2 3 10
+count 9B 10 7 2
+count 9B 1 2 2
+count 9B 7 8 3
+dmg frame 8133 player 21 A 18 hp 70F0 -> 58F0
+dmg frame 8421 player 21 A 18 hp 70F0 -> 58F0
+dmg frame 8562 player 21 A 10 hp 70C0 -> 60C0
+tr 9B 2 11 frame 8756 player 24/20 hp4 240 boss 108
+exec 5546 64 3020
+count 9B 6 11 2
+count 9B 11 7 3
+count 9B 1 2 2
+count 9B 6 9 3
+count 9B 3 7 12
+count 9B 6 2 9
+count 9B 8 2 3
+count 9B 7 8 3
+count 9B 2 11 1
+count 9B 5 1 1
+count 9B 7 6 17
+count 9B 6 7 2
+count 9B 10 7 3
+count 9B 2 3 12
+count 9B 2 5 1
+count 9B 9 10 3
+count 9B 0 1 1
+dmg frame 9273 player 21 A 18 hp 7030 -> 5830
+dmg frame 9449 player 24 A 18 hp 7030 -> 5830
+dmg frame 9659 player 21 A 18 hp 7050 -> 5850
+tr 9B 7 2 frame 9807 player 21/02 hp4 30 boss 112
+exec 5546 64 3020
+count 9B 6 11 2
+count 9B 11 7 3
+count 9B 1 2 2
+count 9B 6 9 3
+count 9B 3 7 15
+count 9B 6 2 12
+count 9B 8 2 3
+count 9B 7 8 3
+count 9B 2 11 1
+count 9B 5 1 1
+count 9B 7 2 1
+count 9B 7 6 20
+count 9B 6 7 3
+count 9B 10 7 3
+count 9B 2 3 15
+count 9B 2 5 1
+count 9B 9 10 3
+count 9B 0 1 1
+dmg frame 10160 player 21 A 18 hp 70E0 -> 58E0
+dmg frame 10225 player 24 A 18 hp 70F0 -> 58F0
+dmg frame 10337 player 22 A 18 hp 70F0 -> 58F0
+dmg frame 10594 player 24 A 18 hp 7000 -> 5800
+dmg frame 10993 player 21 A 18 hp 70F0 -> 58F0
+exec 5546 64 3020
+count 9B 6 11 2
+count 9B 11 7 3
+count 9B 1 2 2
+count 9B 6 9 3
+count 9B 3 7 19
+count 9B 6 2 16
+count 9B 8 2 3
+count 9B 7 8 3
+count 9B 2 11 1
+count 9B 5 1 1
+count 9B 7 2 1
+count 9B 7 6 24
+count 9B 6 7 3
+count 9B 10 7 3
+count 9B 2 3 20
+count 9B 2 5 1
+count 9B 9 10 3
+count 9B 0 1 1
+dmg frame 11423 player 21 A 18 hp 70D0 -> 58D0
+dmg frame 11935 player 24 A 18 hp 70D0 -> 58D0
+exec 5546 64 3020
+count 9B 6 11 3
+count 9B 11 7 4
+count 9B 1 2 2
+count 9B 6 9 3
+count 9B 3 7 22
+count 9B 6 2 18
+count 9B 8 2 3
+count 9B 7 8 3
+count 9B 2 11 1
+count 9B 5 1 1
+count 9B 7 2 1
+count 9B 7 6 28
+count 9B 6 7 3
+count 9B 10 7 3
+count 9B 2 3 22
+count 9B 2 5 1
+count 9B 9 10 3
+count 9B 0 1 1
+dmg frame 12205 player 23 A 18 hp 70B0 -> 58B0
+dmg frame 12476 player 24 A 18 hp 70A0 -> 58A0
+dmg frame 12692 player 22 A 18 hp 7060 -> 5860
+exec 5546 64 3020
+count 9B 6 11 3
+count 9B 11 7 4
+count 9B 1 2 2
+count 9B 6 9 3
+count 9B 3 7 25
+count 9B 6 2 22
+count 9B 8 2 3
+count 9B 7 8 3
+count 9B 2 11 1
+count 9B 5 1 1
+count 9B 7 2 1
+count 9B 7 6 31
+count 9B 6 7 3
+count 9B 10 7 3
+count 9B 2 3 25
+count 9B 2 5 1
+count 9B 9 10 3
+count 9B 0 1 1
+dmg frame 13079 player 21 A 18 hp 7090 -> 5890
+dmg frame 13170 player 21 A 18 hp 7040 -> 5840
+dmg frame 13261 player 21 A 18 hp 70F0 -> 58F0
+dmg frame 13447 player 2C A 10 hp 7090 -> 6090
+dmg frame 13817 player 24 A 18 hp 70B0 -> 58B0

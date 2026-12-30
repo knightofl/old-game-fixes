@@ -1,0 +1,150 @@
+tr BD 3 4 frame 1542 player 21/02 hp4 4 boss 112
+dmg frame 1565 player 21 A 38 hp 7000 -> 3800
+tr 8F 0 1 frame 1565 player 21/02 hp4 0 boss 112
+tr 8F 1 3 frame 1570 player 26/10 hp4 0 boss 112
+tr BD 4 5 frame 1575 player 26/10 hp4 4 boss 112
+tr BD 5 8 frame 1602 player 25/80 hp4 3 boss 112
+tr BD 8 6 frame 1619 player 25/80 hp4 3 boss 112
+tr BD 6 4 frame 1739 player 2A/40 hp4 3 boss 112
+dmg frame 1762 player 2A A 38 hp 6FE0 -> 37E0
+tr BD 5 4 frame 1832 player 2A/50 hp4 3 boss 112
+dmg frame 1857 player 24 A 38 hp 70F8 -> 38F8
+tr BD 5 6 frame 1970 player 21/02 hp4 3 boss 112
+count BD 4 5 4
+count BD 6 4 1
+count BD 5 8 1
+count BD 3 4 1
+count BD 5 4 2
+count 8F 1 3 3
+count BD 5 6 1
+count 8F 0 1 3
+count BD 8 6 1
+tr 8F 0 3 frame 2012 player 21/02 hp4 0 boss 112
+dmg frame 2113 player 25 A 38 hp 7010 -> 3810
+tr BD 4 12 frame 2719 player 2A/40 hp4 3 boss 112
+tr BD 12 11 frame 2858 player 2A/40 hp4 3 boss 112
+count BD 4 5 9
+count BD 6 4 3
+count BD 5 8 1
+count BD 12 11 1
+count BD 3 4 1
+count BD 5 4 6
+count 8F 1 3 4
+count BD 5 6 2
+count BD 8 6 1
+count BD 4 12 1
+count 8F 0 1 4
+count 8F 0 3 6
+count BD 4 5 9
+count BD 6 4 3
+count BD 5 8 1
+count BD 12 11 1
+count BD 3 4 1
+count BD 5 4 6
+count 8F 1 3 4
+count BD 5 6 2
+count BD 8 6 1
+count BD 4 12 1
+count 8F 0 1 4
+count 8F 0 3 6
+tr B1 1 8 frame 4634 player 21/02 hp4 4 boss 112
+tr 9B 0 1 frame 4724 player 21/02 hp4 0 boss 112
+ev frame 4750 state 3C x 1352 hp 70
+ev frame 4767 state 3D x 1392 hp 70
+first 5546 frame 4768
+ev frame 4831 state 3E x 1392 hp 70
+inject frame 4842 state 3E hp 70: hit_events |= 1
+first 557C frame 4843
+dmg frame 4843 player 3E A 3F hp 70A0 -> 31A0
+dmg frame 4844 player 3E A 3F hp 31A0 -> 0000
+tr 9B 1 2 frame 4930 player 21/02 hp4 120 boss 112
+tr 9B 2 3 frame 4963 player 21/02 hp4 120 boss 112
+tr 9B 3 7 frame 4995 player 21/02 hp4 120 boss 112
+exec 5546 64 4768
+exec 557C 2 4843
+count 9B 1 2 1
+count BD 6 4 3
+count BD 5 8 1
+count BD 12 11 1
+count BD 3 4 1
+count 8F 1 3 4
+count 9B 2 3 1
+count 8F 0 3 6
+count BD 5 6 2
+count BD 8 6 1
+count B1 1 8 1
+count BD 5 4 6
+count 9B 3 7 1
+count 8F 0 1 4
+count BD 4 12 1
+count 9B 0 1 1
+count BD 4 5 9
+tr 9B 7 6 frame 5111 player 2E/88 hp4 119 boss 112
+tr 9B 6 9 frame 5175 player 22/04 hp4 120 boss 112
+tr 9B 9 10 frame 5207 player 2B/40 hp4 120 boss 112
+dmg frame 5223 player 2B A 10 hp 7000 -> 6000
+tr 9B 10 7 frame 5239 player 26/10 hp4 120 boss 112
+dmg frame 5355 player 2B A 10 hp 6000 -> 5000
+dmg frame 5484 player 2B A 10 hp 5000 -> 4000
+tr 9B 6 2 frame 5530 player 21/02 hp4 30 boss 112
+dmg frame 5560 player 21 A 18 hp 4000 -> 2800
+dmg frame 5622 player 21 A 18 hp 2800 -> 1000
+dmg frame 5763 player 2B A 10 hp 1000 -> 0000
+exec 5546 64 4768
+exec 557C 2 4843
+count 9B 1 2 1
+count BD 6 4 3
+count BD 5 8 1
+count BD 12 11 1
+count BD 3 4 1
+count 8F 1 3 4
+count 9B 2 3 3
+count 8F 0 3 6
+count BD 5 6 2
+count BD 8 6 1
+count 9B 6 2 2
+count 9B 9 10 4
+count 9B 10 7 4
+count 9B 6 9 4
+count B1 1 8 1
+count BD 5 4 6
+count 9B 7 6 7
+count 9B 3 7 3
+count 8F 0 1 4
+count BD 4 12 1
+count 9B 0 1 1
+count BD 4 5 9
+tr 9B 6 11 frame 6002 player 24/20 hp4 162 boss 108
+tr 9B 11 7 frame 6034 player 21/02 hp4 162 boss 108
+dmg frame 6147 player 2B A 10 hp 7000 -> 6000
+dmg frame 6216 player 21 A 18 hp 6000 -> 4800
+dmg frame 6396 player 2B A 10 hp 4800 -> 3800
+dmg frame 6537 player 25 A 18 hp 3800 -> 2000
+dmg frame 6678 player 2B A 10 hp 2000 -> 1000
+dmg frame 6822 player 2B A 10 hp 1000 -> 0000
+exec 5546 64 4768
+exec 557C 2 4843
+count 9B 1 2 1
+count BD 6 4 3
+count BD 5 8 1
+count BD 12 11 1
+count BD 3 4 1
+count 8F 1 3 4
+count 9B 2 3 5
+count 9B 11 7 1
+count 8F 0 3 6
+count BD 5 6 2
+count 9B 6 11 1
+count BD 8 6 1
+count 9B 6 2 4
+count 9B 9 10 8
+count 9B 10 7 8
+count 9B 6 9 8
+count B1 1 8 1
+count BD 5 4 6
+count 9B 7 6 13
+count 9B 3 7 5
+count 8F 0 1 4
+count BD 4 12 1
+count 9B 0 1 1
+count BD 4 5 9

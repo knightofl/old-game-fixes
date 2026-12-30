@@ -1,0 +1,647 @@
+tr BD 18 11 frame 3487 player 21/02 hp4 4 boss 112
+tr B9 0 1 frame 3654 player 21/02 hp4 4 boss 112
+tr 91 0 1 frame 3655 player 21/02 hp4 0 boss 112
+tr 91 1 2 frame 3686 player 21/02 hp4 0 boss 112
+tr 91 2 3 frame 3766 player 21/02 hp4 0 boss 112
+tr B9 1 2 frame 3766 player 21/02 hp4 4 boss 112
+tr 91 3 4 frame 3767 player 21/02 hp4 0 boss 112
+tr B9 2 3 frame 3770 player 21/02 hp4 4 boss 112
+tr 91 4 5 frame 3774 player 21/02 hp4 0 boss 112
+tr B9 3 4 frame 3800 player 21/02 hp4 4 boss 112
+tr B9 4 6 frame 3801 player 20/00 hp4 4 boss 112
+tr B9 6 13 frame 3808 player 24/20 hp4 3 boss 112
+tr B9 13 3 frame 3824 player 24/20 hp4 3 boss 112
+tr B9 3 13 frame 3832 player 24/20 hp4 2 boss 112
+tr B9 3 9 frame 3880 player 24/20 hp4 0 boss 112
+tr 91 5 8 frame 3916 player 21/02 hp4 0 boss 112
+tr 91 8 19 frame 3934 player 20/00 hp4 0 boss 112
+t 3936 player 22/04 x 1648 dir 00 boss 19@1687 cnt 2
+t 3940 player 25/84 x 1648 dir 00 boss 19@1687 cnt 10
+t 3944 player 25/84 x 1648 dir 00 boss 19@1687 cnt 18
+t 3948 player 25/84 x 1648 dir 00 boss 19@1687 cnt 26
+t 3952 player 25/84 x 1648 dir 00 boss 19@1687 cnt 34
+t 3956 player 25/84 x 1648 dir 00 boss 19@1687 cnt 42
+first AAE0 frame 3962
+tr 91 19 12 frame 3962 player 25/84 hp4 0 boss 112
+exec AAE0 1 3962
+count B9 13 3 3
+count 91 3 4 1
+count 91 5 8 1
+count B9 1 2 1
+count BD 18 11 1
+count B9 3 9 1
+count B9 4 6 1
+count B9 6 13 1
+count 91 0 1 1
+count B9 2 3 1
+count 91 8 19 1
+count 91 2 3 1
+count B9 3 13 2
+count B9 3 4 1
+count 91 4 5 1
+count 91 1 2 1
+count 91 19 12 1
+count B9 0 1 1
+tr 91 12 26 frame 4002 player 25/80 hp4 0 boss 112
+first ABD2 frame 4003
+tr 91 26 17 frame 4007 player 25/80 hp4 0 boss 112
+t 4008 player 25/80 x 1670 dir 00 boss 17@1706 cnt 0
+first ABF8 frame 4008
+t 4020 player 25/80 x 1670 dir 00 boss 17@1706 cnt 24
+tr 91 17 21 frame 4031 player 20/00 hp4 90 boss 112
+t 4032 player 20/00 x 1677 dir 00 boss 21@1706 cnt 0
+first AC31 frame 4032
+t 4044 player 24/24 x 1682 dir 00 boss 21@1706 cnt 0
+first AC86 frame 4045
+tr 91 21 22 frame 4045 player 24/24 hp4 77 boss 108
+first ACDB frame 4046
+t 4048 player 24/24 x 1682 dir 00 boss 22@1706 cnt 16
+t 4052 player 24/24 x 1682 dir 00 boss 22@1706 cnt 48
+t 4056 player 24/24 x 1682 dir 00 boss 22@1706 cnt 80
+t 4060 player 24/24 x 1682 dir 00 boss 22@1706 cnt 112
+tr 91 22 18 frame 4061 player 22/04 hp4 77 boss 108
+first AC65 frame 4062
+t 4064 player 20/00 x 1682 dir 00 boss 18@1706 cnt 4
+t 4068 player 20/00 x 1682 dir 00 boss 18@1706 cnt 12
+t 4072 player 20/00 x 1682 dir 00 boss 18@1706 cnt 20
+t 4076 player 20/00 x 1682 dir 00 boss 18@1706 cnt 28
+t 4080 player 20/00 x 1682 dir 00 boss 18@1706 cnt 36
+t 4084 player 20/00 x 1682 dir 00 boss 18@1706 cnt 44
+t 4088 player 20/00 x 1682 dir 00 boss 18@1706 cnt 52
+t 4092 player 20/00 x 1682 dir 00 boss 18@1706 cnt 60
+tr 91 18 10 frame 4093 player 20/00 hp4 77 boss 108
+tr 91 10 24 frame 4094 player 21/02 hp4 6 boss 108
+t 4100 player 20/00 x 1677 dir 80 boss 24@1707 cnt 5
+t 4104 player 20/00 x 1677 dir 80 boss 24@1707 cnt 9
+t 4108 player 20/00 x 1677 dir 80 boss 24@1707 cnt 13
+t 4112 player 20/00 x 1677 dir 80 boss 24@1707 cnt 17
+t 4116 player 20/00 x 1677 dir 80 boss 24@1707 cnt 21
+t 4120 player 20/00 x 1677 dir 80 boss 24@1707 cnt 25
+t 4124 player 20/00 x 1677 dir 80 boss 24@1707 cnt 29
+t 4128 player 20/00 x 1677 dir 80 boss 24@1707 cnt 33
+t 4132 player 20/00 x 1677 dir 80 boss 24@1707 cnt 37
+tr 91 24 25 frame 4174 player 20/00 hp4 4 boss 109
+dmg frame 4190 player 20 A 0A hp 70F8 -> 66F8
+dmg frame 4222 player 20 A 0A hp 70F8 -> 66F8
+dmg frame 4254 player 20 A 0A hp 70F8 -> 66F8
+tr 91 25 7 frame 4294 player 20/00 hp4 0 boss 109
+tr 91 7 24 frame 4295 player 21/02 hp4 6 boss 109
+dmg frame 4391 player 20 A 0A hp 7018 -> 6618
+dmg frame 4423 player 20 A 0A hp 7018 -> 6618
+dmg frame 4455 player 20 A 0A hp 7018 -> 6618
+tr 91 7 8 frame 4584 player 20/00 hp4 0 boss 112
+tr 91 19 10 frame 4637 player 25/84 hp4 0 boss 112
+tr 91 10 8 frame 4643 player 21/02 hp4 0 boss 112
+exec AAE0 3 3962
+exec AC31 49 4032
+exec AC86 3 4045
+exec ACDB 48 4046
+exec ABD2 15 4003
+exec AC65 67 4062
+exec ABF8 72 4008
+count B9 13 3 3
+count 91 3 4 1
+count 91 5 8 1
+count B9 1 2 1
+count 91 10 8 3
+count BD 18 11 1
+count B9 3 9 1
+count 91 19 10 2
+count 91 7 24 1
+count B9 4 6 1
+count B9 6 13 1
+count 91 0 1 1
+count 91 7 8 1
+count 91 25 7 2
+count 91 10 24 1
+count 91 24 25 2
+count B9 2 3 1
+count 91 18 10 2
+count 91 22 18 3
+count 91 21 22 3
+count 91 17 21 3
+count 91 1 2 1
+count 91 8 19 5
+count 91 2 3 1
+count B9 3 13 2
+count B9 3 4 1
+count 91 4 5 1
+count 91 12 26 3
+count 91 26 17 3
+count 91 19 12 3
+count B9 0 1 1
+exec AAE0 11 3962
+exec AC31 113 4032
+exec AC86 11 4045
+exec ACDB 176 4046
+exec ABD2 63 4003
+exec AC65 328 4062
+exec ABF8 264 4008
+count B9 13 3 3
+count 91 3 4 1
+count 91 5 8 1
+count B9 1 2 1
+count 91 10 8 11
+count BD 18 11 1
+count B9 3 9 1
+count 91 19 10 2
+count 91 7 24 1
+count B9 4 6 1
+count B9 6 13 1
+count 91 0 1 1
+count 91 7 8 1
+count 91 25 7 2
+count 91 10 24 1
+count 91 24 25 2
+count B9 2 3 1
+count 91 18 10 10
+count 91 22 18 11
+count 91 21 22 11
+count 91 17 21 11
+count 91 1 2 1
+count 91 8 19 13
+count 91 2 3 1
+count B9 3 13 2
+count B9 3 4 1
+count 91 4 5 1
+count 91 12 26 11
+count 91 26 17 11
+count 91 19 12 11
+count B9 0 1 1
+exec AAE0 20 3962
+exec AC31 177 4032
+exec AC86 19 4045
+exec ACDB 304 4046
+exec ABD2 117 4003
+exec AC65 608 4062
+exec ABF8 459 4008
+count B9 13 3 3
+count 91 3 4 1
+count 91 5 8 1
+count B9 1 2 1
+count 91 10 8 20
+count BD 18 11 1
+count B9 3 9 1
+count 91 19 10 2
+count 91 7 24 1
+count B9 4 6 1
+count B9 6 13 1
+count 91 0 1 1
+count 91 7 8 1
+count 91 25 7 2
+count 91 10 24 1
+count 91 24 25 2
+count B9 2 3 1
+count 91 18 10 19
+count 91 22 18 19
+count 91 21 22 19
+count 91 17 21 19
+count 91 1 2 1
+count 91 8 19 22
+count 91 2 3 1
+count B9 3 13 2
+count B9 3 4 1
+count 91 4 5 1
+count 91 12 26 20
+count 91 26 17 20
+count 91 19 12 20
+count B9 0 1 1
+exec AAE0 28 3962
+exec AC31 241 4032
+exec AC86 28 4045
+exec ACDB 446 4046
+exec ABD2 159 4003
+exec AC65 864 4062
+exec ABF8 648 4008
+count B9 13 3 3
+count 91 3 4 1
+count 91 5 8 1
+count B9 1 2 1
+count 91 10 8 28
+count BD 18 11 1
+count B9 3 9 1
+count 91 19 10 2
+count 91 7 24 1
+count B9 4 6 1
+count B9 6 13 1
+count 91 0 1 1
+count 91 7 8 1
+count 91 25 7 2
+count 91 10 24 1
+count 91 24 25 2
+count B9 2 3 1
+count 91 18 10 27
+count 91 22 18 27
+count 91 21 22 27
+count 91 17 21 27
+count 91 1 2 1
+count 91 8 19 30
+count 91 2 3 1
+count B9 3 13 2
+count B9 3 4 1
+count 91 4 5 1
+count 91 12 26 27
+count 91 26 17 27
+count 91 19 12 28
+count B9 0 1 1
+tr 91 22 13 frame 8991 player 22/04 hp4 83 boss 0
+exec AAE0 36 3962
+exec AC31 313 4032
+exec AC86 37 4045
+exec ACDB 590 4046
+exec ABD2 213 4003
+exec AC65 1120 4062
+exec ABF8 864 4008
+count B9 13 3 3
+count 91 3 4 1
+count 91 10 24 1
+count 91 5 8 1
+count B9 1 2 1
+count 91 10 8 36
+count BD 18 11 1
+count B9 3 9 1
+count 91 19 10 2
+count 91 7 24 1
+count B9 4 6 1
+count B9 6 13 1
+count 91 0 1 1
+count 91 7 8 1
+count 91 25 7 2
+count 91 22 13 1
+count 91 24 25 2
+count B9 2 3 1
+count 91 18 10 35
+count 91 22 18 35
+count 91 21 22 36
+count 91 17 21 36
+count 91 1 2 1
+count 91 8 19 38
+count 91 2 3 1
+count B9 3 13 2
+count B9 3 4 1
+count 91 4 5 1
+count 91 12 26 36
+count 91 26 17 36
+count 91 19 12 36
+count B9 0 1 1
+tr 91 13 23 frame 9023 player 20/00 hp4 128 boss 0
+tr 91 23 14 frame 9151 player 20/00 hp4 0 boss 0
+exec AAE0 36 3962
+exec AC31 313 4032
+exec AC86 37 4045
+exec ACDB 590 4046
+exec ABD2 213 4003
+exec AC65 1120 4062
+exec ABF8 864 4008
+count B9 13 3 3
+count 91 3 4 1
+count 91 5 8 1
+count B9 1 2 1
+count 91 25 7 2
+count 91 7 8 1
+count 91 24 25 2
+count 91 22 18 35
+count 91 21 22 36
+count 91 2 3 1
+count B9 3 4 1
+count 91 19 12 36
+count B9 0 1 1
+count 91 10 8 36
+count BD 18 11 1
+count B9 3 9 1
+count 91 10 24 1
+count B9 6 13 1
+count 91 0 1 1
+count 91 22 13 1
+count B9 2 3 1
+count 91 23 14 1
+count 91 19 10 2
+count B9 4 6 1
+count 91 8 19 38
+count 91 17 21 36
+count B9 3 13 2
+count 91 1 2 1
+count 91 12 26 36
+count 91 4 5 1
+count 91 18 10 35
+count 91 26 17 36
+count 91 7 24 1
+count 91 13 23 1
+tr BF 0 15 frame 10473 player 20/00 hp4 4 boss 112
+tr BF 15 1 frame 10589 player 21/02 hp4 4 boss 112
+tr BF 1 4 frame 10590 player 21/02 hp4 4 boss 112
+tr BF 4 5 frame 10637 player 21/02 hp4 4 boss 112
+tr BF 5 6 frame 10661 player 21/02 hp4 4 boss 112
+tr BF 6 7 frame 10662 player 21/02 hp4 4 boss 112
+tr BF 7 8 frame 10677 player 21/02 hp4 4 boss 112
+tr BF 8 10 frame 10678 player 21/02 hp4 4 boss 112
+dmg frame 10695 player 21 A 20 hp 7000 -> 5000
+tr BF 10 9 frame 10771 player 21/02 hp4 4 boss 112
+tr BF 9 7 frame 10772 player 21/02 hp4 4 boss 112
+tr BF 7 6 frame 10773 player 21/02 hp4 4 boss 112
+dmg frame 10895 player 2E A 20 hp 7000 -> 5000
+dmg frame 10927 player 21 A 20 hp 7000 -> 5000
+exec AAE0 36 3962
+exec AC31 313 4032
+exec AC86 37 4045
+exec ACDB 590 4046
+exec ABD2 213 4003
+exec AC65 1120 4062
+exec ABF8 864 4008
+count B9 13 3 3
+count 91 3 4 1
+count 91 5 8 1
+count B9 1 2 1
+count 91 25 7 2
+count 91 7 8 1
+count 91 24 25 2
+count 91 22 18 35
+count BF 1 4 2
+count 91 21 22 36
+count 91 2 3 1
+count B9 3 4 1
+count BF 0 15 2
+count 91 19 12 36
+count BF 7 6 3
+count BF 15 1 2
+count B9 0 1 1
+count 91 10 8 36
+count BF 10 9 3
+count BD 18 11 1
+count B9 3 9 1
+count BF 8 10 3
+count BF 7 8 4
+count 91 10 24 1
+count B9 6 13 1
+count 91 0 1 1
+count BF 6 7 5
+count BF 5 6 2
+count 91 22 13 1
+count 91 7 24 1
+count B9 2 3 1
+count BF 9 7 3
+count 91 23 14 1
+count 91 19 10 2
+count B9 4 6 1
+count 91 8 19 38
+count 91 17 21 36
+count B9 3 13 2
+count 91 1 2 1
+count 91 12 26 36
+count 91 4 5 1
+count 91 18 10 35
+count 91 26 17 36
+count BF 4 5 2
+count 91 13 23 1
+tr BF 8 6 frame 11034 player 21/02 hp4 4 boss 112
+tr BF 10 11 frame 11714 player 24/20 hp4 3 boss 112
+tr BF 11 7 frame 11730 player 21/02 hp4 3 boss 112
+exec AAE0 36 3962
+exec AC31 313 4032
+exec AC86 37 4045
+exec ACDB 590 4046
+exec ABD2 213 4003
+exec AC65 1120 4062
+exec ABF8 864 4008
+count B9 13 3 3
+count 91 3 4 1
+count 91 5 8 1
+count B9 1 2 1
+count 91 25 7 2
+count 91 7 8 1
+count 91 24 25 2
+count 91 22 18 35
+count BF 1 4 2
+count 91 21 22 36
+count 91 2 3 1
+count B9 3 4 1
+count BF 11 7 1
+count BF 0 15 2
+count 91 19 12 36
+count B9 3 13 2
+count BF 8 6 4
+count BF 7 6 14
+count BF 15 1 2
+count B9 0 1 1
+count 91 10 8 36
+count BF 10 9 6
+count BD 18 11 1
+count B9 3 9 1
+count BF 8 10 9
+count BF 7 8 13
+count 91 10 24 1
+count B9 6 13 1
+count 91 0 1 1
+count BF 6 7 20
+count BF 5 6 2
+count 91 22 13 1
+count 91 7 24 1
+count B9 2 3 1
+count BF 9 7 6
+count 91 23 14 1
+count 91 19 10 2
+count B9 4 6 1
+count 91 8 19 38
+count 91 17 21 36
+count BF 10 11 1
+count 91 1 2 1
+count 91 12 26 36
+count 91 4 5 1
+count 91 18 10 35
+count 91 26 17 36
+count BF 4 5 2
+count 91 13 23 1
+dmg frame 12002 player 23 A 20 hp 7000 -> 5000
+dmg frame 12004 player 21 A 20 hp 7000 -> 5000
+dmg frame 12130 player 21 A 20 hp 7000 -> 5000
+tr BF 8 14 frame 12262 player 21/02 hp4 4 boss 112
+dmg frame 12735 player 21 A 0A hp 7000 -> 6600
+exec AAE0 36 3962
+exec AC31 313 4032
+exec AC86 37 4045
+exec ACDB 590 4046
+exec ABD2 213 4003
+exec AC65 1120 4062
+exec ABF8 864 4008
+count B9 13 3 3
+count 91 3 4 1
+count 91 5 8 1
+count B9 1 2 1
+count 91 25 7 2
+count 91 7 8 1
+count 91 24 25 2
+count 91 22 18 35
+count BF 1 4 2
+count 91 21 22 36
+count 91 2 3 1
+count B9 3 4 1
+count BF 8 14 2
+count BF 11 7 1
+count BF 0 15 2
+count 91 19 12 36
+count B9 3 13 2
+count BF 8 6 5
+count BF 7 6 17
+count BF 15 1 2
+count B9 0 1 1
+count 91 10 8 36
+count BF 10 9 9
+count BD 18 11 1
+count B9 3 9 1
+count BF 8 10 10
+count BF 7 8 17
+count 91 10 24 1
+count B9 6 13 1
+count 91 0 1 1
+count BF 6 7 24
+count BF 5 6 2
+count 91 22 13 1
+count 91 7 24 1
+count B9 2 3 1
+count BF 9 7 9
+count 91 23 14 1
+count 91 19 10 2
+count B9 4 6 1
+count 91 8 19 38
+count 91 17 21 36
+count BF 10 11 1
+count 91 1 2 1
+count 91 12 26 36
+count 91 4 5 1
+count 91 18 10 35
+count 91 26 17 36
+count BF 4 5 2
+count 91 13 23 1
+dmg frame 13009 player 21 A 0A hp 7000 -> 6600
+dmg frame 13145 player 21 A 0A hp 7000 -> 6600
+dmg frame 13281 player 21 A 0A hp 7000 -> 6600
+dmg frame 13417 player 21 A 0A hp 7000 -> 6600
+dmg frame 13444 player 21 A 0A hp 7000 -> 6600
+dmg frame 13541 player 20 A 0A hp 7000 -> 6600
+dmg frame 13778 player 21 A 0A hp 7000 -> 6600
+dmg frame 13987 player 21 A 0A hp 7000 -> 6600
+exec AAE0 36 3962
+exec AC31 313 4032
+exec AC86 37 4045
+exec ACDB 590 4046
+exec ABD2 213 4003
+exec AC65 1120 4062
+exec ABF8 864 4008
+count B9 13 3 3
+count 91 3 4 1
+count 91 5 8 1
+count B9 1 2 1
+count 91 25 7 2
+count 91 7 8 1
+count 91 24 25 2
+count 91 22 18 35
+count BF 1 4 2
+count 91 21 22 36
+count 91 2 3 1
+count B9 3 4 1
+count BF 8 14 2
+count BF 11 7 1
+count BF 0 15 2
+count 91 19 12 36
+count B9 3 13 2
+count BF 8 6 5
+count BF 7 6 17
+count BF 15 1 2
+count B9 0 1 1
+count 91 10 8 36
+count BF 10 9 9
+count BD 18 11 1
+count B9 3 9 1
+count BF 8 10 10
+count BF 7 8 17
+count 91 10 24 1
+count B9 6 13 1
+count 91 0 1 1
+count BF 6 7 24
+count BF 5 6 2
+count 91 22 13 1
+count 91 7 24 1
+count B9 2 3 1
+count BF 9 7 9
+count 91 23 14 1
+count 91 19 10 2
+count B9 4 6 1
+count 91 8 19 38
+count 91 17 21 36
+count BF 10 11 1
+count 91 1 2 1
+count 91 12 26 36
+count 91 4 5 1
+count 91 18 10 35
+count 91 26 17 36
+count BF 4 5 2
+count 91 13 23 1
+dmg frame 14262 player 24 A 0A hp 7000 -> 6600
+dmg frame 14392 player 2D A 0A hp 7000 -> 6600
+dmg frame 14529 player 25 A 0A hp 7000 -> 6600
+dmg frame 14529 player 25 A 0A hp 6600 -> 5C00
+dmg frame 14662 player 21 A 0A hp 7000 -> 6600
+dmg frame 14734 player 21 A 0A hp 7000 -> 6600
+dmg frame 14867 player 24 A 0A hp 7000 -> 6600
+dmg frame 14988 player 2E A 0A hp 7000 -> 6600
+exec AAE0 36 3962
+exec AC31 313 4032
+exec AC86 37 4045
+exec ACDB 590 4046
+exec ABD2 213 4003
+exec AC65 1120 4062
+exec ABF8 864 4008
+count B9 13 3 3
+count 91 3 4 1
+count 91 5 8 1
+count B9 1 2 1
+count 91 25 7 2
+count 91 7 8 1
+count 91 24 25 2
+count 91 22 18 35
+count BF 1 4 2
+count 91 21 22 36
+count 91 2 3 1
+count B9 3 4 1
+count BF 8 14 2
+count BF 11 7 1
+count BF 0 15 2
+count 91 19 12 36
+count B9 3 13 2
+count BF 8 6 5
+count BF 7 6 17
+count BF 15 1 2
+count B9 0 1 1
+count 91 10 8 36
+count BF 10 9 9
+count BD 18 11 1
+count B9 3 9 1
+count BF 8 10 10
+count BF 7 8 17
+count 91 10 24 1
+count B9 6 13 1
+count 91 0 1 1
+count BF 6 7 24
+count BF 5 6 2
+count 91 22 13 1
+count 91 7 24 1
+count B9 2 3 1
+count BF 9 7 9
+count 91 23 14 1
+count 91 19 10 2
+count B9 4 6 1
+count 91 8 19 38
+count 91 17 21 36
+count BF 10 11 1
+count 91 1 2 1
+count 91 12 26 36
+count 91 4 5 1
+count 91 18 10 35
+count 91 26 17 36
+count BF 4 5 2
+count 91 13 23 1
+dmg frame 15440 player 21 A 0A hp 7000 -> 6600
+dmg frame 15441 player 21 A 0A hp 7000 -> 6600
+dmg frame 15547 player 25 A 0A hp 7000 -> 6600
+dmg frame 15653 player 25 A 0A hp 7000 -> 6600
+dmg frame 15789 player 21 A 0A hp 7000 -> 6600

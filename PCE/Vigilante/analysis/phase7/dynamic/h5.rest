@@ -1,0 +1,266 @@
+tr BD 3 4 frame 3976 player 20/00 hp4 4 boss 112
+count BD 3 4 1
+tr BD 4 5 frame 4009 player 21/02 hp4 4 boss 112
+tr BD 5 23 frame 4010 player 21/02 hp4 4 boss 112
+dmg frame 4036 player 2A A 38 hp 70A8 -> 38A8
+tr 8F 0 1 frame 4036 player 2A/40 hp4 0 boss 112
+tr 8F 1 3 frame 4041 player 26/50 hp4 0 boss 112
+tr BD 23 7 frame 4074 player 2A/50 hp4 4 boss 112
+tr BD 7 4 frame 4130 player 2A/50 hp4 4 boss 112
+dmg frame 4166 player 2A A 38 hp 70B8 -> 38B8
+tr BD 7 12 frame 4254 player 21/02 hp4 4 boss 112
+tr BD 12 11 frame 4281 player 21/02 hp4 4 boss 112
+ev frame 4370 state 3C x 1352 hp 70
+ev frame 4387 state 3D x 1392 hp 70
+first 5546 frame 4388
+ev frame 4451 state 3E x 1392 hp 70
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
+exec 5546 64 4388
+count 8F 1 3 2
+count 8F 0 1 2
+count BD 7 12 1
+count BD 23 7 2
+count BD 12 11 1
+count BD 4 5 2
+count BD 7 4 1
+count BD 5 23 2
+count BD 3 4 1
