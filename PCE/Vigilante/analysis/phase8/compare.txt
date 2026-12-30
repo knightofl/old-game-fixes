@@ -1,0 +1,68 @@
+== orig
+  dwell $12 state 0 -> end: n 64 min 1 medians [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] max 1
+  dwell $91 state 19 -> 10: n 47 min 48 medians [48, 48, 48, 48, 48] max 156
+  dwell $91 state 19 -> 11: n 94 min 1 medians [8, 8, 9, 9, 9] max 66
+  dwell $91 state 19 -> 20: n 13 min 32 medians [32, 32, 32, 32] max 92
+  dwell $91 state 20 -> 19: n 13 min 32 medians [32, 32, 32, 32] max 32
+  dwell $99 state 32 -> 29: n 1619 min 1 medians [1, 1, 1, 1, 1, 1, 1, 1] max 1
+  dwell $99 state 33 -> 17: n 1 min 1 medians [1] max 1
+  dwell $99 state 33 -> 32: n 1619 min 1 medians [1, 1, 1, 1, 1, 1, 1, 1] max 1
+  dwell $99 state 34 -> 33: n 1620 min 1 medians [1, 1, 1, 1, 1, 1, 1, 1] max 1
+  dwell $9B state 3 -> 7: n 273 min 32 medians [32, 32, 32, 32, 32, 32, 32, 32, 32] max 92
+  dwell $BF state 11 -> 7: n 7 min 16 medians [16, 16, 16] max 16
+  dwell $C5 state 4 -> end: n 15 min 42 medians [43, 43, 43, 43, 43] max 43
+  val biker_brake_vel_y 0 84
+  val biker_score_index 00 4
+  val boss1_recovery_counter 00 13
+  val gunman_zone_left_own_x no 9
+  val riser_fall_vel_y 0 5
+  val riser_fall_vel_y 1 10
+  boss defeats per stage {'0': 6, '1': 6, '2': 6, '3': 5, '4': 7}
+  attack hits in fixed states (type state frame bank ptr): ['9B 3 0 08 D100', 'B1 10 2 07 C2E1', 'B1 12 0 07 C108', 'B1 12 1 07 C108', 'B1 12 1 07 C2ED', 'B1 12 2 07 C2ED', 'B1 12 3 07 C108']
+== fixed
+  dwell $12 state 0 -> end: n 63 min 1 medians [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] max 1
+  dwell $91 state 19 -> 10: n 41 min 16 medians [48, 48, 48, 48, 64] max 108
+  dwell $91 state 19 -> 11: n 103 min 1 medians [7, 8, 9, 9, 9, 17] max 66
+  dwell $91 state 19 -> 20: n 15 min 32 medians [32, 32, 32, 32] max 32
+  dwell $91 state 20 -> 19: n 15 min 32 medians [32, 32, 32, 32] max 32
+  dwell $99 state 32 -> 29: n 813 min 1 medians [1, 1, 1, 1, 1, 1] max 1
+  dwell $99 state 32 -> 35: n 424 min 6 medians [30, 30] max 66
+  dwell $99 state 34 -> 17: n 2 min 1 medians [1, 71] max 71
+  dwell $99 state 34 -> 32: n 1237 min 1 medians [1, 1, 1, 1, 22, 22, 86, 86] max 86
+  dwell $9B state 3 -> 7: n 252 min 32 medians [32, 32, 32, 32, 32, 32, 32] max 92
+  dwell $BF state 16 -> 7: n 10 min 16 medians [16, 16, 16, 16] max 16
+  dwell $C5 state 4 -> end: n 30 min 29 medians [29, 29, 29, 29, 29] max 29
+  val biker_brake_vel_y 0 111
+  val biker_score_index 00 5
+  val boss1_recovery_counter 40 12
+  val boss1_recovery_counter A0 3
+  val gunman_zone_left_own_x yes 10
+  val riser_fall_vel_y -32 30
+  boss defeats per stage {'0': 6, '1': 7, '2': 5, '3': 5, '4': 7}
+  attack hits in fixed states (type state frame bank ptr): ['9B 3 1 08 C28B', 'B1 10 2 07 C2E1', 'B1 12 1 07 C2ED', 'B1 12 2 07 C2ED']
+stages all [0, 1, 2, 3, 4, 0, 1] [0, 1, 2, 3, 4, 0, 1, 2]
+stages at [0, 1, 2, 3, 0, 1, 2] [0, 1, 2, 3, 0, 1, 2]
+stages bf [0, 2] [0, 2]
+stages bg [0, 2] [0, 2]
+stages bs [0, 2] [0, 2]
+stages bt [0, 2] [0, 2]
+stages d0 [0] [0]
+stages d1 [0, 1, 2] [0, 1, 2]
+stages d2 [0, 2, 3] [0, 2]
+stages d3 [0, 3, 4] [0, 3, 4]
+stages d4 [0, 4, 0] [0, 4, 0]
+stages e2 [0, 2, 3, 4, 0] [0, 2, 3, 4, 0]
+stages e4 [0, 4, 0, 1] [0, 4, 0, 1, 2]
+stages g0 [0, 1, 2, 3] [0, 1, 2]
+stages g1 [0, 1, 2, 3] [0, 1, 2, 3]
+stages g2 [0, 2, 3, 4] [0, 2, 3, 4, 0]
+stages g3 [0, 3, 4, 0, 1] [0, 3, 4, 0, 1]
+stages g4 [0, 4, 0, 1, 2] [0, 4, 0, 1, 2]
+stages hi [0, 4] [0, 4]
+stages hl [0, 4] [0, 4]
+stages hr [0, 4] [0, 4]
+stages hu [0, 4] [0, 4]
+stages m0 [0] [0]
+stages w0 [0] [0]
+states only in orig: [('99', '19'), ('99', '33'), ('BF', '11')] 
+states only in fixed: [('99', '35'), ('BF', '16')]
