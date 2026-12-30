@@ -1,6 +1,6 @@
 # Policenauts (Korean) for MS-DOS — PC-98 to IBM PC Port
 
-**Unofficial Korean Translation + DOS Port Patch — v1.00**
+**Unofficial Korean Translation + DOS Port Patch — v1.01**
 
 An unofficial patch that lets the Korean-translated PC-9821 version of *Policenauts* run on IBM PC compatible MS-DOS, mainly in DOSBox. It contains the same translation and voice subtitles as the [PC-98 Korean patch v1.02](../Policenauts/). The game text is in Korean only.
 
@@ -25,7 +25,7 @@ The original PC-98 game program is kept and patched, not rewritten. Added progra
 
 | File | Description |
 |---|---|
-| `releases/Policenauts_DOS_KR_v1.00.xdelta` | Turns the original PC-98 hard disk image into a ZIP with the DOS version |
+| `releases/Policenauts_DOS_KR_v1.01.xdelta` | Turns the original PC-98 hard disk image into a ZIP with the DOS version |
 
 **The original game is not included in this repository.** You need your own disk and CD images.
 
@@ -46,12 +46,12 @@ The original PC-98 game program is kept and patched, not rewritten. Added progra
 2. Put the `.xdelta` file next to the hard disk image and apply it with [xdelta3](https://github.com/jmacd/xdelta). **The output is a ZIP file**, not a disk image:
 
    ```sh
-   xdelta3 -d -s "Policenauts [for Neko Project II].hdi" Policenauts_DOS_KR_v1.00.xdelta Policenauts_DOS_KR_v1.00.zip
+   xdelta3 -d -s "Policenauts [for Neko Project II].hdi" Policenauts_DOS_KR_v1.01.xdelta Policenauts_DOS_KR_v1.01.zip
    ```
 
    With a graphical tool, set the output name to end in `.zip`. The tool must support LZMA-compressed xdelta patches.
 
-3. Check the result (16,205,714 bytes): SHA-1 `0798a4358997d2d360612bf62c5013d59ac464d5`
+3. Check the result (16,205,892 bytes): SHA-1 `5523ec4cbd5d524eb976a02301c85bccedd637a4`
 4. Extract the ZIP and copy `Policenauts.img` into the `Policenauts_DOS` folder, next to `Policenauts.cue`.
 
 The ZIP contains original game data. Please do not redistribute it.
@@ -64,6 +64,8 @@ Run one of these inside the `Policenauts_DOS` folder. The game starts by itself.
 dosbox --noprimaryconf --conf dosbox-staging.conf      # DOSBox Staging
 dosbox-x -conf dosbox-x.conf -nopromptfolder           # DOSBox-X
 ```
+
+Use the configuration file made for each program. If DOSBox-X is given the DOSBox Staging file, it ignores the CPU speed setting and runs at full speed, which can make the sound stutter.
 
 Click the window to capture the mouse.
 
@@ -98,6 +100,7 @@ Copy the `PNAUTS` folder to `C:\PNAUTS`, edit `CONFIG.SYS` and `AUTOEXEC.BAT` as
 
 ## Changelog
 
+- **v1.01** (2026-12-30): Larger sound buffer, so voices and effects are less likely to stutter when the computer is briefly busy.
 - **v1.00** (2026-12-30): First public release.
 
 ## Credits
@@ -122,7 +125,7 @@ It is not affiliated with, endorsed by, or associated with the original game's d
 
 # 폴리스노츠 한국어판 for MS-DOS — PC-98판의 IBM PC 이식
 
-**비공식 한국어 번역 + DOS 이식 패치 — v1.00**
+**비공식 한국어 번역 + DOS 이식 패치 — v1.01**
 
 한국어로 옮긴 PC-9821용 *폴리스노츠(Policenauts)*를 IBM PC 호환기의 MS-DOS(주로 DOSBox)에서 실행할 수 있게 하는 비공식 패치입니다. 번역과 음성 자막은 [PC-98판 한국어 패치 v1.02](../Policenauts/)와 같습니다.
 
@@ -140,7 +143,7 @@ It is not affiliated with, endorsed by, or associated with the original game's d
 
 | 파일 | 설명 |
 |---|---|
-| `releases/Policenauts_DOS_KR_v1.00.xdelta` | PC-98판 원본 하드디스크 이미지를 DOS판이 든 ZIP으로 바꾸는 패치 |
+| `releases/Policenauts_DOS_KR_v1.01.xdelta` | PC-98판 원본 하드디스크 이미지를 DOS판이 든 ZIP으로 바꾸는 패치 |
 
 **원본 게임은 이 저장소에 포함되어 있지 않습니다.** 디스크와 CD 이미지는 직접 준비해야 합니다.
 
@@ -161,12 +164,12 @@ It is not affiliated with, endorsed by, or associated with the original game's d
 2. `.xdelta` 파일을 하드디스크 이미지와 같은 폴더에 두고 [xdelta3](https://github.com/jmacd/xdelta)로 적용합니다. **결과물은 디스크 이미지가 아니라 ZIP 파일**입니다.
 
    ```sh
-   xdelta3 -d -s "Policenauts [for Neko Project II].hdi" Policenauts_DOS_KR_v1.00.xdelta Policenauts_DOS_KR_v1.00.zip
+   xdelta3 -d -s "Policenauts [for Neko Project II].hdi" Policenauts_DOS_KR_v1.01.xdelta Policenauts_DOS_KR_v1.01.zip
    ```
 
    그래픽 도구를 쓸 때는 출력 파일 이름을 `.zip`으로 끝나게 정하세요. LZMA로 압축된 xdelta 패치를 지원하는 도구여야 합니다.
 
-3. 결과를 확인합니다(16,205,714바이트). SHA-1: `0798a4358997d2d360612bf62c5013d59ac464d5`
+3. 결과를 확인합니다(16,205,892바이트). SHA-1: `5523ec4cbd5d524eb976a02301c85bccedd637a4`
 4. ZIP을 풀고, `Policenauts.img`를 `Policenauts_DOS` 폴더 안의 `Policenauts.cue` 옆에 복사합니다.
 
 이 ZIP에는 원작 게임 데이터가 들어 있으니 다시 배포하지 마세요.
@@ -179,6 +182,8 @@ It is not affiliated with, endorsed by, or associated with the original game's d
 dosbox --noprimaryconf --conf dosbox-staging.conf      # DOSBox Staging
 dosbox-x -conf dosbox-x.conf -nopromptfolder           # DOSBox-X
 ```
+
+프로그램마다 맞는 설정 파일을 쓰세요. DOSBox-X에 DOSBox Staging용 파일을 주면 CPU 속도 설정이 무시되고 최대 속도로 돌아 소리가 끊길 수 있습니다.
 
 창을 클릭하면 마우스가 게임에 잡힙니다.
 
@@ -213,6 +218,7 @@ DOSBox-X 안에 설치한 FreeDOS 1.4에서만 확인했고, **실제 컴퓨터�
 
 ## 변경 기록
 
+- **v1.01** (2026-12-30): 소리 버퍼를 늘려, 컴퓨터가 잠깐 바쁠 때 음성과 효과음이 덜 끊기게 했습니다.
 - **v1.00** (2026-12-30): 첫 공개판.
 
 ## 제작
