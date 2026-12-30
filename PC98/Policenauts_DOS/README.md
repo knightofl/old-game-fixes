@@ -108,8 +108,6 @@ Patch by **ManiacMansion**.
 - [Galmuri](https://github.com/quiple/galmuri) font, under the SIL Open Font License 1.1
 - Shinonome font, public domain
 
-See [`licenses/`](./licenses/).
-
 ## Disclaimer
 
 This is an independent, unofficial fan-made patch project.
@@ -224,8 +222,6 @@ DOSBox-X 안에 설치한 FreeDOS 1.4에서만 확인했고, **실제 컴퓨터�
 - [Jemm](https://github.com/Baron-von-Riedesel/Jemm) 5.87 (JEMMEX, JLOAD): Artistic License
 - [갈무리](https://github.com/quiple/galmuri) 글꼴: SIL Open Font License 1.1
 - 시노노메 글꼴: 퍼블릭 도메인
-
-전문은 [`licenses/`](./licenses/)에 있습니다.
 
 ## 저작권 및 면책 안내
 
