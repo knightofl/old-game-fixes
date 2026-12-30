@@ -1,0 +1,112 @@
+main	B4BF	boss34_anim_tables	ptr_by_variant용 애니 표 2개: 변종0(3면)=$B4DF, 변종1(4면)=$B4C3. $5A=표 안 오프셋(항목×2).
+main	B4C3	boss34_body_anims	몸통 애니 14개(뱅크 9). 오프셋: 00 서기, 02 걷기, 04 뒤로 걷기, 06/08 차기(발밑 높이 공격 상자), 0A 3연타, 0C 막기, 0E 피격 정지 그림, 10 밀려남, 12 점프 반응, 14 쓰러짐, 16/18/1A 도약·착지. | 변종0에서도 $5B/$57로 함께 그린다.
+main	B4DF	boss3_head_anims	변종0에서 obj_anim_ptr로 쓰는 애니 14개. 프레임마다 스프라이트 1개(속성 $8F)와 몸통과 같은 판정 상자를 가진다; 모히칸 머리 [추정]. | 14번째 뒤($B4FB부터)의 14개는 이 구간 코드가 쓰는 오프셋($00–$1A) 밖이라 읽히지 않는다.
+main	B517	boss34_damage_table	보스가 받는 피해: 킥 4, 펀치 4, 점프 킥 4, 무기 2.
+main	B51B	boss3_wait_frames	상태 32 대기 프레임 난수표: 6, 30, 30, 60.
+main	B51F	boss34_rush_delay_frames	접근전에서 돌진까지의 타이머 $2F77 난수표: 6, 30, 60, 90프레임.
+main	B523	boss34_guard_tables	막기 표 포인터 2개(변종0=$B527, 변종1=$B531).
+main	B527	boss3_guard_shuffle	변종0 막기 표 10칸. 0=맞음, 1=막음. 0과 1이 5개씩이고 중복 없이 뽑으므로 10번에 5번 막는다.
+main	B531	boss4_guard_shuffle	변종1 막기 표 10칸(내용은 $B527과 같음). | 이어지는 $B53B부터 19바이트는 다이너마이트 투척 간격 표: $96/$C8(150/200프레임) 교대. 색인은 1부터 19까지라 19번째는 표를 넘어 $B54E의 코드 바이트 $A9(169)를 읽는다.
+main	B54E	boss3_init	$97. 스프라이트 팔레트 세트 4 요청, 부모 $81 위치 복사, 쇠구슬 $84와 HP 재생기 $AE(간격 $C0, +1) 생성, 막기 난수 비트맵 초기화 후 $99 상태 0.
+main	B58F	boss3_go_wait_onscreen	출현 금지 후 상태 0.
+main	B59A	boss4_init	$98. 팔레트 세트 5 요청, 재생기 $AE(간격 $80, +1) 생성, 투척 횟수 $30B2=0, 변종=1, $99 상태 1.
+main	B5D3	boss4_go_wait_onscreen	출현 금지 후 상태 1.
+main	B5DE	boss34_update	$99. 상태표 $B5E9로 분기. obj_gravity가 변종(0=3면, 1=4면).
+main	B5E9	boss34_state_table	37상태 표. 28–35는 변종0(쇠구슬), 1–9는 변종1(다이너마이트), 10–27과 36은 접근전·격파용 공용 코드.
+main	B633	boss34_s00_wait_onscreen_v0	변종0 등장 대기. 화면에 들어오면 졸개 출현을 막고 플레이어를 향한 뒤 구슬 회전축을 머리 위 72px로 두고 상태 28.
+main	B654	boss34_s28_ball_swing_wait	변종0. 서서 구슬을 돌리며 기다린다. 거리 72px 미만이면 효과음 $21, obj_hp bit4로 투척을 요청하고 상태 29. 피격 검사 없음.
+main	B686	boss3_begin_throw	피격 표시와 bit5를 지우고 투척 요청 bit4를 세운다. 회전축 72px, 상태 29.
+main	B6C0	boss34_s29_ball_throw_ready	구슬이 투척 위상에 와서 bit4를 지울 때까지 기다린 뒤 bit5를 세워 구슬을 날리고 상태 30. 맞으면 $C0CD.
+main	B70B	boss34_s30_ball_throw_swing	투척 동작 40프레임(카운터 $50) 뒤 상태 31. 맞으면 $C0CD.
+main	B748	boss34_s31_ball_wait_return	구슬이 돌아와 bit5를 지울 때까지 정지. 그 뒤 회전축 84px로 상태 34. 뒤로 물러날 속도 $06은 face_player가 A를 덮어써서 적용되지 않는다(원본 버그). 맞으면 $C0CD.
+main	B7AB	boss34_s34_ball_retreat	뒷걸음질 상태. 첫 그리기가 성공하면 C=0이라 곧바로 상태 33으로 가므로 사실상 1프레임이다. | 스프라이트 한도로 몸통을 못 그린 경우에만 아래 거리 검사(80px 이상이면 상태 32)로 간다(실행 기록 없음).
+main	B7E5	boss3_begin_stand_wait	$2F38에 난수 대기 시간을 넣고 상태 32.
+main	B817	boss34_s32_ball_stand_wait	서서 $2F38 타이머(6/30/30/60) 대기. 0이면 상태 35, 72px 미만이면 투척(29), 96px 이상이면 접근(33). 플레이어 사망 중($27DB bit2)이면 정지. 맞으면 $C0CD.
+main	B863	boss3_begin_approach	속도 앞 $18, 회전축 84px, 상태 33.
+main	B88F	boss34_s33_ball_approach	앞으로 1.5px/프레임 접근. 80px 미만이면 상태 32. 맞으면 $C0CD.
+main	B8C5	boss3_begin_advance_throw	속도 앞 $16, 회전축 84px, 상태 35.
+main	B8F1	boss34_s35_ball_advance_throw	앞으로 $16/16px 속도로 다가가 72px 미만이면 투척(29). 맞으면 $C0CD.
+main	B923	boss3_set_ball_pivot	구슬 회전축 설정. $25=앞쪽 dx(왼쪽을 보면 부호 반전)→obj_counter_limit, $24=dy→$3073. 단위 px.
+main	B93C	boss34_s01_wait_onscreen_v1	변종1 등장 대기. 화면에 들어오면 출현 금지, 플레이어를 향하고 상태 2.
+main	B952	boss34_s02_platform_wait	변종1. 처음 투척을 기다린다. 88px 미만이면 효과음 $21과 함께 투척. 화면 밖이면 상태 1. 피격 검사 없음.
+main	B972	boss4_begin_throw	투척 횟수 $30B2가 19면 $BBD4로 내려간다. 아니면 횟수+1, 다음 간격을 $2F77에 넣고 효과음 $1E, 상태 8.
+main	B9CA	boss34_s08_dynamite_throw	다이너마이트 투척. 16프레임째 $86을 앞으로 던지고 40프레임째 상태 3. | 던지기 전에 맞으면 그 자리에 $86을 떨어뜨리고, 어느 때든 맞으면 $BB92로 피해.
+main	BA1A	boss4_go_stand	플레이어를 향하고 상태 3.
+main	BA27	boss34_s03_platform_stand	제자리에서 $2F77을 줄이며 대기. 0이면 투척, 64px 미만이면 후퇴(5), 96px 이상이나 화면 밖이면 접근(4). 피격 검사 없음.
+main	BA4E	boss4_begin_approach	앞 $18 속도로 상태 4.
+main	BA63	boss34_s04_platform_approach	x 상위 $5C–$68 범위에서 1.5px/프레임 접근. $2F77이 0이면 투척, 한계에 닿으면 상태 6, 80px 미만이면 상태 3.
+main	BAA1	boss4_begin_retreat	뒤 $06 속도로 상태 5.
+main	BABF	boss34_s05_platform_retreat	같은 범위에서 뒤로 $06/16px 속도 후퇴. $2F77이 0이면 투척, 한계에 닿으면 6, 80px 이상이면 3. 맞으면 $BB92.
+main	BB00	boss4_go_edge_wait	상태 6.
+main	BB19	boss34_s06_platform_edge_wait	발판 끝에서 정지. $2F77이 0이면 투척. 플레이어가 x 범위 안에서 96px 이상이면 접근(4), 범위 밖에서 64px 미만이면 후퇴(5). 사망 연출 중 정지. 맞으면 $BB92.
+main	BB78	boss4_hit_during_throw	투척 중 피격. 아직 안 던졌으면 obj_dir_flags bit0을 세워 $86을 그 자리에 떨어뜨리고 $BB92로 이어진다.
+main	BB92	boss4_hit_on_platform	피해 적용. boss_take_damage가 돌려준 A(남은 HP)가 88 이상이면 경직(7), 미만이면 발판에서 내려온다(9).
+main	BBB8	boss34_s07_platform_stagger	투척 단계에서 맞고 남은 HP가 88 이상일 때 32프레임 경직 후 상태 3. 이 그림의 피격 상자는 0이다. 실행 기록 없음.
+main	BBD4	boss4_begin_jump_down	상태 9로. 투척 단계로 돌아오는 경로는 없다.
+main	BBF8	boss34_s09_jump_down_ready	투척 단계 종료. 16프레임 준비 후 뒤로 $05, 위로 $10 속도로 뛰어 상태 10. 피격 검사 없음.
+main	BC3A	boss34_begin_wall_leap	상태 36으로. 실행 기록 없음.
+main	BC5E	boss34_s36_wall_leap_ready	벽에 막혀 후퇴를 못 할 때의 도약 준비 16프레임. 앞으로 1px, 위로 3.5px/프레임으로 상태 10. 실행 기록 없음.
+main	BCB7	boss34_s10_fall_attack	공중. 감속도 $0200(프레임당 2/16px). 정점 이후에만 공격: 피해 16, 반응 $08, 상자 폭16×높이16(발 위 48px). 착지하면 효과음 $18, 상태 11. 피격 검사 없음.
+main	BD37	boss34_s11_landing	착지 16프레임 뒤 $2F77을 난수로 정하고 후퇴(14).
+main	BD4A	boss34_snap_ground_stand	y를 지면 $0B00에 놓고 상태 12.
+main	BD5C	boss34_begin_stand	피격 표시를 지우고 상태 12.
+main	BD8C	boss34_s12_stand	접근전 기본 대기. $2F77이 0이면 돌진(23), 64px 미만 후퇴(14), 64–79px에서 플레이어가 공중이면 22, 96px 이상 접근(13). 사망 연출 중 정지. 맞으면 $C0E8.
+main	BDD3	boss34_begin_approach	앞 $18 속도로 상태 13.
+main	BDFF	boss34_s13_approach	앞으로 1.5px/프레임. $2F77이 0이면 돌진, 80px 미만이면 상태 12. 피격 검사 없음.
+main	BE1E	boss34_retreat_new_delay	$2F77을 표 $B51F에서 난수로 정하고 상태 14로.
+main	BE2C	boss34_begin_retreat	뒤 $06 속도로 상태 14.
+main	BE64	boss34_s14_retreat	플레이어를 보며 뒤로 $06/16px 속도. 화면 밖이나 $2F77=0이면 돌진, 벽이면 36, 32px 미만이면 차기(15), 80px 이상이면 12. 맞으면 $C0E8.
+main	BE9C	boss34_begin_rush	효과음 $21, 앞 $16 속도로 상태 23.
+main	BED9	boss34_s23_rush	앞으로 $16/16px 돌진. 44px 미만에서 플레이어가 앉아 있으면 차기(20), 아니면 3연타(24). 피격 검사 없음.
+main	BEFA	boss34_begin_triple_hit	효과음 $1F, 단계 비트(obj_hp bit0/1)와 적중·피격 표시를 지우고 상태 24.
+main	BF50	boss34_s24_triple_hit	64프레임 3연타. 공격 상자는 16–23, 32–39, 48–55프레임, 폭32×높이16, 발 위 56px. 피해 20씩, 반응 0/0/$04. | 첫 타가 빗나가면 카운터를 $70으로 넘겨 끝낸다. 끝나면 후퇴(14). 맞으면 $C0E8.
+main	BFF0	boss34_begin_kick_24	효과음 $1F, 상태 15.
+main	C02E	boss34_s15_kick_24	40프레임, 16–23프레임에 공격 상자 폭24×높이16, 발 위 8px. 피해 24, 반응 $08. 끝날 때 32px 미만이면 상태 20, 아니면 14. 맞으면 $C0E8.
+main	C066	boss34_begin_counter_kick	효과음 $1F, 상태 20.
+main	C0A4	boss34_s20_counter_kick_20	상태 15와 같은 그림·상자의 차기 40프레임. 피해 20, 반응 $08, 피격 검사 없음(무적). 끝나면 후퇴(14).
+main	C0CD	boss3_hit_with_ball	쇠구슬 단계에서 피격. obj_hp bit6으로 구슬을 떼어 내고 $2F77을 새로 정한 뒤 $C0E8로 이어진다. 이후 구슬 단계로 돌아가지 않는다.
+main	C0E8	boss34_react_hit	player_attack_height로 분기: 0(앉아 킥)→$C243, 1(앉아 펀치)→$C15A, 2(그 외)→막기 추첨. 추첨이 1이면 막기(16), 0이면 $C1E8.
+main	C122	boss34_begin_guard	상태 16. 피해 없음.
+main	C143	boss34_s16_guard	막기 32프레임. 피해 없음. 끝나면 상태 12.
+main	C15A	boss34_hit_mid	피해 적용 후 $2F38=32, 상태 18. 실행 기록 없음.
+main	C1AA	boss34_s18_hurt_mid	앉아 펀치에 맞은 경직 32프레임. 이 동안 점프 킥은 피해를 주고(17) 다른 공격은 무시. HP 0이면 25, 아니면 20. 실행 기록 없음.
+main	C1E8	boss34_hit_high	피해 적용 후 $2F38=16, 상태 17.
+main	C220	boss34_s17_hurt_high	서기·점프 공격에 맞은 경직 16프레임. HP 0이면 25, 아니면 밀려남(21).
+main	C243	boss34_hit_low	피해 적용 후 $2F38=24, 뒤 $03 속도, 상태 19.
+main	C281	boss34_s19_hurt_low	앉아 킥에 맞아 뒤로 $03/16px 속도로 밀리는 24프레임. HP 0이면 25, 아니면 바로 차기(20)로 반격.
+main	C2A4	boss34_begin_knockback	뒤 $0A 속도로 상태 21.
+main	C2CD	boss34_s21_knockback	뒤로 $0A/16px 속도로 11프레임 밀림. 끝날 때 40px 미만이면 3연타(24), 아니면 후퇴(14).
+main	C2EE	boss34_begin_watch_jump	상태 22.
+main	C31B	boss34_s22_watch_jump	플레이어가 공중이면 카운터를 $10에 묶어 자세를 유지하고, 내려오면 풀려 상태 12. $2F77=0이면 돌진. 맞으면 막기 추첨 없이 $C1E8.
+main	C35B	boss34_defeat	점수 색인 4(BCD $50)를 더하고 상태 25.
+main	C381	boss34_s25_collapse	쓰러짐 32프레임. 효과음 $13 후 상태 26.
+main	C3AF	boss34_s26_blink_out	쓰러진 그림을 8프레임마다 켜고 끄며 128프레임 점멸 후 상태 27.
+main	C3D2	boss34_s27_finish_stage	자식(재생기 등)이 모두 사라질 때까지 대기. 출현 금지 해제, 팔레트 세트 복원(변종0=7, 변종1=0), $27DD bit7을 세우고 제거.
+main	C3FF	boss3_spawner	$80. 보스 $97을 자식으로 만들고 $81이 된다.
+main	C408	boss3_spawner_idle	$81. 화면 좌표만 갱신하고 아무 일도 하지 않는다. 보스의 부모 슬롯으로 남는다.
+main	C40F	ball_init	$84. $27DB bit0(출현 금지)이 서 있을 때만 $85로 바뀌고 $C41A로 이어진다.
+main	C41A	ball_begin_orbit	적중 표시를 지우고 회전 위상 $30B2=4, 상태 0.
+main	C435	ball_update	$85. 부모(보스)를 $220B에 구하고 상태표로 분기. $27DB bit0이 꺼지면 $84로 되돌아간다. 플레이어 공격 검사는 없다.
+main	C452	ball_state_table	쇠구슬 6상태.
+main	C45E	ball_s00_orbit	보스 머리 위를 돈다. 닿으면 피해 16, 효과음 $15. 보스 bit6이면 떨어져 나가고(5) bit4면 상태 1.
+main	C49D	ball_s01_sync_throw	공격 판정 없이 돌다가 위상 $30B2&$1E=$1A에서 보스 bit4를 지우고 상태 2. bit6이면 5.
+main	C4D9	ball_s02_launch	보스가 bit5를 세우면 효과음 $1C, 앞 3px·아래 3px/프레임으로 발사해 상태 3. bit6이면 5.
+main	C538	ball_s03_fly_out	앞 속도는 프레임당 1/16px 감소, 아래 속도는 1/16px 증가. 비행 프레임을 $3073에 센다. 피해 16. 지면 위 16px에 닿으면 x·y 속도를 뒤집어 상태 4.
+main	C5C8	ball_s04_fly_back	나간 프레임 수만큼 되돌아온다. 피해 16. 끝나면 보스 bit5를 지우고 회전(0)으로. bit6이면 5. | 가속도 $E0/256을 방향과 관계없이 x에 더한다.
+main	C628	ball_break_loose	효과음 $1C, 뒤 3px·위 1px/프레임으로 상태 5.
+main	C644	ball_s05_break_loose	보스가 맞아 떨어져 나간 구슬. 중력으로 날아가 화면을 벗어나면 제거. 공격 판정 없음.
+main	C66D	ball_update_orbit	위상 $30B2를 1 늘리고 (위상&$1E) 색인의 (dx,dy)를 보스 위치+회전축에 더한다. 한 바퀴 32프레임, 위상 0에서 효과음 $1D. 왼쪽을 보면 dx를 뒤집는다.
+main	C6F9	add_px_to_position	A(부호 있는 px)×16을 $26/$27에 더한다.
+main	C721	ball_orbit_offsets	(dx,dy) 부호 있는 px 16쌍. dx -20..+20, dy -12..+10.
+main	C741	dynamite_init	$86. 보스 y+72px에서 시작. | obj_dir_flags bit0=0: 앞 16px에서 앞으로 난수 1–31(1/16px), 위로 $18 속도로 던짐. bit0=1: 보스 x에서 속도 0으로 떨어뜨림.
+main	C812	dynamite_update	$87. 상태표로 분기.
+main	C81D	dynamite_state_table	다이너마이트 4상태.
+main	C825	dynamite_s00_fly	회전하며 중력 1/16px로 낙하. 지면에 닿으면 obj_hp=180을 넣고 상태 1. 맞으면 걷어차임(2). 화면 밖이면 3. 닿아도 피해는 없다.
+main	C87B	dynamite_s01_fuse	바닥에서 180프레임 카운트다운(obj_hp는 체력이 아니라 타이머). 0이면 폭발 $82를 만들고 상태 3. 맞으면 상태 2.
+main	C89B	dynamite_go_remove	상태 3.
+main	C8A3	dynamite_s03_remove	자식(폭발)이 끝나면 제거.
+main	C8AD	dynamite_kicked	플레이어 반대쪽 1px, 위 1.5px/프레임으로 상태 2.
+main	C8C7	dynamite_s02_kicked_away	걷어차여 날아간다. 지면 검사가 없어 바닥을 지나 화면 밖에서 제거되며 폭발하지 않는다.
+main	C8F3	explosion_init	$82. 부모 위치 복사, 효과음 $17, $83으로.
+main	C908	explosion_update	$83. 88프레임(카운터 $B0) 재생. 앞 40프레임의 프레임 5개에만 공격 상자가 있고 피해 40, 반응 0, 1회 적중.
+main	C931	rnd4_05_C931	30, 60, 60, 90. $C9DF에서 table_pick_random4로 뽑아 obj_counter_limit에 넣는다(객체 $93 상태 1). $99·$85는 쓰지 않으며, $93 담당 구간의 표라 이름은 유지.

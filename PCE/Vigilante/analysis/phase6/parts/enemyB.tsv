@@ -1,0 +1,154 @@
+main	95BD	obj_be_stickman_init	막대 적 초기화. HP(obj_hp)=4, 인자 $2ACA≠0이면 변종(obj_gravity)=1과 $3073 bit0(매복형). 난수 가방 2개 초기화. y가 $1500 이상이면 상태 18, 아니면 상태 0으로 시작하고 번호를 $BF로.
+main	9622	obj_bf_stickman	막대 적 본체. stickman_state_table(19상태)로 분기.
+main	962D	stickman_state_table	막대 적 $BF의 상태 핸들러 주소 19개.
+main	9653	stickman_s18_wait_high_perch	높은 곳(y≥$1500, 4면 배치)에서 숨어 대기, 그리지 않음. 변종0은 거리<80px, 변종1은 플레이어가 오른쪽으로 48px 이상 지나가면 예산 $27DA를 2 쓰고 뛰어내림(상태 4). 예산이 모자라면 제거.
+main	9687	stickman_s00_wait_onscreen	화면에 들어올 때까지 대기. 예산 $27DA를 2 쓰고(음수면 제거) 플레이어를 보며 상태 15로. $2ACA=0(256프레임 타이머).
+main	96AF	stickman_s15_perch_idle	발판 위 대기 자세. $2ACA가 0이 되면 뛰어내림(상태 4), 거리<72px이면 상태 1. 피격 판정 없음.
+main	96E4	stickman_s01_perch_watch	발판 위에서 노림(피격 가능). 거리≥72px이면 상태 15. 변종0은 바로 뛰어내림. 변종1은 거리<24px이면 내려치기(상태 2), 플레이어가 오른쪽으로 48px 이상 지나가면 뛰어내림. $2ACA 만료 때도 뛰어내림.
+main	975E	stickman_s02_perch_swing	발판 위에서 막대 내려치기. 피해 32, 효과음 $15, 반응 $10. 애니 카운터 $50(약 40프레임)에서 상태 3으로 가며 재공격 대기 15/30/45/60 난수.
+main	97A6	stickman_s03_perch_cooldown	내려친 뒤 대기(피격 가능). $30B2 만료면 다시 상태 2, 거리≥24px이면 상태 1, $2ACA 만료면 뛰어내림. 맞으면 HP-1 후 상태 17.
+main	97F1	stickman_s17_perch_hit	발판 위에서 맞은 경직 32프레임. 끝나면 뛰어내림(상태 4). 여기서는 HP 0 검사가 없다.
+main	982B	stickman_s04_jump_down	vy=$10으로 살짝 떠서 중력 $0220으로 낙하. 지면 $0B00에 닿으면 효과음 $18, 상태 5.
+main	987E	stickman_s05_land	착지 웅크림 약 24프레임(카운터 $30). 이후 플레이어 쪽 속도 $18로 상태 6.
+main	98B7	stickman_s06_run_in	속도 $18(1.5px/프레임)로 접근. 거리<56px이면 대기 난수(15/30/45/60)를 뽑아 상태 7. 출현 중지($27DB bit0)나 벽이면 도주(상태 14). 피격 판정 없음.
+main	9924	stickman_s07_stand_ready	정지해 간격을 봄(피격 가능, 전진 막음). 거리≥80px(변종1은 88px)이면 상태 6, 타이머 만료면 속도 $0C로 상태 8. 플레이어 사망 중($27DB bit2)엔 정지.
+main	9995	stickman_s08_creep_in	속도 $0C로 천천히 접근(피격 가능). 24px 안에서 마주보거나 거리<40px이면 공격(상태 10), 거리≥80/88px이면 상태 6, 벽·출현 중지면 도주.
+main	9A7B	stickman_s10_swing	막대 휘두르기. 피해 32, 효과음 $15, 반응 $10. 카운터 $40마다 연타 수($2F38)를 줄이며 반복, $50이면 상태 9로 물러남.
+main	9AEE	stickman_s09_back_off	속도 $0C로 후퇴(피격 가능). 16프레임 뒤에도 24px 안에서 마주보면 재공격. 40px 이상 벌어진 적이 있는데 다시 40px 안이면 재공격, 56px 이상이면 상태 7.
+main	9B79	stickman_take_hit	맞음 처리. HP-1, 0이면 점수와 상태 13. 킥·무기는 상태 12, 펀치는 자세와 관계없이 11. player_attack_height가 준 A를 바로 다음 lda가 덮어써(clubman_take_hit에는 있는 pha/pla가 없음) 서서 친 펀치용 상태 16으로 가는 비교가 성립하지 않는다.
+main	9BEC	stickman_s11_punch_stun	펀치(서서·앉아 모두)에 맞은 경직 16프레임, 이후 상태 7(L_03_98F4). 이 동안 피격 검사 없음.
+main	9C03	stickman_s12_knocked_back	킥·무기에 맞아 뒤로 속도 $30으로 밀림. accel_x_slow_down($6615) 뒤 매 프레임 $0300 감속(약 16프레임), 속도 부호가 바뀌면 상태 7.
+main	9C2A	stickman_s16_punch_stagger_unreached	서서 친 펀치용으로 만든 비틀거림 약 16프레임. 다시 맞을 수 있다. 유일한 진입 조건($9BA4 cmp #$02)이 항상 거짓이라 도달하지 않는다.
+main	9C7C	stickman_score_by_attack	막대 적 격파 점수 색인 4바이트(킥 1, 펀치 2, 점프 킥 2, 무기 1) = BCD 02/04/04/02.
+main	9C80	stickman_s13_dead_fall	사망. 뒤로 속도 $20, 중력 $0300으로 화면 밖까지 떨어진 뒤 제거, 예산 $27DA +2.
+main	9CA4	stickman_begin_flee	플레이어 반대쪽을 보고 속도 $18로 상태 14에 들어간다.
+main	9CC2	stickman_s14_flee	플레이어 반대쪽으로 속도 $18로 달아남. 화면 밖이면 제거, 벽에 닿으면 점수 없이 상태 13.
+main	9CE9	stickman_remove_refund	예산 $27DA를 2 돌려주고 막대 적을 제거한다.
+main	9CF3	obj_c0_ledge_jumper_init	높은 곳에서 달려오는 졸개의 초기화. 왼쪽 한계 $2F38/$2F77 = x-$0B00(176px).
+main	9D26	obj_c1_ledge_jumper	높은 곳(4면 배치 y=$1200)을 달리다 뛰어내리는 졸개. 5상태, 착지 후 $A0 졸개가 된다.
+main	9D31	ledge_jumper_state_table	$C1의 상태 핸들러 주소 5개.
+main	9D3B	ledge_jumper_s00_wait	화면에 들어오면 예산 $27DA -1(음수면 제거), 플레이어 쪽 속도 $18로 상태 1.
+main	9D5E	ledge_jumper_s01_run	높은 곳을 달림. 왼쪽 한계를 넘거나, 인자0은 거리<48px, 인자≠0은 거리<16px을 한 번 거친 뒤 32px 이상 지나치면 상태 2.
+main	9DBE	ledge_jumper_s02_crouch	뛰기 전 웅크림 약 16프레임. vx=0, vy=$10으로 상태 3.
+main	9DEE	ledge_jumper_s03_fall	중력 $0220으로 낙하. 정점을 지난 뒤 지면에 닿으면 상태 4.
+main	9E2A	ledge_jumper_s04_land	착지 자세 약 16프레임 뒤 $A0 졸개로 변환(L_03_9EA7).
+main	9E48	obj_c2_dropper_init	$9D가 만드는 졸개의 초기화. 부모 위치 복사, 예산 $27DA -1, 번호를 $C3으로.
+main	9E5B	obj_c3_dropper	배치 지점에서 바로 아래로 내려서는 졸개(2상태). 화면 확인상 건물 입구에서 나오는 연출[추정].
+main	9E66	dropper_state_table	$C3의 상태 핸들러 주소 2개.
+main	9E74	dropper_s00_begin	화면 안이면 vy=-$10(1px/프레임), vx=0으로 상태 1. 화면 밖이면 제거하고 예산 반환.
+main	9E8E	dropper_s01_descend	지면까지 내려오면 $A0 졸개로 변환. 화면 밖이면 제거.
+main	9EA7	entrance_become_grunt	등장 연출을 마친 $C1/$C3/$C5를 속도 $18로 플레이어를 향하는 $A0 졸개로 바꾼다.
+main	9ECD	entrance_remove_refund	예산 $27DA를 1 돌려주고 제거한다($C1/$C3/$C5 공용).
+main	9ED4	obj_9c_dropper_zone_init	졸개 $C2 출현 구역의 초기화. 인자0: 구역 [x-$300, x], 인자≠0: [x, x+$200]($2FF5 bit7). 왼쪽 끝은 obj_hp/$2F38, 오른쪽 끝은 $2F77/$2FB6.
+main	9F5C	obj_9d_dropper_zone	플레이어 위치에 따라 졸개 $C2를 만드는 구역 관리자. 5상태.
+main	9F67	dropper_zone_state_table	$9D의 상태 핸들러 주소 5개.
+main	9F7E	dropper_zone_s00_wait_enter	플레이어 x가 구역 왼쪽 끝을 넘으면 상태 1.
+main	9FA8	dropper_zone_s01_wait_budget	$27DB bit1을 세워 일반 졸개 출현을 막음. 플레이어가 왼쪽으로 나가면 해제 후 상태 0. 인자≠0이면 오른쪽 끝도 넘어야 함. 예산이 1–5면 그 수를 $30B2에 넣고 상태 2, $27DB bit0이면 상태 4.
+main	A013	dropper_zone_s02_spawn	$C2를 하나 만들고 $30B2 감소. 0이면 상태 4, 아니면 75프레임 대기 후 상태 3.
+main	A02D	dropper_zone_s03_interval	75프레임 간격 대기. 이후 예산이 1–5면 다시 $C2 생성, 아니면 상태 4.
+main	A04A	dropper_zone_s04_wait_children	자식이 모두 사라지면 자신을 제거. 진입할 때 $27DB bit1은 이미 해제됨.
+main	A054	obj_9e_riser_zone_init	아래에서 올라오는 졸개 구역의 초기화. 생성 간격 $2FF5=30프레임, 인자를 $10으로 덮어써 구역 폭을 $2000(512px)으로 고정.
+main	A072	obj_9f_riser_zone	졸개 $C4를 플레이어 근처에 만드는 구역 관리자(5면). 3상태.
+main	A07D	riser_zone_state_table	$9F의 상태 핸들러 주소 3개.
+main	A083	riser_zone_s00_wait_enter	플레이어가 왼쪽 끝을 넘으면 $27DB bit1을 세우고 상태 1.
+main	A0A8	riser_zone_s01_spawn	30프레임마다 예산이 2–5면 플레이어 위치(오른쪽을 보면 64px 앞)의 32px 칸을 고르고, 차 있으면 두 칸씩 왼쪽으로 모두 3번 시도해 빈 칸에 $C4 생성. 칸 점유 비트맵은 $3073(0–7), $30B2(8–15).
+main	A199	riser_zone_s02_wait_children	플레이어가 오른쪽 끝을 지난 뒤. 자식이 모두 사라지면 자신을 제거하고 $27DB bit1 해제.
+main	A1A6	riser_slot_bit_mask	A의 하위 3비트로 dat_04_A1AF에서 비트 마스크를 읽어 $24에 돌려준다.
+main	A1AF	riser_slot_bit_table	비트 마스크 표 01 02 04 08 10 20 40 80.
+main	A1B7	obj_c4_riser_init	아래에서 올라오는 졸개 초기화. 부모 위치와 칸 번호(obj_counter_limit)를 복사하고 부모 비트맵에 점유 표시, 예산 $27DA -1.
+main	A1FE	obj_c5_riser	아래에서 튀어 올라 매달린 뒤 기어오르는 졸개. 5상태, 끝나면 $A0 졸개가 된다.
+main	A209	riser_state_table	$C5의 상태 핸들러 주소 5개.
+main	A228	riser_s00_leap_up	vy=$40(4px/프레임), 감속 $0200으로 상승. 정점 뒤 지면 높이에 닿으면 타이머(obj_hp)=60, 상태 1.
+main	A27E	riser_s01_hang	가장자리에 매달려 60프레임 대기(피격 가능). 공격 상자가 플레이어에 닿으면 붙잡기(상태 3), 만료면 오르기(상태 2). 맞으면 탈락.
+main	A2CA	riser_s02_climb	기어오름(피격 가능). 약 32프레임 뒤 플레이어를 보고 칸 점유를 푼 다음 $A0 졸개로 변환.
+main	A313	riser_release_slot	부모 $9F 비트맵에서 자기 칸 비트를 지운다. 입력 X=자기 슬롯, 칸 번호는 obj_counter_limit.
+main	A351	riser_s03_grab_drain	플레이어를 붙잡고 매 프레임 피해 $72(200/256 = 0.78). 플레이어 입력 플래그 bit0이 4프레임 쌓이면 떨어져 나감, 플레이어 체력이 0이면 상태 2.
+main	A396	riser_defeated	점수 색인 0(BCD 01)을 더하고 상태 4로. $26/$27=애니. 직전 LDA #$20은 $6766이 A를 덮어써 vy로 쓰이지 않는다.
+main	A3BC	riser_s04_fall_off	맞거나 뿌리쳐져 중력 $0200으로 낙하. 화면 밖에서 칸 점유와 예산을 돌려주고 제거.
+main	A3F0	boss1_damage_by_attack	보스1이 받는 피해 [킥 4, 펀치 4, 점프 킥 8, 무기 2]. boss_take_damage의 $26 표.
+main	A3F4	boss1_combo_bag	10칸 난수 가방: 0이 7개, 1이 3개. 1이면 2단 연속 공격(30%).
+main	A3FE	boss1_trip_speed_x	다리 걸려 튈 때 뒤쪽 속도(남은 튐 횟수 색인) 05 06 07 08.
+main	A402	boss1_trip_speed_y	튈 때 위쪽 속도. 네 값 모두 $20.
+main	A406	boss1_trip_gravity	튈 때 중력 4워드(남은 튐 횟수 색인) $0500 $0400 $0300 $0200.
+main	A40E	boss1_rest_time_random	다음 돌진까지의 타이머 $3073 난수 6/30/60/90프레임.
+main	A412	obj_90_boss1_init	1면 보스 초기화. 졸개 $B7과 체력 재생 $AE(129프레임마다 +1)를 자식으로 만들고 난수 가방 초기화, 번호를 $91로.
+main	A445	obj_91_boss1	1면 보스 본체. $220C에 자기 슬롯을 두고 boss1_state_table(27상태)로 분기.
+main	A453	boss1_state_table	보스1의 상태 핸들러 주소 27개.
+main	A489	boss1_s00_wait_clubman	$30B2 bit0(곤봉 적 생성됨)을 기다림. 서면 졸개 출현 중지, 스프라이트 팔레트 세트 1, x를 32px 오른쪽으로 옮기고 상태 1.
+main	A4C0	boss1_s01_wait_onscreen	화면에 들어올 때까지 대기 후 플레이어를 보고 상태 2.
+main	A4D3	boss1_s02_stand_behind	곤봉 적 뒤에서 대기. $30B2 bit1(곤봉 적이 플레이어 64px 안)이면 상태 3, 자식이 없으면 바로 돌진(상태 8). 무적.
+main	A512	boss1_s03_follow	속도 $18로 따라옴. 거리<96px이면 상태 4, 곤봉 적이 사라졌으면($30B2 bit4) 상태 8. 무적.
+main	A550	boss1_s04_keep_distance	간격 유지. 거리 88px 미만이면 후퇴(상태 5), 104px 이상이면 상태 3. $30B2 bit4면 상태 8. 무적.
+main	A5A7	boss1_s05_step_back	속도 9로 물러나 96px 이상이면 상태 4. $30B2 bit4면 상태 8, 플레이어 사망 중이면 상태 7. 무적.
+main	A60C	boss1_s06_walk_in	속도 $18로 접근해 80px 안이면 상태 7. 타이머 $3073 만료면 돌진(상태 8). 무적.
+main	A644	boss1_s07_stand	서서 간격을 봄(무적). 거리<32px이면 붙잡기(24), 36px 안에서 마주본 채 공격 중이면 상태 15(앉은 공격이면 9), 32–80px에서 점프하면 16, 타이머 만료면 상태 8.
+main	A69C	boss1_begin_rush	돌진 시작. 타이머 난수, 효과음 $21, 맞음 비트 해제, 속도 $16으로 상태 8.
+main	A6D0	boss1_s08_rush	속도 $16으로 돌진(피격 가능). 거리<40px에서 플레이어가 앉아 있으면 상태 9, 아니면 상태 19. boss1_combo_bag이 1이면 2단 공격 예약.
+main	A767	boss1_s19_strike	서서 치기(피격 가능). 피해 24, 효과음 $26, 반응 $10(2단이면 0). 판정은 카운터 $30대. 2단 예약에 맞았으면 상태 20, 아니면 굳은 자세 뒤 후퇴(상태 10).
+main	A807	boss1_s20_followup	2단째 연속 치기(무적). 피해 24가 두 번 들어갈 수 있고 두 번째는 반응 $04(넘어뜨림). 끝나면 상태 19의 마무리로. A85D/A86B는 LDA $0040/$00A0(메모리 읽기)로 되어 있다.
+main	A881	boss1_begin_grab	붙잡기 시작. 효과음 $22, attacker_dir 설정, 뿌리치기 카운터(obj_hp)=6, 상태 24.
+main	A8B0	boss1_s24_grab_hold	붙잡기(무적). 매 프레임 hit_events bit3을 세워 약 80프레임 유지. 플레이어 입력 플래그 bit0이 6프레임 쌓이면 풀려 상태 10, 아니면 상태 25.
+main	A8F9	boss1_s25_grab_beat	붙잡은 뒤 때리기(무적). 카운터 $20/$60/$A0에서 피해 10씩 3회(합 30), 약 120프레임 뒤 상태 7. 판정 상자 없이 직접 피해를 준다.
+main	A95B	boss1_s09_low_strike	앉은 플레이어를 노린 낮은 공격(무적). 피해 24, 효과음 $26, 반응 $08. 판정은 카운터 $10대, 약 32프레임 뒤 상태 10. 킥으로 보임[추정].
+main	A98B	boss1_begin_retreat	$2F38 bit5를 지우고 속도 9로 물러나는 상태 10에 들어간다.
+main	A9AA	boss1_s10_retreat	속도 9로 후퇴(무적). 타이머 만료나 벽이면 상태 8, 80px 이상이면 상태 7. 가까우면 상태 7과 같은 붙잡기·피하기·점프 대응. $2F38 bit5면 붙잡기와 점프 대응을 하지 않음.
+main	AA53	boss1_s15_duck	플레이어 공격에 몸을 낮춤(피격 상자 높이 48→32px, 피격 가능). 45프레임이 지나거나 거리≥36px이면 상태 10, 타이머 만료면 상태 8.
+main	AA99	boss1_s16_watch_jump	플레이어 점프 동안 자세를 잡음(피격 가능). 점프가 끝나면 상태 10, 타이머 만료면 상태 8.
+main	AACA	boss1_take_hit	맞음 처리. 앉아 킥이나 앉아 무기면 피해 없이 상태 12, 그 외는 boss_take_damage 뒤 상태 11.
+main	AB54	boss1_s11_hit_recoil	맞고 속도 4로 밀림 약 16프레임(무적). HP 0이면 점수 50을 주고 상태 13, 아니면 상태 7.
+main	AB7B	boss1_s12_tripped_bounce	앉아 킥이나 앉아 무기에 걸려 뒤로 3번 튐. 이때 보스 HP는 줄지 않는다. 튀는 중 맞으면 상태 26, 다 튀면 상태 7.
+main	ABD2	boss1_s26_slammed_down	튀는 중 맞아 vy=-$20으로 떨어짐. 지면에 닿으면 상태 17. HP 변화 없음.
+main	ABF8	boss1_s17_floored	바닥에 쓰러지는 동작 약 24프레임. 이후 타이머 90으로 상태 21.
+main	AC31	boss1_s21_lying	90프레임 누워 있음. 앉아 펀치만 피해로 인정되어 상태 22. 시간이 지나면 상태 18.
+main	AC65	boss1_s18_get_up	일어나는 동작 약 32프레임 뒤 후퇴(상태 10).
+main	AC86	boss1_take_hit_lying	누운 상태의 피격. boss_take_damage 뒤 상태 22.
+main	ACDB	boss1_s22_lying_hit	누운 채 맞는 동작 약 16프레임. 이 동안은 모든 공격이 다시 피해가 된다. HP 0이면 상태 13, 아니면 상태 18.
+main	AD11	boss1_defeated	점수 색인 4(BCD 50)를 더하고 격파 자세로 상태 13.
+main	AD34	boss1_s13_defeated_fall	격파되어 쓰러짐 약 32프레임. 이후 효과음 $13, 타이머 128로 상태 23.
+main	AD6A	boss1_s23_defeated_blink	쓰러진 몸이 8프레임 간격으로 깜박임, 128프레임. 이후 상태 14.
+main	AD8D	boss1_s14_defeated_signal	자식이 모두 사라지면 졸개 출현 중지 해제, 팔레트 세트 0 복구, $27DD bit7(보스 격파)을 세우고 자신을 제거.
+main	ADAF	clubman_chase_distance	이 거리 이상이면 다시 쫓아감(상태 2). $12 = 72px, 변종별 2바이트.
+main	ADB1	clubman_ready_distance	접근을 멈추고 자세를 잡는 거리 $0E = 56px.
+main	ADB3	clubman_attack_distance	공격 거리 $0A = 40px.
+main	ADB5	clubman_run_speed	달리는 속도 $18(1.5px/프레임).
+main	ADB7	clubman_creep_speed	공격 직전 접근 속도 $0C.
+main	ADB9	clubman_back_speed	공격 뒤 후퇴 속도 $0C.
+main	ADBB	clubman_ready_time_ptrs	변종별 준비 시간 난수표 포인터 2개.
+main	ADBF	clubman_ready_time_v0	변종0 준비 시간 15/30/45/60프레임.
+main	ADC3	clubman_ready_time_v1	변종1 준비 시간. 값은 변종0과 같다.
+main	ADC7	clubman_swing_count_ptrs	변종별 연타 수 난수 가방 포인터 2개.
+main	ADCB	clubman_swing_anim_ptrs	변종별 휘두르기 애니 선택 난수 가방 포인터 2개.
+main	ADCF	clubman_swing_count_v0	변종0 연타 수 가방: 1회 50%, 2회 30%, 3회 20%.
+main	ADD9	clubman_swing_anim_v0	변종0 휘두르기 애니 선택 0/1 반반. 두 애니 레코드의 내용은 같다.
+main	ADE3	clubman_swing_count_v1	변종1 연타 수 가방. 값은 변종0과 같다.
+main	ADED	clubman_swing_anim_v1	변종1 휘두르기 애니 선택 가방. 값은 변종0과 같다.
+main	ADF7	obj_b7_clubman_init	보스1과 함께 나오는 곤봉 적(변종0) 초기화. HP 4, 부모 $30B2 bit0을 세우고 번호를 $B9, 상태 0으로.
+main	AE37	obj_b8_clubman_partner_init	곤봉 적 변종1(협공용) 초기화. HP 4, 상태 10으로 시작. 이 번호를 만드는 코드나 배치 데이터는 없다(미사용).
+main	AE6C	obj_b9_clubman	곤봉 적 본체. $220C에 부모(보스1) 슬롯을 두고 clubman_state_table(15상태)로 분기.
+main	AE84	clubman_state_table	곤봉 적의 상태 핸들러 주소 15개.
+main	AEA2	clubman_s00_wait_onscreen	화면에 들어오면 부모 $30B2 bit0을 세우고 플레이어를 보며 상태 1.
+main	AECC	clubman_s01_guard	서서 대기(피격 판정 없음). 거리<64px이면 부모 $30B2 bit1을 세워 보스를 부르고 다음 프레임 상태 2. 거리<40px이면 바로 상태 4. AF1C의 bit2 검사는 결과를 쓰지 않는다.
+main	AF54	clubman_s02_run_in	속도 $18로 접근(피격 가능). 거리<56px이면 준비 시간을 뽑아 상태 3.
+main	AFBB	clubman_s03_ready	정지 준비(피격 가능, 전진 막음). 거리≥72px이면 상태 2, 만료면 속도 $0C로 상태 4, 부모 $30B2 bit4면 도주(상태 14).
+main	B044	clubman_s04_creep_in	속도 $0C로 접근(피격 가능). 24px 안에서 마주보거나 거리<40px이면 공격(상태 6), 거리≥72px이면 상태 2.
+main	B122	clubman_s06_swing	곤봉 휘두르기(피격 가능). 피해 32, 효과음 $15, 반응 0. 카운터 $40마다 연타 수 $30B2를 줄이며 반복, $50이면 부모 $30B2 bit3을 세우고 상태 5.
+main	B1A2	clubman_s05_back_off	속도 $0C로 후퇴(피격 가능). 16프레임 뒤에도 24px 안에서 마주보면 재공격. 40px 이상 벌어졌다가 다시 안으로 들어오면 재공격, 56px 이상이면 상태 3.
+main	B235	clubman_take_hit	맞음 처리. HP-1, 0이면 점수 02와 상태 9. 킥·무기는 상태 8, 서서 친 펀치는 13, 앉아 펀치는 7.
+main	B2AA	clubman_s07_crouch_punch_stun	앉아 펀치에 맞은 경직 16프레임 뒤 상태 3.
+main	B2C1	clubman_s08_knocked_back	킥·무기에 맞아 뒤로 속도 $30으로 밀림. accel_x_slow_down($6615) 뒤 매 프레임 $0300 감속(약 16프레임), 속도 부호가 바뀌면 상태 3.
+main	B2F2	clubman_s13_punch_stagger	서서 친 펀치에 맞은 비틀거림 약 16프레임. 다시 맞을 수 있다(연타). 이후 상태 3.
+main	B32F	clubman_s09_dead_fall	사망. 뒤로 속도 $20, 중력 $0300으로 화면 밖까지 낙하한 뒤 제거하며 부모에 신호(변종0 $18, 변종1 $20).
+main	B370	clubman_s14_flee	플레이어를 본 채 속도 $18로 뒤로 물러남. 화면 밖이면 제거, 벽에 닿으면 점수 없이 상태 9.
+main	B3A1	clubman_remove_signal	제거하면서 부모 $30B2에 신호를 남긴다. 변종0은 $18(bit3·4), 변종1은 $20.
+main	B3C8	clubman_s10_partner_wait	변종1 전용. 부모 $30B2 bit1을 기다렸다가 카메라 왼쪽 끝 근처(카메라 x+$0680)로 옮겨 속도 $18로 상태 11. 도달 불가(생성되지 않음).
+main	B419	clubman_s11_partner_run_in	변종1 전용. 거리<56px까지 접근한 뒤 부모 $30B2 bit2를 세우고 상태 12. 도달 불가.
+main	B47F	clubman_s12_partner_ready	변종1 전용(피격 가능). 부모 bit3(짝이 공격함)이면 상태 4, bit4(짝이 사라짐)면 도주. 도달 불가.
+main	B4BF	boss99_anim_ptrs	$99 보스의 변종별 애니 포인터표 주소 2개(변종0 $B4DF, 변종1 $B4C3). weapon_anim_by_variant의 $26으로 쓴다.
+main	B4C3	boss99_anims_v1	$99 변종1의 애니 14개. 변종0에서는 같은 색인($5A)으로 겹쳐 그리는 둘째 층($5B)으로도 쓴다.
+main	B4DF	boss99_anims_v0	$99 변종0의 애니 28개.
+main	B517	boss99_damage_by_attack	$99 보스가 받는 피해 [킥 4, 펀치 4, 점프 킥 4, 무기 2].
+main	B51B	boss99_random_time_a	$B7FF에서 $2F38에 넣는 난수 6/30/30/60.
+main	B51F	boss99_random_time_b	$BE1E, $C0DA에서 $2F77에 넣는 난수 6/30/60/90.
+main	B523	boss99_hit_choice_ptrs	변종별 난수 가방 포인터 2개. $C0F8에서 맞았을 때의 분기 선택에 쓴다.
+main	B527	boss99_hit_choice_v0	변종0 난수 가방: 0과 1이 5개씩(0이면 $C1E8, 아니면 상태 16).
+main	B531	boss99_hit_choice_v1	앞 10바이트는 변종1 난수 가방(0과 1이 5개씩). 이어지는 $B53B부터는 $B988이 $30B2로 색인하는 $96/$C8 반복 표.

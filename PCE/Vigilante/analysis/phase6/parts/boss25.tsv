@@ -1,0 +1,92 @@
+main	C935	boss2_command_table	2인조 명령 표(8칸, 난수&7). 상위 니블=변종0, 하위=변종1의 명령: $10×3(변종0만 킥) $11×3(둘 다) $01×2(변종1만).
+main	C93D	boss2_ctl_init	2면 보스 조율자 $92. 스프라이트 팔레트 세트 2, 협동 플래그 $30B2=$0F(둘 다 생존·준비), 자식 $95(변종1)·$94(변종0)·$AE(보스 HP +1/129프레임 타이머)를 만들고 $93이 된다.
+main	C976	boss2_ctl_update	$93. 화면에 나오지 않는 2인조 조율자. boss2_ctl_state_table로 분기한다.
+main	C984	boss2_ctl_state_table	$93의 상태표 6개.
+main	C990	boss2_ctl_s00_wait_idle	생존한 보스의 준비 비트가 모두 지워지면(동작이 끝나면) 상태 1. $30B2 bit7(전멸)이면 상태 5.
+main	C9AB	boss2_ctl_s01_gather_feint	집합 요청 bit4를 켜고 생존자가 모두 준비될 때까지 기다린다. 그 뒤 명령 0(그냥 풀기)을 주고 bit4·5를 지운 다음 타이머 {30,60,60,90}프레임을 난수로 골라 상태 2.
+main	C9F5	boss2_ctl_s02_delay	obj_counter_limit 프레임을 센 뒤 상태 3.
+main	CA03	boss2_ctl_s03_wait_idle	상태 0과 같은 대기. 끝나면 상태 4, 전멸이면 5.
+main	CA1E	boss2_ctl_s04_gather_command	다시 집합시킨 뒤 실제 명령을 $3073에 쓴다. 둘 다 살아 있으면 boss2_choose_command, 한 명이면 $11(생존자가 킥). bit4·5를 지우고 상태 0.
+main	CA86	boss2_ctl_s05_stage_end	자식이 모두 사라질 때까지 기다린 뒤 졸개 출현 재개, 팔레트 세트 0 복원, $27DD bit7(보스 격파)을 켜고 자신을 제거한다.
+main	CAA8	boss2_choose_command	명령 바이트를 A로 돌려준다. 플레이어 x 상위가 $10 미만/$60 이상이면 난수 표. 둘이 플레이어의 같은 쪽이면 $20(변종0이 뛰어넘어 협공). 양쪽이면 보고된 거리 등급(<72, <88, 그 이상 px)과 플레이어 방향으로 $01/$00/$43/$34/난수. | $43/$34는 둘 다 72–87px일 때이며 실행 기록에는 없다.
+main	CB45	boss2_anim_sets	변종별 애니 목록 포인터(변종0, 변종1).
+main	CB49	boss2_anims_v0	변종0의 애니 17개. 오프셋: 00 서기, 02 도약 준비, 04 공중회전, 06 착지, 08 날아차기, 0A 공중 피격, 0C 쓰러짐/기상, 0E 격파, 10 전진, 12 후퇴, 14 경직, 16 뒤로 연속 회전, 1A 어깨 위 도약, 1C 자세, 1E 받침, 20 어깨 위. 18은 이 구간에서 쓰지 않는다. 동작 이름은 [추정].
+main	CB6B	boss2_anims_v1	변종1의 애니 17개. 첫 항목(서기)만 변종0과 다르다.
+main	CB8D	boss2_damage_table	플레이어 공격→2면 보스 피해: 킥 4, 펀치 4, 점프 킥 4, 무기 2.
+main	CB91	boss2_backflip_x_range	뒤로 회전을 허용하는 x 범위: x<$6500이고 x>=$0500.
+main	CB95	boss2_v0_init	$94: 변종0. 부모 x-$0100, y=$0F80(지면 위 72px)에 왼쪽을 보고 놓이며 상태 0의 $96이 된다.
+main	CBED	boss2_v1_init	$95: 변종1. 부모 x+$0100, y=$0F80, 왼쪽을 보고 상태 1의 $96이 된다.
+main	CC45	boss2_update	$96. 부모(조율자) 슬롯을 $220C에 넣고 boss2_state_table로 분기한다. obj_gravity=변종 0/1.
+main	CC5D	boss2_state_table	$96의 상태표 30개.
+main	CC99	boss2_s00_v0_appear	변종0 등장: 화면에 들어오면 서기 그림으로 상태 2.
+main	CCB6	boss2_s02_v0_wait_player	발판 위 대기. 졸개 출현을 막고, 플레이어가 64px 안이면 조율자 $30B2 bit5(신호)를 켜고 뛰어내리기(상태 4).
+main	CD00	boss2_cmd2_leap_over	명령 2: $3073 bit4를 켜고 높은 도약(4). 플레이어를 뛰어넘어 협공 위치로 간다.
+main	CD32	boss2_cmd3_mount	명령 3: $3073 bit5를 켜고 받치는 동료 위로 도약(4). 실행된 적 없음.
+main	CD58	boss2_s04_jump_crouch	도약 준비 16프레임. y를 $0400 올리고 회전 도약(상태 5). $3073 플래그별 vx/vy: 없음 $20/$28(내려오기), bit4 $20/$4B(뛰어넘기), bit5 $2A/$4B(동료 위로). 단위 1/16px.
+main	CDDB	boss2_s05_somersault	공중 회전, 중력 $0220. 회전 속도는 한 바퀴마다 2씩 는다. 착지 높이는 지면, bit5면 지면+48px(동료 위)이며 이때 x·방향을 조율자에 저장된 값으로 맞춘다. 상태 6으로.
+main	CEA8	boss2_s06_land	착지 16프레임. 보통은 자세(상태 11)로. bit5면 신호가 이미 있으면 떨어지고(10), 아니면 60프레임 타이머로 상태 26.
+main	CEEF	boss2_s26_mount_wait	동료 위에서 60프레임 대기. 신호가 오면 떨어지고(10), 시간이 다 되면 24. 실행된 적 없음.
+main	CF31	boss2_s10_mount_fall	동료 위에서 균형을 잃고 떨어짐. 착지하면 뒤로 회전(상태 16). 실행된 적 없음.
+main	CF6E	boss2_s27_gather_hold	집합 자세. 요청 bit4가 유지되는 동안 72–87px를 지킨다: <72px 28, >=88px 29. bit4가 지워지면 명령 실행. 피격 판정 없음.
+main	CFB2	boss2_s29_gather_forward	집합 중 전진 $18. <80px이면 27, bit4가 지워지면 명령 실행. 피격 판정 없음.
+main	CFF7	boss2_s28_gather_back	집합 중 후퇴 $18. >=80px이면 27, bit4가 지워지면 명령 실행. 피격 판정 없음.
+main	D018	boss2_run_command	조율자 $3073의 명령 니블을 꺼내 실행한다. 변종1은 하위, 변종0은 상위 니블.
+main	D03E	boss2_command_dispatch	조율자 명령 니블(0–4)의 점프 표: 자세, 날아차기, 뛰어넘기, 동료 위로 뛰기, 받침.
+main	D048	boss2_s01_v1_appear	변종1 등장: 화면에 들어오면 카운터 30을 넣고 상태 3.
+main	D078	boss2_s03_v1_wait_signal	변종0의 신호(bit5)를 기다렸다가 지우고, 30프레임 뒤 발판에서 날아차기(상태 7).
+main	D108	boss2_s07_drop_kick	발판이나 동료 위에서 날아차기. vx $10, vy $28. 적중 피해 10, 반응 $08, 1회. 맞히면 뒤로 튕긴다. 착지하면 상태 11, 공중에서 맞으면 상태 8.
+main	D19F	boss2_hit_air	공중 피격 공통: 효과음, 피해, 뒤로 튕기는 속도를 주고 상태 8.
+main	D1CC	boss2_s08_air_hit_fall	공중 피격: 뒤로 $12, 위로 $10으로 튕겨 떨어진다(중력 $0200). 착지하면 상태 9.
+main	D201	boss2_s09_down	쓰러짐 8프레임. latch bit2면 격파(상태 12), 아니면 상태 11.
+main	D222	boss2_cmd4_base	명령 4: 자기 x와 방향을 조율자의 $2EF9/$2F38/obj_dir_flags에 적고 받침 자세(25). 실행된 적 없음.
+main	D25D	boss2_s25_mount_base	동료를 받치는 자세, 피격 가능. 신호 bit5면 자세로 돌아간다. 맞으면 신호를 켜 위의 동료를 떨어뜨리고 경직(17). 실행된 적 없음.
+main	D297	boss2_cmd1_flying_kick	명령 1: 횟수 $2FF5=3을 넣고 날아차기 준비(18).
+main	D2C4	boss2_s18_kick_windup	날아차기 준비 8프레임, 피격 가능. vx $20, vy $30으로 상태 19.
+main	D31C	boss2_s19_flying_kick	날아차기. 피해 10, 반응 $08. 빗나가고 플레이어가 앞에 있으면 $2FF5 횟수(최대 3회)까지 18로 돌아가 이어 찬다. 맞히거나 지나치면 11, 공중에서 맞으면 8.
+main	D3D0	boss2_s20_platform_crouch	오른쪽 벽에서 도약 준비 16프레임 뒤 뒤쪽 vx 8, vy $50으로 상태 21.
+main	D415	boss2_s21_platform_jump	발판(y=$0F80)으로 뒤로 공중회전. 착지하면 상태 22.
+main	D48F	boss2_s22_platform_land	발판 착지 16프레임 뒤 왼쪽으로 vx $18, 상태 23.
+main	D4C8	boss2_s23_platform_walk	발판 위를 왼쪽으로 걷다가 x<$6C00이면 상태 4로 뛰어내린다.
+main	D505	boss2_s24_mount_windup	동료 위에서 8프레임 준비한 뒤 신호 bit5를 켜고 날아차기(7). 실행된 적 없음.
+main	D533	boss2_hit_ground	지상 피격 공통: 효과음, 피해, 맞은 높이에 따른 그림을 정하고 상태 17.
+main	D564	boss2_s17_stagger	지상 경직 16프레임. 앉아 공격에 맞으면 그림 0, 그 밖은 1. latch bit2면 격파(12), 아니면 후퇴(15).
+main	D586	boss2_defeated	격파 점수 $50(BCD)을 더하고 상태 12. 두 명 각각 한 번씩 지난다.
+main	D5A2	boss2_s12_defeat_fall	격파 동작 32프레임 뒤 효과음 $13, 카운터 $80으로 상태 13.
+main	D5CA	boss2_s13_defeat_blink	128프레임 동안 8프레임 간격으로 깜박인 뒤 준비 비트를 지우고 사라진다.
+main	D5E6	boss2_cmd0_stance	명령 0: 준비 비트와 피격 latch를 지우고 플레이어를 향해 자세(11). 여러 상태의 공통 종료점이다.
+main	D60F	boss2_s11_stance	기본 자세, 피격 가능. 집합 요청이면 위치를 보고하고 27. 거리 <24px이고 x<$6500이면 뒤로 회전(16), <72px 후퇴(15), >=88px 접근(14), 그 사이는 유지.
+main	D6B6	boss2_s14_approach	전진 $18(1.5px/프레임). 거리 <80px(변종1은 <76px)이면 자세(11). 피격 가능, 집합 요청이면 27.
+main	D70D	boss2_s15_retreat	후퇴 6(0.375px/프레임), 피격 가능. 벽에 닿으면 왼쪽을 볼 때 발판으로 뛰어오르고(20) 오른쪽을 볼 때 날아차기. <24px 뒤로 회전, >=80px 자세(11).
+main	D798	boss2_s16_backflip	뒤로 연속 회전: 4프레임마다 8px씩 10번, 40프레임에 80px. 피격 판정 없음. 끝났을 때 거리 <48px이면 반복, 아니면 자세(11)나 집합(27).
+main	D852	boss2_kick_anim_frame	날아차기 그림을 vy로 고른다: >=$18 0, 8–$17 1, 그 아래 2. y<=$0C00이면 3으로 하고 $3073 bit0을 켜 공격 판정을 끝낸다.
+main	D8AD	boss2_all_ready	Z=1이면 생존한 보스가 모두 준비됨($30B2 bit3-2 = bit1-0).
+main	D8C0	boss2_none_ready	Z=1이면 생존한 보스 중 준비 비트가 켜진 것이 없음.
+main	D8D1	boss2_report_ready	집합 응답: 거리/4를 bit7(보스가 플레이어 왼쪽)과 함께 조율자에 쓴다. 변종0은 $2FB6과 준비 bit3, 변종1은 $2FF5와 bit2.
+main	D911	boss2_clear_ready	조율자 $30B2에서 자기 준비 비트(변종0 bit3, 변종1 bit2)를 지운다.
+main	D944	boss2_take_damage	공유 게이지를 깎는다. 둘 다 생존한 상태에서 남은 HP가 8 미만이면 맞은 쪽이 먼저 격파(latch bit2, 생존 비트 제거). 혼자 남으면 HP 0에서 격파되고 $30B2 bit7(전멸)을 켠다.
+main	D9BF	boss5_dodge_table	5면 보스 피격 무효 표 10칸(중복 없이 뽑음): 1이 4개, 0이 6개. 1이면 맞지 않은 것으로 처리한다.
+main	D9C9	boss5_timer_table	행동 타이머 난수 표: 120, 30, 180, 240프레임.
+main	D9CD	boss5_damage_table	플레이어 공격→5면 보스 피해: 킥 4, 펀치 4, 점프 킥 12, 무기 2(무기 값은 다음 바이트 $D9D0).
+main	D9D1	boss5_init	$9A. 팔레트 세트 6, 보스 스프라이트 로드(job_ed73), HP +1/129프레임 타이머 $AE 생성, 회피 표의 셔플 상태를 $2FB6/$2FF5에 준비하고 $9B가 된다.
+main	DA16	boss5_update	$9B. boss5_state_table로 분기한다.
+main	DA21	boss5_state_table	$9B의 상태표 15개.
+main	DA3F	boss5_s00_appear	화면에 들어오면 플레이어를 향하고 상태 1.
+main	DA52	boss5_s01_wait_player	서서 대기, 피격 판정 없음. 거리 <80px이면 타이머를 새로 뽑고 상태 2.
+main	DAA1	boss5_s02_approach	전진 2(0.125px/프레임), 피격 가능. 거리 <40px이면 공격(3), 이동 한계 $59–$6C에 닿으면 5.
+main	DAF3	boss5_s04_punch_unused	상태 3과 비슷하나 상자 포인터를 바르게 넘기고 반응이 $80이다. 이 상태로 오는 코드가 없다.
+main	DB33	boss5_s03_punch	공격 32프레임: 피해 24, 반응 $08. 피격 판정 없음. | 상자 포인터 $278E를 갱신하지 않아 직전 값에서 호출마다 2바이트씩 전진하며 엉뚱한 상자를 읽는다. phase5 실행 기록의 타이머로 역산하면 402회 중 393회가 4–5번째 호출에서 적중했다. 끝나면 7.
+main	DB90	boss5_s06_retreat	후퇴 2, 피격 가능. 첫 동작(64프레임) 뒤 거리 <32px이면 잡기(9), >=80px이면 7. 타이머 0이면 접근(2).
+main	DC05	boss5_s07_stand	서서 간격 유지, 피격 가능. <80px 후퇴(6), >=96px 전진(8), 타이머 0이면 접근(2).
+main	DC74	boss5_s08_advance	전진 2, 피격 가능. 첫 동작(64프레임) 뒤 거리 <80px이면 7, 한계에 닿으면 5, 타이머 0이면 접근(2).
+main	DD09	boss5_s05_wall_retreat	한계에 닿은 뒤 후퇴 2. 첫 동작(64프레임) 뒤 x>=$5A00이면 상태 1. 피격 가능.
+main	DD81	boss5_s09_grab	잡기 32프레임: 매 프레임 hit_events bit4로 플레이어를 $2B 상태로 만든다. 피격 판정 없음. 상태 10으로.
+main	DDAC	boss5_s10_throw	던지기 32프레임. 카운터 $20(16번째 프레임)에 상자 판정 없이 피해 16, 효과음 $26. 끝나면 7.
+main	DDDC	boss5_hit	피격 공통: 앉아 펀치·무기면 $DE4A(상태 12), 아니면 피해를 주고 32프레임 경직(11).
+main	DE16	boss5_s11_stagger	경직 32프레임. 이 사이 앉아 펀치나 무기로 다시 맞으면 상태 12. HP 0이면 격파, 아니면 7.
+main	DE77	boss5_s12_stagger_strong	앉아 펀치·무기에 맞은 경직 32프레임, 추가 피격 없음. HP 0이면 격파, 아니면 7.
+main	DEA1	boss5_is_strong_hit	Z=0이면 앉아 펀치 또는 무기 공격, Z=1이면 킥이나 선 맨손 펀치.
+main	DEB2	boss5_defeated	격파 점수 $50(BCD)을 더하고 상태 13.
+main	DEC9	boss5_s13_defeat_fall	격파 동작 16프레임 뒤 효과음 $13, 카운터 $80으로 상태 14.
+main	DEF7	boss5_s14_defeat_blink	128프레임 깜박인 뒤 졸개 출현을 막은 채 $27DD bit7(보스 격파)을 켜고 사라진다.
+main	DF2F	boss5_block_spawns	졸개 출현을 막는다. 플레이어 x 상위를 $54와 비교하지만 두 갈래가 같은 함수를 불러 결과가 같다. A와 플래그 보존.
+main	DF47	boss5_check_hit_dodge	피격 검사 뒤 회피 표를 하나 뽑는다. C=0이면 피해 적용, C=1이면 맞지 않았거나 회피(10번 중 4번).

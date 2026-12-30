@@ -1,0 +1,43 @@
+3151	snd_tempo_accum	템포 누산기. 매 프레임 $3153을 더하고 자리올림이 난 프레임은 음악 틱을 건너뛴다.
+3152	snd_current_song	현재 음악 번호. 음악 슬롯의 번호가 이와 다르면 스스로 멈춘다.
+3153	snd_tempo	템포. 클수록 느리다(0이면 매 프레임이 음악 틱).
+3154	snd_music_attenuation	음악 음량에서 빼는 값(좌우 4비트씩). 페이드가 $11씩 늘린다.
+3155	snd_unused_3155	snd_init이 $20을 쓸 뿐 읽는 곳이 없다.
+3156	snd_stop_song_count	snd_slot_s06_stop_song이 1 늘릴 뿐 읽는 곳이 없다.
+3157	snd_request_ring	소리 요청 링 16바이트($3157–$3166). 인덱스는 15→0으로 준다. 가득 참 검사가 없다.
+3167	snd_free_slot_ring	빈 논리 슬롯 번호의 링 16바이트($3167–$3176). 처음에 0–11이 들어 있다.
+3177	snd_request_write_idx	요청 링 쓰기 인덱스(sound_request가 갱신).
+3178	snd_request_read_idx	요청 링 읽기 인덱스.
+3179	snd_free_slot_write_idx	빈 슬롯 링 쓰기 인덱스.
+317A	snd_free_slot_read_idx	빈 슬롯 링 읽기 인덱스.
+317B	snd_slot_index	이번에 갱신하는 슬롯 번호(11→0).
+317C	snd_music_tick	1이면 이번 프레임이 음악 틱.
+317D	snd_command_byte	처리 중인 스트림 명령 바이트. 곡 정지 요청에서는 정지할 번호.
+317E	snd_slot_state	슬롯 상태[12]. 0 빔, 1 시작, 2 다음 음, 3 울림, 4 릴리스, 5 정지, 6 곡 정지, 7 페이드, 8 효과음 대기.
+318A	snd_slot_is_sfx	[12] 1이면 효과음(매 프레임 갱신, 감쇠 없음). 시작한 뒤에만 1이 된다.
+3196	snd_slot_sound_id	[12] 소리 번호. 효과음 우선순위로도 쓴다(작을수록 우선).
+31A2	snd_slot_psg_channel	[12] PSG 채널. 음악 0–3, 효과음 4.
+31AE	snd_slot_ptr_lo	[12] 스트림 위치 하위. 상태 7에서는 페이드 간격.
+31BA	snd_slot_ptr_hi	[12] 스트림 위치 상위. 상태 7에서는 페이드 카운터.
+31C6	snd_slot_note	[12] 음 번호(잡음 모드에서는 아래 5비트가 잡음 주파수).
+31D2	snd_slot_length	[12] 음의 남은 틱.
+31DE	snd_slot_gate	[12] 릴리스까지 남은 틱.
+31EA	snd_slot_volume	[12] 음표의 음량(위 4비트 왼쪽, 아래 4비트 오른쪽).
+31F6	snd_slot_instrument	[12] 악기(=파형) 번호.
+3202	snd_slot_env_level	[12] 엔벨로프 레벨 0–255. PSG에는 1/8로 쓴다.
+320E	snd_slot_env_stage	[12] 엔벨로프 단계 0 어택, 1 디케이, 2 서스테인, 3 릴리스, 4 끝.
+321A	snd_slot_env_attack	[12] 어택 증가량.
+3226	snd_slot_env_decay	[12] 디케이 감소량.
+3232	snd_slot_env_sustain_level	[12] 서스테인 레벨.
+323E	snd_slot_env_sustain_rate	[12] 서스테인 중 감소량.
+324A	snd_slot_env_release	[12] 릴리스 감소량.
+3256	snd_slot_repeat_count	[12] $Ax 반복의 남은 횟수.
+3262	snd_slot_repeat_ptr_lo	[12] $Ax 반복 시작 위치 하위.
+326E	snd_slot_repeat_ptr_hi	[12] $Ax 반복 시작 위치 상위.
+327A	snd_slot_restart_ptr_lo	[12] $FD가 기억한 위치 하위.
+3286	snd_slot_restart_ptr_hi	[12] $FD가 기억한 위치 상위.
+3292	snd_slot_noise	[12] 0이 아니면 잡음 모드.
+z:6E	snd_pcm_ptr_lo	재생 중인 PCM 위치 하위(뱅크 $09–$0A가 $4000–$7FFF에 있을 때의 주소).
+z:6F	snd_pcm_ptr_hi	재생 중인 PCM 위치 상위.
+2707	game_paused	일시정지 플래그. RUN으로 뒤집히며($E78B, $0A≠0일 때) 0이 아니면 드라이버가 음소거하고 멈춘다.
+2759	stage_music	면의 음악 번호. level_header의 7번째 바이트에서 온다(0,$0C,$0D,$0A,$0E).

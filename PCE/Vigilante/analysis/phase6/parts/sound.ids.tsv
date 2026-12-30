@@ -1,0 +1,49 @@
+id	kind	data_label	requested_from	[추정]의미
+$00	music	song_00	main:$4F37 player_32_enter, main:$54CB player_3a_continue? ($2759, 1면 level_header_0)	1면 배경음악. 템포 $18(초당 약 54.4틱), 가장 긴 채널 3768틱(약 69.3초), 반복.
+$01	music	song_01	bank00:$F5B8 obj_type_F2	타이틀 화면 음악. 템포 $5F(초당 약 37.7틱), 가장 긴 채널 396틱(약 10.5초), 반복.
+$02	music	song_02	-	빈 곡(소리 없음). 스트림이 없어 요청해도 아무 일도 하지 않고 재생 중인 곡도 멈추지 않는다.
+$03	music	song_03	main:$5CD9 obj_type_F6; main:$5D1E obj_type_F8	2–4면 시작 장면 음악. 템포 $40(초당 약 45.0틱), 가장 긴 채널 384틱(약 8.5초), 한 번 재생.
+$04	music	song_04	main:$612C obj_type_ED	컨티뉴가 끝난 뒤의 게임 오버 음악[추정]. 템포 $40(초당 약 45.0틱), 가장 긴 채널 216틱(약 4.8초), 한 번 재생.
+$05	music	song_05	main:$562A obj_type_40; main:$566C obj_type_44	면 클리어 음악[추정]. 템포 $58(초당 약 39.4틱), 가장 긴 채널 234틱(약 5.9초), 한 번 재생.
+$06	music	song_06	main:$6175 obj_type_E8	컨티뉴 대기 음악[추정]. 템포 $20(초당 약 52.5틱), 가장 긴 채널 288틱(약 5.5초), 한 번 재생.
+$07	music	song_07	main:$4EAE player_30_enter	면 시작 짧은 곡. 템포 $28(초당 약 50.6틱), 가장 긴 채널 80틱(약 1.6초), 한 번 재생.
+$08	music	song_08	main:$5C56 obj_type_F4	1면 시작 장면 첫 곡. 템포 $30(초당 약 48.8틱), 가장 긴 채널 80틱(약 1.6초), 한 번 재생.
+$09	music	song_09	main:$5DDD obj_type_FD	5면 시작 장면 음악. 템포 $60(초당 약 37.5틱), 가장 긴 채널 264틱(약 7.0초), 한 번 재생.
+$0A	music	song_10	main:$4F37 player_32_enter, main:$54CB player_3a_continue? ($2759, 4면 level_header_3)	4면 배경음악. 템포 $40(초당 약 45.0틱), 가장 긴 채널 1152틱(약 25.6초), 반복.
+$0B	music	song_11	main:$406C sub_01_4004	엔딩 음악. 템포 $5F(초당 약 37.7틱), 가장 긴 채널 2016틱(약 53.4초), 한 번 재생.
+$0C	music	song_12	main:$4F37 player_32_enter, main:$54CB player_3a_continue? ($2759, 2면 level_header_1)	2면 배경음악. 템포 $40(초당 약 45.0틱), 가장 긴 채널 2304틱(약 51.2초), 반복.
+$0D	music	song_13	main:$4F37 player_32_enter, main:$54CB player_3a_continue? ($2759, 3면 level_header_2)	3면 배경음악. 템포 $24(초당 약 51.6틱), 가장 긴 채널 2112틱(약 41.0초), 반복.
+$0E	music	song_14	main:$4F37 player_32_enter, main:$54CB player_3a_continue? ($2759, 5면 level_header_4)	5면 배경음악. 템포 $24(초당 약 51.6틱), 가장 긴 채널 1920틱(약 37.2초), 반복.
+$0F	music	song_15	-	빈 곡(소리 없음). 스트림이 없어 요청해도 아무 일도 하지 않고 재생 중인 곡도 멈추지 않는다.
+$10	sfx	song_16	main:$6C0D sub_02_6B98	1UP(점수 보너스 목숨). PSG 채널 4에서 41프레임.
+$11	sfx	song_17	bank00:$F330 obj_type_0B	타이틀에서 RUN을 누름. PSG 채널 4에서 39프레임.
+$12	sfx	song_18	bank00:$FA8F state_fa52_00; bank00:$FAE0 state_fa52_01	면 클리어 뒤 남은 체력을 점수로 바꾸는 소리. PSG 채널 4에서 4프레임.
+$13	sfx	song_19	main:$AD4C state_a453_13; main:$C399 state_b5e9_25; main:$D5B4 state_cc5d_12; main:$DEE1 state_da21_13	보스 상태 핸들러에서 애니가 일정 값에 이른 때(쓰러짐·격파 뒤)[추정]. PSG 채널 4에서 40프레임.
+$14	sfx	song_20	bank00:$F9D8 obj_type_A7?	남은 시간이 10 미만일 때 1초마다의 경고. PSG 채널 4에서 22프레임.
+$15	sfx	song_21	main:$834A state_80f7_09(적중 시); main:$8404 state_80f7_10(적중 시); main:$857B state_80f7_12(적중 시); main:$85EB state_80f7_13(적중 시); main:$92D2 state_9256_00(적중 시); main:$934F state_9256_01(적중 시); main:$93E5 state_9256_03(적중 시); main:$9458 state_9256_05(적중 시); main:$9783 state_962d_02(적중 시); main:$9A98 state_962d_10(적중 시); main:$B13D state_ae84_06(적중 시); main:$C478 state_c452_00(적중 시); main:$C574 state_c452_03(적중 시); main:$C611 state_c452_04(적중 시)	무기·오토바이·쇠구슬 등에 플레이어가 맞음. PSG 채널 4에서 8프레임.
+$16	sfx	song_22	main:$849B state_80f7_11(적중 시)	무장 적 상태 11(칼)[추정]의 공격에 맞음. PSG 채널 4에서 10프레임.
+$17	sfx	song_23	main:$C902 obj_type_82	물체를 던짐(객체 $82 생성). PSG 채널 4에서 43프레임, 잡음 사용.
+$18	sfx	song_24	main:$9871 state_962d_04; main:$ABAF state_a453_12?; main:$BD10 state_b5e9_10; main:$CCDC state_cc5d_02; main:$CD02 disp_d03e_02; main:$CD34 disp_d03e_03?; main:$CE5E state_cc5d_05; main:$CF54 state_cc5d_10; main:$D199 state_cc5d_07; main:$D38B state_cc5d_19; main:$D3B6 state_cc5d_19; main:$D46B state_cc5d_21; main:$D774 state_cc5d_15; main:$D80B state_cc5d_16; main:$D837 state_cc5d_16; main:$D84E state_cc5d_16	착지·보스 동작 전환. PSG 채널 4에서 5프레임, 잡음 사용.
+$19	sfx	song_25	main:$9084 state_9016_01?	권총탄을 무기로 쳐냄[추정]. PSG 채널 4에서 11프레임.
+$1A	sfx	song_26	main:$8375 disp_82b1_01; main:$D0BF state_cc5d_03; main:$D2DF state_cc5d_18	사슬 공격 시작, 2면 보스의 점프 시작[추정]. PSG 채널 4에서 6프레임, 잡음 사용.
+$1B	sfx	song_27	main:$9242 obj_type_C6; main:$9399 state_9256_02	오토바이 등장과 방향 전환[추정]. PSG 채널 4에서 42프레임.
+$1C	sfx	song_28	main:$C503 state_c452_02; main:$C62A state_c452_04	3면 쇠구슬이 날아가거나 돌아옴[추정]. PSG 채널 4에서 19프레임.
+$1D	sfx	song_29	main:$C67A sub_05_C66D	3면 쇠구슬이 돌고 있음(카운터 $30B2 32회 중 처음 2회)[추정]. PSG 채널 4에서 11프레임.
+$1E	sfx	song_30	main:$B98A state_b5e9_02; main:$4B7E (L_01_4B7C, 무기 있을 때)	쌍절곤 휘두름. PSG 채널 4에서 6프레임.
+$1F	sfx	song_31	main:$4BF4 sub_01_4AFF; main:$52F3 player_2d_jump_rise; main:$82DF disp_82b1_00; main:$8433 disp_82b1_02; main:$84E4 disp_82b1_03; main:$859D state_80f7_12; main:$9739 state_962d_01; main:$9A2A state_962d_08; main:$A700 state_a453_08; main:$A94E state_a453_25; main:$B115 state_ae84_04; main:$BEFC state_b5e9_23; main:$BFF2 state_b5e9_24; main:$C068 state_b5e9_15; main:$DAE1 state_da21_02; main:$4B7E (L_01_4B7C, 무기 없을 때)	맨손 공격·점프·적의 휘두르기 공용. PSG 채널 4에서 4프레임, 잡음 사용.
+$20	pcm	pcm_00	-	샘플 1개(중앙값)라 사실상 무음. 요청 없음. 1샘플, 약 0.000초.
+$21	pcm	pcm_01	main:$A6AC state_a453_07; main:$B683 state_b5e9_28; main:$B96F state_b5e9_02; main:$BE9E state_b5e9_14; main:$DA80 state_da21_01	보스가 거리 안에 들어와 공격을 준비하는 음성[추정]. 1694샘플, 약 0.727초.
+$22	pcm	pcm_02	main:$A898 state_a453_20; main:$DD74 state_da21_05	1면 보스의 돌진 적중·5면 보스 동작의 음성[추정]. 1801샘플, 약 0.773초.
+$23	pcm	pcm_03	main:$5455 player_38_death?	$27DB bit0이 선 채 쓰러짐(실행 기록 없음). 2345샘플, 약 1.006초.
+$24	pcm	pcm_04	main:$68EE boss_take_damage	보스 체력이 0이 됨. 1049샘플, 약 0.450초.
+$25	pcm	pcm_05	main:$5C86 obj_type_F5	1면 시작 장면의 음성[추정]. 625샘플, 약 0.268초.
+$26	pcm	pcm_06	main:$7EBE obj_type_A1; main:$7EC3 obj_type_A1; main:$888B sub_03_8884; main:$8890 sub_03_8884; main:$A7AD state_a453_19(적중 시); main:$A839 state_a453_20(적중 시); main:$A949 state_a453_25; main:$A980 state_a453_09(적중 시); main:$BB94 state_b5e9_06; main:$BD05 state_b5e9_10(적중 시); main:$BF79 state_b5e9_24(적중 시); main:$BFE2 state_b5e9_24(적중 시); main:$C04E state_b5e9_15(적중 시); main:$C0BF state_b5e9_20(적중 시); main:$D15A state_cc5d_07(적중 시); main:$D356 state_cc5d_19(적중 시); main:$DB1B state_da21_04(적중 시)?; main:$DB58 state_da21_03(적중 시); main:$DDD9 state_da21_10	보스의 타격 적중·졸개를 떼어 냄(타격음). 465샘플, 약 0.200초.
+$27	pcm	pcm_07	main:$510C player_26_hitstun; main:$5179 player_29_grabbed	플레이어 피격 모션 시작. 393샘플, 약 0.169초.
+$28	pcm	pcm_08	main:$522B player_2a_grabbed_drain	붙잡힌 상태에서 풀려남[추정]. 289샘플, 약 0.124초.
+$29	pcm	pcm_09	main:$514B player_28_grabbed; main:$DD6F state_da21_05	플레이어가 붙잡힘, 5면 보스 동작. 349샘플, 약 0.150초.
+$2A	pcm	pcm_10	main:$42DF sub_01_40B3	플레이어 체력 0(쓰러짐). 1265샘플, 약 0.543초.
+$2B	pcm	pcm_11	main:$8A51 state_8935_04	권총 발사(탄 $8E 생성). 1345샘플, 약 0.577초.
+$2C-$3E	control	-	-	pcm_table(12개) 범위를 넘는 번호. 요청하는 곳 없음.
+$3F	control	L_2C_4251	bank00:$F601 obj_type_F3	음악 페이드아웃(타이틀 음악 뒤).
+$40-$FE	control	L_2C_4331	-	번호&$1F의 소리 정지. 요청하는 곳 없음. $80 이상은 sound_request가 데모 중이면 버리고 아니면 bit7을 지우므로 드라이버에는 $FF 말고 오지 않는다.
+$FF	control	L_2C_431D	main:$4067 sub_01_4004; main:$4347 sub_01_40B3; main:$4372 sub_01_40B3; main:$5496 player_39_lose_life; main:$6111 obj_type_EC; main:$6293 obj_type_DF; bank00:$F306 obj_type_0A; bank00:$F51F obj_type_17	모든 음악·효과음 정지(PCM 제외).

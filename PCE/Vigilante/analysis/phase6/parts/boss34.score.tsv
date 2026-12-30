@@ -1,0 +1,2 @@
+site	object	condition	bcd_value
+C35D	$99	보스 HP 0(latch bit2)으로 상태 17/18/19가 끝날 때, 격파 1회. 점수 색인 4	50
