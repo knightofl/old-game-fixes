@@ -1,0 +1,1229 @@
+box A 06 C1E4 31 0 0 0 8 30 60
+box A 06 C1E0 31 0 0 0 0 0 0
+box A 06 C1E4 31 0 1 0 8 30 60
+box A 06 C1E0 31 0 1 0 0 0 0
+box A 06 C1E4 31 0 2 0 8 30 60
+box A 06 C1E0 31 0 2 0 0 0 0
+box A 06 C1E4 31 0 3 0 8 30 60
+box A 06 C1E0 31 0 3 0 0 0 0
+box A 06 C1E4 31 0 4 0 8 30 60
+box A 06 C1E0 31 0 4 0 0 0 0
+box A 06 C1E4 31 0 5 0 8 30 60
+box A 06 C1E0 31 0 5 0 0 0 0
+box A 06 C1E4 31 0 6 0 8 30 60
+box A 06 C1E0 31 0 6 0 0 0 0
+box A 06 C1E4 31 0 7 0 8 30 60
+box A 06 C1E0 31 0 7 0 0 0 0
+box A 06 C1E4 31 0 8 0 8 30 60
+box A 06 C1E0 31 0 8 0 0 0 0
+box A 06 C1E4 31 0 9 0 8 30 60
+box A 06 C1E0 31 0 9 0 0 0 0
+box A 06 C1E4 31 0 10 0 8 30 60
+box A 06 C1E0 31 0 10 0 0 0 0
+box A 06 C1E4 31 0 11 0 8 30 60
+box A 06 C1E0 31 0 11 0 0 0 0
+box A 06 C1E4 31 0 12 0 8 30 60
+box A 06 C1E0 31 0 12 0 0 0 0
+box A 06 C1E4 31 0 13 0 8 30 60
+box A 06 C1E0 31 0 13 0 0 0 0
+box A 06 C1E4 31 0 14 0 8 30 60
+box A 06 C1E0 31 0 14 0 0 0 0
+box A 06 C1E4 31 0 15 0 8 30 60
+box A 06 C1E0 31 0 15 0 0 0 0
+box A 06 C1E4 32 0 4 0 8 30 60
+box A 06 C1E0 32 0 4 0 0 0 0
+box A 06 C1E4 23 0 0 0 8 30 60
+box A 06 C1E0 23 0 0 0 0 0 0
+box A 06 C1E4 20 0 0 0 8 30 60
+box A 06 C1E0 20 0 0 0 0 0 0
+box A 06 C1E4 21 2 0 0 8 30 60
+box A 06 C1E0 21 2 0 0 0 0 0
+box A 06 C1E4 21 2 1 0 8 30 60
+box A 06 C1E0 21 2 1 0 0 0 0
+box A 06 C1E4 21 2 2 0 8 30 60
+box A 06 C1E0 21 2 2 0 0 0 0
+box A 06 C1E4 21 2 3 0 8 30 60
+box A 06 C1E0 21 2 3 0 0 0 0
+box A 06 C1E4 21 2 4 0 8 30 60
+box A 06 C1E0 21 2 4 0 0 0 0
+box A 06 C1E4 21 2 5 0 8 30 60
+box A 06 C1E0 21 2 5 0 0 0 0
+box A 06 C1E4 21 2 6 0 8 30 60
+box A 06 C1E0 21 2 6 0 0 0 0
+box A 06 C1E4 21 2 7 0 8 30 60
+box A 06 C1E0 21 2 7 0 0 0 0
+box A 06 C1E4 21 2 8 0 8 30 60
+box A 06 C1E0 21 2 8 0 0 0 0
+box A 06 C1E4 21 2 9 0 8 30 60
+box A 06 C1E0 21 2 9 0 0 0 0
+box A 06 C1E4 21 2 10 0 8 30 60
+box A 06 C1E0 21 2 10 0 0 0 0
+box H 07 C2A5 A0 0 0 0 16 32 64
+box A 07 C2A5 A0 0 0 0 16 32 64
+box A 06 C1E4 20 0 10 0 8 30 60
+box A 06 C1E0 20 0 10 0 0 0 0
+box A 06 C1E4 24 32 0 0 8 30 60
+box A 06 C1E0 24 32 0 0 0 0 0
+box A 06 C1E4 24 32 1 0 8 30 60
+box A 06 C1E0 24 32 1 0 0 0 0
+box H 07 C2A5 A0 0 1 0 16 32 64
+box A 07 C2A5 A0 0 1 0 16 32 64
+box A 06 C1E4 24 32 2 0 8 30 60
+box A 06 C1E0 24 32 2 0 0 0 0
+box A 06 C1EC 24 32 2 24 16 40 8
+box A 06 C1E4 24 32 3 0 8 30 60
+box A 06 C1EC 24 32 3 24 16 40 8
+box H 07 C2A5 A0 0 2 0 16 32 64
+box A 07 C2A5 A0 0 2 0 16 32 64
+box A 06 C1E4 24 32 4 0 8 30 60
+box A 06 C1EC 24 32 4 24 16 40 8
+box H 07 C2A5 A0 0 3 0 16 32 64
+box A 07 C2A5 A0 0 3 0 16 32 64
+box A 06 C1E4 24 32 5 0 8 30 60
+box A 06 C1EC 24 32 5 24 16 40 8
+box A 06 C1E0 24 32 5 0 0 0 0
+box A 06 C1E4 24 32 6 0 8 30 60
+box A 06 C1E0 24 32 6 0 0 0 0
+box A 06 C1E4 24 32 7 0 8 30 60
+box A 06 C1E0 24 32 7 0 0 0 0
+box H 07 C2A5 A0 0 4 0 16 32 64
+box A 07 C2A5 A0 0 4 0 16 32 64
+box A 06 C1E4 24 32 8 0 8 30 60
+box A 06 C1E0 24 32 8 0 0 0 0
+box H 07 C2A5 A0 0 5 0 16 32 64
+box A 07 C2A5 A0 0 5 0 16 32 64
+box H 07 C2A5 A0 0 6 0 16 32 64
+box A 07 C2A5 A0 0 6 0 16 32 64
+box H 07 C2A5 A0 0 7 0 16 32 64
+box A 07 C2A5 A0 0 7 0 16 32 64
+box H 07 C2A5 A0 0 8 0 16 32 64
+box A 07 C2A5 A0 0 8 0 16 32 64
+box H 07 C2A5 A0 0 9 0 16 32 64
+box A 07 C2A5 A0 0 9 0 16 32 64
+box H 07 C2A5 A0 0 10 0 16 32 64
+box A 07 C2A5 A0 0 10 0 16 32 64
+box A 06 C1E4 20 0 7 0 8 30 60
+box A 06 C1E0 20 0 7 0 0 0 0
+box H 07 C2A5 A0 0 11 0 16 32 64
+box A 07 C2A5 A0 0 11 0 16 32 64
+box H 07 C2A5 A0 0 12 0 16 32 64
+hit H A0 0 12 07 C2A5 flags 20
+score 1365 4 A0 0 02 7ED4 total 0000
+box A 06 C1E4 2C 8 0 0 8 30 60
+box A 06 C1E0 2C 8 0 0 0 0 0
+box A 06 C1E4 2C 8 1 0 8 30 60
+box A 06 C1E0 2C 8 1 0 0 0 0
+box A 06 C1F8 2D 8 1 0 8 42 52
+box A 06 C1E0 2D 8 1 0 0 0 0
+box A 06 C1F8 2D 8 2 0 8 42 52
+box A 06 C1E0 2D 8 2 0 0 0 0
+box A 06 C1F8 2D 136 2 0 8 42 52
+box A 06 C1E0 2D 136 2 0 0 0 0
+box A 06 C1F8 2D 136 3 0 8 42 52
+box A 06 C1E0 2D 136 3 0 0 0 0
+box A 06 C1F8 2D 136 4 0 8 42 52
+box A 06 C1E0 2D 136 4 0 0 0 0
+box A 06 C200 2D 136 4 0 8 44 48
+box A 06 C200 2D 136 5 0 8 44 48
+box A 06 C1E0 2D 136 5 0 0 0 0
+box A 06 C1F8 2D 136 5 0 8 42 52
+box A 06 C1F8 2D 136 6 0 8 42 52
+box A 06 C1E0 2D 136 6 0 0 0 0
+box A 06 C20C 2D 136 6 20 24 32 16
+box A 06 C1F8 2D 136 7 0 8 42 52
+box A 06 C20C 2D 136 7 20 24 32 16
+box A 06 C1F8 2D 136 8 0 8 42 52
+box A 06 C20C 2D 136 8 20 24 32 16
+box A 06 C1F8 2E 136 8 0 8 42 52
+box A 06 C20C 2E 136 8 20 24 32 16
+box A 06 C1F8 2E 136 9 0 8 42 52
+box A 06 C20C 2E 136 9 20 24 32 16
+box A 06 C1F8 2E 136 10 0 8 42 52
+box A 06 C20C 2E 136 10 20 24 32 16
+box A 06 C1F8 2E 136 11 0 8 42 52
+box A 06 C20C 2E 136 11 20 24 32 16
+box A 06 C1E0 2E 136 11 0 0 0 0
+box A 06 C1F8 2E 136 12 0 8 42 52
+box A 06 C1E0 2E 136 12 0 0 0 0
+box A 06 C200 2E 136 12 0 8 44 48
+box A 06 C200 2E 136 13 0 8 44 48
+box A 06 C1E0 2E 136 13 0 0 0 0
+box A 06 C200 2E 136 14 0 8 44 48
+box A 06 C1E0 2E 136 14 0 0 0 0
+box A 06 C1F8 2E 136 14 0 8 42 52
+box A 06 C1F8 2F 8 15 0 8 42 52
+box A 06 C1E0 2F 8 15 0 0 0 0
+box A 06 C1E4 20 0 1 0 8 30 60
+box A 06 C1E0 20 0 1 0 0 0 0
+box H 07 C2C5 BD 4 0 255 16 30 60
+box H 07 C2C5 BD 4 1 255 16 30 60
+box H 07 C2C5 BD 4 2 255 16 30 60
+box A 06 C1E4 21 2 11 0 8 30 60
+box A 06 C1E0 21 2 11 0 0 0 0
+box H 07 C2C5 BD 4 3 255 16 30 60
+box A 06 C1E4 21 2 12 0 8 30 60
+box A 06 C1E0 21 2 12 0 0 0 0
+box A 06 C1E4 21 2 13 0 8 30 60
+box A 06 C1E0 21 2 13 0 0 0 0
+box H 07 C2C5 BD 4 4 255 16 30 60
+box H 07 C31D 8F 0 0 0 16 0 6
+box A 07 C31D 8F 0 0 0 16 0 6
+hit A 8F 0 0 07 C31D
+box A 06 C1E4 26 16 0 0 8 30 60
+box A 06 C1E0 26 16 0 0 0 0 0
+box H 07 C2C5 BD 4 5 255 16 30 60
+box H 07 C2C5 BD 4 6 255 16 30 60
+box H 07 C30D BD 5 0 255 16 32 64
+box A 06 C1E4 26 16 1 0 8 30 60
+box A 06 C1E0 26 16 1 0 0 0 0
+box A 06 C1E4 20 0 3 0 8 30 60
+box A 06 C1E0 20 0 3 0 0 0 0
+box A 06 C210 22 4 0 0 14 21 42
+box A 06 C1E0 22 4 0 0 0 0 0
+box A 06 C1E4 25 128 0 0 8 30 60
+box A 06 C1F0 25 128 0 8 12 30 22
+box A 06 C1E4 25 128 1 0 8 30 60
+box A 06 C1F0 25 128 1 8 12 30 22
+box A 06 C1F4 25 128 1 24 16 52 8
+hit H BD 5 0 07 C30D flags 80
+box A 06 C1E4 25 128 2 0 8 30 60
+box A 06 C1F4 25 128 2 24 16 52 8
+box A 06 C1E4 25 128 3 0 8 30 60
+box A 06 C1F4 25 128 3 24 16 52 8
+box A 06 C1E4 25 128 4 0 8 30 60
+box A 06 C1F4 25 128 4 24 16 52 8
+box H 07 C2C1 BD 6 0 251 16 32 64
+box A 06 C1F0 25 128 4 8 12 30 22
+box A 06 C1E4 25 128 5 0 8 30 60
+box A 06 C1F0 25 128 5 8 12 30 22
+box A 06 C1E4 25 128 6 0 8 30 60
+box A 06 C1F0 25 128 6 8 12 30 22
+box H 07 C2C1 BD 6 1 251 16 32 64
+box A 06 C1E4 25 128 7 0 8 30 60
+box A 06 C1F0 25 128 7 8 12 30 22
+box A 06 C1E4 25 128 8 0 8 30 60
+box A 06 C1F0 25 128 8 8 12 30 22
+box H 07 C2C1 BD 6 2 251 16 32 64
+box H 07 C2C1 BD 6 3 251 16 32 64
+box H 07 C30D BD 6 3 255 16 32 64
+box H 07 C30D BD 6 4 255 16 32 64
+box H 07 C2C1 BD 6 4 251 16 32 64
+box H 07 C2C1 BD 6 5 251 16 32 64
+box H 07 C2AD C5 1 0 0 16 0 16
+box A 07 C2AD C5 1 0 0 16 0 16
+box H 07 C2C1 BD 6 6 251 16 32 64
+box H 07 C2C1 BD 6 7 251 16 32 64
+box H 07 C30D BD 6 7 255 16 32 64
+box H 07 C30D BD 6 8 255 16 32 64
+box A 06 C1E4 20 0 12 0 8 30 60
+box A 06 C1E0 20 0 12 0 0 0 0
+box H 07 C2C1 BD 6 8 251 16 32 64
+box A 06 C1F8 2D 8 3 0 8 42 52
+box A 06 C1E0 2D 8 3 0 0 0 0
+box H 07 C2C1 BD 6 9 251 16 32 64
+box A 06 C1F8 2D 8 4 0 8 42 52
+box A 06 C1E0 2D 8 4 0 0 0 0
+box A 06 C1F8 2D 8 5 0 8 42 52
+box A 06 C1E0 2D 8 5 0 0 0 0
+box A 06 C1F8 2D 8 6 0 8 42 52
+box A 06 C1E0 2D 8 6 0 0 0 0
+box A 06 C200 2D 8 6 0 8 44 48
+box H 07 C2C1 BD 6 10 251 16 32 64
+box A 06 C200 2D 8 7 0 8 44 48
+box A 06 C1E0 2D 8 7 0 0 0 0
+box A 06 C200 2D 8 8 0 8 44 48
+box A 06 C1E0 2D 8 8 0 0 0 0
+box A 06 C200 2E 8 8 0 8 44 48
+box A 06 C1E0 2E 8 8 0 0 0 0
+box A 06 C200 2E 8 9 0 8 44 48
+box A 06 C1E0 2E 8 9 0 0 0 0
+box A 06 C200 2E 8 10 0 8 44 48
+box A 06 C1E0 2E 8 10 0 0 0 0
+box H 07 C2C1 BD 6 11 251 16 32 64
+box A 06 C1F8 2E 8 10 0 8 42 52
+box H 07 C30D BD 6 11 255 16 32 64
+box A 06 C1F8 2E 8 11 0 8 42 52
+box A 06 C1E0 2E 8 11 0 0 0 0
+box A 06 C1F8 2E 8 12 0 8 42 52
+box A 06 C1E0 2E 8 12 0 0 0 0
+box A 06 C1F8 2E 8 13 0 8 42 52
+box A 06 C1E0 2E 8 13 0 0 0 0
+box H 07 C30D BD 6 12 255 16 32 64
+box A 06 C1F8 2E 8 14 0 8 42 52
+box A 06 C1E0 2E 8 14 0 0 0 0
+box H 07 C2C1 BD 6 12 251 16 32 64
+box H 07 C2C1 BD 6 13 251 16 32 64
+hit A C5 1 0 07 C2AD
+box A 06 C1E4 2A 64 1 0 8 30 60
+box A 06 C1E0 2A 64 1 0 0 0 0
+box H 07 C2C1 BD 6 14 251 16 32 64
+box H 07 C2C1 BD 6 15 251 16 32 64
+box A 06 C1E4 26 80 0 0 8 30 60
+box A 06 C1E0 26 80 0 0 0 0 0
+box A 06 C1E4 26 80 1 0 8 30 60
+box A 06 C1E0 26 80 1 0 0 0 0
+box A 06 C1E4 2A 80 1 0 8 30 60
+box A 06 C1E0 2A 80 1 0 0 0 0
+box A 06 C1E4 2A 81 1 0 8 30 60
+box A 06 C1E0 2A 81 1 0 0 0 0
+score 1831 4 C5 3 01 A3A0 total 0002
+box A 06 C1E4 21 2 14 0 8 30 60
+box A 06 C1E0 21 2 14 0 0 0 0
+box A 06 C1E4 21 2 15 0 8 30 60
+box A 06 C1E0 21 2 15 0 0 0 0
+box H 07 C2B1 C5 2 0 0 16 8 16
+box H 07 C2B1 C5 2 1 0 16 8 16
+box H 07 C2B5 C5 2 1 0 16 16 32
+box H 07 C2B5 C5 2 2 0 16 16 32
+box A 06 C1E4 20 0 8 0 8 30 60
+box A 06 C1E0 20 0 8 0 0 0 0
+hit A A0 0 3 07 C2A5
+box A 06 C1E4 2A 64 2 0 8 30 60
+box A 06 C1E0 2A 64 2 0 0 0 0
+box A 06 C1E4 2A 65 2 0 8 30 60
+box A 06 C1E0 2A 65 2 0 0 0 0
+box A 06 C1E4 20 0 2 0 8 30 60
+box A 06 C1E0 20 0 2 0 0 0 0
+box A 06 C1E4 20 0 6 0 8 30 60
+box A 06 C1E0 20 0 6 0 0 0 0
+hit A A0 0 4 07 C2A5
+box A 06 C1E4 2A 64 7 0 8 30 60
+box A 06 C1E0 2A 64 7 0 0 0 0
+box A 06 C1E4 2A 65 7 0 8 30 60
+box A 06 C1E0 2A 65 7 0 0 0 0
+box A 06 C1E4 20 0 9 0 8 30 60
+box A 06 C1E0 20 0 9 0 0 0 0
+box A 06 C1E4 20 0 14 0 8 30 60
+box A 06 C1E0 20 0 14 0 0 0 0
+hit A A0 0 2 07 C2A5
+box A 06 C1E4 2A 64 14 0 8 30 60
+box A 06 C1E0 2A 64 14 0 0 0 0
+box A 06 C1E4 2A 65 14 0 8 30 60
+box A 06 C1E0 2A 65 14 0 0 0 0
+box A 06 C1E4 2A 64 5 0 8 30 60
+box A 06 C1E0 2A 64 5 0 0 0 0
+box A 06 C1E4 2A 65 5 0 8 30 60
+box A 06 C1E0 2A 65 5 0 0 0 0
+score 3022 4 C5 3 01 A3A0 total 0003
+box A 06 C1E4 20 0 5 0 8 30 60
+box A 06 C1E0 20 0 5 0 0 0 0
+box A 06 C1E4 2A 64 3 0 8 30 60
+box A 06 C1E0 2A 64 3 0 0 0 0
+box A 06 C1E4 2A 65 3 0 8 30 60
+box A 06 C1E0 2A 65 3 0 0 0 0
+hit A A0 0 9 07 C2A5
+hit A A0 0 0 07 C2A5
+hit A A0 0 1 07 C2A5
+box A 06 C1E4 2A 64 11 0 8 30 60
+box A 06 C1E0 2A 64 11 0 0 0 0
+box A 06 C1E4 2A 65 11 0 8 30 60
+box A 06 C1E0 2A 65 11 0 0 0 0
+box A 06 C1E4 20 0 11 0 8 30 60
+box A 06 C1E0 20 0 11 0 0 0 0
+box A 07 C2A5 A0 0 12 0 16 32 64
+box H 07 C2A5 A0 0 13 0 16 32 64
+box A 07 C2A5 A0 0 13 0 16 32 64
+box H 07 C2A5 A0 0 14 0 16 32 64
+box A 07 C2A5 A0 0 14 0 16 32 64
+hit A A0 0 14 07 C2A5
+box A 06 C238 6D 0 0 0 8 0 8
+box A 06 C1E4 2A 64 0 0 8 30 60
+box A 06 C1E0 2A 64 0 0 0 0 0
+box A 06 C1E4 2A 65 0 0 8 30 60
+box A 06 C1E0 2A 65 0 0 0 0 0
+score 3945 4 C5 3 01 A3A0 total 0004
+box A 06 C1E4 20 0 4 0 8 30 60
+box A 06 C1E0 20 0 4 0 0 0 0
+box H 07 C2A5 A0 0 15 0 16 32 64
+box A 07 C2A5 A0 0 15 0 16 32 64
+hit A A0 0 11 07 C2A5
+box A 06 C1E4 20 0 15 0 8 30 60
+box A 06 C1E0 20 0 15 0 0 0 0
+box A 06 C1F8 3C 4 0 0 8 42 52
+box A 06 C1E0 3C 4 0 0 0 0 0
+box A 06 C1F8 3C 4 1 0 8 42 52
+box A 06 C1E0 3C 4 1 0 0 0 0
+box A 06 C1F8 3C 4 2 0 8 42 52
+box A 06 C1E0 3C 4 2 0 0 0 0
+box A 06 C200 3C 4 2 0 8 44 48
+box A 06 C228 3D 4 0 0 16 43 8
+box A 06 C1E0 3D 4 0 0 0 0 0
+box A 06 C228 3D 4 1 0 16 43 8
+box A 06 C1E0 3D 4 1 0 0 0 0
+box A 06 C228 3D 4 2 0 16 43 8
+box A 06 C1E0 3D 4 2 0 0 0 0
+box A 06 C228 3D 4 3 0 16 43 8
+box A 06 C1E0 3D 4 3 0 0 0 0
+box A 06 C228 3D 4 4 0 16 43 8
+box A 06 C1E0 3D 4 4 0 0 0 0
+box A 06 C228 3D 4 5 0 16 43 8
+box A 06 C1E0 3D 4 5 0 0 0 0
+box A 06 C228 3D 4 6 0 16 43 8
+box A 06 C1E0 3D 4 6 0 0 0 0
+box A 06 C228 3D 4 7 0 16 43 8
+box A 06 C1E0 3D 4 7 0 0 0 0
+box A 06 C228 3D 4 8 0 16 43 8
+box A 06 C1E0 3D 4 8 0 0 0 0
+box A 06 C228 3E 4 8 0 16 43 8
+box A 06 C1E0 3E 4 8 0 0 0 0
+box A 06 C228 3F 4 0 0 16 43 8
+box A 06 C1E0 3F 4 0 0 0 0 0
+box A 06 C228 3F 4 1 0 16 43 8
+box A 06 C1E0 3F 4 1 0 0 0 0
+box A 06 C1E4 3F 4 1 0 8 30 60
+box A 06 C1E4 3F 4 2 0 8 30 60
+box A 06 C1E0 3F 4 2 0 0 0 0
+box H 08 C277 9B 2 0 4 24 16 32
+box H 08 C277 9B 2 1 4 24 16 32
+box H 08 C27B 9B 2 1 4 24 48 32
+box H 08 C27B 9B 2 2 4 24 48 32
+box A 08 C1CF 9B 3 0 0 0 0 0
+box A 04 A68F 9B 3 0 137 8 240 3
+box A FF 0FF7 9B 3 0 255 255 255 255
+box A 03 8F02 9B 3 0 38 173 186 39
+box A 08 D100 9B 3 0 0 213 255 171
+hit A 9B 3 0 08 D100
+box A 06 C210 26 20 0 0 14 21 42
+box A 06 C1E0 26 20 0 0 0 0 0
+box A 06 C210 26 20 1 0 14 21 42
+box A 06 C1E0 26 20 1 0 0 0 0
+box H 08 C277 9B 7 0 4 24 16 32
+box H 08 C27F 9B 6 0 4 24 48 96
+box H 08 C27F 9B 6 1 4 24 48 96
+box H 08 C27B 9B 6 1 4 24 48 32
+box H 08 C27B 9B 6 2 4 24 48 32
+box H 08 C27B 9B 6 3 4 24 48 32
+box H 08 C277 9B 6 3 4 24 16 32
+box H 08 C277 9B 6 4 4 24 16 32
+box H 08 C27F 9B 6 4 4 24 48 96
+box H 08 C27F 9B 6 5 4 24 48 96
+box H 08 C27B 9B 6 5 4 24 48 32
+box H 08 C27B 9B 6 6 4 24 48 32
+box H 08 C27B 9B 6 7 4 24 48 32
+box H 08 C277 9B 6 7 4 24 16 32
+box A FF 1EF6 9B 3 0 255 255 255 255
+box A 06 C1F8 2D 40 2 0 8 42 52
+box A 06 C1E0 2D 40 2 0 0 0 0
+box A 06 C1F8 2D 40 3 0 8 42 52
+box A 06 C1E0 2D 40 3 0 0 0 0
+box A 06 C1F8 2D 40 4 0 8 42 52
+box A 06 C1E0 2D 40 4 0 0 0 0
+box A 06 C200 2D 40 4 0 8 44 48
+box A 06 C200 2D 40 5 0 8 44 48
+box A 06 C1E0 2D 40 5 0 0 0 0
+box A 06 C200 2D 40 6 0 8 44 48
+box A 06 C1E0 2D 40 6 0 0 0 0
+box A 06 C200 2D 40 7 0 8 44 48
+box A 06 C1E0 2D 40 7 0 0 0 0
+box A 06 C204 2D 40 7 0 8 34 64
+box A 06 C208 2D 40 7 24 16 48 8
+box A 06 C204 2D 40 8 0 8 34 64
+box A 06 C208 2D 40 8 24 16 48 8
+box A 06 C204 2E 40 8 0 8 34 64
+box A 06 C208 2E 40 8 24 16 48 8
+box A 06 C204 2E 40 9 0 8 34 64
+box A 06 C208 2E 40 9 24 16 48 8
+box A 06 C204 2E 40 10 0 8 34 64
+box A 06 C208 2E 40 10 24 16 48 8
+box A 06 C1F8 2E 40 10 0 8 42 52
+box A 06 C1E0 2E 40 10 0 0 0 0
+box A 06 C1F8 2E 40 11 0 8 42 52
+box A 06 C1E0 2E 40 11 0 0 0 0
+box A 06 C1F8 2E 40 12 0 8 42 52
+box A 06 C1E0 2E 40 12 0 0 0 0
+box A 06 C1F8 2E 40 13 0 8 42 52
+box A 06 C1E0 2E 40 13 0 0 0 0
+box A 06 C1F8 2E 40 14 0 8 42 52
+box A 06 C1E0 2E 40 14 0 0 0 0
+box H 08 C27B 9B 2 3 4 24 48 32
+box H 08 C27F 9B 2 3 4 24 48 96
+hit H 9B 2 3 08 C27F flags 80
+box H 08 C1CF 9B 11 0 0 0 0 0
+box A 06 C1E4 2E 40 11 0 8 30 60
+box A 06 C1E4 2F 8 11 0 8 30 60
+box A 06 C1E0 2F 8 11 0 0 0 0
+box A 06 C1E4 2E 8 0 0 8 30 60
+box A 06 C1E0 2E 8 0 0 0 0 0
+box A 06 C1E4 2F 8 0 0 8 30 60
+box A 06 C1E0 2F 8 0 0 0 0 0
+box H 08 C277 9B 6 8 4 24 16 32
+box H 08 C27F 9B 6 8 4 24 48 96
+box H 08 C27F 9B 6 9 4 24 48 96
+box H 08 C27B 9B 6 9 4 24 48 32
+box H 08 C27B 9B 6 10 4 24 48 32
+box H 08 C27B 9B 6 11 4 24 48 32
+box H 08 C277 9B 6 11 4 24 16 32
+box A 04 A58F 9B 3 0 76 253 164 76
+hit H 9B 6 0 08 C27F flags 88
+box A 06 C200 2D 136 6 0 8 44 48
+box A 06 C200 2D 136 7 0 8 44 48
+box A 06 C1E0 2D 136 7 0 0 0 0
+box A 06 C200 2D 136 8 0 8 44 48
+box A 06 C1E0 2D 136 8 0 0 0 0
+box A 06 C200 2E 136 8 0 8 44 48
+box A 06 C1E0 2E 136 8 0 0 0 0
+box A 06 C200 2E 136 9 0 8 44 48
+box A 06 C1E0 2E 136 9 0 0 0 0
+box A 06 C200 2E 136 10 0 8 44 48
+box A 06 C1E0 2E 136 10 0 0 0 0
+box A 06 C1F8 2E 136 13 0 8 42 52
+box A 06 C1F8 2E 136 15 0 8 42 52
+box A 06 C1E0 2E 136 15 0 0 0 0
+hit H 9B 2 2 08 C27B flags 80
+hit H 9B 6 4 08 C27F flags 80
+box A 06 C1E4 2F 8 14 0 8 30 60
+box A 06 C1E0 2F 8 14 0 0 0 0
+hit H 9B 6 2 08 C27B flags 88
+box A 04 A78F 9B 3 0 108 169 24 133
+box A 06 C1E4 2E 136 0 0 8 30 60
+box A 06 C1E0 2E 136 0 0 0 0 0
+hit H 9B 6 2 08 C27B flags 80
+hit H 9B 6 1 08 C27B flags 80
+hit H 9B 6 9 08 C27B flags 80
+box A 06 C1E4 2E 40 0 0 8 30 60
+box A 06 C1E0 2E 40 0 0 0 0 0
+hit H 9B 2 1 08 C27B flags 88
+hit H 9B 2 1 08 C27B flags 80
+hit H 9B 2 3 08 C27B flags 80
+box A 06 C1E4 2E 136 12 0 8 30 60
+box A 06 C1E4 2E 136 13 0 8 30 60
+box A 06 C1E4 2F 8 13 0 8 30 60
+box A 06 C1E0 2F 8 13 0 0 0 0
+box H 08 C277 9B 6 12 4 24 16 32
+box H 08 C27F 9B 6 12 4 24 48 96
+box H 08 C27F 9B 6 13 4 24 48 96
+box H 08 C27B 9B 6 13 4 24 48 32
+hit H 9B 6 4 08 C27F flags 88
+box A 06 C1E4 2B 64 0 0 8 30 60
+box A 06 C1E0 2B 64 0 0 0 0 0
+box A 06 C210 26 16 0 0 14 21 42
+box A 06 C210 26 16 1 0 14 21 42
+box A 06 C210 26 16 2 0 14 21 42
+box A 06 C1E0 26 16 2 0 0 0 0
+box A 06 C1E4 2E 40 13 0 8 30 60
+box H 08 C27B 9B 6 14 4 24 48 32
+box A 06 C1E4 2E 136 8 0 8 30 60
+box A 06 C1E4 2E 136 9 0 8 30 60
+box A 06 C1E4 2F 8 9 0 8 30 60
+box A 06 C1E0 2F 8 9 0 0 0 0
+hit H 9B 2 3 08 C27F flags 28
+box A 06 C1E4 2E 40 9 0 8 30 60
+box A 06 C1E0 2E 40 9 0 0 0 0
+box A 06 C1E4 2E 40 10 0 8 30 60
+box A 06 C1E4 2F 8 10 0 8 30 60
+box A 06 C1E0 2F 8 10 0 0 0 0
+hit H 9B 2 3 08 C27B flags 88
+hit H 9B 6 1 08 C27B flags 88
+box H 08 C27F 9B 2 4 4 24 48 96
+box H 08 C277 9B 2 4 4 24 16 32
+hit H 9B 6 5 08 C27B flags 80
+dead 18861 stage 4
+obj +0 slot 0 14/0
+obj +0 slot 9 2D/0
+obj +0 slot 10 61/0
+obj +0 slot 11 A7/99
+obj +0 slot 12 65/0
+obj +0 slot 13 65/0
+obj +0 slot 29 AF/0
+obj +0 slot 32 9B/11
+obj +0 slot 37 78/0
+obj +0 slot 38 59/0
+obj +0 slot 61 6C/0
++0 ev ca=00 db=01 dd=00 stage=4 timer=99 hp=70A0
+obj +1 slot 11 A7/98
+obj +2 slot 11 A7/97
+obj +3 slot 11 A7/96
+obj +4 slot 9 2E/0
+obj +4 slot 11 A7/95
+obj +5 slot 9 2D/0
+obj +5 slot 11 A7/94
+obj +6 slot 11 A7/93
+obj +7 slot 11 A7/92
+obj +8 slot 11 A7/91
+obj +9 slot 11 A7/90
+obj +10 slot 11 A7/89
+obj +11 slot 11 A7/88
+obj +12 slot 11 A7/87
+obj +13 slot 11 A7/86
+obj +14 slot 9 2E/0
+obj +14 slot 11 A7/85
+obj +15 slot 11 A7/84
+obj +16 slot 11 A7/83
+obj +17 slot 11 A7/82
+obj +17 slot 29 00/0
+obj +18 slot 11 A7/81
+obj +19 slot 11 A7/80
+obj +20 slot 11 A7/79
+obj +21 slot 11 A7/78
+obj +22 slot 11 A7/77
+obj +23 slot 11 A7/76
+obj +24 slot 11 A7/75
+obj +25 slot 11 A7/74
+obj +26 slot 11 A7/73
+obj +27 slot 11 A7/72
+obj +28 slot 11 A7/71
+obj +29 slot 11 A7/70
+obj +30 slot 11 A7/69
+obj +31 slot 11 A7/68
+score 18893 4 9B 11 50 DEB6 total 0005
+obj +32 slot 9 2F/0
+obj +32 slot 11 A7/67
+obj +32 slot 32 9B/13
+obj +33 slot 9 22/0
+obj +33 slot 11 A7/66
+obj +34 slot 11 A7/65
+obj +35 slot 11 A7/64
+obj +36 slot 11 A7/63
+obj +37 slot 11 A7/62
+obj +38 slot 11 A7/61
+obj +39 slot 11 A7/60
+obj +40 slot 11 A7/59
+obj +41 slot 11 A7/58
+obj +42 slot 9 20/0
+obj +42 slot 11 A7/57
+obj +43 slot 9 21/0
+obj +43 slot 11 A7/56
+obj +44 slot 11 A7/55
+obj +45 slot 9 20/0
+obj +45 slot 11 A7/54
+obj +46 slot 9 22/0
+obj +46 slot 11 A7/53
+obj +47 slot 11 A7/52
+obj +48 slot 11 A7/51
+obj +48 slot 32 9B/14
+obj +49 slot 9 20/0
+obj +49 slot 11 A7/50
+obj +50 slot 9 22/0
+obj +50 slot 11 A7/49
+obj +51 slot 11 A7/48
+obj +52 slot 11 A7/47
+obj +53 slot 9 20/0
+obj +53 slot 11 A7/46
+obj +54 slot 9 21/0
+obj +54 slot 11 A7/45
+obj +55 slot 11 A7/44
+obj +56 slot 11 A7/43
+obj +57 slot 11 A7/42
+obj +58 slot 11 A7/41
+obj +59 slot 11 A7/40
+obj +60 slot 11 A7/39
+obj +61 slot 11 A7/38
+obj +62 slot 11 A7/37
+obj +63 slot 9 25/0
+obj +63 slot 11 A7/36
+obj +64 slot 11 A7/35
+obj +65 slot 11 A7/34
+obj +66 slot 11 A7/33
+obj +67 slot 11 A7/32
+obj +68 slot 11 A7/31
+obj +69 slot 11 A7/30
+obj +70 slot 11 A7/29
+obj +71 slot 11 A7/28
+obj +72 slot 11 A7/27
+obj +73 slot 11 A7/26
+obj +74 slot 11 A7/25
+obj +75 slot 11 A7/24
+obj +76 slot 11 A7/23
+obj +77 slot 11 A7/22
+obj +78 slot 11 A7/21
+obj +79 slot 11 A7/20
+obj +80 slot 11 A7/19
+obj +81 slot 11 A7/18
+obj +82 slot 11 A7/17
+obj +83 slot 11 A7/16
+obj +84 slot 11 A7/15
+obj +85 slot 11 A7/14
+obj +86 slot 11 A7/13
+obj +87 slot 11 A7/12
+obj +88 slot 11 A7/11
+obj +89 slot 11 A7/10
+obj +90 slot 11 A7/9
+obj +91 slot 11 A7/8
+obj +92 slot 11 A7/7
+obj +93 slot 11 A7/6
+obj +94 slot 11 A7/5
+obj +95 slot 11 A7/4
+obj +96 slot 9 23/0
+obj +96 slot 11 A7/3
+obj +97 slot 9 20/0
+obj +97 slot 11 A7/2
+obj +98 slot 9 21/0
+obj +98 slot 11 A7/1
+obj +99 slot 9 20/0
+obj +99 slot 11 A7/120
++99 ev ca=00 db=01 dd=00 stage=4 timer=98 hp=70A0
+obj +100 slot 9 22/0
+obj +100 slot 11 A7/119
++100 ev ca=00 db=01 dd=00 stage=4 timer=99 hp=70A0
+obj +101 slot 11 A7/118
+obj +102 slot 11 A7/117
+obj +103 slot 9 20/0
+obj +103 slot 11 A7/116
+obj +104 slot 9 21/0
+obj +104 slot 11 A7/115
+obj +105 slot 11 A7/114
+obj +106 slot 11 A7/113
+obj +107 slot 11 A7/112
+obj +108 slot 11 A7/111
+obj +109 slot 11 A7/110
+obj +110 slot 11 A7/109
+obj +111 slot 11 A7/108
+obj +112 slot 11 A7/107
+obj +113 slot 11 A7/106
+obj +114 slot 11 A7/105
+obj +115 slot 11 A7/104
+obj +116 slot 11 A7/103
+obj +117 slot 11 A7/102
+obj +118 slot 11 A7/101
+obj +119 slot 11 A7/100
+obj +120 slot 11 A7/99
+obj +121 slot 11 A7/98
+obj +122 slot 11 A7/97
+obj +123 slot 11 A7/96
+obj +124 slot 11 A7/95
+obj +125 slot 11 A7/94
+obj +126 slot 11 A7/93
+obj +127 slot 11 A7/92
+obj +128 slot 11 A7/91
+obj +129 slot 9 20/0
+obj +129 slot 11 A7/90
+obj +130 slot 9 21/0
+obj +130 slot 11 A7/89
+obj +131 slot 11 A7/88
+obj +132 slot 11 A7/87
+obj +133 slot 11 A7/86
+obj +134 slot 11 A7/85
+obj +135 slot 11 A7/84
+obj +136 slot 11 A7/83
+obj +137 slot 11 A7/82
+obj +138 slot 11 A7/81
+obj +139 slot 11 A7/80
+obj +140 slot 11 A7/79
+obj +141 slot 11 A7/78
+obj +142 slot 11 A7/77
+obj +143 slot 11 A7/76
+obj +144 slot 11 A7/75
+obj +145 slot 11 A7/74
+obj +146 slot 11 A7/73
+obj +147 slot 11 A7/72
+obj +148 slot 11 A7/71
+obj +149 slot 11 A7/70
+obj +150 slot 11 A7/69
+obj +151 slot 11 A7/68
+obj +152 slot 11 A7/67
+obj +153 slot 11 A7/66
+obj +154 slot 11 A7/65
+obj +155 slot 11 A7/64
+obj +156 slot 11 A7/63
+obj +157 slot 11 A7/62
+obj +158 slot 11 A7/61
+obj +159 slot 11 A7/60
+obj +160 slot 11 A7/59
+obj +161 slot 11 A7/58
+obj +162 slot 11 A7/57
+obj +163 slot 11 A7/56
+obj +164 slot 11 A7/55
+obj +165 slot 11 A7/54
+obj +166 slot 11 A7/53
+obj +167 slot 11 A7/52
+obj +168 slot 11 A7/51
+obj +169 slot 11 A7/50
+obj +170 slot 11 A7/49
+obj +171 slot 9 20/0
+obj +171 slot 11 A7/48
+obj +172 slot 9 21/0
+obj +172 slot 11 A7/47
+obj +173 slot 11 A7/46
+obj +174 slot 11 A7/45
+obj +175 slot 11 A7/44
+obj +176 slot 11 A7/43
+obj +176 slot 32 00/0
++176 ev ca=00 db=01 dd=80 stage=4 timer=99 hp=70A0
+obj +177 slot 11 A7/42
+obj +178 slot 11 A7/41
+obj +179 slot 11 A7/40
+obj +180 slot 11 A7/39
+obj +181 slot 11 A7/38
+obj +182 slot 11 A7/37
+obj +183 slot 11 A7/36
+obj +184 slot 11 A7/35
+obj +185 slot 11 A7/34
+obj +186 slot 11 A7/33
+obj +187 slot 11 A7/32
+obj +188 slot 11 A7/31
+obj +189 slot 11 A7/30
+obj +190 slot 11 A7/29
+obj +191 slot 11 A7/28
+obj +192 slot 11 A7/27
+obj +193 slot 11 A7/26
+obj +194 slot 11 A7/25
+obj +195 slot 11 A7/24
+obj +196 slot 11 A7/23
+obj +197 slot 11 A7/22
+obj +198 slot 11 A7/21
+obj +199 slot 11 A7/20
+obj +200 slot 11 A7/19
+obj +201 slot 9 20/0
+obj +201 slot 11 A7/18
+obj +202 slot 9 21/0
+obj +202 slot 11 A7/17
+obj +203 slot 11 A7/16
+obj +204 slot 11 A7/15
+obj +205 slot 11 A7/14
+obj +206 slot 11 A7/13
+obj +207 slot 11 A7/12
+obj +208 slot 11 A7/11
+obj +209 slot 11 A7/10
+obj +210 slot 9 20/0
+obj +210 slot 11 A7/9
+obj +211 slot 9 21/0
+obj +211 slot 11 A7/8
+obj +212 slot 11 A7/7
+obj +213 slot 11 A7/6
+obj +214 slot 11 A7/5
+obj +215 slot 11 A7/4
+obj +216 slot 11 A7/3
+obj +217 slot 11 A7/2
+obj +218 slot 11 A7/1
+obj +219 slot 9 20/0
+obj +219 slot 11 A7/120
++219 ev ca=00 db=01 dd=80 stage=4 timer=98 hp=70A0
+obj +220 slot 9 21/0
+obj +220 slot 11 A7/119
++220 ev ca=00 db=01 dd=80 stage=4 timer=99 hp=70A0
+obj +221 slot 11 A7/118
+obj +222 slot 11 A7/117
+obj +223 slot 11 A7/116
+obj +224 slot 11 A7/115
+obj +225 slot 11 A7/114
+obj +226 slot 11 A7/113
+obj +227 slot 11 A7/112
+box A 06 C1E4 20 0 13 0 8 30 60
+box A 06 C1E0 20 0 13 0 0 0 0
+obj +228 slot 9 20/0
+obj +228 slot 11 A7/111
+obj +229 slot 9 21/0
+obj +229 slot 11 A7/110
+obj +230 slot 11 A7/109
+obj +231 slot 11 A7/108
+obj +232 slot 11 A7/107
+obj +233 slot 11 A7/106
+obj +234 slot 11 A7/105
+obj +235 slot 11 A7/104
+obj +236 slot 11 A7/103
+obj +237 slot 9 20/0
+obj +237 slot 11 A7/102
+obj +238 slot 9 21/0
+obj +238 slot 11 A7/101
+obj +239 slot 11 A7/100
+obj +240 slot 11 A7/99
+obj +241 slot 11 A7/98
+obj +242 slot 11 A7/97
+obj +243 slot 11 A7/96
+obj +244 slot 11 A7/95
+obj +245 slot 11 A7/94
+obj +246 slot 9 20/0
+obj +246 slot 11 A7/93
+obj +247 slot 9 21/0
+obj +247 slot 11 A7/92
+obj +248 slot 11 A7/91
+obj +249 slot 11 A7/90
+obj +250 slot 11 A7/89
+obj +251 slot 11 A7/88
+obj +252 slot 11 A7/87
+obj +253 slot 11 A7/86
+obj +253 slot 38 5A/0
+obj +254 slot 11 A7/85
+obj +255 slot 9 20/0
+obj +255 slot 11 A7/84
+obj +256 slot 9 25/0
+obj +256 slot 11 A7/83
+obj +257 slot 11 A7/82
+obj +258 slot 11 A7/81
+obj +259 slot 11 A7/80
+obj +260 slot 11 A7/79
+obj +261 slot 11 A7/78
+obj +262 slot 11 A7/77
+obj +263 slot 11 A7/76
+obj +264 slot 11 A7/75
+obj +265 slot 11 A7/74
+obj +266 slot 11 A7/73
+obj +267 slot 9 22/0
+obj +267 slot 11 A7/72
+obj +268 slot 11 A7/71
+obj +269 slot 11 A7/70
+obj +270 slot 11 A7/69
+obj +271 slot 11 A7/68
+obj +272 slot 11 A7/67
+obj +273 slot 11 A7/66
+obj +274 slot 11 A7/65
+obj +275 slot 11 A7/64
+obj +276 slot 11 A7/63
+obj +277 slot 11 A7/62
+obj +277 slot 37 79/0
+obj +277 slot 38 5B/0
++277 ev ca=08 db=01 dd=80 stage=4 timer=99 hp=70A0
+obj +278 slot 11 00/0
+box A 06 C210 22 4 1 0 14 21 42
+box A 06 C1E0 22 4 1 0 0 0 0
+obj +294 slot 9 20/0
+box A 06 C1E4 48 0 1 0 8 30 60
+box A 06 C1E0 48 0 1 0 0 0 0
+obj +295 slot 9 48/0
++295 ev ca=88 db=09 dd=80 stage=4 timer=99 hp=70A0
+box A 06 C1E4 48 0 2 0 8 30 60
+box A 06 C1E0 48 0 2 0 0 0 0
+box A 06 C1E4 48 0 3 0 8 30 60
+box A 06 C1E0 48 0 3 0 0 0 0
+box A 06 C1E4 48 0 4 0 8 30 60
+box A 06 C1E0 48 0 4 0 0 0 0
+box A 06 C1E4 48 0 5 0 8 30 60
+box A 06 C1E0 48 0 5 0 0 0 0
+box A 06 C1E4 48 0 6 0 8 30 60
+box A 06 C1E0 48 0 6 0 0 0 0
+box A 06 C1E4 48 0 7 0 8 30 60
+box A 06 C1E0 48 0 7 0 0 0 0
+box A 06 C1E4 48 0 8 0 8 30 60
+box A 06 C1E0 48 0 8 0 0 0 0
+box A 06 C1E4 48 0 9 0 8 30 60
+box A 06 C1E0 48 0 9 0 0 0 0
+box A 06 C1E4 48 0 10 0 8 30 60
+box A 06 C1E0 48 0 10 0 0 0 0
+box A 06 C1E4 48 0 11 0 8 30 60
+box A 06 C1E0 48 0 11 0 0 0 0
+box A 06 C1E4 48 0 12 0 8 30 60
+box A 06 C1E0 48 0 12 0 0 0 0
+box A 06 C1E4 48 0 13 0 8 30 60
+box A 06 C1E0 48 0 13 0 0 0 0
+box A 06 C1E4 48 0 14 0 8 30 60
+box A 06 C1E0 48 0 14 0 0 0 0
+box A 06 C1E4 48 0 15 0 8 30 60
+box A 06 C1E0 48 0 15 0 0 0 0
+box A 06 C1E4 48 0 0 0 8 30 60
+box A 06 C1E0 48 0 0 0 0 0 0
+box A 06 C1E4 49 0 0 0 8 30 60
+box A 06 C1E0 49 0 0 0 0 0 0
+obj +353 slot 9 49/0
++360 ev ca=8C db=09 dd=80 stage=4 timer=99 hp=70A0
+obj +640 slot 37 7A/0
+obj +656 slot 37 7B/0
+box A 06 C851 4A 0 0 0 208 0 128
+box A FF 18F8 4A 0 0 255 255 255 255
+score 19518 4 A5 0 08 FA8C total 0055
+obj +657 slot 9 4A/0
+obj +657 slot 40 A5/0
++660 ev ca=8E db=09 dd=80 stage=4 timer=99 hp=6DA0
+score 19526 4 A5 0 08 FA8C total 0063
+score 19534 4 A5 0 08 FA8C total 0071
++680 ev ca=8E db=09 dd=80 stage=4 timer=99 hp=59A0
+score 19542 4 A5 0 08 FA8C total 0079
+score 19550 4 A5 0 08 FA8C total 0087
+score 19558 4 A5 0 08 FA8C total 0095
++700 ev ca=8E db=09 dd=80 stage=4 timer=99 hp=45A0
+score 19566 4 A5 0 08 FA8C total 0103
+score 19574 4 A5 0 08 FA8C total 0111
++720 ev ca=8E db=09 dd=80 stage=4 timer=99 hp=31A0
+score 19582 4 A5 0 08 FA8C total 0119
+score 19590 4 A5 0 08 FA8C total 0127
+score 19598 4 A5 0 08 FA8C total 0135
++740 ev ca=8E db=09 dd=80 stage=4 timer=99 hp=1DA0
+score 19606 4 A5 0 08 FA8C total 0143
+score 19614 4 A5 0 08 FA8C total 0151
++760 ev ca=8E db=09 dd=80 stage=4 timer=99 hp=09A0
+score 19622 4 A5 0 08 FA8C total 0159
+score 19630 4 A5 0 08 FADD total 0167
+obj +769 slot 40 A5/1
+score 19638 4 A5 1 08 FADD total 0175
++780 ev ca=8E db=09 dd=80 stage=4 timer=88 hp=00A0
+score 19646 4 A5 1 08 FADD total 0183
+score 19654 4 A5 1 08 FADD total 0191
++800 ev ca=8E db=09 dd=80 stage=4 timer=68 hp=00A0
+score 19662 4 A5 1 08 FADD total 0199
+score 19670 4 A5 1 08 FADD total 0207
+score 19678 4 A5 1 08 FADD total 0215
++820 ev ca=8E db=09 dd=80 stage=4 timer=48 hp=00A0
+score 19686 4 A5 1 08 FADD total 0223
+score 19694 4 A5 1 08 FADD total 0231
++840 ev ca=8E db=09 dd=80 stage=4 timer=28 hp=00A0
+score 19702 4 A5 1 08 FADD total 0239
+score 19710 4 A5 1 08 FADD total 0247
+score 19718 4 A5 1 08 FADD total 0255
++860 ev ca=8E db=09 dd=80 stage=4 timer=08 hp=00A0
+score 19726 4 A5 1 08 FADD total 0263
+obj +868 slot 40 A5/2
++880 ev ca=8E db=09 dd=80 stage=4 timer=00 hp=00A0
+obj +913 slot 9 4F/0
+box A 06 C851 4F 0 0 0 208 0 128
+box A FF 18F8 4F 0 0 255 255 255 255
+obj +916 slot 40 00/0
+obj +918 slot 10 00/0
+obj +918 slot 37 00/0
+obj +918 slot 38 00/0
+obj +920 slot 61 00/0
+obj +921 slot 13 00/0
+obj +922 slot 12 00/0
+obj +924 slot 9 00/0
+obj +925 slot 0 15/0
+obj +926 slot 0 16/0
+obj +927 slot 0 17/0
+obj +927 slot 34 DD/0
+obj +928 slot 34 DE/0
+obj +928 slot 39 63/174
+obj +938 slot 39 63/184
++940 ev ca=8F db=09 dd=80 stage=0 timer=00 hp=00A0
+obj +948 slot 39 63/194
+obj +958 slot 39 63/204
+obj +968 slot 39 63/214
+obj +978 slot 39 63/224
+obj +988 slot 39 63/234
+obj +998 slot 39 63/244
+obj +1008 slot 39 63/254
+obj +1018 slot 39 63/8
+obj +1028 slot 39 63/18
+obj +1038 slot 39 63/28
+obj +1048 slot 39 63/38
+obj +1058 slot 39 63/48
+obj +1068 slot 39 63/58
+obj +1078 slot 39 63/68
+obj +1088 slot 39 63/78
+obj +1098 slot 39 63/88
+obj +1108 slot 39 63/98
+obj +1118 slot 39 63/108
+obj +1128 slot 39 63/118
+obj +1138 slot 39 63/128
+obj +1148 slot 39 63/138
+obj +1158 slot 39 63/148
+obj +1168 slot 39 63/158
+obj +1178 slot 39 63/168
+obj +1188 slot 39 63/178
+obj +1198 slot 39 63/188
+obj +1208 slot 39 63/198
+obj +1218 slot 39 63/208
+obj +1228 slot 39 63/218
+obj +1238 slot 39 63/228
+obj +1248 slot 39 63/238
+obj +1258 slot 39 63/248
+obj +1268 slot 39 63/2
+obj +1278 slot 39 63/12
+obj +1288 slot 39 63/22
+obj +1298 slot 39 63/32
+obj +1308 slot 39 63/42
+obj +1318 slot 39 63/52
+obj +1328 slot 39 63/62
+obj +1338 slot 39 63/72
+obj +1348 slot 39 63/82
+obj +1358 slot 39 63/92
+obj +1368 slot 39 63/102
+obj +1378 slot 39 63/112
+obj +1388 slot 39 63/122
+obj +1398 slot 39 63/132
+obj +1408 slot 39 63/142
+obj +1418 slot 39 63/152
+obj +1428 slot 39 63/162
+obj +1438 slot 39 63/172
+obj +1448 slot 39 63/182
+obj +1458 slot 39 63/192
+obj +1468 slot 39 63/202
+obj +1478 slot 39 63/212
+obj +1488 slot 39 63/222
+obj +1498 slot 39 63/232
+obj +1508 slot 39 63/242
+obj +1518 slot 39 63/252
+obj +1528 slot 39 63/6
+obj +1538 slot 39 63/16
+obj +1548 slot 39 63/26
+obj +1558 slot 39 63/36
+obj +1568 slot 39 63/46
+obj +1578 slot 39 63/56
+obj +1588 slot 39 63/66
+obj +1598 slot 39 63/76
+obj +1608 slot 39 63/86
+obj +1618 slot 39 63/96
+obj +1628 slot 39 63/106
+obj +1638 slot 39 63/116
+obj +1648 slot 39 63/126
+obj +1658 slot 39 63/136
+obj +1668 slot 39 63/146
+obj +1678 slot 39 63/156
+obj +1688 slot 39 63/166
+obj +1698 slot 39 63/176
+obj +1708 slot 39 63/186
+obj +1718 slot 39 63/196
+obj +1728 slot 39 63/206
+obj +1738 slot 39 63/216
+obj +1748 slot 39 63/226
+obj +1758 slot 39 63/236
+obj +1768 slot 39 63/246
+obj +1778 slot 39 63/0
+obj +1788 slot 39 63/10
+obj +1798 slot 39 63/20
+obj +1808 slot 39 63/30
+obj +1818 slot 39 63/40
+obj +1828 slot 39 63/50
+obj +1838 slot 39 63/60
+obj +1848 slot 39 63/70
+obj +1858 slot 39 63/80
+obj +1868 slot 39 63/90
+obj +1878 slot 39 63/100
+obj +1888 slot 39 63/110
+obj +1898 slot 39 63/120
+obj +1908 slot 39 63/130
+obj +1918 slot 39 63/140
+obj +1928 slot 39 63/150
+obj +1938 slot 39 63/160
+obj +1948 slot 39 63/170
+obj +1958 slot 39 63/180
+obj +1968 slot 39 63/190
+obj +1978 slot 39 63/200
+obj +1988 slot 39 63/210
+obj +1998 slot 39 63/220
+obj +2008 slot 39 63/230
+obj +2018 slot 39 63/240
+obj +2028 slot 39 63/250
+obj +2038 slot 39 63/4
+obj +2048 slot 39 63/14
+obj +2058 slot 39 63/24
+obj +2068 slot 39 63/34
+obj +2078 slot 39 63/44
+obj +2088 slot 39 63/54
+obj +2098 slot 39 63/64
+obj +2108 slot 39 63/74
+obj +2118 slot 39 63/84
+obj +2128 slot 39 63/94
+obj +2138 slot 39 63/104
+obj +2148 slot 39 63/114
+obj +2158 slot 39 63/124
+obj +2168 slot 39 63/134
+obj +2178 slot 39 63/144
+obj +2188 slot 39 63/154
+obj +2198 slot 39 00/0
+obj +2200 slot 34 DF/0
+hit H A0 0 0 07 C2A5 flags 80
+score 24036 0 A0 0 01 7ED4 total 0000
+hit H A0 0 13 07 C2A5 flags 80
+score 24042 0 A0 0 02 7ED4 total 0001
+box A 06 C1E4 2A 64 4 0 8 30 60
+box A 06 C1E0 2A 64 4 0 0 0 0
+box A 06 C1E4 2A 65 4 0 8 30 60
+box A 06 C1E0 2A 65 4 0 0 0 0
+hit A A0 0 15 07 C2A5
+hit A A0 0 10 07 C2A5
+box A 06 C1E4 2A 64 12 0 8 30 60
+box A 06 C1E0 2A 64 12 0 0 0 0
+box A 06 C1E4 2A 65 12 0 8 30 60
+box A 06 C1E0 2A 65 12 0 0 0 0
+box A 06 C1E4 2A 64 15 0 8 30 60
+box A 06 C1E0 2A 64 15 0 0 0 0
+box A 06 C1E4 2A 65 15 0 8 30 60
+box A 06 C1E0 2A 65 15 0 0 0 0
+box H 07 C2E9 B1 2 0 247 16 32 64
+box H 07 C2E9 B1 3 0 247 16 32 64
+box H 07 C2E9 B1 3 1 247 16 32 64
+box H 07 C2C1 B1 3 1 251 16 32 64
+box H 07 C2E9 B1 12 0 247 16 32 64
+box A 07 C108 B1 12 0 234 206 102 205
+box H 07 C2E9 B1 12 1 247 16 32 64
+box A 07 C108 B1 12 1 234 206 102 205
+box A 07 C2ED B1 12 1 16 16 48 8
+hit A B1 12 1 07 C2ED
+box H 07 C2E9 B1 4 0 247 16 32 64
+box A 07 C2F1 B1 13 4 16 16 45 8
+hit A B1 13 4 07 C2F1
+hit A 6D 0 0 06 C238
+box H 07 C2E9 B1 12 2 247 16 32 64
+box A 07 C2ED B1 12 2 16 16 48 8
+hit A B1 12 2 07 C2ED
+box H 07 C2C1 B1 3 2 251 16 32 64
+box H 07 C2E9 B1 3 2 247 16 32 64
+box H 07 C2E9 B1 3 3 247 16 32 64
+box H 07 C2E9 B1 3 4 247 16 32 64
+box A 07 C2F1 B1 13 5 16 16 45 8
+box A 07 C108 B1 12 3 234 206 102 205
+box A 07 C108 B1 12 4 234 206 102 205
+hit A A0 0 13 07 C2A5
+box A 06 C1E4 2A 64 6 0 8 30 60
+box A 06 C1E0 2A 64 6 0 0 0 0
+box A 06 C1E4 2A 65 6 0 8 30 60
+box A 06 C1E0 2A 65 6 0 0 0 0
+box H 07 C2E9 B1 3 5 247 16 32 64
+box H 07 C2C1 B1 3 5 251 16 32 64
+box A 07 C2A1 B1 12 2 0 0 0 0
+box H 07 C2E9 B1 12 3 247 16 32 64
+box A 07 C2A1 B1 12 3 0 0 0 0
+box H 07 C2E9 B1 13 4 247 16 32 64
+box H 07 C2E9 B1 13 5 247 16 32 64
+box A 06 C1E4 24 32 9 0 8 30 60
+box A 06 C1E0 24 32 9 0 0 0 0
+box H 07 C2E9 B1 12 4 247 16 32 64
+box A 06 C1E4 24 32 10 0 8 30 60
+box A 06 C1E0 24 32 10 0 0 0 0
+hit A B1 12 0 07 C108
+hit H B1 12 0 07 C2E9 flags 20
+box A 06 C1EC 24 32 10 24 16 40 8
+box A 06 C1E4 24 32 11 0 8 30 60
+box A 06 C1EC 24 32 11 24 16 40 8
+box A 06 C1E4 24 32 12 0 8 30 60
+box A 06 C1EC 24 32 12 24 16 40 8
+hit H B1 2 0 07 C2E9 flags 20
+box A 06 C1E4 24 32 13 0 8 30 60
+box A 06 C1EC 24 32 13 24 16 40 8
+box A 06 C1E0 24 32 13 0 0 0 0
+box A 06 C1E4 24 32 14 0 8 30 60
+box A 06 C1E0 24 32 14 0 0 0 0
+box A 06 C1E4 24 32 15 0 8 30 60
+box A 06 C1E0 24 32 15 0 0 0 0
+hit H B1 4 0 07 C2E9 flags 80
+score 33024 0 B1 4 02 87DA total 0003
+box A 06 C1E4 2A 64 8 0 8 30 60
+box A 06 C1E0 2A 64 8 0 0 0 0
+box A 06 C1E4 2A 65 8 0 8 30 60
+box A 06 C1E0 2A 65 8 0 0 0 0
+box A 06 C1E4 2A 64 13 0 8 30 60
+box A 06 C1E0 2A 64 13 0 0 0 0
+box A 06 C1E4 2A 65 13 0 8 30 60
+box A 06 C1E0 2A 65 13 0 0 0 0
+hit A A0 0 7 07 C2A5
+hit H B1 12 0 07 C2E9 flags 80
+hit H B1 3 2 07 C2E9 flags 80
+box H 07 C2C1 B1 3 6 251 16 32 64
+box H 07 C2E9 B1 3 6 247 16 32 64
+box H 07 C2E9 B1 3 7 247 16 32 64
+box H 07 C2E9 B1 3 8 247 16 32 64
+box A 06 C1E4 2A 65 1 0 8 30 60
+box A 06 C1E0 2A 65 1 0 0 0 0
+box H 07 C2E9 B1 3 9 247 16 32 64
+box H 07 C2C1 B1 3 9 251 16 32 64
+box H 07 C2C1 B1 3 10 251 16 32 64
+box H 07 C2E9 B1 3 10 247 16 32 64
+box H 07 C2E9 B1 3 11 247 16 32 64
+box H 07 C2E9 B1 3 12 247 16 32 64
+hit A B1 12 3 07 C108
+box A 06 C1E4 2E 8 8 0 8 30 60
+box A 06 C1E4 2E 8 9 0 8 30 60
+score 39518 0 B1 12 02 87DA total 0005
+hit A A0 0 5 07 C2A5
+hit H A0 0 14 07 C2A5 flags 20
+score 40078 0 A0 0 02 7ED4 total 0007
+box A 06 C1E4 2E 8 11 0 8 30 60
+box H 07 C2E9 B1 3 13 247 16 32 64
+box H 07 C2C1 B1 3 13 251 16 32 64
+box H 07 C2C1 B1 3 14 251 16 32 64
+box H 07 C2E9 B1 3 14 247 16 32 64
+box H 07 C2E9 B1 3 15 247 16 32 64
+hit A A0 0 12 07 C2A5
+score 41793 0 A0 0 02 7ED4 total 0009
+box H 07 C2C1 B9 2 0 251 16 32 64
+box H 07 C2C1 B9 3 0 251 16 32 64
+box H 07 C2C1 B9 6 0 251 16 32 64
+box A 07 C2A1 B9 6 0 0 0 0 0
+box H 07 C2C1 B9 6 1 251 16 32 64
+box A 07 C2A1 B9 6 1 0 0 0 0
+box H 07 C2C5 B9 6 1 255 16 30 60
+box H 07 C2C5 B9 6 2 255 16 30 60
+box A 07 C2A1 B9 6 2 0 0 0 0
+box A 07 C2C9 B9 6 2 32 30 52 8
+hit A B9 6 2 07 C2C9
+box H 07 C2C1 B9 5 0 251 16 32 64
+box H 07 C2C1 B9 5 1 251 16 32 64
+box H 07 C2C1 B9 5 2 251 16 32 64
+box H 07 C2C1 B9 5 3 251 16 32 64
