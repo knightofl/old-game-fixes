@@ -32,9 +32,9 @@ A BPS patch will not apply if your original differs from the values below. A dis
 
 | Disk | | Original | Patched (v1.0) |
 |---|---|---|---|
-| **Disk 1** | CRC32 | `a7243795` | `526b09b2` |
-|  | MD5 | `941a32466ce59a357190b8e8e2dcb5c8` | `e501b20db80c6c4db0b503bc37c3ef4f` |
-|  | SHA-1 | `db05159539daebe28b66921209161295999af6d3` | `f0760166c24a5bb8665df5b1de2a5035356de1e6` |
+| **Disk 1** | CRC32 | `a7243795` | `8347167a` |
+|  | MD5 | `941a32466ce59a357190b8e8e2dcb5c8` | `9f3b0e8b236330718f5b2b6b7a57a5a1` |
+|  | SHA-1 | `db05159539daebe28b66921209161295999af6d3` | `3e69715a86ef7aa6631007f8634bb0dd264f0735` |
 | **Disk 2** | CRC32 | `b0e1eae4` | `9d9094fd` |
 |  | MD5 | `580f12384bde527453271001535d654a` | `1bc7ddb2bd8af77bf5816844597333e1` |
 |  | SHA-1 | `a7c082f99cfa46323e641a52962e7d673fd7a6bd` | `9bdaad16ae3fc4413e752dd7689a61cc1338ac42` |
@@ -70,7 +70,7 @@ There is also a 4-disk dump of this game, with the disks in a different order an
 - Prologue: the vertical story text, the series and case titles, and the production credit.
 - Relationship chart: the names of all characters and the legend.
 - Floor plan title, floor buttons and the "류노스케의 행동" (Ryunosuke's actions) header.
-- Suspect analysis form, evaluation screen and settings screen.
+- Evidence and suspect analysis forms, evaluation screen and settings screen.
 - "To be continued" at the end of a day, the closing text, the ending letter and the final "끝" (The End).
 - Ending letter: the photo behind the text was filled in from the surrounding picture where the Japanese text used to be.
 
@@ -82,12 +82,15 @@ There is also a 4-disk dump of this game, with the disks in a different order an
 
 - The original draws dialogue with the machine's built-in Kanji ROM font, squeezed from 16 to 11 lines. The patch replaces this with its own text routine and Galmuri11 Condensed at its original 11-line height, so nothing is squeezed.
 - Spaces and punctuation take half a cell, so more Korean text fits on each line.
+- On the evidence and suspect forms, vertical text is set one character per cell, with full-width Galmuri11 digits. Long entries are tightened to fit the sheet.
 - Labels in the game's pictures are drawn to suit the tall dots of the screen, so that Galmuri keeps its original shape.
 - The font and compressed text data are stored in unused disk space and loaded into the memory mapper at start-up. They do not overlap the save area.
 
-**Bug fixed**
+**Bugs fixed (all present in the original game)**
 
-- Fixed a freeze in the original game. It could stop at random with one long note, for example while going in and out of the relationship chart. The cause was the music interrupt routine being entered again before it had finished.
+- Fixed a freeze. It could stop at random with one long note, for example while going in and out of the relationship chart. The cause was the music interrupt routine being entered again before it had finished.
+- The "insert the correct disk" warning shown when loading fails stayed on the screen for good. It now disappears after about two seconds.
+- Loading from a blank disk filled with zeros was accepted as a valid save and wiped the current progress. It now shows the warning instead.
 
 ### Saving and loading
 
@@ -99,7 +102,7 @@ A new version must be applied to the original disks again, and the resulting dis
 
 ### Tested on
 
-Booting, changing disks, early dialogue and menus, the relationship chart, the evaluation screen, saving and loading were checked in openMSX as a Panasonic FS-A1ST. The patch has not been tested on real hardware.
+Booting, changing disks, early dialogue and menus, the relationship chart, the evidence and suspect analysis screens, the evaluation screen, saving and loading were checked in openMSX as a Panasonic FS-A1ST. The patch has not been tested on real hardware.
 
 ### Known issues
 
@@ -111,7 +114,7 @@ If you find a problem or an awkward line, please open an issue with a screenshot
 
 ### Changelog
 
-- **v1.0** (2026-12-30): First public release. Full Korean text and pictures on all three disks, and a fix for the original music freeze.
+- **v1.0** (2026-12-30): First public release. Full Korean text and pictures on all three disks, and fixes for the original music freeze and load-screen bugs.
 
 ### Fonts and rights
 
@@ -146,9 +149,9 @@ BPS 패치는 원본이 아래 값과 다르면 적용되지 않습니다. 이�
 
 | 디스크 | | 원본 | 패치 적용 후 (v1.0) |
 |---|---|---|---|
-| **디스크 1** | CRC32 | `a7243795` | `526b09b2` |
-|  | MD5 | `941a32466ce59a357190b8e8e2dcb5c8` | `e501b20db80c6c4db0b503bc37c3ef4f` |
-|  | SHA-1 | `db05159539daebe28b66921209161295999af6d3` | `f0760166c24a5bb8665df5b1de2a5035356de1e6` |
+| **디스크 1** | CRC32 | `a7243795` | `8347167a` |
+|  | MD5 | `941a32466ce59a357190b8e8e2dcb5c8` | `9f3b0e8b236330718f5b2b6b7a57a5a1` |
+|  | SHA-1 | `db05159539daebe28b66921209161295999af6d3` | `3e69715a86ef7aa6631007f8634bb0dd264f0735` |
 | **디스크 2** | CRC32 | `b0e1eae4` | `9d9094fd` |
 |  | MD5 | `580f12384bde527453271001535d654a` | `1bc7ddb2bd8af77bf5816844597333e1` |
 |  | SHA-1 | `a7c082f99cfa46323e641a52962e7d673fd7a6bd` | `9bdaad16ae3fc4413e752dd7689a61cc1338ac42` |
@@ -184,7 +187,7 @@ BPS 패치는 원본이 아래 값과 다르면 적용되지 않습니다. 이�
 - 프롤로그의 세로글, 시리즈와 사건 제목, 제작사 표기.
 - 인간관계도의 인물 이름 전체와 범례.
 - 평면도 제목, 층 버튼, "류노스케의 행동" 제목.
-- 용의자 분석 양식, 수사 단계 평가 화면, 환경 설정 화면.
+- 증거품 분석과 용의자 분석 양식, 수사 단계 평가 화면, 환경 설정 화면.
 - 하루 끝의 "계속", 마지막 글, 엔딩의 편지, "끝".
 - 엔딩의 편지는 일본어 글자를 지운 자리의 배경 사진을 주변 그림으로 메웠습니다.
 
@@ -196,12 +199,15 @@ BPS 패치는 원본이 아래 값과 다르면 적용되지 않습니다. 이�
 
 - 원본은 본체에 든 한자 롬 글꼴을 16줄에서 11줄로 눌러서 대사를 찍습니다. 이 부분을 새 출력 코드로 바꾸고, 높이가 원래 11줄인 갈무리11 Condensed를 누르지 않고 넣었습니다.
 - 띄어쓰기와 문장 부호를 반 칸으로 줄여 한 줄에 더 많은 글이 들어갑니다.
+- 증거품과 용의자 분석의 세로글은 한 칸에 한 글자씩 놓고, 숫자는 한글과 크기가 같은 갈무리11을 씁니다. 긴 문구는 용지 안에 들어가도록 간격을 줄입니다.
 - 그림 속 갈무리 글자는 세로로 긴 화면 점에 맞춰 찍어서 원래 모양대로 보입니다.
 - 글꼴과 압축한 문장 데이터는 디스크의 빈 곳에 넣고 시작할 때 메모리 매퍼에 올립니다. 저장 영역과는 겹치지 않습니다.
 
-**버그 수정**
+**버그 수정 (모두 원본 게임에 있던 것)**
 
-- 원본 게임의 멈춤 버그를 고쳤습니다. 인간관계도를 드나들 때처럼 음이 길게 늘어지면서 무작위로 멈추던 문제로, 음악 인터럽트 처리가 끝나기 전에 다시 실행되는 것이 원인이었습니다.
+- 멈춤 버그를 고쳤습니다. 인간관계도를 드나들 때처럼 음이 길게 늘어지면서 무작위로 멈추던 문제로, 음악 인터럽트 처리가 끝나기 전에 다시 실행되는 것이 원인이었습니다.
+- 불러오기에 실패했을 때 나오는 "디스크를 제대로 넣어 주십시오" 경고가 화면에 계속 남았습니다. 이제 약 2초 뒤에 사라집니다.
+- 0으로 채워진 빈 디스크를 정상 저장으로 읽어 진행 상태가 지워졌습니다. 이제 경고가 나오고 진행 상태는 그대로 남습니다.
 
 ### 저장과 불러오기
 
@@ -213,7 +219,7 @@ BPS 패치는 원본이 아래 값과 다르면 적용되지 않습니다. 이�
 
 ### 확인한 환경
 
-openMSX의 Panasonic FS-A1ST에서 부팅, 디스크 교체, 초반 대사와 메뉴, 인간관계도, 수사 단계 평가, 저장과 불러오기를 확인했습니다. 실제 기기에서는 시험하지 않았습니다.
+openMSX의 Panasonic FS-A1ST에서 부팅, 디스크 교체, 초반 대사와 메뉴, 인간관계도, 증거품 분석과 용의자 분석, 수사 단계 평가, 저장과 불러오기를 확인했습니다. 실제 기기에서는 시험하지 않았습니다.
 
 ### 알려진 문제
 
@@ -225,7 +231,7 @@ openMSX의 Panasonic FS-A1ST에서 부팅, 디스크 교체, 초반 대사와 �
 
 ### 변경 내역
 
-- **v1.0** (2026-12-30): 첫 공개. 디스크 3장의 글과 그림 전체 한글화, 원본의 음악 멈춤 버그 수정.
+- **v1.0** (2026-12-30): 첫 공개. 디스크 3장의 글과 그림 전체 한글화, 원본의 음악 멈춤 버그와 불러오기 버그 수정.
 
 ### 글꼴과 권리
 
