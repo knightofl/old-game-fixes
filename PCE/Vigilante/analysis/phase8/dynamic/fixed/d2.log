@@ -1,0 +1,11 @@
+frame 1 stage 0 state 00
+frame 712 stage 2 state 00
+frame 6000 stage 2 state 2E x=1699 boss=109 lives=2
+frame 12000 stage 2 state 21 x=1284 boss=67 lives=2
+frame 18000 stage 2 state 2D x=164 boss=37 lives=2
+frame 24000 stage 2 state 2A x=410 boss=0 lives=2
+frame 30000 stage 2 state 21 x=518 boss=0 lives=2
+frame 36000 stage 2 state 26 x=618 boss=0 lives=2
+frame 42000 stage 2 state 26 x=721 boss=0 lives=2
+frame 48000 stage 2 state 26 x=828 boss=0 lives=2
+mpr 0:FF 1:F8 2:01 2:09 2:10 2:1D 2:1E 2:40 2:41 2:46 3:02 3:0A 3:11 3:1E 3:1F 3:41 3:42 3:47 4:03 4:12 4:1F 4:20 4:42 4:43 4:48 5:04 5:13 5:20 5:21 5:43 5:44 5:49 6:05 6:0B 6:0C 6:4F 7:00
