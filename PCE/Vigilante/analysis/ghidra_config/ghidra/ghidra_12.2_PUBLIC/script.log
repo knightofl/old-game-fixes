@@ -1,0 +1,1857 @@
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|00|1|BRK  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|01|2|ORA (0x11,X)  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|02|1|SXY  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|03|2|ST0 #0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|04|2|TSB 0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|05|2|ORA 0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|06|2|ASL 0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|07|2|RMB0x0, 0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|08|1|PHP  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|09|2|ORA #0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|0A|1|ASL A  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|0B|-  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|0C|3|TSB 0x2211  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|0D|3|ORA 0x2211  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|0E|3|ASL 0x2211  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|0F|3|BBR0x0, 0x11,0x409d  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|10|2|BPL 0x4093  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|11|2|ORA (0x11),Y  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|12|2|ORA (0x11)  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|13|2|ST1 #0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|14|2|TRB 0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|15|2|ORA 0x11,X  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|16|2|ASL 0x11,X  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|17|2|RMB0x1, 0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|18|1|CLC  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|19|3|ORA 0x2211,Y  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|1A|1|INC A  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|1B|-  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|1C|3|TRB 0x2211  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|1D|3|ORA 0x2211,X  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|1E|3|ASL 0x2211,X  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|1F|3|BBR0x1, 0x11,0x411d  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|20|3|JSR 0x2211  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|21|2|AND (0x11,X)  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|22|1|SAX  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|23|2|ST2 #0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|24|2|BIT 0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|25|2|AND 0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|26|2|ROL 0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|27|2|RMB0x2, 0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|28|1|PLP  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|29|2|AND #0x11  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|2A|1|ROL A  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|2B|-  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|2C|3|BIT 0x2211  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|2D|3|AND 0x2211  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|2E|3|ROL 0x2211  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|2F|3|BBR0x2, 0x11,0x419d  
+2026-12-23 11:54:07 INFO  OpcodeDump.java> OPD|30|2|BMI 0x4193  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|31|2|AND (0x11),Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|32|2|AND (0x11)  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|33|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|34|2|BIT 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|35|2|AND 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|36|2|ROL 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|37|2|RMB0x3, 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|38|1|SEC  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|39|3|AND 0x2211,Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|3A|1|DEC A  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|3B|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|3C|3|BIT 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|3D|3|AND 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|3E|3|ROL 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|3F|3|BBR0x3, 0x11,0x421d  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|40|1|RTI  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|41|2|EOR (0x11,X)  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|42|1|SAY  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|43|2|TMA #0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|44|2|BSR 0x4233  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|45|2|EOR 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|46|2|LSR 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|47|2|RMB0x4, 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|48|1|PHA  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|49|2|EOR #0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|4A|1|LSR A  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|4B|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|4C|3|JMP 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|4D|3|EOR 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|4E|3|LSR 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|4F|3|BBR0x4, 0x11,0x429d  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|50|2|BVC 0x4293  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|51|2|EOR (0x11),Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|52|2|EOR (0x11)  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|53|2|TAM #0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|54|1|CSL  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|55|2|EOR 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|56|2|LSR 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|57|2|RMB0x5, 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|58|1|CLI  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|59|3|EOR 0x2211,Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|5A|1|PHY  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|5B|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|5C|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|5D|3|EOR 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|5E|3|LSR 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|5F|3|BBR0x5, 0x11,0x431d  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|60|1|RTS  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|61|2|ADC (0x11,X)  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|62|1|CLA  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|63|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|64|2|STZ 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|65|2|ADC 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|66|2|ROR 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|67|2|RMB0x6, 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|68|1|PLA  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|69|2|ADC #0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|6A|1|ROR A  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|6B|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|6C|3|JMP 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|6D|3|ADC 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|6E|3|ROR 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|6F|3|BBR0x6, 0x11,0x439d  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|70|2|BVS 0x4393  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|71|2|ADC (0x11),Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|72|2|ADC (0x11)  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|73|7|TII 0x2211,0x4433,0x6655  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|74|2|STZ 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|75|2|ADC 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|76|2|ROR 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|77|2|RMB0x7, 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|78|1|SEI  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|79|3|ADC 0x2211,Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|7A|1|PLY  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|7B|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|7C|3|JMP (0x2211,X)  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|7D|3|ADC 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|7E|3|ROR 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|7F|3|BBR0x7, 0x11,0x441d  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|80|2|BRA 0x4413  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|81|2|STA (0x11,X)  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|82|1|CLX  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|83|3|TST #0x11,0x22  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|84|2|STY 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|85|2|STA 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|86|2|STX 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|87|2|SMB0x0, 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|88|1|DEY  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|89|2|BIT #0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|8A|1|TXA  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|8B|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|8C|3|STY 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|8D|3|STA 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|8E|3|STX 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|8F|3|BBS0x0, 0x11,0x449d  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|90|2|BCC 0x4493  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|91|2|STA (0x11),Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|92|2|STA (0x11)  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|93|4|TST #0x11,0x3322  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|94|2|STY 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|95|2|STA 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|96|2|STX 0x11,Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|97|2|SMB0x1, 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|98|1|TYA  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|99|3|STA 0x2211,Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|9A|1|TXS  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|9B|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|9C|3|STZ 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|9D|3|STA 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|9E|3|STZ 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|9F|3|BBS0x1, 0x11,0x451d  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|A0|2|LDY #0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|A1|2|LDA (0x11,X)  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|A2|2|LDX #0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|A3|3|TST #0x11,0x22,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|A4|2|LDY 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|A5|2|LDA 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|A6|2|LDX 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|A7|2|SMB0x2, 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|A8|1|TAY  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|A9|2|LDA #0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|AA|1|TAX  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|AB|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|AC|3|LDY 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|AD|3|LDA 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|AE|3|LDX 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|AF|3|BBS0x2, 0x11,0x459d  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|B0|2|BCS 0x4593  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|B1|2|LDA (0x11),Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|B2|2|LDA (0x11)  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|B3|4|TST #0x11,0x3322,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|B4|2|LDY 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|B5|2|LDA 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|B6|2|LDX 0x11,Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|B7|2|SMB0x3, 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|B8|1|CLV  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|B9|3|LDA 0x2211,Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|BA|1|TSX  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|BB|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|BC|3|LDY 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|BD|3|LDA 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|BE|3|LDX 0x2211,Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|BF|3|BBS0x3, 0x11,0x461d  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|C0|2|CPY #0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|C1|2|CMP (0x11,X)  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|C2|1|CLY  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|C3|7|TDD 0x2211,0x4433,0x6655  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|C4|2|CPY 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|C5|2|CMP 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|C6|2|DEC 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|C7|2|SMB0x4, 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|C8|1|INY  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|C9|2|CMP #0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|CA|1|DEX  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|CB|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|CC|3|CPY 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|CD|3|CMP 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|CE|3|DEC 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|CF|3|BBS0x4, 0x11,0x469d  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|D0|2|BNE 0x4693  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|D1|2|CMP (0x11),Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|D2|2|CMP (0x11)  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|D3|7|TIN 0x2211,0x4433,0x6655  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|D4|1|CSH  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|D5|2|CMP 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|D6|2|DEC 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|D7|2|SMB0x5, 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|D8|1|CLD  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|D9|3|CMP 0x2211,Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|DA|1|PHX  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|DB|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|DC|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|DD|3|CMP 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|DE|3|DEC 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|DF|3|BBS0x5, 0x11,0x471d  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|E0|2|CPX #0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|E1|2|SBC (0x11,X)  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|E2|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|E3|7|TIA 0x2211,0x4433,0x6655  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|E4|2|CPX 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|E5|2|SBC 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|E6|2|INC 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|E7|2|SMB0x6, 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|E8|1|INX  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|E9|2|SBC #0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|EA|1|NOP  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|EB|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|EC|3|CPX 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|ED|3|SBC 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|EE|3|INC 0x2211  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|EF|3|BBS0x6, 0x11,0x479d  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|F0|2|BEQ 0x4793  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|F1|2|SBC (0x11),Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|F2|2|SBC (0x11)  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|F3|7|TAI 0x2211,0x4433,0x6655  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|F4|1|SET  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|F5|2|SBC 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|F6|2|INC 0x11,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|F7|2|SMB0x7, 0x11  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|F8|1|SED  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|F9|3|SBC 0x2211,Y  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|FA|1|PLX  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|FB|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|FC|-  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|FD|3|SBC 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|FE|3|INC 0x2211,X  
+2026-12-23 11:54:08 INFO  OpcodeDump.java> OPD|FF|3|BBS0x7, 0x11,0x481d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|00|1|BRK  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|01|2|ORA (0x11,X)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|02|1|SXY  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|03|2|ST0 #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|04|2|TSB 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|05|2|ORA 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|06|2|ASL 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|07|2|RMB0, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|08|1|PHP  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|09|2|ORA #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|0A|1|ASL A  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|0B|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|0C|3|TSB 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|0D|3|ORA 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|0E|3|ASL 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|0F|3|BBR0, 0x11,0x409d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|10|2|BPL 0x4093  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|11|2|ORA (0x11),Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|12|2|ORA (0x11)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|13|2|ST1 #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|14|2|TRB 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|15|2|ORA 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|16|2|ASL 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|17|2|RMB1, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|18|1|CLC  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|19|3|ORA 0x2211,Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|1A|1|INC A  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|1B|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|1C|3|TRB 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|1D|3|ORA 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|1E|3|ASL 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|1F|3|BBR1, 0x11,0x411d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|20|3|JSR 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|21|2|AND (0x11,X)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|22|1|SAX  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|23|2|ST2 #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|24|2|BIT 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|25|2|AND 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|26|2|ROL 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|27|2|RMB2, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|28|1|PLP  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|29|2|AND #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|2A|1|ROL A  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|2B|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|2C|3|BIT 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|2D|3|AND 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|2E|3|ROL 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|2F|3|BBR2, 0x11,0x419d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|30|2|BMI 0x4193  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|31|2|AND (0x11),Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|32|2|AND (0x11)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|33|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|34|2|BIT 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|35|2|AND 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|36|2|ROL 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|37|2|RMB3, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|38|1|SEC  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|39|3|AND 0x2211,Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|3A|1|DEC A  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|3B|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|3C|3|BIT 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|3D|3|AND 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|3E|3|ROL 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|3F|3|BBR3, 0x11,0x421d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|40|1|RTI  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|41|2|EOR (0x11,X)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|42|1|SAY  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|43|2|TMA #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|44|2|BSR 0x4233  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|45|2|EOR 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|46|2|LSR 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|47|2|RMB4, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|48|1|PHA  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|49|2|EOR #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|4A|1|LSR A  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|4B|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|4C|3|JMP 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|4D|3|EOR 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|4E|3|LSR 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|4F|3|BBR4, 0x11,0x429d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|50|2|BVC 0x4293  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|51|2|EOR (0x11),Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|52|2|EOR (0x11)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|53|2|TAM #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|54|1|CSL  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|55|2|EOR 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|56|2|LSR 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|57|2|RMB5, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|58|1|CLI  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|59|3|EOR 0x2211,Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|5A|1|PHY  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|5B|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|5C|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|5D|3|EOR 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|5E|3|LSR 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|5F|3|BBR5, 0x11,0x431d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|60|1|RTS  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|61|2|ADC (0x11,X)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|62|1|CLA  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|63|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|64|2|STZ 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|65|2|ADC 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|66|2|ROR 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|67|2|RMB6, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|68|1|PLA  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|69|2|ADC #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|6A|1|ROR A  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|6B|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|6C|3|JMP 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|6D|3|ADC 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|6E|3|ROR 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|6F|3|BBR6, 0x11,0x439d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|70|2|BVS 0x4393  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|71|2|ADC (0x11),Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|72|2|ADC (0x11)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|73|7|TII 0x2211,0x4433,0x6655  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|74|2|STZ 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|75|2|ADC 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|76|2|ROR 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|77|2|RMB7, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|78|1|SEI  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|79|3|ADC 0x2211,Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|7A|1|PLY  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|7B|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|7C|3|JMP (0x2211,X)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|7D|3|ADC 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|7E|3|ROR 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|7F|3|BBR7, 0x11,0x441d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|80|2|BRA 0x4413  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|81|2|STA (0x11,X)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|82|1|CLX  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|83|3|TST #0x11,0x22  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|84|2|STY 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|85|2|STA 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|86|2|STX 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|87|2|SMB0, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|88|1|DEY  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|89|2|BIT #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|8A|1|TXA  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|8B|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|8C|3|STY 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|8D|3|STA 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|8E|3|STX 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|8F|3|BBS0, 0x11,0x449d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|90|2|BCC 0x4493  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|91|2|STA (0x11),Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|92|2|STA (0x11)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|93|4|TST #0x11,0x3322  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|94|2|STY 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|95|2|STA 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|96|2|STX 0x11,Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|97|2|SMB1, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|98|1|TYA  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|99|3|STA 0x2211,Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|9A|1|TXS  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|9B|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|9C|3|STZ 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|9D|3|STA 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|9E|3|STZ 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|9F|3|BBS1, 0x11,0x451d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|A0|2|LDY #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|A1|2|LDA (0x11,X)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|A2|2|LDX #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|A3|3|TST #0x11,0x22,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|A4|2|LDY 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|A5|2|LDA 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|A6|2|LDX 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|A7|2|SMB2, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|A8|1|TAY  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|A9|2|LDA #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|AA|1|TAX  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|AB|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|AC|3|LDY 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|AD|3|LDA 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|AE|3|LDX 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|AF|3|BBS2, 0x11,0x459d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|B0|2|BCS 0x4593  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|B1|2|LDA (0x11),Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|B2|2|LDA (0x11)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|B3|4|TST #0x11,0x3322,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|B4|2|LDY 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|B5|2|LDA 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|B6|2|LDX 0x11,Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|B7|2|SMB3, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|B8|1|CLV  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|B9|3|LDA 0x2211,Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|BA|1|TSX  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|BB|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|BC|3|LDY 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|BD|3|LDA 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|BE|3|LDX 0x2211,Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|BF|3|BBS3, 0x11,0x461d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|C0|2|CPY #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|C1|2|CMP (0x11,X)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|C2|1|CLY  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|C3|7|TDD 0x2211,0x4433,0x6655  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|C4|2|CPY 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|C5|2|CMP 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|C6|2|DEC 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|C7|2|SMB4, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|C8|1|INY  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|C9|2|CMP #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|CA|1|DEX  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|CB|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|CC|3|CPY 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|CD|3|CMP 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|CE|3|DEC 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|CF|3|BBS4, 0x11,0x469d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|D0|2|BNE 0x4693  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|D1|2|CMP (0x11),Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|D2|2|CMP (0x11)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|D3|7|TIN 0x2211,0x4433,0x6655  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|D4|1|CSH  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|D5|2|CMP 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|D6|2|DEC 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|D7|2|SMB5, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|D8|1|CLD  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|D9|3|CMP 0x2211,Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|DA|1|PHX  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|DB|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|DC|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|DD|3|CMP 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|DE|3|DEC 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|DF|3|BBS5, 0x11,0x471d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|E0|2|CPX #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|E1|2|SBC (0x11,X)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|E2|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|E3|7|TIA 0x2211,0x4433,0x6655  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|E4|2|CPX 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|E5|2|SBC 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|E6|2|INC 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|E7|2|SMB6, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|E8|1|INX  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|E9|2|SBC #0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|EA|1|NOP  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|EB|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|EC|3|CPX 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|ED|3|SBC 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|EE|3|INC 0x2211  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|EF|3|BBS6, 0x11,0x479d  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|F0|2|BEQ 0x4793  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|F1|2|SBC (0x11),Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|F2|2|SBC (0x11)  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|F3|7|TAI 0x2211,0x4433,0x6655  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|F4|1|SET  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|F5|2|SBC 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|F6|2|INC 0x11,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|F7|2|SMB7, 0x11  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|F8|1|SED  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|F9|3|SBC 0x2211,Y  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|FA|1|PLX  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|FB|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|FC|-  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|FD|3|SBC 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|FE|3|INC 0x2211,X  
+2026-12-23 11:54:24 INFO  OpcodeDump.java> OPD|FF|3|BBS7, 0x11,0x481d  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|00|1|BRK  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|01|2|ORA (0x11,X)  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|02|1|SXY  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|03|2|ST0 #0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|04|2|TSB 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|05|2|ORA 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|06|2|ASL 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|07|2|RMB0 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|08|1|PHP  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|09|2|ORA #0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|0A|1|ASL A  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|0B|-  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|0C|3|TSB 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|0D|3|ORA 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|0E|3|ASL 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|0F|3|BBR0 0x11,0x409d  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|10|2|BPL 0x4093  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|11|2|ORA (0x11),Y  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|12|2|ORA (0x11)  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|13|2|ST1 #0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|14|2|TRB 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|15|2|ORA 0x11,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|16|2|ASL 0x11,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|17|2|RMB1 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|18|1|CLC  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|19|3|ORA 0x2211,Y  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|1A|1|INC A  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|1B|-  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|1C|3|TRB 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|1D|3|ORA 0x2211,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|1E|3|ASL 0x2211,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|1F|3|BBR1 0x11,0x411d  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|20|3|JSR 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|21|2|AND (0x11,X)  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|22|1|SAX  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|23|2|ST2 #0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|24|2|BIT 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|25|2|AND 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|26|2|ROL 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|27|2|RMB2 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|28|1|PLP  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|29|2|AND #0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|2A|1|ROL A  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|2B|-  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|2C|3|BIT 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|2D|3|AND 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|2E|3|ROL 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|2F|3|BBR2 0x11,0x419d  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|30|2|BMI 0x4193  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|31|2|AND (0x11),Y  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|32|2|AND (0x11)  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|33|-  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|34|2|BIT 0x11,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|35|2|AND 0x11,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|36|2|ROL 0x11,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|37|2|RMB3 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|38|1|SEC  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|39|3|AND 0x2211,Y  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|3A|1|DEC A  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|3B|-  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|3C|3|BIT 0x2211,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|3D|3|AND 0x2211,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|3E|3|ROL 0x2211,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|3F|3|BBR3 0x11,0x421d  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|40|1|RTI  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|41|2|EOR (0x11,X)  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|42|1|SAY  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|43|2|TMA #0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|44|2|BSR 0x4233  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|45|2|EOR 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|46|2|LSR 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|47|2|RMB4 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|48|1|PHA  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|49|2|EOR #0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|4A|1|LSR A  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|4B|-  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|4C|3|JMP 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|4D|3|EOR 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|4E|3|LSR 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|4F|3|BBR4 0x11,0x429d  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|50|2|BVC 0x4293  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|51|2|EOR (0x11),Y  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|52|2|EOR (0x11)  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|53|2|TAM #0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|54|1|CSL  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|55|2|EOR 0x11,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|56|2|LSR 0x11,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|57|2|RMB5 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|58|1|CLI  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|59|3|EOR 0x2211,Y  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|5A|1|PHY  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|5B|-  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|5C|-  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|5D|3|EOR 0x2211,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|5E|3|LSR 0x2211,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|5F|3|BBR5 0x11,0x431d  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|60|1|RTS  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|61|2|ADC (0x11,X)  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|62|1|CLA  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|63|-  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|64|2|STZ 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|65|2|ADC 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|66|2|ROR 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|67|2|RMB6 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|68|1|PLA  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|69|2|ADC #0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|6A|1|ROR A  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|6B|-  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|6C|3|JMP 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|6D|3|ADC 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|6E|3|ROR 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|6F|3|BBR6 0x11,0x439d  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|70|2|BVS 0x4393  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|71|2|ADC (0x11),Y  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|72|2|ADC (0x11)  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|73|7|TII 0x2211,0x4433,0x6655  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|74|2|STZ 0x11,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|75|2|ADC 0x11,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|76|2|ROR 0x11,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|77|2|RMB7 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|78|1|SEI  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|79|3|ADC 0x2211,Y  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|7A|1|PLY  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|7B|-  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|7C|3|JMP (0x2211,X)  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|7D|3|ADC 0x2211,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|7E|3|ROR 0x2211,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|7F|3|BBR7 0x11,0x441d  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|80|2|BRA 0x4413  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|81|2|STA (0x11,X)  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|82|1|CLX  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|83|3|TST #0x11,0x22  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|84|2|STY 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|85|2|STA 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|86|2|STX 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|87|2|SMB0 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|88|1|DEY  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|89|2|BIT #0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|8A|1|TXA  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|8B|-  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|8C|3|STY 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|8D|3|STA 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|8E|3|STX 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|8F|3|BBS0 0x11,0x449d  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|90|2|BCC 0x4493  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|91|2|STA (0x11),Y  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|92|2|STA (0x11)  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|93|4|TST #0x11,0x3322  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|94|2|STY 0x11,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|95|2|STA 0x11,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|96|2|STX 0x11,Y  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|97|2|SMB1 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|98|1|TYA  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|99|3|STA 0x2211,Y  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|9A|1|TXS  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|9B|-  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|9C|3|STZ 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|9D|3|STA 0x2211,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|9E|3|STZ 0x2211,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|9F|3|BBS1 0x11,0x451d  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|A0|2|LDY #0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|A1|2|LDA (0x11,X)  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|A2|2|LDX #0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|A3|3|TST #0x11,0x22,X  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|A4|2|LDY 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|A5|2|LDA 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|A6|2|LDX 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|A7|2|SMB2 0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|A8|1|TAY  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|A9|2|LDA #0x11  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|AA|1|TAX  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|AB|-  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|AC|3|LDY 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|AD|3|LDA 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|AE|3|LDX 0x2211  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|AF|3|BBS2 0x11,0x459d  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|B0|2|BCS 0x4593  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|B1|2|LDA (0x11),Y  
+2026-12-23 11:54:34 INFO  OpcodeDump.java> OPD|B2|2|LDA (0x11)  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|B3|4|TST #0x11,0x3322,X  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|B4|2|LDY 0x11,X  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|B5|2|LDA 0x11,X  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|B6|2|LDX 0x11,Y  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|B7|2|SMB3 0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|B8|1|CLV  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|B9|3|LDA 0x2211,Y  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|BA|1|TSX  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|BB|-  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|BC|3|LDY 0x2211,X  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|BD|3|LDA 0x2211,X  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|BE|3|LDX 0x2211,Y  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|BF|3|BBS3 0x11,0x461d  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|C0|2|CPY #0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|C1|2|CMP (0x11,X)  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|C2|1|CLY  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|C3|7|TDD 0x2211,0x4433,0x6655  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|C4|2|CPY 0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|C5|2|CMP 0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|C6|2|DEC 0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|C7|2|SMB4 0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|C8|1|INY  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|C9|2|CMP #0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|CA|1|DEX  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|CB|-  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|CC|3|CPY 0x2211  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|CD|3|CMP 0x2211  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|CE|3|DEC 0x2211  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|CF|3|BBS4 0x11,0x469d  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|D0|2|BNE 0x4693  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|D1|2|CMP (0x11),Y  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|D2|2|CMP (0x11)  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|D3|7|TIN 0x2211,0x4433,0x6655  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|D4|1|CSH  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|D5|2|CMP 0x11,X  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|D6|2|DEC 0x11,X  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|D7|2|SMB5 0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|D8|1|CLD  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|D9|3|CMP 0x2211,Y  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|DA|1|PHX  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|DB|-  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|DC|-  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|DD|3|CMP 0x2211,X  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|DE|3|DEC 0x2211,X  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|DF|3|BBS5 0x11,0x471d  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|E0|2|CPX #0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|E1|2|SBC (0x11,X)  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|E2|-  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|E3|7|TIA 0x2211,0x4433,0x6655  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|E4|2|CPX 0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|E5|2|SBC 0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|E6|2|INC 0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|E7|2|SMB6 0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|E8|1|INX  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|E9|2|SBC #0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|EA|1|NOP  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|EB|-  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|EC|3|CPX 0x2211  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|ED|3|SBC 0x2211  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|EE|3|INC 0x2211  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|EF|3|BBS6 0x11,0x479d  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|F0|2|BEQ 0x4793  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|F1|2|SBC (0x11),Y  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|F2|2|SBC (0x11)  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|F3|7|TAI 0x2211,0x4433,0x6655  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|F4|1|SET  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|F5|2|SBC 0x11,X  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|F6|2|INC 0x11,X  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|F7|2|SMB7 0x11  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|F8|1|SED  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|F9|3|SBC 0x2211,Y  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|FA|1|PLX  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|FB|-  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|FC|-  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|FD|3|SBC 0x2211,X  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|FE|3|INC 0x2211,X  
+2026-12-23 11:54:35 INFO  OpcodeDump.java> OPD|FF|3|BBS7 0x11,0x481d  
+2026-12-23 11:55:01 INFO  Bank0Triage.java> TRIAGE|functions=26|code_bytes=1490|outside_targets=6  
+2026-12-23 11:55:28 INFO  DisAt.java> DIS|language=HuC6280:LE:16:default|functions=26  
+2026-12-23 11:55:28 INFO  DisAt.java> DIS|e10a|TIA 0x0,0x2,0x60  
+2026-12-23 11:55:28 INFO  DisAt.java> DIS|e111|RTS  
+2026-12-23 12:05:06 INFO  Phase2Banks.java> P2|functions=384|code={CFG_4C=441, CFG_SND=31, ROM_BANK00=5622, ROM_BANK01_05=13225}|enqueue_sites=40|jobs=14|obj_handlers=188|errors=6|rounds=1  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|00|1|BRK  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|01|2|ORA (0x11,X)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|02|1|SXY  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|03|2|ST0 #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|04|2|TSB 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|05|2|ORA 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|06|2|ASL 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|07|2|RMB0 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|08|1|PHP  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|09|2|ORA #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|0A|1|ASL A  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|0B|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|0C|3|TSB 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|0D|3|ORA 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|0E|3|ASL 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|0F|3|BBR0 0x11,0x409d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|10|2|BPL 0x4093  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|11|2|ORA (0x11),Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|12|2|ORA (0x11)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|13|2|ST1 #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|14|2|TRB 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|15|2|ORA 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|16|2|ASL 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|17|2|RMB1 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|18|1|CLC  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|19|3|ORA 0x2211,Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|1A|1|INC A  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|1B|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|1C|3|TRB 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|1D|3|ORA 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|1E|3|ASL 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|1F|3|BBR1 0x11,0x411d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|20|3|JSR 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|21|2|AND (0x11,X)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|22|1|SAX  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|23|2|ST2 #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|24|2|BIT 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|25|2|AND 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|26|2|ROL 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|27|2|RMB2 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|28|1|PLP  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|29|2|AND #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|2A|1|ROL A  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|2B|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|2C|3|BIT 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|2D|3|AND 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|2E|3|ROL 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|2F|3|BBR2 0x11,0x419d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|30|2|BMI 0x4193  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|31|2|AND (0x11),Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|32|2|AND (0x11)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|33|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|34|2|BIT 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|35|2|AND 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|36|2|ROL 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|37|2|RMB3 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|38|1|SEC  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|39|3|AND 0x2211,Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|3A|1|DEC A  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|3B|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|3C|3|BIT 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|3D|3|AND 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|3E|3|ROL 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|3F|3|BBR3 0x11,0x421d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|40|1|RTI  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|41|2|EOR (0x11,X)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|42|1|SAY  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|43|2|TMA #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|44|2|BSR 0x4233  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|45|2|EOR 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|46|2|LSR 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|47|2|RMB4 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|48|1|PHA  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|49|2|EOR #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|4A|1|LSR A  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|4B|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|4C|3|JMP 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|4D|3|EOR 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|4E|3|LSR 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|4F|3|BBR4 0x11,0x429d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|50|2|BVC 0x4293  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|51|2|EOR (0x11),Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|52|2|EOR (0x11)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|53|2|TAM #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|54|1|CSL  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|55|2|EOR 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|56|2|LSR 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|57|2|RMB5 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|58|1|CLI  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|59|3|EOR 0x2211,Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|5A|1|PHY  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|5B|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|5C|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|5D|3|EOR 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|5E|3|LSR 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|5F|3|BBR5 0x11,0x431d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|60|1|RTS  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|61|2|ADC (0x11,X)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|62|1|CLA  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|63|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|64|2|STZ 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|65|2|ADC 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|66|2|ROR 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|67|2|RMB6 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|68|1|PLA  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|69|2|ADC #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|6A|1|ROR A  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|6B|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|6C|3|JMP (0x2211)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|6D|3|ADC 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|6E|3|ROR 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|6F|3|BBR6 0x11,0x439d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|70|2|BVS 0x4393  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|71|2|ADC (0x11),Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|72|2|ADC (0x11)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|73|7|TII 0x2211,0x4433,0x6655  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|74|2|STZ 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|75|2|ADC 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|76|2|ROR 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|77|2|RMB7 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|78|1|SEI  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|79|3|ADC 0x2211,Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|7A|1|PLY  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|7B|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|7C|3|JMP (0x2211,X)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|7D|3|ADC 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|7E|3|ROR 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|7F|3|BBR7 0x11,0x441d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|80|2|BRA 0x4413  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|81|2|STA (0x11,X)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|82|1|CLX  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|83|3|TST #0x11,0x22  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|84|2|STY 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|85|2|STA 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|86|2|STX 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|87|2|SMB0 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|88|1|DEY  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|89|2|BIT #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|8A|1|TXA  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|8B|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|8C|3|STY 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|8D|3|STA 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|8E|3|STX 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|8F|3|BBS0 0x11,0x449d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|90|2|BCC 0x4493  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|91|2|STA (0x11),Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|92|2|STA (0x11)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|93|4|TST #0x11,0x3322  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|94|2|STY 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|95|2|STA 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|96|2|STX 0x11,Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|97|2|SMB1 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|98|1|TYA  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|99|3|STA 0x2211,Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|9A|1|TXS  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|9B|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|9C|3|STZ 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|9D|3|STA 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|9E|3|STZ 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|9F|3|BBS1 0x11,0x451d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|A0|2|LDY #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|A1|2|LDA (0x11,X)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|A2|2|LDX #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|A3|3|TST #0x11,0x22,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|A4|2|LDY 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|A5|2|LDA 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|A6|2|LDX 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|A7|2|SMB2 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|A8|1|TAY  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|A9|2|LDA #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|AA|1|TAX  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|AB|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|AC|3|LDY 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|AD|3|LDA 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|AE|3|LDX 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|AF|3|BBS2 0x11,0x459d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|B0|2|BCS 0x4593  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|B1|2|LDA (0x11),Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|B2|2|LDA (0x11)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|B3|4|TST #0x11,0x3322,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|B4|2|LDY 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|B5|2|LDA 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|B6|2|LDX 0x11,Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|B7|2|SMB3 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|B8|1|CLV  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|B9|3|LDA 0x2211,Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|BA|1|TSX  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|BB|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|BC|3|LDY 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|BD|3|LDA 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|BE|3|LDX 0x2211,Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|BF|3|BBS3 0x11,0x461d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|C0|2|CPY #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|C1|2|CMP (0x11,X)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|C2|1|CLY  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|C3|7|TDD 0x2211,0x4433,0x6655  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|C4|2|CPY 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|C5|2|CMP 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|C6|2|DEC 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|C7|2|SMB4 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|C8|1|INY  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|C9|2|CMP #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|CA|1|DEX  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|CB|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|CC|3|CPY 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|CD|3|CMP 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|CE|3|DEC 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|CF|3|BBS4 0x11,0x469d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|D0|2|BNE 0x4693  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|D1|2|CMP (0x11),Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|D2|2|CMP (0x11)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|D3|7|TIN 0x2211,0x4433,0x6655  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|D4|1|CSH  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|D5|2|CMP 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|D6|2|DEC 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|D7|2|SMB5 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|D8|1|CLD  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|D9|3|CMP 0x2211,Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|DA|1|PHX  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|DB|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|DC|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|DD|3|CMP 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|DE|3|DEC 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|DF|3|BBS5 0x11,0x471d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|E0|2|CPX #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|E1|2|SBC (0x11,X)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|E2|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|E3|7|TIA 0x2211,0x4433,0x6655  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|E4|2|CPX 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|E5|2|SBC 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|E6|2|INC 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|E7|2|SMB6 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|E8|1|INX  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|E9|2|SBC #0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|EA|1|NOP  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|EB|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|EC|3|CPX 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|ED|3|SBC 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|EE|3|INC 0x2211  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|EF|3|BBS6 0x11,0x479d  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|F0|2|BEQ 0x4793  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|F1|2|SBC (0x11),Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|F2|2|SBC (0x11)  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|F3|7|TAI 0x2211,0x4433,0x6655  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|F4|1|SET  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|F5|2|SBC 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|F6|2|INC 0x11,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|F7|2|SMB7 0x11  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|F8|1|SED  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|F9|3|SBC 0x2211,Y  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|FA|1|PLX  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|FB|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|FC|-  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|FD|3|SBC 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|FE|3|INC 0x2211,X  
+2026-12-23 12:06:24 INFO  OpcodeDump.java> OPD|FF|3|BBS7 0x11,0x481d  
+2026-12-23 12:06:37 INFO  Bank0Triage.java> TRIAGE|functions=26|code_bytes=1490|outside_targets=6  
+2026-12-23 12:06:45 INFO  Phase2Banks.java> P2|functions=782|code={CFG_4C=988, CFG_SND=31, ROM_BANK00=6639, ROM_BANK01_05=34609}|enqueue_sites=48|jobs=20|obj_handlers=188|errors=6|rounds=1  
+2026-12-23 12:07:26 INFO  Bank0Triage.java> TRIAGE|functions=26|code_bytes=1490|outside_targets=6  
+2026-12-23 12:07:35 INFO  Phase2Banks.java> P2|functions=802|code={CFG_4C=1404, CFG_SND=31, ROM_BANK00=6639, ROM_BANK01_05=35111}|enqueue_sites=48|jobs=20|obj_handlers=188|errors=6|rounds=1  
+2026-12-23 12:08:27 INFO  DisAt.java> DIS|language=HuC6280:LE:16:default|functions=802  
+2026-12-23 12:08:27 INFO  DisAt.java> DIS|e594|JMP (0x2024)  
+2026-12-23 12:23:07 INFO  DecompAt.java> DECBEGIN|4c83|FUN_4c83|ok=true|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4c8f) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4c85) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4c8d) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4c99) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|byte FUN_4c83(void)  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  DAT_2023 = DAT_2007;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  DAT_2022 = DAT_2067;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  DAT_2007 = 0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((DAT_2067 & 4) == 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return DAT_2067 & 0x17 | DAT_205d & 0xe0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  return DAT_2067 & 4;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:07 INFO  DecompAt.java> DECBEGIN|4f3d|obj_type_20|ok=true|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4f69) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|void obj_type_20(void)  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  undefined1 in_C;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  byte bVar1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  undefined1 uStack0000;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  uStack0000 = 0x4f;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  FUN_4df1();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  uStack0000 = 0x4f;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  FUN_4a96();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if (!(bool)in_C) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  uStack0000 = 0x4f;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  bVar1 = FUN_4c83();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((bVar1 & DAT_4c7c) != 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    FUN_4b17((char)((ushort)&uStack0000 >> 8));  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((bVar1 & DAT_4c7e) != 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    FUN_4b3e();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((bVar1 & DAT_4c81) != 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    FUN_4b6a();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((bVar1 & DAT_4c82) != 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    FUN_4bf2();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((bVar1 & 0xa0) == 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    FUN_4d75();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  FUN_4a6a();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:07 INFO  DecompAt.java> DECBEGIN|5035|obj_type_24|ok=true|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x504c) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x5048) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x503f) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x504a) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x5075) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|void obj_type_24(byte param_1)  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  byte bVar1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  char in_C;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  byte bVar2;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  undefined1 uStack0000;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  uStack0000 = 0x50;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  FUN_4df1();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  uStack0000 = 0x50;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  FUN_4aff();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  bVar2 = (&DAT_2cc2)[param_1];  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  DAT_2022 = bVar2 ^ *(byte *)(param_1 + 0x3034);  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  *(byte *)(param_1 + 0x3034) = bVar2;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if (((bVar2 ^ 0xff) & DAT_2022 & 0x40) != 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    FUN_4c2b();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((bVar2 & DAT_4c7d) == 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    FUN_4d75();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  uStack0000 = 0x50;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  FUN_4a96();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if (!(bool)in_C) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  uStack0000 = 0x50;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  bVar2 = FUN_4c83();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((DAT_2023 & DAT_4c7e) != 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    FUN_4b3e((char)((ushort)&uStack0000 >> 8));  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  bVar1 = bVar2 >> 1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if (((((byte)((byte)((byte)(bVar1 | in_C << 7) >> 1 | bVar2 << 7) >> 1 | bVar1 << 7) >> 1 |  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|        ((bVar1 & 2) >> 1) << 7) ^ *(byte *)(param_1 + 0x2d01)) & DAT_4c80) != 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    FUN_4a4d();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((DAT_2023 & DAT_4c82) != 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    FUN_4bf2();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((DAT_2023 & DAT_4c81) == 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    FUN_4d75();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  FUN_4b6a();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:07 INFO  DecompAt.java> DECBEGIN|4b6a|FUN_4b6a|ok=true|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4be3) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4b9a) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4b9e) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4be5) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4b98) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|void FUN_4b6a(byte param_1)  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  char in_D;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  byte bVar1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  undefined1 uStack0000;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  (&DAT_2911)[param_1] = 0x24;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  DAT_2022 = 0x1e;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if (DAT_2757 == '\0') {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    DAT_2022 = 0x1f;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  uStack0000 = 0x4b;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  FUN_f908(DAT_2022);  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  DAT_2022 = *(byte *)(param_1 + 0x2d01);  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((DAT_2022 & DAT_4c7d) == 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    bVar1 = DAT_2022 & 4;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    DAT_275f = '\0';  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    DAT_2022 = bVar1 | 0x20;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    if (bVar1 == 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|      DAT_27bd = 0x50;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|      DAT_27be = 0xc0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|      bVar1 = 0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|      if (DAT_2757 != '\0') {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|        DAT_27bd = 0x1d;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|        DAT_27be = 0xc1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|        bVar1 = 0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|      }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    else {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|      DAT_27bd = 0xf9;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|      DAT_27be = 0xc0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|      bVar1 = 0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|      if (DAT_2757 != '\0') {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|        DAT_27bd = 0x31;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|        DAT_27be = 0xc1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|        bVar1 = 0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|      }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  else {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    DAT_275f = DAT_275f + '\x01';  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    bVar1 = (&DAT_2cc2)[param_1];  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    if ((in_D == '\0') || (in_D != '\x01')) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|      bVar1 = bVar1 + 0x40;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    else {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|      bVar1 = (bVar1 & 0xf0) + 0x40 + (9 < (bVar1 & 0xf)) * '\a' + (bVar1 & 0xf);  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    bVar1 = bVar1 & 0xc0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  DAT_27d9 = 0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  DAT_27d8 = 0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  (&DAT_2cc2)[param_1] = bVar1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  *(byte *)(param_1 + 0x3034) = bVar1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  FUN_4e7e(0x8f,(char)((ushort)&uStack0000 >> 8));  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  return;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:07 INFO  DecompAt.java> DECBEGIN|439f|FUN_439f|ok=true|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4410) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x440d) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43fd) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43b0) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43a9) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43bb) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4405) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4413) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|byte FUN_439f(byte param_1)  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  char in_D;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  bool bVar1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  byte bVar2;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  byte bVar3;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  byte bVar4;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  undefined1 uStack0000;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((param_1 & DAT_4c7c) == 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    DAT_27d6 = DAT_27d6 | 1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    DAT_2025 = param_1 & 0x3f;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    DAT_2024 = 0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  else {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    DAT_27d6 = DAT_27d6 | 2;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    DAT_2024 = param_1 << 2;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    DAT_2025 = 0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if (in_D == '\x01') {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    bVar4 = (DAT_2024 & 0xf) + (99 - DAT_27c8 & 0xf) + 1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    bVar2 = (DAT_2024 & 0xf0) + (99 - DAT_27c8 & 0xf0) + (9 < bVar4) * '\a' + bVar4 + 1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    bVar4 = DAT_2024 & (~DAT_27c8 | bVar2) | bVar2 & ~DAT_27c8;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  else {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    bVar2 = DAT_27c8 - DAT_2024;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    bVar4 = DAT_2024 & (~DAT_27c8 | bVar2) | bVar2 & ~DAT_27c8;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  bVar1 = (bVar4 & 0x80) != 0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if (in_D == '\x01') {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    bVar4 = (DAT_2025 & 0xf) + (99 - DAT_27c9 & 0xf) + bVar1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    bVar3 = (DAT_2025 & 0xf0) + (99 - DAT_27c9 & 0xf0) + (9 < bVar4) * '\a' + bVar4 + 1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    bVar4 = bVar3 & ~DAT_27c9;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  else {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    bVar3 = (DAT_27c9 - DAT_2025) - !bVar1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    bVar4 = bVar3 & ~DAT_27c9;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  DAT_27c8 = bVar2;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  DAT_27c9 = bVar3;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((bVar4 & 0x80) == 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    DAT_27c8 = 0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    DAT_27c9 = 0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  DAT_2023 = DAT_27c9;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  DAT_2024 = 0xa8;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  DAT_2025 = 0xea;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  uStack0000 = 0x43;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  DAT_2022 = param_1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  FUN_e1aa();  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if (DAT_27c9 == 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    if ((DAT_27ca & 0xf) != 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|      return DAT_27ca & 0xf;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    DAT_27ca = DAT_27ca | 0x20;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  bVar4 = DAT_27ca & 0x20;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((in_D != '\0') && (in_D == '\x01')) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    bVar4 = bVar4 + 7;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  return bVar4 - 1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:07 INFO  DecompAt.java> DECBEGIN|649f|FUN_649f|ok=true|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x64a2) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x64a8) */  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|undefined1 FUN_649f(void)  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((DAT_27c6 & 0xac) == 0x88) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return 2;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if ((DAT_27c6 & 0x20) == 0) {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return 0;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  if (DAT_2757 == '\0') {  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|    return 1;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|  return 3;  
+2026-12-23 12:23:07 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:35 INFO  DecompAt.java> BLOCK|ZP_RAM|write=true  
+2026-12-23 12:23:35 INFO  DecompAt.java> BLOCK|STACK|write=true  
+2026-12-23 12:23:35 INFO  DecompAt.java> BLOCK|ROM_BANK01_05|write=false  
+2026-12-23 12:23:35 INFO  DecompAt.java> BLOCK|ROM_BANK00|write=true  
+2026-12-23 12:23:35 INFO  DecompAt.java> BLOCK|CFG_4C|write=false  
+2026-12-23 12:23:35 INFO  DecompAt.java> BLOCK|CFG_SND|write=false  
+2026-12-23 12:23:35 INFO  DecompAt.java> DECBEGIN|4c83|FUN_4c83|ok=true|  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4c8f) */  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4c85) */  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4c8d) */  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4c99) */  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|byte FUN_4c83(void)  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  DAT_2023 = DAT_2007;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  DAT_2022 = DAT_2067;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  DAT_2007 = 0;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  if ((DAT_2067 & 4) == 0) {  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|    return DAT_2067 & 0x17 | DAT_205d & 0xe0;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  return DAT_2067 & 4;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:35 INFO  DecompAt.java> DECBEGIN|4f3d|obj_type_20|ok=true|  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4f69) */  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|void obj_type_20(void)  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  undefined1 in_C;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  byte bVar1;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  undefined1 uStack0000;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|    
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  uStack0000 = 0x4f;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  FUN_4df1();  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  uStack0000 = 0x4f;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  FUN_4a96();  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  if (!(bool)in_C) {  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  uStack0000 = 0x4f;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  bVar1 = FUN_4c83();  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  if ((bVar1 & DAT_4c7c) != 0) {  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|    FUN_4b17((char)((ushort)&uStack0000 >> 8));  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  if ((bVar1 & DAT_4c7e) != 0) {  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|    FUN_4b3e();  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  if ((bVar1 & DAT_4c81) != 0) {  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|    FUN_4b6a();  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  if ((bVar1 & DAT_4c82) != 0) {  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|    FUN_4bf2();  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  if ((bVar1 & 0xa0) == 0) {  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|    FUN_4d75();  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  FUN_4a6a();  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|  return;  
+2026-12-23 12:23:35 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:36 INFO  DecompAt.java> DECBEGIN|5035|obj_type_24|ok=true|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x504c) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x5048) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x503f) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x504a) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x5075) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|void obj_type_24(byte param_1)  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  byte bVar1;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  char in_C;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  byte bVar2;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  undefined1 uStack0000;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  uStack0000 = 0x50;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  FUN_4df1();  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  uStack0000 = 0x50;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  FUN_4aff();  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  bVar2 = (&DAT_2cc2)[param_1];  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  DAT_2022 = bVar2 ^ *(byte *)(param_1 + 0x3034);  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  *(byte *)(param_1 + 0x3034) = bVar2;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if (((bVar2 ^ 0xff) & DAT_2022 & 0x40) != 0) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    FUN_4c2b();  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if ((bVar2 & DAT_4c7d) == 0) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    FUN_4d75();  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  uStack0000 = 0x50;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  FUN_4a96();  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if (!(bool)in_C) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  uStack0000 = 0x50;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  bVar2 = FUN_4c83();  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if ((DAT_2023 & DAT_4c7e) != 0) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    FUN_4b3e((char)((ushort)&uStack0000 >> 8));  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  bVar1 = bVar2 >> 1;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if (((((byte)((byte)((byte)(bVar1 | in_C << 7) >> 1 | bVar2 << 7) >> 1 | bVar1 << 7) >> 1 |  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|        ((bVar1 & 2) >> 1) << 7) ^ *(byte *)(param_1 + 0x2d01)) & DAT_4c80) != 0) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    FUN_4a4d();  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if ((DAT_2023 & DAT_4c82) != 0) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    FUN_4bf2();  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if ((DAT_2023 & DAT_4c81) == 0) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    FUN_4d75();  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  FUN_4b6a();  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  return;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:36 INFO  DecompAt.java> DECBEGIN|4b6a|FUN_4b6a|ok=true|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4be3) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4b9a) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4b9e) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4be5) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4b98) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|void FUN_4b6a(byte param_1)  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  char cVar1;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  byte bVar2;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  undefined1 uStack0000;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  cVar1 = '\0';  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  (&DAT_2911)[param_1] = 0x24;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  DAT_2022 = 0x1e;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if (DAT_2757 == '\0') {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    DAT_2022 = 0x1f;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  uStack0000 = 0x4b;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  FUN_f908(DAT_2022);  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  DAT_2022 = *(byte *)(param_1 + 0x2d01);  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if ((DAT_2022 & DAT_4c7d) == 0) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    bVar2 = DAT_2022 & 4;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    DAT_275f = '\0';  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    DAT_2022 = bVar2 | 0x20;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    if (bVar2 == 0) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|      DAT_27bd = 0x50;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|      DAT_27be = 0xc0;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|      bVar2 = 0;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|      if (DAT_2757 != '\0') {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|        DAT_27bd = 0x1d;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|        DAT_27be = 0xc1;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|        bVar2 = 0;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|      }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    else {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|      DAT_27bd = 0xf9;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|      DAT_27be = 0xc0;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|      bVar2 = 0;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|      if (DAT_2757 != '\0') {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|        DAT_27bd = 0x31;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|        DAT_27be = 0xc1;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|        bVar2 = 0;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|      }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  else {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    DAT_275f = DAT_275f + '\x01';  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    bVar2 = (&DAT_2cc2)[param_1];  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    if ((cVar1 == '\0') || (cVar1 != '\x01')) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|      bVar2 = bVar2 + 0x40;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    else {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|      bVar2 = (bVar2 & 0xf0) + 0x40 + (9 < (bVar2 & 0xf)) * '\a' + (bVar2 & 0xf);  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    bVar2 = bVar2 & 0xc0;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  DAT_27d9 = 0;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  DAT_27d8 = 0;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  (&DAT_2cc2)[param_1] = bVar2;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  *(byte *)(param_1 + 0x3034) = bVar2;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  FUN_4e7e(0x8f,(char)((ushort)&uStack0000 >> 8));  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  return;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:36 INFO  DecompAt.java> DECBEGIN|439f|FUN_439f|ok=true|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4410) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x440d) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43fd) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43cc) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43b0) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43a9) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43bb) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43d4) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4405) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4413) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|byte FUN_439f(byte param_1)  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  byte bVar1;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  byte bVar2;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  char cVar3;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  byte bVar4;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  undefined1 uStack0000;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  cVar3 = '\0';  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if ((param_1 & DAT_4c7c) == 0) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    DAT_27d6 = DAT_27d6 | 1;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    DAT_2025 = param_1 & 0x3f;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    DAT_2024 = 0;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  else {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    DAT_27d6 = DAT_27d6 | 2;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    DAT_2024 = param_1 << 2;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    DAT_2025 = 0;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  bVar1 = DAT_27c8 - DAT_2024;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  bVar2 = (DAT_27c9 - DAT_2025) -  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|          (((DAT_2024 & (~DAT_27c8 | bVar1) | bVar1 & ~DAT_27c8) & 0x80) == 0);  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  bVar4 = ~DAT_27c9;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  DAT_27c8 = bVar1;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  DAT_27c9 = bVar2;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if ((bVar2 & bVar4 & 0x80) == 0) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    DAT_27c8 = 0;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    DAT_27c9 = 0;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  DAT_2023 = DAT_27c9;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  DAT_2024 = 0xa8;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  DAT_2025 = 0xea;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  uStack0000 = 0x43;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  DAT_2022 = param_1;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  FUN_e1aa();  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if (DAT_27c9 == 0) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    if ((DAT_27ca & 0xf) != 0) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|      return DAT_27ca & 0xf;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    DAT_27ca = DAT_27ca | 0x20;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  bVar4 = DAT_27ca & 0x20;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if ((cVar3 != '\0') && (cVar3 == '\x01')) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    bVar4 = bVar4 + 7;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  return bVar4 - 1;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:36 INFO  DecompAt.java> DECBEGIN|649f|FUN_649f|ok=true|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x64a2) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x64a8) */  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|undefined1 FUN_649f(void)  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if ((DAT_27c6 & 0xac) == 0x88) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    return 2;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if ((DAT_27c6 & 0x20) == 0) {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    return 0;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  if (DAT_2757 == '\0') {  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|    return 1;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|  return 3;  
+2026-12-23 12:23:36 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:48 INFO  DecompAt.java> BLOCK|ZP_RAM|write=true  
+2026-12-23 12:23:48 INFO  DecompAt.java> BLOCK|STACK|write=true  
+2026-12-23 12:23:48 INFO  DecompAt.java> BLOCK|ROM_BANK01_05|write=false  
+2026-12-23 12:23:48 INFO  DecompAt.java> BLOCK|ROM_BANK00|write=true  
+2026-12-23 12:23:48 INFO  DecompAt.java> BLOCK|CFG_4C|write=false  
+2026-12-23 12:23:48 INFO  DecompAt.java> BLOCK|CFG_SND|write=false  
+2026-12-23 12:23:48 INFO  DecompAt.java> DECBEGIN|4c83|FUN_4c83|ok=true|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4c8f) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4c85) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4c8d) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4c99) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|byte FUN_4c83(void)  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  DAT_2023 = DAT_2007;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  DAT_2022 = DAT_2067;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  DAT_2007 = 0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((DAT_2067 & 4) == 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return DAT_2067 & 0x17 | DAT_205d & 0xe0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  return DAT_2067 & 4;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:48 INFO  DecompAt.java> DECBEGIN|4f3d|obj_type_20|ok=true|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4f69) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|void obj_type_20(void)  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  undefined1 in_C;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  byte bVar1;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  undefined1 uStack0000;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  uStack0000 = 0x4f;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  FUN_4df1();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  uStack0000 = 0x4f;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  FUN_4a96();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if (!(bool)in_C) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  uStack0000 = 0x4f;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  bVar1 = FUN_4c83();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((bVar1 & 0x40) != 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    FUN_4b17((char)((ushort)&uStack0000 >> 8));  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((bVar1 & 0x10) != 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    FUN_4b3e();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((bVar1 & 2) != 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    FUN_4b6a();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((bVar1 & 1) != 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    FUN_4bf2();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((bVar1 & 0xa0) == 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    FUN_4d75();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  FUN_4a6a();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:48 INFO  DecompAt.java> DECBEGIN|5035|obj_type_24|ok=true|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x504c) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x5048) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x503f) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x504a) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x5075) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|void obj_type_24(byte param_1)  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  undefined1 in_C;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  byte bVar1;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  undefined1 uStack0000;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  uStack0000 = 0x50;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  FUN_4df1();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  uStack0000 = 0x50;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  FUN_4aff();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  bVar1 = (&DAT_2cc2)[param_1];  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  DAT_2022 = bVar1 ^ *(byte *)(param_1 + 0x3034);  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  *(byte *)(param_1 + 0x3034) = bVar1;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if (((bVar1 ^ 0xff) & DAT_2022 & 0x40) != 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    FUN_4c2b();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((bVar1 & 0x20) == 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    FUN_4d75();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  uStack0000 = 0x50;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  FUN_4a96();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if (!(bool)in_C) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  uStack0000 = 0x50;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  bVar1 = FUN_4c83();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((DAT_2023 & 0x10) != 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    FUN_4b3e((char)((ushort)&uStack0000 >> 8));  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if (((bVar1 >> 4 ^ *(byte *)(param_1 + 0x2d01)) & 4) != 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    FUN_4a4d();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((DAT_2023 & 1) != 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    FUN_4bf2();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((DAT_2023 & 2) == 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    FUN_4d75();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  FUN_4b6a();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:48 INFO  DecompAt.java> DECBEGIN|4b6a|FUN_4b6a|ok=true|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4be3) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4b9a) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4b9e) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4be5) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4b98) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|void FUN_4b6a(byte param_1)  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  char cVar1;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  byte bVar2;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  undefined1 uStack0000;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  cVar1 = '\0';  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  (&DAT_2911)[param_1] = 0x24;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  DAT_2022 = 0x1e;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if (DAT_2757 == '\0') {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    DAT_2022 = 0x1f;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  uStack0000 = 0x4b;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  FUN_f908(DAT_2022);  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  DAT_2022 = *(byte *)(param_1 + 0x2d01);  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((DAT_2022 & 0x20) == 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    bVar2 = DAT_2022 & 4;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    DAT_275f = '\0';  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    DAT_2022 = bVar2 | 0x20;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    if (bVar2 == 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|      DAT_27bd = 0x50;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|      DAT_27be = 0xc0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|      bVar2 = 0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|      if (DAT_2757 != '\0') {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|        DAT_27bd = 0x1d;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|        DAT_27be = 0xc1;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|        bVar2 = 0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|      }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    else {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|      DAT_27bd = 0xf9;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|      DAT_27be = 0xc0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|      bVar2 = 0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|      if (DAT_2757 != '\0') {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|        DAT_27bd = 0x31;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|        DAT_27be = 0xc1;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|        bVar2 = 0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|      }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  else {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    DAT_275f = DAT_275f + '\x01';  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    bVar2 = (&DAT_2cc2)[param_1];  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    if ((cVar1 == '\0') || (cVar1 != '\x01')) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|      bVar2 = bVar2 + 0x40;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    else {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|      bVar2 = (bVar2 & 0xf0) + 0x40 + (9 < (bVar2 & 0xf)) * '\a' + (bVar2 & 0xf);  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    bVar2 = bVar2 & 0xc0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  DAT_27d9 = 0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  DAT_27d8 = 0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  (&DAT_2cc2)[param_1] = bVar2;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  *(byte *)(param_1 + 0x3034) = bVar2;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  FUN_4e7e(0x8f,(char)((ushort)&uStack0000 >> 8));  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  return;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:48 INFO  DecompAt.java> DECBEGIN|439f|FUN_439f|ok=true|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4410) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x440d) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43fd) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43cc) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43b0) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43a9) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43bb) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x43d4) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4405) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x4413) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|byte FUN_439f(byte param_1)  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  byte bVar1;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  byte bVar2;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  char cVar3;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  byte bVar4;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  undefined1 uStack0000;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  cVar3 = '\0';  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((param_1 & 0x40) == 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    DAT_27d6 = DAT_27d6 | 1;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    DAT_2025 = param_1 & 0x3f;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    DAT_2024 = 0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  else {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    DAT_27d6 = DAT_27d6 | 2;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    DAT_2024 = param_1 << 2;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    DAT_2025 = 0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  bVar1 = DAT_27c8 - DAT_2024;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  bVar2 = (DAT_27c9 - DAT_2025) -  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|          (((DAT_2024 & (~DAT_27c8 | bVar1) | bVar1 & ~DAT_27c8) & 0x80) == 0);  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  bVar4 = ~DAT_27c9;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  DAT_27c8 = bVar1;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  DAT_27c9 = bVar2;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((bVar2 & bVar4 & 0x80) == 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    DAT_27c8 = 0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    DAT_27c9 = 0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  DAT_2023 = DAT_27c9;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  DAT_2024 = 0xa8;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  DAT_2025 = 0xea;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  uStack0000 = 0x43;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  DAT_2022 = param_1;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  FUN_e1aa();  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if (DAT_27c9 == 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    if ((DAT_27ca & 0xf) != 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|      return DAT_27ca & 0xf;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    DAT_27ca = DAT_27ca | 0x20;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  bVar4 = DAT_27ca & 0x20;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((cVar3 != '\0') && (cVar3 == '\x01')) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    bVar4 = bVar4 + 7;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  return bVar4 - 1;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|}  
+2026-12-23 12:23:48 INFO  DecompAt.java> DECBEGIN|649f|FUN_649f|ok=true|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x64a2) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|/* WARNING: Removing unreachable block (RAM,0x64a8) */  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|undefined1 FUN_649f(void)  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|{  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((DAT_27c6 & 0xac) == 0x88) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return 2;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if ((DAT_27c6 & 0x20) == 0) {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return 0;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  if (DAT_2757 == '\0') {  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|    return 1;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  }  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|  return 3;  
+2026-12-23 12:23:48 INFO  DecompAt.java> DEC|}  

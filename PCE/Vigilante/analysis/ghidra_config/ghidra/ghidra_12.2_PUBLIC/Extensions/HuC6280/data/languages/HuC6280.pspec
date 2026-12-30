@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<processor_spec>
+  <programcounter register="PC"/>
+  
+  <volatile outputop="write" inputop="read">
+    <range space="RAM" first="0x0000" last="0x03ff"/>         <!-- VDC -->
+    <range space="RAM" first="0x0400" last="0x07ff"/>         <!-- VCE -->
+    <range space="RAM" first="0x0800" last="0x0bff"/>         <!-- PSG -->
+    <range space="RAM" first="0x0C00" last="0x0fff"/>         <!-- Timer I/O -->
+    <range space="RAM" first="0x1000" last="0x13ff"/>         <!-- Pad I/O -->
+    <range space="RAM" first="0x1400" last="0x17ff"/>         <!-- IRQ I/O -->
+    <range space="RAM" first="0x1800" last="0x19ff"/>         <!-- CD-ROM I/O -->
+  </volatile>
+  
+  <default_symbols>
+    <symbol name="VDC_ST0" address="0x0000"/>
+    <symbol name="VDC_ST1" address="0x0002"/>
+    <symbol name="VDC_ST2" address="0x0003"/>
+    <symbol name="VCE_Control" address="0x0400"/>
+    <symbol name="VCE_CTAddrL" address="0x0402"/>
+    <symbol name="VCE_CTAddrM" address="0x0403"/>
+    <symbol name="VCE_CTDataL" address="0x0404"/>
+    <symbol name="VCE_CTDataM" address="0x0405"/>
+    <symbol name="PSG_CHSel" address="0x0800"/>
+    <symbol name="PSG_AmpLev" address="0x0801"/>
+    <symbol name="PSG_FreqL" address="0x0802"/>
+    <symbol name="PSG_FreqH" address="0x0803"/>
+    <symbol name="PSG_CHOnW" address="0x0804"/>
+    <symbol name="PSG_LRVol" address="0x0805"/>
+    <symbol name="PSG_WData" address="0x0806"/>
+    <symbol name="PSG_NEnable" address="0x0807"/>
+    <symbol name="PSG_LFOFreq" address="0x0808"/>
+    <symbol name="PSG_LFOCtr" address="0x0809"/>
+    <symbol name="TMR_Reset" address="0x0C00"/>
+    <symbol name="TMR_Control" address="0x0C01"/>
+    <symbol name="PAD_IO" address="0x1000"/>
+    <symbol name="IRQ_Disable" address="0x1402"/>
+    <symbol name="IRQ_Request" address="0x1403"/>
+    <symbol name="IRQ2" address="0xFFF6" entry="true" type="code_ptr"/>
+    <symbol name="IRQ1" address="0xFFF8" entry="true" type="code_ptr"/>
+    <symbol name="TIMER" address="0xFFFA" entry="true" type="code_ptr"/>
+    <symbol name="NMI" address="0xFFFC" entry="true" type="code_ptr"/>
+    <symbol name="RESET" address="0xFFFE" entry="true" type="code_ptr"/>
+  </default_symbols>
+  
+  <default_memory_blocks>
+    <memory_block name="ZP_RAM" start_address="0x2000" length="0x0100" initialized="false"/>
+    <memory_block name="STACK" start_address="0x2100" length="0x0100" initialized="false"/>
+  </default_memory_blocks>
+</processor_spec>

@@ -1,0 +1,16 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Created-By: 25.0.5.1 (Debian)
+Tool: Bnd-7.0.0.202310060912
+Bnd-LastModified: 1797996228040
+Import-Package: ghidra.app.decompiler,ghidra.app.script,ghidra.app.util,
+ ghidra.program.database.mem,ghidra.program.model.address,ghidra.program
+ .model.lang,ghidra.program.model.listing,ghidra.program.model.mem,ghidr
+ a.program.model.symbol,ghidra.util.task,java.io,java.lang,java.lang.inv
+ oke,java.math,java.util,java.util.function,ghidra.app.plugin.core.osgi
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version>=25))"
+Bundle-SymbolicName: d91eccc
+Bundle-Version: 1.0
+Bundle-Name: d91eccc
+Bundle-Activator: GeneratedActivator
+
