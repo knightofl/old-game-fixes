@@ -1,0 +1,28 @@
+frame 1 stage 0 state 00
+frame 1500 stage 0 state 31 x=20 boss=112 lives=2
+frame 3000 stage 0 state 21 x=575 boss=1 lives=2
+frame 4500 stage 0 state 26 x=714 boss=1 lives=2
+frame 6000 stage 0 state 2A x=1145 boss=1 lives=2
+frame 7500 stage 0 state 24 x=1654 boss=4 lives=2
+frame 9000 stage 0 state 29 x=1671 boss=8 lives=2
+frame 10500 stage 0 state 29 x=1655 boss=6 lives=2
+frame 12000 stage 0 state 29 x=1650 boss=3 lives=2
+frame 13500 stage 0 state 21 x=1543 boss=7 lives=2
+frame 15000 stage 0 state 28 x=1452 boss=1 lives=2
+frame 16500 stage 0 state 29 x=1435 boss=8 lives=2
+frame 18000 stage 0 state 29 x=1386 boss=5 lives=2
+frame 19500 stage 0 state 29 x=1199 boss=3 lives=2
+frame 21000 stage 0 state 28 x=1090 boss=3 lives=2
+frame 22500 stage 0 state 21 x=1052 boss=0 lives=2
+frame 24000 stage 0 state 4E x=1663 boss=0 lives=2
+frame 25500 stage 0 state 4F x=1663 boss=0 lives=3
+frame 27000 stage 0 state 4F x=1663 boss=0 lives=3
+frame 28500 stage 0 state 4F x=1663 boss=0 lives=3
+frame 30000 stage 0 state 4F x=1663 boss=0 lives=3
+frame 31500 stage 0 state 4F x=1663 boss=0 lives=3
+frame 33000 stage 0 state 4F x=1663 boss=0 lives=3
+frame 34500 stage 0 state 4F x=1663 boss=0 lives=3
+frame 36000 stage 0 state 4F x=1663 boss=0 lives=3
+frame 37500 stage 0 state 4F x=1663 boss=0 lives=3
+frame 39000 stage 0 state 4F x=1663 boss=0 lives=3
+mpr 0:FF 1:F8 2:01 2:09 2:10 2:1D 2:40 2:41 3:02 3:0A 3:11 3:1E 3:41 3:42 4:03 4:12 4:1F 4:42 4:43 5:04 5:13 5:20 5:43 5:44 6:05 6:0B 6:4F 7:00

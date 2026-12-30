@@ -1,0 +1,48 @@
+frame 1 stage 0 state 00
+frame 712 stage 2 state 00
+frame 1500 stage 2 state 24 x=109 boss=112 lives=2
+frame 3000 stage 2 state 21 x=1198 boss=1 lives=2
+frame 4500 stage 2 state 21 x=1759 boss=6 lives=2
+frame 6000 stage 2 state 21 x=1759 boss=3 lives=2
+frame 7500 stage 2 state 22 x=1754 boss=6 lives=2
+frame 8806 stage 3 state 00
+frame 9000 stage 3 state 00 x=-1 boss=0 lives=2
+frame 10500 stage 3 state 21 x=663 boss=1 lives=2
+frame 12000 stage 3 state 21 x=1598 boss=3 lives=2
+frame 13500 stage 3 state 21 x=1759 boss=7 lives=2
+frame 15000 stage 3 state 21 x=1759 boss=5 lives=2
+frame 16500 stage 3 state 21 x=1639 boss=2 lives=2
+frame 18000 stage 3 state 21 x=1759 boss=2 lives=2
+frame 19500 stage 3 state 21 x=1759 boss=3 lives=2
+frame 21000 stage 3 state 4F x=1749 boss=0 lives=2
+frame 21132 stage 4 state 00
+frame 22500 stage 4 state 20 x=580 boss=1 lives=3
+frame 24000 stage 4 state 21 x=1593 boss=4 lives=3
+frame 25500 stage 4 state 21 x=1707 boss=8 lives=3
+frame 26735 stage 0 state 00
+frame 27000 stage 0 state 00 x=-1 boss=0 lives=3
+frame 28500 stage 0 state 00 x=-1 boss=0 lives=3
+frame 30000 stage 0 state 00 x=-1 boss=0 lives=2
+frame 31500 stage 0 state 21 x=653 boss=1 lives=2
+frame 33000 stage 0 state 24 x=1496 boss=1 lives=2
+frame 34500 stage 0 state 21 x=1697 boss=6 lives=2
+frame 36000 stage 0 state 24 x=1707 boss=3 lives=2
+frame 37500 stage 0 state 21 x=1651 boss=8 lives=2
+frame 39000 stage 0 state 21 x=1711 boss=5 lives=2
+frame 40500 stage 0 state 21 x=1657 boss=2 lives=2
+frame 42000 stage 0 state 21 x=1603 boss=7 lives=2
+frame 43500 stage 0 state 21 x=1711 boss=4 lives=2
+frame 45000 stage 0 state 21 x=1711 boss=2 lives=2
+frame 46500 stage 0 state 21 x=1711 boss=6 lives=2
+frame 48000 stage 0 state 24 x=1711 boss=3 lives=2
+frame 49500 stage 0 state 21 x=1711 boss=8 lives=2
+frame 51000 stage 0 state 22 x=1711 boss=5 lives=2
+frame 52290 stage 1 state 00
+frame 52500 stage 1 state 00 x=-1 boss=0 lives=2
+frame 54000 stage 1 state 2E x=869 boss=1 lives=2
+frame 55500 stage 1 state 2C x=1711 boss=0 lives=2
+frame 57000 stage 1 state 4F x=1664 boss=0 lives=3
+frame 57053 stage 2 state 00
+frame 58500 stage 2 state 21 x=600 boss=1 lives=3
+frame 60000 stage 2 state 22 x=1661 boss=1 lives=3
+mpr 0:FF 1:F8 2:01 2:09 2:10 2:1D 2:1E 2:1F 2:40 2:41 2:44 2:46 2:48 2:4A 3:02 3:0A 3:11 3:1E 3:1F 3:20 3:41 3:42 3:45 3:47 3:49 3:4B 4:03 4:12 4:1F 4:20 4:21 4:42 4:43 4:46 4:48 4:4A 4:4C 5:04 5:13 5:20 5:21 5:22 5:43 5:44 5:47 5:49 5:4B 5:4D 6:05 6:0B 6:0C 6:0D 6:4F 7:00

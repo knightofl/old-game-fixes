@@ -1,0 +1,13 @@
+variant	scenario	samples	differing	first_differing_frame
+control	attract	400	0	
+control	s0	1200	0	
+control	s1	600	0	
+control	s2	600	0	
+control	s3	600	0	
+control	s4	600	0	
+snd	attract	400	0	
+snd	s0	1200	0	
+snd	s1	600	0	
+snd	s2	600	0	
+snd	s3	600	0	
+snd	s4	600	0	

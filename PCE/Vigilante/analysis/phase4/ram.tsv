@@ -1,0 +1,272 @@
+# addr (z:xx = zero page operand)	name	comment
+0000	VDC_AR	쓰기=레지스터 선택, 읽기=상태
+0002	VDC_DL	VDC 데이터 하위
+0003	VDC_DH	VDC 데이터 상위
+0400	VCE_CR	색상 칩 제어
+0402	VCE_CTA_LO	색 번호 하위
+0403	VCE_CTA_HI	색 번호 상위
+0404	VCE_CTW_LO	색 값 하위
+0405	VCE_CTW_HI	색 값 상위
+0800	PSG_CHSEL	음원 채널 선택
+0801	PSG_MAINVOL	전체 음량
+0802	PSG_FREQ_LO	주파수 하위
+0803	PSG_FREQ_HI	주파수 상위
+0804	PSG_CTRL	채널 켜기, DDA, 음량
+0805	PSG_CHVOL	채널 좌우 음량
+0806	PSG_WAVE	파형 데이터
+0807	PSG_NOISE	잡음 켜기와 주파수
+0808	PSG_LFO_FREQ	LFO 주파수
+0809	PSG_LFO_CTRL	LFO 제어
+0C00	TIMER_LATCH	타이머 주기
+0C01	TIMER_CTRL	타이머 켜기
+1000	JOYPAD_PORT	패드 입출력 포트
+1402	IRQ_DISABLE	인터럽트 금지 비트
+1403	IRQ_STATUS	인터럽트 상태, 쓰면 타이머 인터럽트 해제
+2024	job_vector	작업 큐 핸들러로 가는 간접 점프 주소
+2026	dispatch_vector	상태 핸들러로 가는 간접 점프 주소
+2200	dyn_copy_code	$2200–$2207. vram_copy_template을 복사해 원본 주소를 바꿔 실행하는 RAM 코드.
+2208	clear_bonus_busy	3면 끝 연출이 $FF로 하고 정산이 끝나면 0이 된다.
+2209	title_secret_flag	타이틀의 숨은 입력이 맞으면 $FF. 읽는 코드가 없다.
+220A	title_secret_count	타이틀에서 왼쪽을 누른 채 II를 누른 횟수.
+220B	obj_result_slot	obj_spawn이 만든 자식 또는 obj_get_ancestor가 찾은 조상의 슬롯 번호.
+220C	ancestor_slot_tmp	2인조가 참조하는 조율자($93) 슬롯 번호. boss2_update가 부모를 찾아 매번 쓴다.
+220D	obj_spawn_type	obj_spawn이 만들 객체 번호를 잠시 두는 곳.
+220E	obj_prev_slot	갱신 순회에서 직전 슬롯. 삭제할 때 연결을 고치는 데 쓴다.
+220F	obj_handler_lo	object_dispatch의 간접 점프 주소 하위. $2210이 상위.
+2211	metatile_rows_left	메타타일에서 그릴 남은 타일 행 수.
+2212	map_metatiles_left	지도 한 열에서 그릴 남은 메타타일 수.
+2213	sprite_pattern_base_lo	프레임의 패턴 번호에 더하는 값의 하위.
+2214	sprite_pattern_base_hi	위 값의 상위.
+2215	sprite_buffer_frame	프레임 카운터. bit0으로 동적 패턴 버퍼($4000/$4C00)를 고른다.
+2216	raster_wait	VBlank에서 $FF, 첫 래스터 분할에서 0. 0이 된 뒤 동적 패턴을 전송한다.
+2217	dyn_sprite_list	동적 패턴 번호 목록(항목 2바이트, 두 버퍼 각 48개).
+22D7	attract_enabled	회사 로고가 끝나면 $FF. 이때부터 RUN으로 시작 화면에 갈 수 있고 데모 입력을 쓴다. 데모 여부 자체는 $2708=0으로 판단한다.
+22D8	palette_bg_pending	0이 아니면 배경 팔레트 전송 대기
+22D9	palette_spr_pending	0이 아니면 스프라이트 팔레트 전송 대기
+22DA	palette_bg_buf	배경 팔레트 버퍼(256색, 512바이트)
+24DA	palette_spr_buf	스프라이트 팔레트 버퍼(256색, 512바이트)
+26DE	satb_front_lo	SATB 앞쪽 채우기 위치 하위. $7F00에서 올라간다.
+26DF	satb_front_hi	SATB 앞쪽 채우기 위치 상위.
+26E0	satb_back_lo	SATB 뒤쪽 채우기 위치 하위. $8000에서 내려간다.
+26E1	satb_back_hi	SATB 뒤쪽 채우기 위치 상위.
+26E7	level_clear_arg	스테이지 헤더 8번째 바이트. BAT 지우기 작업에 넘기지만 효과가 없다.
+26E8	level_header_unused	$26E8–$26ED. 스테이지 헤더 11–16번째 바이트. 쓰기만 하고 읽는 코드가 없다.
+26EE	map_last_column	마지막으로 그린 지도 열. 같은 열을 다시 그리지 않게 한다.
+26EF	player_vel_x_sign	플레이어 x 속도의 부호 확장 바이트($00/$FF). 새로 그릴 지도 열을 앞쪽·뒤쪽 중 고른다.
+26F2	config_lives	하위 2비트로 시작 잔기를 고르는 설정값. 리셋 때 0으로만 쓰인다.
+26F3	config_flags	bit6이면 시간 초과를 무시하는 설정값. 리셋 때 0으로만 쓰인다.
+26FC	continues	남은 컨티뉴 수
+2702	frame_counter	프레임 카운터
+2703	frame_counter_rise	$2702에서 0→1로 바뀐 비트. 읽는 코드가 없다.
+2704	start_lives	시작·컨티뉴 때의 잔기(항상 2).
+2706	sprites_left	이번 프레임에 더 그릴 수 있는 스프라이트 수. 64에서 시작.
+2707	game_paused	0이 아니면 일시정지. 게임 논리와 소리가 멈춘다.
+2708	game_active	0이면 데모
+2709	stage_walk_speed	스테이지 진행 방향의 이동 속도(부호 있음). 등장·클리어 때 플레이어 속도로 쓴다. 다섯 면 모두 $13(오른쪽).
+270A	player_start_x_hi	플레이어 시작 x 상위 바이트. 5면만 2, 나머지 1.
+270B	stage_x_min	레벨 헤더: 플레이어·카메라 한계 이동의 x 상위 최솟값.
+270C	stage_x_max	레벨 헤더: 같은 한계의 최댓값(미포함).
+270D	enemy_x_min	레벨 헤더: 적 이동 검사 obj_move_check의 x 상위 최솟값.
+270E	enemy_x_max	레벨 헤더: 같은 한계의 최댓값(미포함).
+270F	game_timer	남은 시간 BCD
+2710	metatile_base_lo	현재 스테이지의 메타타일 기준 주소 하위(뱅크 $0B 기준 오프셋).
+2711	metatile_base_hi	현재 스테이지의 메타타일 기준 주소 상위.
+2712	hiscore_lo	하이스코어 BCD 하위. 표시값은 10배. 리셋 때 $0500(표시 5000).
+2713	hiscore_hi	하이스코어 BCD 상위.
+2751	armed_interval_row	armed_spawn_interval의 행. 0으로 쓰는 코드만 확인.
+2753	stage_index	현재 면(0–4)
+2755	lives	남은 목숨
+2757	weapon	들고 있는 무기. 0 맨손, 1 쌍절곤
+2759	stage_music	현재 스테이지의 음악 번호.
+275A	demo_stage_counter	데모마다 1 늘고 하위 2비트가 데모 스테이지.
+275B	stage_result	0=면 클리어로 다음 면, 1=플레이 끝으로 타이틀.
+275C	game_started	타이틀에서 0, RUN으로 시작하면 1. 읽는 코드가 없다.
+275F	punch_chain_count	펀치 애니 진행 중 다시 치면 1씩 늘고 새 펀치에서 0. 펀치 경직 애니 두 종을 고르지만 내용이 같다.
+2780	score_lo	점수 BCD 하위. 표시값은 10배
+2781	score_hi	점수 BCD 상위
+2783	extend_ptr_lo	다음 잔기 추가 점수의 주소 하위(extend_score_table).
+2784	extend_ptr_hi	다음 잔기 추가 점수의 주소 상위.
+278A	rng_a_lo	난수 상태(피보나치식)
+278B	rng_a_hi	난수 상태 A 상위(초기 $92).
+278C	rng_b_lo	난수 상태 B 하위(초기 $BA).
+278D	rng_b_hi	난수 상태 B 상위(초기 $92).
+278E	enemy_box_list_ptr_lo	적의 피격·공격 상자 포인터 목록 위치 하위. enemy_check_player_attack이 정하고 enemy_attack_player가 +2 한다.
+278F	enemy_box_list_ptr_hi	위 포인터의 상위.
+27B9	player_x_lo	플레이어 월드 x, 1/16px 단위
+27BA	player_x_hi	플레이어 월드 x, 1/16px 단위 (상위 바이트)
+27BB	player_y_lo	플레이어 월드 y, 1/16px 단위. 위쪽이 +
+27BC	player_y_hi	플레이어 월드 y, 1/16px 단위. 위쪽이 + (상위 바이트)
+27BD	player_anim_ptr_lo	플레이어 애니 레코드 주소(뱅크 6)
+27BE	player_anim_ptr_hi	플레이어 애니 레코드 주소(뱅크 6) (상위 바이트)
+27BF	player_dir	bit7 왼쪽
+27C0	death_pos_x_lo	사망한 x, 부활 위치
+27C1	death_pos_x_hi	사망한 x, 부활 위치 (상위 바이트)
+27C2	player_screen_y_lo	읽는 코드 없음
+27C3	player_screen_y_hi	읽는 코드 없음 (상위 바이트)
+27C4	player_screen_x_lo	플레이어 화면 x(px)
+27C5	player_screen_x_hi	플레이어 화면 x(px) (상위 바이트)
+27C6	player_public_flags	$01 버튼 새로 누름(잡힘) $02 걷기 $04 앉기 $08 공중 $10 경직 $20 펀치/무기 $40 잡힘 $80 킥
+27C7	player_flags_change_count	상태 플래그가 바뀌면 +1, 같으면 0. 읽는 코드를 찾지 못했다.
+27C8	player_hp_lo	플레이어 체력의 소수부
+27C9	player_hp_hi	플레이어 체력의 정수부(가득 = $70)
+27CA	game_events	bit0 플레이어 처리 끝, bit1 5면 마돈나 도착, bit2 목표 진행 신호, bit3 목표 도달, bit4 시간 0, bit5 체력 0, bit7 클리어 연출 시작
+27CB	grabbers_left	왼쪽에서 붙잡은 졸개 수
+27CC	grabbers_right	오른쪽에서 붙잡은 졸개 수
+27CE	last_world_x_lo	마지막으로 화면 좌표를 계산한 객체의 x
+27CF	last_world_x_hi	마지막으로 화면 좌표를 계산한 객체의 x (상위 바이트)
+27D0	last_world_y_lo	같은 객체의 y
+27D1	last_world_y_hi	같은 객체의 y (상위 바이트)
+27D2	obj_player_dx_lo	플레이어 화면 x - 객체 화면 x (px)
+27D3	obj_player_dx_hi	부호 = 방향
+27D4	anim_box_list_ptr_lo	방금 그린 프레임의 상자 포인터 목록
+27D5	anim_box_list_ptr_hi	방금 그린 프레임의 상자 포인터 목록 (상위 바이트)
+27D6	hit_events	bit0 정수 피해, bit1 소수 피해, bit2 앞이 막힘, bit3 보스1 붙잡기, bit4 보스5 들어올림, bit7 플레이어 공격 적중
+27D7	hit_reaction	$04 뒤로 32프레임 $08 뒤로 16 $10/$20 제자리 8 $80 뒤로 48, 없음 제자리 16
+27D8	combo_last_kind	직전에 점수를 준 연쇄 종류. 졸개는 1. 플레이어가 펀치·킥·점프 공격을 시작하면 0.
+27D9	combo_step	한 번의 공격으로 졸개를 연달아 처치한 단계 0–2. 위와 같은 때 0.
+27DA	spawn_budget	동시 출현 예산, 4에서 시작
+27DB	spawn_flags	bit0 졸개 출현 중지, bit1 구역 출현 중지, bit2 플레이어 사망~무적(적 행동 정지), bit3 클리어 연출
+27DC	boss_hp	보스 체력
+27DD	boss_result_flags	bit7 보스 격파 완료, bit6 적 공격으로 체력 0(읽는 코드 없음)
+27DE	attacker_dir	플레이어를 때린 적의 방향
+27E1	obj_screen_x_lo	화면 안 = 96-415
+27E2	obj_screen_x_hi	화면 안 = 96-415 (상위 바이트)
+27E3	obj_screen_y_lo	위쪽이 +, 지면 176
+27E4	obj_screen_y_hi	위쪽이 +, 지면 176 (상위 바이트)
+27E5	sprite_flip_x	8이면 좌우 뒤집기.
+27E6	box_x_lo	화면 좌표로 바꾼 상자 중심
+27E7	box_x_hi	화면 좌표로 바꾼 상자 중심 (상위 바이트)
+27E8	box_y_lo	화면 좌표로 바꾼 상자 중심 y
+27E9	box_y_hi	화면 좌표로 바꾼 상자 중심 y (상위 바이트)
+27EA	box_w	비교 중인 상자의 폭
+27EB	box_h	비교 중인 상자의 높이
+27EC	hurtbox_extra	$27EC/$27ED. 겹친 플레이어 피격 상자의 마지막 2바이트 사본. 읽는 코드가 없다.
+27EE	player_hurtbox	플레이어 피격 상자(화면 좌표)
+27F6	player_attackbox	플레이어 공격 상자(화면 좌표)
+27FA	player_attackbox_cx_lo	플레이어 공격 상자의 중심 x 하위. $27FB가 상위.
+27FC	player_attackbox_w	플레이어 공격 상자의 폭. 0이면 공격 판정 없음.
+27FD	player_attackbox_cy_lo	플레이어 공격 상자의 중심 y 하위. $27FE가 상위.
+27FF	player_attackbox_h	플레이어 공격 상자의 높이.
+2800	spawned_columns	$2800–$280F. 이미 배치 객체를 만든 지도 열의 비트맵.
+2810	armed_interval	현재 면의 무장 적 간격. armed_spawn_interval에서 읽는다.
+2811	job_queue	VBlank 작업 큐. 4바이트 항목의 256바이트 링
+2911	obj_type	객체 번호. 플레이어는 이 번호가 곧 동작 상태
+2950	obj_tree_depth	bit0-4 트리 깊이, bit6 정지(job_e87a 대기)
+298F	obj_next_slot	갱신 순서의 다음 슬롯
+29CE	obj_var_29CE	객체마다 용도가 다르다. 아래 '객체별 필드 용도' 참고
+2A0D	obj_param0	obj_spawn의 $22
+2A4C	obj_param1	obj_spawn의 $23
+2A8B	obj_dir_flags	bit7=왼쪽을 봄
+2ACA	obj_param2	배치 레코드 4번째 바이트에서 온 인자
+2B09	obj_vel_x	x 속도, 1/16px/프레임(부호 있음)
+2B48	obj_vel_y	y 속도, 1/16px/프레임(부호 있음, 위쪽이 +)
+2B87	obj_x_lo	월드 x, 1/16px 단위
+2BC6	obj_x_hi	월드 x, 1/16px 단위 (상위 바이트)
+2C05	obj_y_lo	월드 y, 1/16px 단위. 위쪽이 +
+2C44	obj_y_hi	월드 y, 1/16px 단위. 위쪽이 + (상위 바이트)
+2C83	obj_anim_speed	애니 속도 마스크. 0이면 정지, $0F면 레코드가 정한 속도
+2CC2	obj_anim_count	애니 카운터. 상위 4비트가 그림 번호
+2D01	obj_state	상태 번호. 플레이어는 상태 플래그
+2D40	obj_hit_latch	bit0 내 공격 적중, bit1 맞음, bit2 보스 HP 0, bit3 벽, bit4 y 정점, bit5 y 감속, bit6 x 정지, bit7 x 가감 방향
+2D7F	obj_gravity	플레이어는 중력, 적은 변종 번호
+2DBE	obj_timer	프레임 타이머
+2DFD	obj_anim_ptr_lo	재생 중인 애니 레코드 주소
+2E3C	obj_anim_ptr_hi	재생 중인 애니 레코드 주소 (상위 바이트)
+2E7B	obj_vel_x_frac	x 속도 소수부
+2EBA	obj_vel_y_frac	y 속도 소수부
+2EF9	obj_hp	적의 체력. 플레이어는 점프 초속
+2F38	obj_var_2F38	객체마다 용도가 다르다. 아래 '객체별 필드 용도' 참고
+2F77	obj_var_2F77	객체마다 용도가 다르다. 아래 '객체별 필드 용도' 참고
+2FB6	obj_var_2FB6	객체마다 용도가 다르다. 아래 '객체별 필드 용도' 참고
+2FF5	obj_var_2FF5	객체마다 용도가 다르다. 아래 '객체별 필드 용도' 참고
+3034	obj_counter_limit	애니 카운터나 대기의 끝 값
+3073	obj_var_3073	객체마다 용도가 다르다. 아래 '객체별 필드 용도' 참고
+30B2	obj_var_30B2	객체마다 용도가 다르다. 아래 '객체별 필드 용도' 참고
+30F1	slot_queue	$30F1–$3130. 빈 객체 슬롯 번호의 64칸 링.
+3131	depth_slot	깊이별 현재 슬롯. 조상 찾기에 쓴다.
+3151	snd_tempo_accum	템포 누산기. 매 프레임 $3153을 더하고 자리올림이 난 프레임은 음악 틱을 건너뛴다.
+3152	snd_current_song	현재 음악 번호. 음악 슬롯의 번호가 이와 다르면 스스로 멈춘다.
+3153	snd_tempo	템포. 클수록 느리다(0이면 매 프레임이 음악 틱).
+3154	snd_music_attenuation	음악 음량에서 빼는 값(좌우 4비트씩). 페이드가 $11씩 늘린다.
+3155	snd_unused_3155	snd_init이 $20을 쓸 뿐 읽는 곳이 없다.
+3156	snd_stop_song_count	snd_slot_s06_stop_song이 1 늘릴 뿐 읽는 곳이 없다.
+3157	snd_request_ring	소리 요청 링 16바이트($3157–$3166). 인덱스는 15→0으로 준다. 가득 참 검사가 없다.
+3167	snd_free_slot_ring	빈 논리 슬롯 번호의 링 16바이트($3167–$3176). 처음에 0–11이 들어 있다.
+3177	snd_request_write_idx	요청 링 쓰기 인덱스(sound_request가 갱신).
+3178	snd_request_read_idx	요청 링 읽기 인덱스.
+3179	snd_free_slot_write_idx	빈 슬롯 링 쓰기 인덱스.
+317A	snd_free_slot_read_idx	빈 슬롯 링 읽기 인덱스.
+317B	snd_slot_index	이번에 갱신하는 슬롯 번호(11→0).
+317C	snd_music_tick	1이면 이번 프레임이 음악 틱.
+317D	snd_command_byte	처리 중인 스트림 명령 바이트. 곡 정지 요청에서는 정지할 번호.
+317E	snd_slot_state	슬롯 상태[12]. 0 빔, 1 시작, 2 다음 음, 3 울림, 4 릴리스, 5 정지, 6 곡 정지, 7 페이드, 8 효과음 대기.
+318A	snd_slot_is_sfx	[12] 1이면 효과음(매 프레임 갱신, 감쇠 없음). 시작한 뒤에만 1이 된다.
+3196	snd_slot_sound_id	[12] 소리 번호. 효과음 우선순위로도 쓴다(작을수록 우선).
+31A2	snd_slot_psg_channel	[12] PSG 채널. 음악 0–3, 효과음 4.
+31AE	snd_slot_ptr_lo	[12] 스트림 위치 하위. 상태 7에서는 페이드 간격.
+31BA	snd_slot_ptr_hi	[12] 스트림 위치 상위. 상태 7에서는 페이드 카운터.
+31C6	snd_slot_note	[12] 음 번호(잡음 모드에서는 아래 5비트가 잡음 주파수).
+31D2	snd_slot_length	[12] 음의 남은 틱.
+31DE	snd_slot_gate	[12] 릴리스까지 남은 틱.
+31EA	snd_slot_volume	[12] 음표의 음량(위 4비트 왼쪽, 아래 4비트 오른쪽).
+31F6	snd_slot_instrument	[12] 악기(=파형) 번호.
+3202	snd_slot_env_level	[12] 엔벨로프 레벨 0–255. PSG에는 1/8로 쓴다.
+320E	snd_slot_env_stage	[12] 엔벨로프 단계 0 어택, 1 디케이, 2 서스테인, 3 릴리스, 4 끝.
+321A	snd_slot_env_attack	[12] 어택 증가량.
+3226	snd_slot_env_decay	[12] 디케이 감소량.
+3232	snd_slot_env_sustain_level	[12] 서스테인 레벨.
+323E	snd_slot_env_sustain_rate	[12] 서스테인 중 감소량.
+324A	snd_slot_env_release	[12] 릴리스 감소량.
+3256	snd_slot_repeat_count	[12] $Ax 반복의 남은 횟수.
+3262	snd_slot_repeat_ptr_lo	[12] $Ax 반복 시작 위치 하위.
+326E	snd_slot_repeat_ptr_hi	[12] $Ax 반복 시작 위치 상위.
+327A	snd_slot_restart_ptr_lo	[12] $FD가 기억한 위치 하위.
+3286	snd_slot_restart_ptr_hi	[12] $FD가 기억한 위치 상위.
+3292	snd_slot_noise	[12] 0이 아니면 잡음 모드.
+z:01	main_vdc_ar	메인 루프(작업)가 고른 VDC 레지스터 번호 사본. 인터럽트가 끝날 때 되돌린다.
+z:02	irq_vdc_ar	VBlank 논리가 고른 VDC 레지스터 번호 사본. $04≠0일 때 래스터 인터럽트가 되돌린다.
+z:04	vblank_busy	VBlank 논리 실행 중 표시. 0이 아닐 때 다시 VBlank가 오면 그 프레임의 논리를 건너뛴다.
+z:07	pad_new_accum	player_read_input이 읽을 때까지 새로 눌린 버튼을 모아 두는 값.
+z:08	demo_pad_held	데모 입력열의 현재 바이트.
+z:09	demo_pad_prev	데모 입력열의 직전 바이트. 상승 엣지 계산용.
+z:0A	pause_allowed	0이 아니면 RUN 일시정지 허용. 플레이 중 $FF.
+z:0B	pause_block	0이 아니면 일시정지 금지. 마지막 잔기를 잃고 컨티뉴를 기다리는 동안 $FF.
+z:0C	parallax_split_on	0이 아니면 화면을 두 번 나눠 위 배경을 느리게 스크롤한다. 3면·5면에서 1.
+z:0D	parallax_split_phase	두 분할 중 몇 번째인지 세는 값(bit0).
+z:0E	parallax_split_line_lo	두 번째 분할의 RCR 값 하위. 3면 $C8, 5면 $F8(화면 줄 = 값-64).
+z:0F	parallax_split_line_hi	두 번째 분할의 RCR 값 상위. 항상 0.
+z:28	irq_save_22_27	$28–$2D. VBlank 논리가 메인 루프의 임시 레지스터 $22–$27을 보관하는 자리(6바이트).
+z:2E	draw_dynamic_flag	그리기 때 0이면 VRAM 고정 패턴, 1이면 이번 프레임에 전송하는 동적 패턴($2217)을 쓴다.
+z:2F	dyn_sprite_count	동적 패턴 요청 수. 짝수 프레임은 0부터, 홀수 프레임은 $30부터 센다.
+z:33	mpr2_save	$33–$37. VBlank 논리 동안 보관하는 MPR2–MPR6.
+z:3D	sprite_attr_shift_flag	0이 아니면 $47C2 경로로 그려 속성 바이트에서 $3E를 뺀다.
+z:3E	sprite_attr_shift	스프라이트 속성 바이트에서 뺄 값(anim8_step_draw_obj_variant_pal에서 4).
+z:3F	intro_picture_ptr_lo	면 사이 그림의 메타타일 표 주소 하위. $40이 상위.
+z:40	intro_picture_ptr_hi	면 사이 그림의 메타타일 표 주소 상위.
+z:41	intro_picture_rows	면 사이 그림의 남은 메타타일 행 수.
+z:42	intro_picture_cols	면 사이 그림의 남은 메타타일 열 수.
+z:43	anim_bank	애니·판정 상자를 읽을 때 MPR6에 놓는 뱅크 번호(6–9).
+z:45	job_write_idx	작업 큐 쓰기 인덱스
+z:46	job_read_idx	작업 큐 읽기 인덱스
+z:47	slot_queue_write	빈 슬롯 큐 $30F1의 넣기 인덱스(0–63).
+z:48	slot_queue_read	빈 슬롯 큐 $30F1의 꺼내기 인덱스(0–63).
+z:49	demo_input_ptr_lo	데모 입력열 읽기 위치 하위.
+z:4A	demo_input_ptr_hi	데모 입력열 읽기 위치 상위.
+z:4B	level_objects_ptr_lo	현재 스테이지의 열별 출현·배치 데이터 주소 하위.
+z:4C	level_objects_ptr_hi	현재 스테이지의 열별 출현·배치 데이터 주소 상위.
+z:4D	camera_x_lo	카메라 월드 x, 1/16px 단위
+z:4E	camera_x_hi	카메라 월드 x, 1/16px 단위 (상위 바이트)
+z:4F	scroll_main_x_lo	주 화면 구역의 BXR 하위(카메라 x/16).
+z:50	scroll_main_x_hi	주 화면 구역의 BXR 상위.
+z:51	scroll_hud_x_lo	화면 위 48줄(HUD) 구역의 BXR 하위. 타이틀 인트로에서만 움직인다.
+z:52	scroll_hud_x_hi	HUD 구역의 BXR 상위.
+z:53	stage_map_ptr_lo	현재 스테이지 지도 시작 주소 하위(뱅크 $4F).
+z:54	stage_map_ptr_hi	현재 스테이지 지도 시작 주소 상위.
+z:55	scroll_parallax_x_lo	시차 배경 구역의 BXR 하위. ((카메라 x/16)+$80)을 5면은 1/4, 나머지는 1/8로 줄인 값에 $0F80을 더한 것.
+z:56	scroll_parallax_x_hi	시차 배경 구역의 BXR 상위.
+z:5D	pad_held	누르고 있는 버튼. $01 I, $02 II, $04 Select, $08 Run, $10 위, $20 오른쪽, $40 아래, $80 왼쪽
+z:62	pad_prev	$62–$66. 포트별 직전 프레임의 누름 값. $5D–$61이 현재, $67–$6B가 새로 눌림.
+z:67	pad_pressed	새로 눌린 버튼
+z:6C	soft_reset_port_mask	SELECT+RUN 리셋을 받는 포트 비트맵. 리셋 때 1(1P만).
+z:6E	snd_pcm_ptr_lo	재생 중인 PCM 위치 하위(뱅크 $09–$0A가 $4000–$7FFF에 있을 때의 주소).
+z:6F	snd_pcm_ptr_hi	재생 중인 PCM 위치 상위.

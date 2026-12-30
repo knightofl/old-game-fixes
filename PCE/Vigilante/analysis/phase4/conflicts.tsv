@@ -1,0 +1,2 @@
+file_offset	source	reason
+0x585CF	table	bytes were read as data and never executed

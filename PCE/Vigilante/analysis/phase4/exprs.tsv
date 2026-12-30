@@ -1,0 +1,36 @@
+# Immediate operands that are addresses: group<TAB>instruction address<TAB>operand text (verified by the byte-identical build)
+bank00	E58B	#>(main_loop-1)
+bank00	E58E	#<(main_loop-1)
+bank00	E7E1	#<object_handler_table
+bank00	E7E7	#>object_handler_table
+bank00	ECBD	#<bg_palette_sets
+bank00	ECC1	#>bg_palette_sets
+bank00	ECDD	#<spr_palette_sets
+bank00	ECE1	#>spr_palette_sets
+bank00	ED31	#<palettes
+bank00	ED37	#>palettes
+bank00	E947	#<screen_0
+bank00	E94B	#>screen_0
+bank00	E17A	#<(dat_00_E183+4)
+bank00	E17E	#>(dat_00_E183+4)
+bank00	E068	vram_copy_template, $2200, $0008
+main	58A9	#<armed_spawn_interval
+main	58AF	#>armed_spawn_interval
+main	48F7	#$FF
+main	48FB	#$67
+main	CB38	#<rnd8_05_C935
+main	CB3E	#>rnd8_05_C935
+cfg4c	409C	#<wave_table
+cfg4c	40A2	#>wave_table
+cfg4c	40D8	#<instrument_table
+cfg4c	40DE	#>instrument_table
+main	6B74	#<extend_score_table
+main	6B79	#>extend_score_table
+main	60F5	#<anim6_C026
+main	60F9	#>anim6_C026
+main	8AB0	#<anim7_C22A
+main	8AB5	#>anim7_C22A
+main	B396	#<anim7_C087
+main	B39A	#>anim7_C087
+bank00	E043	#$00
+bank00	E047	#$40

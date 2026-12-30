@@ -1,0 +1,14 @@
+# Unreached code, confirmed by inspection (never executed in any run). group<TAB>start<TAB>end(exclusive)<TAB>note
+bank00	E836	E83C	stray object handler body (stores $1F, rts)
+bank00	FAF8	FEF0	development memory monitor left in ROM; its first part was overwritten by game code
+bank00	FFE0	FFF0	BRK/NMI style stub that enters the monitor (jmp $F90D, no longer valid)
+main	4CA0	4CAD	unreached: sets game_events bit 0
+main	6345	6351	unreached: 16-bit equality test
+main	6689	66A2	unreached: two flag-clear helpers
+main	94E2	94ED	unreached score call (data $94ED follows)
+main	951E	9587	unreached object setup routine
+cfg4c	45CF	45DE	sound command $F1-$F5 handler (skips two bytes); never executed
+bank00	E10A	E112	code template copied to RAM $2200 (tia src,$0002,$0060 / rts), source patched at run time
+cfg4c	402E	4031	ldx $317B falling into the slot release at $4031; no entry exists. Its data flag comes from the out of range tile read
+main	6B69	6B6A	single rts after a tail jump
+main	D851	D852	single rts with no entry

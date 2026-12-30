@@ -1,0 +1,45 @@
+instruction bytes by evidence: {'cdl': 41718, 'ghidra': 1514, 'orphan': 1233}
+
+[1] unexecuted instruction bytes that were read as data: 110
+    by sub_00_EEF1: 102 bytes, 0x5802F-0x585DD
+    by sub_00_E02F: 8 bytes, 0x0010A-0x00111
+
+[2] never-executed instruction bytes (bank, evidence): 00/ghidra=120, 00/orphan=1047, 01/ghidra=151, 01/orphan=13, 02/ghidra=12, 02/orphan=38, 03/ghidra=261, 03/orphan=116, 04/ghidra=664, 05/ghidra=214, 05/orphan=1, 2C/ghidra=92, 2C/orphan=18
+
+[4] format -> routines that actually read it (bytes, first reader only)
+    anim           21322  sub_01_4655 18469, player_make_hurtbox 1763, sub_02_6837 404, sub_00_E20F 196, sub_00_E233 171, sub_01_4517 145, box_overlap_player_attack 126
+    level            807  sub_01_590F 346, obj_type_65 334, sub_00_F3B7 80, obj_type_69 32, obj_type_12 10, sub_01_5891 5
+    loader            54  sub_00_EEC6 24, sub_01_587D 10, job_e9b5 10, sub_00_EC9D 10
+    map             2944  sub_00_EBEE 2880, job_e915 64
+    metatile       21288  sub_00_EC51 21288
+    music          20352  snd_sub_4419_03 13923, snd_op_02 5497, snd_sub_4419_04 447, snd_vblank 246, snd_sub_4419_02 115, sub_00_EEF1 68, snd_op_01 56
+    palette         4368  sub_00_ECFB 4368
+    param            628  sub_02_6551 157, sub_02_6A3E 108, sub_02_6A50 47, sub_02_6C48 46, sub_02_6A57 42, sub_02_6A27 36, sub_00_F86A 36
+    pcm             9521  snd_timer 9501, sub_2C_4206 20
+    script          1750  script_op_03 1092, obj_type_63 544, job_efcb 89, script_op_02 22, script_op_01 3
+    sound_table     2104  sub_2C_4076 1110, sub_00_EEF1 820, sub_2C_4100 154, snd_op_01 20
+    sprite_list      115  sub_00_ED77 115
+    sprites       144192  ram_routine_$2207 122112, sub_00_ED77 22080
+    tiles          97855  sub_00_EEF1 97855
+
+[3] instructions with a numeric operand in $4000-$FFFF: 20 {'bank00': 20}
+    bank00: bne $FAF5                                   ; FAFE D0 F5 [orphan]
+    bank00: jmp $F981                                   ; FB00 4C 81 F9 [orphan]
+    bank00: jmp $F981                                   ; FB26 4C 81 F9 [orphan]
+    bank00: jmp $F981                                   ; FB5B 4C 81 F9 [orphan]
+    bank00: jmp $F981                                   ; FB81 4C 81 F9 [orphan]
+    bank00: jmp $F981                                   ; FBAF 4C 81 F9 [orphan]
+    bank00: jmp $F981                                   ; FBE0 4C 81 F9 [orphan]
+    bank00: jmp $F981                                   ; FC18 4C 81 F9 [orphan]
+    bank00: jmp $F981                                   ; FC57 4C 81 F9 [orphan]
+    bank00: jmp $F981                                   ; FC5D 4C 81 F9 [orphan]
+    bank00: jmp $F981                                   ; FC6D 4C 81 F9 [orphan]
+    bank00: jmp $F981                                   ; FC7D 4C 81 F9 [orphan]
+    bank00: jmp $F981                                   ; FC9B 4C 81 F9 [orphan]
+    bank00: jmp $F981                                   ; FCB9 4C 81 F9 [orphan]
+    bank00: jmp $F981                                   ; FCC2 4C 81 F9 [orphan]
+    bank00: jmp $F981                                   ; FCD7 4C 81 F9 [orphan]
+    bank00: tii vector_table, $DFF6, $0002              ; FE85 73 F6 FF F6 DF 02 00 [orphan]
+    bank00: tii $FFFC, $DFFC, $0002                     ; FE8C 73 FC FF FC DF 02 00 [orphan]
+    bank00: tii $FFE0, $DFE0, $0010                     ; FE93 73 E0 FF E0 DF 10 00 [orphan]
+    bank00: jmp $F90D                                   ; FFE8 4C 0D F9 [orphan]
