@@ -1,0 +1,279 @@
+8000 last_ai_delay|직전에 정한 적의 대기 시간
+8001 scroll_fine|세로 스크롤의 화소 단위 나머지(0~7)
+8002 scroll_row|화면 맨 아래 줄이 그 층의 몇째 타일 줄인지(0~5)
+8003 scroll_floor|화면 맨 아래에 걸린 층 번호
+8004 scroll_delta|이번 틱에 화면이 움직인 양(+2 위로, -2 아래로, 0 정지)
+8005 scroll_colval|타일맵 세로 스크롤 레지스터(열 32개)에 줄 값
+8006 maprow_vram|새로 드러난 지도 한 줄을 쓸 화면 메모리 주소
+8007 maprow_new|이번에 새 지도 줄을 준비했는지(1 이면 화면 주사 때 복사)
+8008 maprow_buf|새로 드러난 지도 한 줄(타일 32개)의 임시 저장소
+8028 scroll_top|화면 맨 위의 건물 높이(화소)
+802a scroll_bottom|화면 맨 아래의 건물 높이(화소)
+802c start_floor|시작하거나 되살아날 층
+802d basement_shaft|지하로 내려가는 엘리베이터가 있는 통로 번호(0~5)
+802e reg_prev|총알 구역 검사: 왼쪽 옆 구역의 종류
+802f reg_left|총알 구역 검사: 지금 구역의 왼쪽 경계 x
+8030 reg_kind|총알 구역 검사: 지금 구역의 종류(0~10 엘리베이터 통로 번호, 0B 벽, 0C 복도)
+8031 reg_right|총알 구역 검사: 지금 구역의 오른쪽 경계 x
+8032 reg_next|총알 구역 검사: 오른쪽 옆 구역의 종류
+8033 car_seq|도주 차 연출의 진행 칸(0 없음, FF 끝)
+8034 car_frame|도주 차 그림 번호(0 대기, 1~2 출발 떨림, 3 회전, 4 되돌아옴, 6~7 방향 바꿈)
+8035 car_x|도주 차의 가로 위치
+8036 car_phase|도주 차 구간 안의 위치(음수면 그 구간)
+8037 bonus_text1|지하 바닥에 깔리는 BONUS 큰 글자 윗줄 버퍼
+803c bonus_text1_num|보너스 숫자 윗줄 자리
+8040 bonus_text1_end|보너스 숫자 윗줄의 마지막 자리
+8041 bonus_text2|BONUS 큰 글자 아랫줄 버퍼
+8080 mcu_dl1_idx|보호칩에서 받는 첫째 램 코드(37바이트)의 진행 번호. 비트6 이 서면 다 받음
+8081 elev_ctl|통로 7개의 엘리베이터 조종값 쌍(속도, 대기 시간)
+8087 elev_ctl_s3|3번 통로 조종값(속도)
+8088 elev_ctl_s3w|3번 통로 조종값(대기)
+8097 elev_req|엘리베이터 이동 명령 모음(80h 는 명령 없음)
+809a elev_req3|엘리베이터 3번부터의 이동 명령
+809e elev_req7|엘리베이터 7번의 이동 명령(0번과 같은 통로)
+809f elev_req8|엘리베이터 8~10번의 이동 명령(3~5번과 같은 통로)
+80a2 credits|크레딧 수
+80a3 coin_cnt_a|왼쪽 투입구에 넣은 동전 중 아직 크레딧이 안 된 수
+80a4 coin_cnt_b|오른쪽 투입구에 넣은 동전 중 아직 크레딧이 안 된 수
+80a5 coinage_a|왼쪽 투입구 요금(필요한 동전 수, 주는 크레딧 수)
+80a7 coinage_b|오른쪽 투입구 요금(필요한 동전 수, 주는 크레딧 수)
+80a9 frames_per_tick|게임 한 틱에 쓰는 화면 주사 횟수
+80aa frame_countdown|다음 틱까지 남은 화면 주사 횟수
+80ab tick_wait|주 루프가 1 을 넣고 기다리면 인터럽트가 0 으로 되돌린다(동기 신호)
+80ac screen_mode|화면 상태 번호(인터럽트의 분기 번호)
+80ad opendoor1|열려 있는 문 1 의 상태(8바이트)
+80af opendoor1_floor|열려 있는 문 1 의 층
+80b2 opendoor1_timer|열려 있는 문 1 의 시간(FF 는 비어 있음)
+80b5 opendoor2|열려 있는 문 2 의 상태(8바이트)
+80b7 opendoor2_floor|열려 있는 문 2 의 층
+80ba opendoor2_timer|열려 있는 문 2 의 시간(FF 는 비어 있음)
+80bd tilelist|다음 화면 주사 때 고칠 타일 목록(문, 글자)
+80ed tilelist_ptr|타일 목록의 쓰기 위치
+80ef door_spr_ptr|지금 그리는 문 스프라이트 두 칸의 주소
+80f1 spr_player|주인공 스프라이트 두 칸(우선순위, x, y, 속성, 그림)
+80f2 spr_player_x|주인공 스프라이트의 x
+80f4 spr_player_attr|주인공 스프라이트의 속성
+80f6 spr_player_low|주인공 아랫몸 스프라이트
+80fb spr_enemy|적 스프라이트 네 명분(두 칸씩)
+8123 spr_bullet|총알 스프라이트 일곱 칸
+812d spr_bullet3|셋째 총알 칸부터
+8132 spr_bullet4|넷째 총알 칸(적의 총알)부터
+8146 spr_car1|도주 차 왼쪽 스프라이트
+814b spr_car2|도주 차 오른쪽 스프라이트
+8150 spr_door|열린 문 1 의 스프라이트 두 칸
+8154 spr_door_code|열린 문 1 의 그림 번호
+8155 spr_door1b|열린 문 1 의 아래 칸
+815a spr_door2|열린 문 2 의 스프라이트 두 칸
+815e spr_door2_code|열린 문 2 의 그림 번호
+815f spr_door2b|열린 문 2 의 아래 칸
+8164 spr_lamp|떨어지는 전등 또는 에스컬레이터 덮개 스프라이트
+8166 spr_lamp_y|떨어지는 전등의 y
+8169 spr_sorted|우선순위로 줄 세운 하드웨어 스프라이트 목록(4바이트씩 24칸)
+8176 spr_sorted_x3|전기 충격(틸트) 화면을 지울 때 쓰는 자리
+8194 copyright_calc|저작권 글자 합을 엉뚱한 자리에서 빼서 찾는 기준점(실제 목표는 81CD)
+81c9 copyright_chars|제목 화면에서 베껴 둔 T A I T O 다섯 글자(+53h)
+81ce wall_table0|지하층의 벽 표(본체 롬 표는 1층부터라 램에 따로 만든다)
+81d6 rng|난수 상태(16비트)
+81d8 flip|화면 뒤집기 상태
+81d9 gfx_set|현재 불러온 그림 묶음(0 게임, 1 제목)
+81da lamps|층별 전등(8층부터 30층까지. 비트0 왼쪽, 비트1 오른쪽이 켜져 있음)
+81dd lamps_l11|11층 전등
+81e6 lamps_l20|20층 전등
+81f1 door_exist|층별로 문이 있는 자리 비트맵(비트7 이 0번 문, 비트0 이 7번 문)
+8210 red_door|층별 빨간 문의 번호(8 은 없음)
+822e red_door_30|30층의 빨간 문 번호
+822f wait_cnt|안내 화면의 남은 시간
+8231 stage_time|스테이지 경과 시간의 아래 바이트
+8232 stage_time_hi|스테이지 경과 시간의 위 바이트(10h 이상이면 경보)
+8233 tick_speed|한 틱의 화면 주사 횟수 원본(4)
+8234 lives|남은 목숨
+8235 num_players|플레이어 수(1 또는 2)
+8236 cur_player|현재 플레이어(0 또는 1)
+8237 round|현재 라운드(0 부터)
+8238 elev_snd_state|엘리베이터 소리 상태
+823a prev_buttons|직전 틱의 버튼(새로 눌린 것만 골라내는 데 쓴다)
+823b demo_mode|데모 상태(0 사람이 조작, 2 데모 재생, 1 은 개발용 녹화)
+823c demo_ptr|데모 입력 기록의 읽는 위치
+823e lamp_floor|떨어지는 전등의 층
+823f lamp_height|떨어지는 전등의 높이
+8240 lamp_state|떨어지는 전등의 상태(0 없음, 1 떨어지는 중, 2 깨짐)
+8241 lamp_x|떨어지는 전등의 x
+8242 blackout|정전 남은 시간(0 이면 불이 켜져 있음)
+8243 lamp_killed|이번에 떨어진 전등에 적이 맞았는지
+8244 credits_after_start|직전 1인용 시작 뒤에 남은 크레딧 수(숨은 글자의 조건)
+8245 secret_flag|시작 버튼마다 숨은 루틴을 한 번만 부르게 하는 표시(0 이면 아직 안 부름)
+8246 secret_jump|램에 만들어 둔 두 바이트 코드 DD E9 (jp (ix)). 숨은 루틴으로 건너뛰는 발판
+8248 secret_target|숨은 코드 쪽 주소(2F1Fh)를 담는 자리
+824a resume_flag|두 번째 플레이어가 이어서 하는 중인지
+824b coin_prev1|직전 동전 입력(왼쪽, 오른쪽)
+824c coin_prev2|직전 서비스 동전 입력
+824d ctl_shadow|제어 포트 D50E 에 마지막으로 쓴 값
+824e dsw1|딥스위치 1(뒤집어 켜짐이 1)
+824f dsw2|딥스위치 2(뒤집어 켜짐이 1. 동전 요금)
+8250 dsw3|딥스위치 3(뒤집어 켜짐이 1)
+8251 demo_no|다음에 보여 줄 데모 번호(0~2)
+8252 start_lives|시작 목숨 수(딥스위치에서 +2)
+8253 save_player|쉬고 있는 플레이어의 저장 공간
+8254 score_p2|2번 플레이어 점수
+82b1 save_player_5e|저장 공간 안쪽 주소(여기에 44h 를 더해 82F5 를 가리키는 눈속임)
+82ea tilt_flag|틸트 처리 중
+82eb scream_t|비명 소리 재생 제한 시간(적)
+82ec fall_t|비명 소리 재생 제한 시간(주인공)
+82ed door_stay|문 안에 머무는 시간
+82ee lever_prev|주인공이 직전에 넣은 위아래 조작
+82ef lever_hold|위아래 조작을 이어서 누른 틱 수
+82f0 lever_delay|손잡이가 듣기까지 눌러야 하는 틱 수(경보가 울리면 최대 12 로 늘어난다)
+82f1 service_t|서비스 동전 신호 길이
+82f2 chk3_ptr|셋째 검사합의 읽는 위치
+82f4 chk3_sum|셋째 검사합의 누적값
+82f5 tamper_crash|셋째 검사에서 걸리면 44h. 스테이지 끝에서 프로그램을 고장 낸다
+82f6 bullet_timer|총알 칸 일곱 개의 발사 불꽃 시간
+82f8 bullet_timer2|셋째 총알 칸의 불꽃 시간부터
+82fd bullets|총알 일곱 개(8바이트씩)
+82ff bullets_state|첫 총알의 상태
+8335 bullet_no|처리 중인 총알 번호
+8336 bullet_spr|처리 중인 총알의 스프라이트 주소
+8338 bullet_x|처리 중인 총알의 새 x
+8339 bullet_hit|총알이 무엇에 맞았는지(0 없음, 1 사람, 3 전등, 4 벽이나 엘리베이터)
+833a bullet_target|총알에 맞은 상대의 구조체 주소
+833c intro_cnt|옥상 침투 장면의 단계 시간
+833d intro_erase|옥상 침투 장면에서 줄을 지우는 단계
+833e intro_spr|옥상 침투 장면의 스프라이트(4바이트씩)
+8342 intro_spr2|옥상 침투 장면의 둘째 스프라이트
+8346 rope_vram1|새로 그릴 줄 타일 1 의 화면 주소
+8348 rope_tile1|새로 그릴 줄 타일 1 의 번호
+8349 rope_vram2|새로 그릴 줄 타일 2 의 화면 주소
+834b rope_tile2|새로 그릴 줄 타일 2 의 번호
+834c bullet_speed|적 총알의 속도
+834d score|현재 플레이어 점수(BCD 3바이트, 낮은 자리부터)
+8350 hiscore|최고 점수(BCD 3바이트)
+8353 score_text|점수 줄에 찍을 글자 버퍼
+8358 score_text_p1|1번 점수 글자의 마지막 자리
+8362 score_text_hi|최고 점수 글자의 마지막 자리
+836c score_text_p2|2번 점수 글자의 마지막 자리
+836d stage_bonus|스테이지 보너스(BCD 3바이트)
+8370 extra_score|보너스 목숨을 주는 점수(BCD 3바이트)
+8373 extra_given|보너스 목숨을 이미 받았는지
+8374 enemy_skill|적의 실력(0~15)
+8375 spawn_delay|적이 다시 나오기까지의 시간
+8376 shot_alert|주인공이 총을 쏜 뒤 적들이 경계하는 남은 시간
+8377 enemy_per_floor|주인공 층을 기준으로 위, 같은, 아래 층에 있는 적의 수
+837a floor_limit|한 층에 나올 수 있는 적의 수(시간이 갈수록 1, 2, 3)
+837b max_enemies|동시에 나오는 적의 수(3 또는 4)
+837c same_floor_p|경계 중에 적이 주인공과 같은 층에서 나올 확률(256분의 몇)
+837d elev|엘리베이터 11대(8바이트씩)
+837e elev_floor0|첫 엘리베이터의 층
+8381 elev_x0|첫 엘리베이터의 왼쪽 x
+8383 elev_double0|첫 엘리베이터가 2단인지
+8384 elev_cmd0|첫 엘리베이터에 내린 명령
+838d elev2|둘째 줄 엘리베이터
+8396 elev3_floor|넷째 엘리베이터의 층
+839c elev3_cmd|넷째 엘리베이터의 명령
+83ad elev6|일곱째 엘리베이터
+83b6 elev7_floor|여덟째 엘리베이터의 층
+83bc elev7_cmd|여덟째 엘리베이터의 명령
+83be elev8_floor|아홉째 엘리베이터의 층
+83c4 elev8_cmd|아홉째 엘리베이터의 명령
+83c6 elev9_floor|열째 엘리베이터의 층
+83cc elev9_cmd|열째 엘리베이터의 명령
+83cd elev10|열한째 엘리베이터
+83ce elev10_floor|열한째 엘리베이터의 층
+83d4 elev10_cmd|열한째 엘리베이터의 명령
+83d5 elevdraw|엘리베이터 그리기 상태 11대분(21바이트씩)
+83e1 elevdraw_speed0|첫 엘리베이터의 실제 속도 칸
+8420 elevdraw3_c|엘리베이터 3 그리기 상태의 속도 칸
+8474 elevdraw7_c|엘리베이터 7 그리기 상태의 속도 칸
+8489 elevdraw8_c|엘리베이터 8 그리기 상태의 속도 칸
+849e elevdraw9_c|엘리베이터 9 그리기 상태의 속도 칸
+84a7 elevdraw10|엘리베이터 10 그리기 상태
+84b3 elevdraw10_c|엘리베이터 10 그리기 상태의 속도 칸
+84bc elev_tilelist|엘리베이터를 다시 그릴 타일 목록
+850c edraw_row|엘리베이터 그리기 임시값: 화면 줄
+850d edraw_cnt|엘리베이터 그리기 임시값: 남은 줄 수
+850e edraw_idx|처리 중인 엘리베이터 번호
+850f edraw_ptr|엘리베이터 타일 목록의 쓰기 위치
+8511 edraw_ctl|처리 중인 엘리베이터의 조종값 주소
+8513 shaft_scroll|엘리베이터 통로 7개의 세로 스크롤 값
+851a player|주인공 구조체
+853a enemy1|적 1 구조체
+855a enemy2|적 2 구조체
+857a enemy3|적 3 구조체
+859a enemy4|적 4 구조체
+85ba actor_no|처리 중인 인물 번호(0 주인공, 1~4 적)
+85bb actor_spr|처리 중인 인물의 스프라이트 주소
+85bd actor_bullet|처리 중인 인물의 총알 칸 주소
+85bf overlay_spr|에스컬레이터 덮개 스프라이트 주소
+85c1 chk2_ptr|둘째 검사합의 읽는 위치
+85c2 chk2_ptr_hi|둘째 검사합 위치의 위 바이트
+85c3 chk2_sum|둘째 검사합의 누적값
+85c4 tamper_rom|둘째 검사에서 걸리면 33h. 정전이 풀릴 때 무료 플레이로 바뀐다
+85c5 tilt_t|틸트 뒤 남은 시간
+85c6 mcu_dl2_idx|보호칩에서 받는 둘째 램 코드(64바이트)의 진행 번호
+85c7 mcu_dl2_buf|둘째 램 코드가 놓이는 자리
+8607 logo_pos|처리 중인 로고 글자의 위치
+8608 logo_spd|처리 중인 로고 글자의 속도
+8609 logo_vram|처리 중인 로고 글자의 화면 주소
+860b logo_tiles|처리 중인 로고 글자의 타일 표 주소
+860d logo_out|로고 그리기 목록의 쓰기 위치
+860f logo_list|로고 그리기 목록 8칸(타일 표 주소, 화면 주소)
+862b logo_list7|로고 그리기 목록의 마지막 칸(8642h 를 숨겨 가리키는 기준점으로도 쓴다)
+862f logo_state|로고 글자 8개의 상태(속도, 위치)
+863e logo_state_end|로고 상태 배열의 끝
+863f title_t|제목 화면의 진행 시간
+8640 title_phase|제목 화면의 단계
+8641 death_music|죽는 순간 배경음악을 이미 껐는지
+8642 tamper_text|저작권 글자가 바뀌었으면 0 이 아닌 값
+8643 msg_wait|안내 글자를 보여 줄 남은 시간
+8645 msg_kind|안내 글자의 종류
+8646 msg_which|GAME OVER 에 플레이어 번호를 붙일지
+8647 mcu_key|보호칩 통신의 암호 열쇠(주고받을 때마다 바뀐다)
+8648 mcu_beat|보호칩에 보내는 심장박동 값
+8649 noise8|안 쓰이는 잡음 루틴의 상태
+8700 snd_ch|배경음악 채널 구조체(96바이트)
+8760 snd_wr|배경음악 명령 대기열의 쓰는 위치
+8761 snd_rd|배경음악 명령 대기열의 읽는 위치
+8762 snd_queue|배경음악 명령 대기열(16칸)
+8772 snd_chleft|음악 처리에서 남은 채널 수
+8773 snd_ffcmd|FF 명령을 받았다는 표시(읽는 곳이 없음)
+8774 snd_reg|음악 처리에서 보고 있는 AY 레지스터 번호
+8775 snd_ixsave|음악 처리에서 IX 를 잠시 넣어 두는 곳
+8777 snd_mask_lo|이번에 바꿀 AY 레지스터 0~7 비트
+8778 snd_mask_hi|이번에 바꿀 AY 레지스터 8~15 비트
+8779 snd_request|다음에 틀 배경음악(FF 는 없음)
+8800 MCU_DATA|보호칩 자료 창구
+8801 MCU_STAT|보호칩 상태(비트0 받을 준비됨, 비트1 보낸 값 있음)
+9000 CHRAM|글자 모양 램(그림 롬에서 베껴 온다)
+c000 VRAM_BASE|타일맵 바로 앞의 빈 영역
+c400 VRAM_TXT|타일맵 1(점수와 글자 층)
+c800 VRAM_MAP|타일맵 2(건물 층)
+cc00 VRAM_ELEV|타일맵 3(엘리베이터 칸이 그려지는 층)
+d000 COLSCR|열마다의 세로 스크롤(타일맵 3장 x 32열)
+d100 SPRRAM|스프라이트 램
+d200 PALETTE|팔레트 램(한 색에 2바이트)
+d300 PRIORITY|층의 앞뒤 순서
+d404 GFX_DATA|그림 롬에서 한 바이트 읽기(주소가 저절로 늘어난다)
+d408 IN_P1|1번 플레이어 조작(누르면 0)
+d409 IN_P2|2번 플레이어 조작(누르면 0)
+d40a IN_DSW1|딥스위치 1
+d40b IN_SYS|동전과 시작 버튼(누르면 0)
+d40c IN_MISC|서비스 동전(비트4), 틸트(비트5)
+d40e AY0_ADDR|0번 소리 칩 레지스터 번호
+d40f AY0_DATA|0번 소리 칩 자료
+d500 SCR1_X|타일맵 1 가로 스크롤
+d501 SCR1_Y|타일맵 1 세로 스크롤
+d502 SCR2_X|타일맵 2(건물) 가로 스크롤
+d503 SCR2_Y|타일맵 2(건물) 세로 스크롤
+d504 SCR3_X|타일맵 3(엘리베이터) 가로 스크롤
+d505 SCR3_Y|타일맵 3(엘리베이터) 세로 스크롤
+d506 COLBANK1|타일맵 1, 2 의 색 묶음
+d507 COLBANK2|타일맵 3 과 스프라이트의 색 묶음
+d508 COLL_CLR|충돌 기록 지우기
+d509 GFX_ADDR|그림 롬 읽기 주소
+d50b SND_CMD|사운드 CPU 에 보내는 명령
+d50d WATCHDOG|워치독 초기화
+d50e CONTROL|제어 포트(비트0 동전 투입구 잠금, 비트1 소리 켬, 비트7 롬 뱅크)
+d600 VIDMODE|화면 켜기와 뒤집기
+805b ram_smoke_tile|[보호칩이 준 코드] 자동차 매연 타일이 옅어지는 단계를 정한다
+8071 ram_smoke_grow|[보호칩이 준 코드] 자동차 매연 타일이 짙어지는 단계를 정한다
+85cf ram_press_prone|[보호칩이 준 코드] 엎드릴 때까지 아래 버튼을 누른다
+85ef ram_press_crouch|[보호칩이 준 코드] 앉은 자세가 될 때까지 위나 아래 버튼을 누른다

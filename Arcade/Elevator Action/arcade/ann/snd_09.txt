@@ -1,0 +1,87 @@
+# main_09 에서 자동으로 옮김(sndconv.py)
++0692 소리 드라이버(본체의 음악 드라이버와 같은 코드)
+@692 snd_start|명령 번호로 곡을 찾아 채널에 건다
+!692 8c1 ix=SND iy=SLD
+%695
+=695 명령 표의 한 칸 앞에서 시작
+-698 첫 번호가 더 큰 칸이 나올 때까지 간 다음 한 칸 되돌아온다
+=6a7 범위를 넘는 번호는 첫 곡으로
+-6ce 연주 중인 곡의 우선순위 숫자가 더 작으면 새 곡을 버린다
+@6e0 snd_start_ok|새 곡의 머리 주소를 넣고 표시한다
+@6ef snd_channels|효과음 세 채널을 진행시킨다
+-6fe 새 곡이면 머리 8바이트를 채널 구조체에 옮긴다
+@74d snd_row|곡의 다음 줄을 읽는다
+  한 줄 = 길이(비트7 = 1), 그 뒤로 (종류+레지스터, 값 ...) 이 이어지고, 다음 길이에서 끝난다. 80h 는 마디의 끝.
+=75a 마디의 끝
+-75e 마디를 정해진 횟수만큼 되풀이한다
+@77b snd_loop|곡을 처음부터 되풀이한다
+@783 snd_finish|곡이 끝났다
+@787 snd_next_seg|다음 마디로
+@79e snd_repeat_seg|같은 마디를 다시
+@7ae snd_row_data|줄의 자료를 읽어 레지스터 값에 넣는다
+@7b3 snd_row_item|항목 하나
+=7cb 레지스터 값
+=7eb 종류별 처리로 간다
+!7e0 7eb iy=-
+@7ed snd_it_set|종류 0: 값만 넣는다
+@7fc snd_it_up|종류 1, 5: 값을 넣고 조금씩 올린다
+@815 snd_it_down|종류 2, 6: 값을 넣고 조금씩 내린다
+@82e snd_it_word|종류 3, 7: 16비트 값(음높이)을 넣는다
+=830 15번 뒤에는 자리가 없음
+@850 snd_it_env|종류 4: 값을 넣고 표를 따라 바꾼다
+@871 snd_item_mark|바뀐 레지스터로 표시한다
+@888 snd_row_end|읽던 위치를 저장한다
+@88f tbl_snd_item|항목 종류별 처리 주소
+$88f 89f wl 1
+@89f snd_seg_info|지금 마디의 자료 주소(BC), 음색 변화 표(DE), 반복 횟수(A)를 꺼낸다
+=8b4 마디 하나에 5바이트
+@8c2 snd_slide_addr|레지스터 C 의 미끄러짐 상태 주소를 IY 에(A = 0 이면 없음)
+!8c2 8d9 iy=-
+@8da tbl_slide_ofs|레지스터 0~15 의 상태 위치(0 은 미끄러질 수 없는 레지스터)
+$8da 8ea b 16
+@8ea snd_is_tone|음높이 레지스터(0, 2, 4)면 16비트 표시를 붙인다
+@8fc snd_reg_mask|레지스터 번호를 비트로 바꾼다(DE). 16비트 값이면 두 비트
+@915 snd_slides|레지스터 16개의 미끄러짐을 진행시킨다
+!915 9e5 ix=SND iy=SLD
+=931 아직 때가 아님
+@9af snd_slide_step|한 단계 올리거나 내린다
+@9dc snd_slide_next|다음 레지스터
+@9e6 snd_mul|표의 값(80h 가 0)에 A 를 곱한다(BC)
+@a04 snd_fx|곡에 딸린 음색 변화(떨림 등) 최대 8개를 진행시킨다
+!a04 a17 ix=SND iy=FXS
+!a1a a37 ix=SFX iy=FXS
+!a3d a48 ix=SND iy=FXS
+!a4b a80 ix=SFX iy=FXS
+!a8c a91 ix=SND iy=FXS
+!a94 ae6 ix=SFX iy=FXS
+!af2 afb ix=SND iy=FXS
+!afe b3e ix=SFX iy=FXS
+!b41 b57 ix=SND iy=FXS
+@a1b snd_fx_one|변화 하나
+=a41 방금 새 값이 들어온 레지스터는 처음부터
+@a97 fx_0|종류 0: 없음
+@a99 fx_1|종류 1: 올라가다가 한도에서 내려앉는다
+@ab8 fx_2|종류 2: 내려가다가 한도에서 튀어 오른다
+@acc fx_3|종류 3: 오르내린다
+@ad1 fx_4|종류 4: 오르내린다(3 과 같음)
+@ad6 fx_5|종류 5: 올렸다 내렸다 하며 원래 값에서 다시 시작
+@adb fx_6|종류 6: 5 와 같음
+@ae0 fx_7|종류 7: 표를 따라 바꾼다
+@ae3 fx_store|바뀐 값을 레지스터에 넣는다
+@b13 fx_reset|새 음이 시작되면 변화도 처음으로
+@b31 fx_next|다음 변화
+@b41 fx_finish|바뀐 레지스터 표시를 합친다
+@b58 tbl_fx|변화 종류별 처리 주소
+$b58 b68 wl 1
+@b68 fx_reg_ok|그 레지스터에 변화를 걸 수 있는가(안 되면 자리올림 1)
+@b8d tbl_fx_reg|레지스터별 허용 표(0 됨, 1 16비트일 때만 안 됨, 10h 안 됨)
+$b8d b9d b 16
+!b9d cc8 ix=SFX iy=FXS
+@b9d fx_up|한 단계 올린다. 한도를 넘으면 자리올림 1
+@bdb fx_down|한 단계 내린다. 한도를 넘으면 자리올림 1
+@c1e fx_triangle|한도에서 방향을 바꾼다
+@c61 fx_triangle0|한도에서 방향을 바꾸고 원래 값부터 다시
+@c8e fx_table|표의 다음 값을 더한다(0 이면 처음으로)
+@cc9 neg_bc|BC 의 부호를 바꾼다
+!cd1 ceb ix=SND
+@cd1 snd_clear|채널의 레지스터와 변화 상태를 지운다

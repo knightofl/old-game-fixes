@@ -1,0 +1,24 @@
+; PC엔진 하드웨어 자리
+VDC_AR    = $0000        ; VDC 레지스터 고르기 / 상태
+VDC_DL    = $0002        ; VDC 자료 아래
+VDC_DH    = $0003        ; VDC 자료 위
+VCE_CR    = $0400
+VCE_AL    = $0402
+VCE_AH    = $0403
+VCE_DL    = $0404
+VCE_DH    = $0405
+PSG_SEL   = $0800        ; 채널 고르기
+PSG_BAL   = $0801        ; 전체 세기
+PSG_FL    = $0802        ; 주파수 아래
+PSG_FH    = $0803        ; 주파수 위
+PSG_CTL   = $0804        ; 채널 켜기, 세기
+PSG_CBAL  = $0805        ; 채널 좌우 세기
+PSG_WAVE  = $0806        ; 파형
+PSG_NOISE = $0807        ; 잡음
+PSG_LFOF  = $0808
+PSG_LFOC  = $0809
+TIMER_CNT = $0C00
+TIMER_CTL = $0C01
+JOYPAD    = $1000
+IRQ_MASK  = $1402
+IRQ_STAT  = $1403

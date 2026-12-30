@@ -1,0 +1,263 @@
+# 원본에서 하드웨어를 만지거나 보호칩에 기대는 곳을 고쳐 쓰는 목록
+#   @del 범위            지운다
+#   @sub 주소-주소       그 명령을 아래 Z80 명령으로 바꾼다
+#   @z80 범위            아래 Z80 코드로 바꾼다
+#   @native 범위 use= def= flow=   아래 HuC6280 코드로 바꾼다 (%c %z %s 는 플래그)
+#   @pre 주소-주소       그 명령 앞에 HuC6280 코드를 끼운다(레지스터를 모두 지켜야 한다)
+#   @extra               Z80 코드를 맨 뒤에 덧붙인다
+#
+# --- 리셋과 RST: 보호칩 통신 ---
+@del 0000-0038
+@sub 006B-006B
+        ld hl,ai_act_jump
+# --- 건물 지도: 그림 롬 대신 지도 뱅크에서 읽는다 ---
+@native 0256-026C use=h,l def=h,l,d,e,b,a,z_,s_,c_
+        jsr hal_maprow_read             ; 지도 뱅크에서 32칸을 maprow_buf 로 읽는다(zHL = 줄 x 32)
+@sub 0270-0270
+        add a,28h                       ; 타일맵 2 는 PC엔진의 램 $2800 에 있다
+@native 03CB-03D2 use=a def=h,l,b,z_,s_
+        sta COLSCR+$20                  ; 건물 층의 세로 스크롤(한 칸이면 된다)
+@native 03DA-041C use=h,l def=
+        ldx zL                          ; 새로 드러난 한 줄을 타일맵 2 로 옮긴다
+        stx zE
+        ldx zH
+        stx zD
+        ldx #<(maprow_buf)
+        stx zL
+        ldx #>(maprow_buf)
+        stx zH
+        jsr hal_map_row
+# --- 도주 차: 보호 장치의 함정 ---
+@del 0C43-0C50
+# --- 보너스 글자 ---
+@pre 0E8D-0E8D
+        jsr hal_dirty_de                ; 고친 줄을 화면에 다시 올리게 표시한다
+@pre 0E97-0E97
+        jsr hal_dirty_de
+@native 0E9F-0EBE flow=ret
+        jsr hal_smoke_font              ; 매연 글꼴 타일 13개를 비디오 램에 올린다
+        rts
+# --- 보호칩이 주던 램 코드(매연) ---
+@z80 0F19-0F30
+        ret
+# --- 화면 글자 ---
+@pre 10BC-10BC
+        jsr hal_dirty_credit
+@del 10D5-111A
+@sub 3114-3114
+        nop
+@del 1199-11A6
+@del 1252-1257
+@del 125A-125A
+@z80 1266-1286
+        ret                                 ; 나머지 정리는 hal 의 인터럽트 입구가 한다
+@sub 150E-150E
+        and 2bh                             ; 타일맵 2 안으로 접는다
+@native 157A-157C use=h,l,d,e def=h,l,d,e,a,z_,s_,c_,b,c
+        jsr hal_map_tile2               ; 타일 두 개를 타일맵 2 에 놓고 줄을 표시한다
+@native 15F0-16BC flow=ret
+        jsr hal_spr_copy                ; 스프라이트 24칸을 하드웨어 순서로 옮긴다
+        rts
+# --- 쓰이지 않는 Z80 기계어 조각 ---
+@del 1174-1174
+@del 3CA2-3CA2
+# --- 자료 롬의 정체 모를 자료 ---
+@del 1E77-260B
+@native 2651-268A def=a,b,c,d,e,h,l,c_,z_,s_
+        lda gfx_set
+        jsr hal_load_gfx                ; 그림 묶음(0 게임, 1 제목)을 비디오 램에 올린다
+@native 26D3-26F4 def=a,b,c,d,e,h,l,c_,z_,s_
+        cla
+        ldx demo_mode                   ; 데모는 늘 첫째 팔레트
+        bne @pal
+        lda round                       ; (라운드 - 시작 라운드)를 4로 나눈 나머지가 팔레트 번호
+        sec
+        sbc dsw3
+        and #$03
+@pal:
+        jsr hal_set_palette
+@native 26FB-26FE def=a,b,c,d,e,h,l,c_,z_,s_ flow=jmp:L_26F6
+        lda #4                          ; 제목용 팔레트
+        jsr hal_set_palette
+        jmp L_26F6
+@z80 26F6-26F6
+L_26F6:
+        xor a
+@z80 26A1-26AA
+        ld bc,000ch
+L_26A4:
+        ld (hl),00h
+        inc hl
+        djnz L_26A4
+        dec c
+        jp nz,L_26A4
+        call hal_dirty_all
+@native 28F9-28FC use=h,l,d,e def=h,l,d,e,b,c,a,z_,s_,c_
+        jsr hal_map_row                 ; 지도 한 줄을 타일맵 2 로
+@native 2917-291E use= def=h,l,b,a,z_,s_
+        lda scroll_colval
+        sta COLSCR+$20
+@pre 29D5-29D5
+        jsr hal_dirty_de
+@pre 29F9-29F9
+        jsr hal_dirty_de
+@z80 2E53-2E7A
+        ; 숨은 글자의 조건: 직전 1인용 시작 뒤에 크레딧이 정확히 4개 남았는가
+        ld a,(credits_after_start)
+        cp 04h
+        call z,secret_show
+        ld a,(credits)
+        ld (credits_after_start),a          ; 이번에 남은 크레딧 수를 기억해 둔다
+@del 2F15-2F38
+@del 3112-3112
+@z80 310F-3110
+        ld a,(hl)
+@del 311C-3124
+@del 3207-3207
+@z80 3280-3291
+        pop ix
+        ret
+@z80 32A4-32CB
+        ret
+@z80 338F-33CF
+        call settings_init                  ; 딥스위치를 읽어 설정을 정한다
+        xor a
+        ld (tick_wait),a
+        ld (screen_mode),a
+        ei
+@z80 347F-3494
+        nop
+@del 34AC-3502
+@pre 337A-337A
+        jsr hal_dirty_hl                ; 전등이 떨어진 자리의 줄
+# 돌아갈 주소를 버리는 POP AF. 옮긴 PUSH AF 는 P 와 A 를 쌓으므로 여기서는 두 바이트만 버린다
+@native 3338-3338 use= def=a,z_,s_
+        pla
+        pla
+@native 3503-3528 flow=ret
+        lda #HAL_DSW1                   ; 딥스위치 1
+        sta dsw1
+        lda #HAL_DSW2                   ; 딥스위치 2: 동전 하나에 크레딧 하나
+        sta dsw2
+        lda #HAL_DSW3                   ; 딥스위치 3: 난이도 쉬움, 연도 표시
+        sta dsw3
+        rts
+@del 4266-4270
+@del 4C18-4C48
+@native 570E-5714 use=d,e,h,l def=a,b,d,e,h,l,z_,s_,c_
+        jsr hal_bcd_add3                ; [zDE] += [zHL], BCD 3바이트
+@native 57B9-57C0 use=d,e,h,l def=a,b,d,e,h,l,z_,s_,c_
+        jsr hal_bcd_add3
+@native 57C6-5800 flow=ret
+        jsr hal_score_line              ; 바뀐 글자만 화면에 옮긴다
+        rts
+@pre 5808-5808
+        jsr hal_dirty_credit
+@pre 582E-582E
+        jsr hal_dirty_all
+@native 5026-5034 flow=ret
+        jsr hal_rope_put                ; 줄 타일 두 개를 놓고 고친 줄을 표시한다
+        rts
+@pre 503D-503D
+        jsr hal_dirty_hl
+@pre 5050-5050
+        jsr hal_dirty_map12
+@native 6500-6569 flow=ret
+        jsr hal_ay0_write               ; 바뀐 AY 레지스터를 소리 처리로 넘긴다
+        rts
+@z80 6181-6187
+        ldi
+        ldi
+        ldi
+        jp L_617A
+@del 70EB-715E
+@del 71BF-71DE
+@pre 7206-7206
+        jsr hal_dirty_all
+@del 7227-7237
+@del 73D7-73F1
+@del 73F9-73FF
+@z80 7400-742E
+        jp wait_tick
+@pre 74BD-74BD
+        jsr hal_dirty_action
+@pre 74D5-74D5
+        jsr hal_dirty_action
+@pre 74EB-74EB
+        jsr hal_dirty_action
+@z80 7601-7625
+        nop
+@pre 7759-7759
+        jsr hal_dirty_all
+@pre 778F-778F
+        jsr hal_dirty_all
+@del 779F-7A62
+@del 7F83-7FFF
+@sub 14E5-14E5
+        ld a,28h                        ; 타일맵 2 의 자리(PC엔진의 램 $2800)
+@sub 6087-6087
+        add a,2ch                       ; 타일맵 3 은 PC엔진의 램 $2C00
+@z80 3198-31AC
+        ret
+@pre 123E-123E
+        lda #1
+        sta h_tick                      ; 이번 화면 주사에 한 틱을 옮겼다고 알린다
+@extra
+;------------------------------------------------------------------------------
+; 아케이드에서는 이 네 루틴이 롬에 없고, 게임이 도는 동안 보호칩이 램에 넣어 주었다. 여기서는 처음부터 롬에 둔다
+;------------------------------------------------------------------------------
+; 매연이 옅어질 때의 타일을 정한다
+ram_smoke_tile:
+        ld (hl),00h
+        ld a,d
+        or a
+        ret m
+        cp 0ch
+        ret nc
+        cp 08h
+        jr c,ram_smoke_grow
+        sub 08h
+        add a,a
+        add a,a
+        ld e,a
+        ld a,0fah
+        sub e
+        ld (hl),a
+        ret
+; 매연이 짙어질 때의 타일을 정한다
+ram_smoke_grow:
+        add a,a
+        add a,0ech
+        ld (hl),a
+        ret
+; 적이 엎드릴 때까지 아래 버튼을 누르게 한다
+ram_press_prone:
+        ld a,(ix+ACT_MOTION)
+        ld b,00h
+        cp 04h
+        jr z,L_prone1
+        ld b,04h
+L_prone1:
+        ld a,b
+        or d
+        ld (ix+ACT_INPUT),a
+        ret
+; 적이 앉은 자세가 될 때까지 위나 아래 버튼을 누르게 한다
+ram_press_crouch:
+        ld a,(ix+ACT_MOTION)
+        ld b,00h
+        cp 02h
+        jr z,L_crouch1
+        ld b,04h
+        jr c,L_crouch1
+        ld b,08h
+L_crouch1:
+        ld a,b
+        or d
+        ld (ix+ACT_INPUT),a
+        ret
+;------------------------------------------------------------------------------
+; [숨은 코드] 위와 총을 누르고 있는 동안 화면에 TAITO 를 띄운다
+secret_show:
+        call hal_secret
+        ret
