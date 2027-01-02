@@ -1,0 +1,205 @@
+# Enemies. Stages are counted from 0. Numbers decimal, enemy types hexadecimal (00-42; names: src/main/data_types_and_lists.asm). Lines may be added and removed.
+# enemy_list_stage0, 6: distance y type; stage 3: distance x type. distance = place in the map in pixels (strip number * 32), the same scale as the preview. Keep them in rising order.
+# enemy_list_stage2, 5 and room_layout_N: type x y, all made at once. room_layouts_stage1, 4: room_layout number for each of the 16 maze rows y; used only in rooms with a core.
+# x counts from the right edge to the left, y from the top. Chip 1 has 26 record slots for enemies, chip 2 has 12; an enemy uses 2-9. The fight of a stage ends with its last target, so keep types 0C, 10, 11, 15, 18, 2D and so on unless you know what they do.
+
+[enemy_list_stage0]
+  288  136 02   # weapon_box
+  480   27 00   # flyer
+  504  104 08   # blast
+  536  104 0B   # blast_b
+  672  128 0D   # gun_d
+  768   88 0D   # gun_d
+  888   96 05   # weapon_box
+ 1168  136 0E   # gun_e
+ 1200  200 0E   # gun_e
+ 1240  160 03   # weapon_box
+ 1344  184 0D   # gun_d
+ 1444   96 14   # gun_14
+ 1488  144 0C   # core0c
+ 1512   96 13   # gun_13
+ 1520  144 12   # after_blast
+ 1536  160 12   # after_blast
+ 1568  136 12   # after_blast
+ 1584  152 12   # after_blast
+ 1616  160 12   # after_blast
+
+[enemy_list_stage3]
+  244  120 17   # mover17
+  244  152 16   # loop16
+  244  120 2A   # loop2a
+  244   88 2B   # loop2b
+  272  144 19   # platform
+  336   32 05   # weapon_box
+  384  117 00   # flyer
+  416   48 00   # flyer
+  488   32 0E   # gun_e
+  616   48 19   # platform
+  624  192 0D   # gun_d
+  776  168 1A   # dropper_1a
+  736   32 0E   # gun_e
+  784   88 19   # platform
+  848   48 0D   # gun_d
+  888   24 04   # weapon_box
+  896   48 19   # platform
+  904  160 1A   # dropper_1a
+ 1144   60 1C   # gun_1c
+ 1144  164 1C   # gun_1c
+ 1174   95 28   # burst_28
+ 1240  112 18   # core18
+
+[enemy_list_stage6]
+  336  152 04   # weapon_box
+ 1504  162 00   # flyer
+ 1520    0 00   # flyer
+ 1536    0 41   # switch_41
+ 1600   80 20   # car
+ 1792   80 20   # car
+ 1920    0 41   # switch_41
+ 2268  104 32   # emitter
+ 2284  168 32   # emitter
+ 2456  208 31   # emitter
+ 2456   32 30   # emitter
+ 2528  112 31   # emitter
+ 2624  112 30   # emitter
+ 2688   32 30   # emitter
+ 2688  104 02   # weapon_box
+ 2752  184 33   # emitter
+ 2872  112 33   # emitter
+ 2904   32 30   # emitter
+ 2960  176 32   # emitter
+ 2968  161 00   # flyer
+ 3464   32 3E   # press_3e
+ 3480  128 3D   # press_3d
+ 3496   32 3D   # press_3d
+ 3544  128 3E   # press_3e
+ 3608  128 3D   # press_3d
+ 3672    0 3F   # press_3f
+ 3800  128 3D   # press_3d
+ 3832  128 3E   # press_3e
+ 3808    5 00   # flyer
+ 3848   32 3D   # press_3d
+ 3864   32 3E   # press_3e
+ 3864  128 3E   # press_3e
+ 3880   32 3E   # press_3e
+ 3896   32 3E   # press_3e
+ 3896  128 3E   # press_3e
+ 3928  128 3D   # press_3d
+ 4008   32 3F   # press_3f
+ 4024   32 3F   # press_3f
+ 4040   32 3F   # press_3f
+ 4056   32 3F   # press_3f
+ 4992  208 00   # flyer
+ 5120    0 41   # switch_41
+ 5128   32 35   # flyer_35
+ 5160   48 35   # flyer_35
+ 5168   32 35   # flyer_35
+ 5176   32 35   # flyer_35
+ 5180  192 35   # flyer_35
+ 5184  192 35   # flyer_35
+ 5192   62 34   # boss_34
+ 5364    0 2F   # hatch_2f
+ 5396    0 2F   # hatch_2f
+ 5492    0 2F   # hatch_2f
+ 5524    0 2F   # hatch_2f
+ 5620    0 2F   # hatch_2f
+ 5620  208 2F   # hatch_2f
+ 5652    0 2F   # hatch_2f
+ 5748  208 2F   # hatch_2f
+ 5780    0 2F   # hatch_2f
+ 5856    0 42   # switch_42
+ 5888  142 38   # creature_38
+ 5904  142 38   # creature_38
+ 5936   36 39   # creature_39
+ 6016  142 36   # egg_36
+ 6016  142 38   # creature_38
+ 6024   36 37   # egg_37
+ 6032   36 39   # creature_39
+ 6048  140 36   # egg_36
+ 6048   32 37   # egg_37
+ 6052  142 38   # creature_38
+ 6064  142 38   # creature_38
+ 6072  144 36   # egg_36
+ 6072   72 3A   # boss_3a
+ 6080   32 37   # egg_37
+ 6081   36 39   # creature_39
+ 6032    0 2F   # hatch_2f
+ 6033  208 2F   # hatch_2f
+ 6088    0 42   # switch_42
+
+[enemy_list_stage2]
+15  112   60   # boss_15
+25  112   96   # target_25
+25   72  136   # target_25
+25  112  136   # target_25
+25  152  136   # target_25
+27   72   96   # burst_27
+27  152   96   # burst_27
+22   24  212   # lift_right
+23  200  212   # lift_left
+
+[enemy_list_stage5]
+2D   92   16   # boss_2d
+2D  132   16   # boss_2d
+25   80  104   # target_25
+25  112  104   # target_25
+25  144  104   # target_25
+25  112  160   # target_25
+27  112   48   # burst_27
+
+[room_layout_0]
+10  112  128   # target_10
+
+[room_layout_1]
+10   88  128   # target_10
+1D  136  128   # gun_1d
+
+[room_layout_2]
+10  136  128   # target_10
+1D   88  128   # gun_1d
+1E  112  140   # target_1e
+
+[room_layout_3]
+10  112  140   # target_10
+1D  112  120   # gun_1d
+1E   88  140   # target_1e
+
+[room_layout_4]
+10  112  128   # target_10
+1D   92  128   # gun_1d
+1D  132  128   # gun_1d
+
+[room_layout_5]
+10   88  108   # target_10
+1D   88  128   # gun_1d
+1D  136  128   # gun_1d
+
+[room_layout_6]
+10  112  108   # target_10
+1D   88  120   # gun_1d
+1D  136  120   # gun_1d
+
+[room_layout_7]
+10  112  108   # target_10
+1D   88  120   # gun_1d
+1D  112  124   # gun_1d
+1D  136  120   # gun_1d
+1E  136  140   # target_1e
+1E   88  140   # target_1e
+
+[room_layout_8]
+11  112  128   # target_11
+1D   88  128   # gun_1d
+1D  136  128   # gun_1d
+
+[room_layout_9]
+11  112  128   # target_11
+1D   88  120   # gun_1d
+1D  136  120   # gun_1d
+1E  112  140   # target_1e
+
+[room_layouts_stage1]
+00 00 00 00 00 01 03 00 00 00 08 00 00 00 00 00
+
+[room_layouts_stage4]
+00 00 00 00 00 05 04 00 00 00 03 07 00 00 00 09

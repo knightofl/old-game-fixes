@@ -1,0 +1,33 @@
+# Sizes and hit points, decimal: name contact shot hits. contact / shot = half the side of the square (pixels) that touches a player / takes shots; 0 = never.
+# hits = hit points at the start, 1-240 (255 = as in the original, for states in which the object cannot be destroyed). Some types add the difficulty (0-3) or twice that. The lines cannot be added or removed; the soldiers fall at the first hit and have no entry.
+
+[hitpoints]
+flyer_init_data          0  12   1   # 00 flying weapon box
+weapon_box_sizes         0  12 255   # 01-06 weapon box, not yet open
+core0c_sizes             0  10  20   # 0C core
+gun_d_sizes              0  12   5   # 0D gun
+gun_e_sizes              0  15   7   # 0E gun
+target_10_sizes          0   7 255   # 10 target, while it appears (then 8, fixed in the code)
+target_11_sizes          0   8 255   # 11 target, while it appears (then 16, fixed in the code)
+gun_13_sizes             0   8  15   # 13 gun
+gun_14_sizes             0   6  15   # 14 gun
+boss_15_init_data        0  10  32   # 15 boss
+core18_sizes             0  12  22   # 18 core
+sway_1b_sizes           16  16   1   # 1B
+gun_1c_sizes             0  12   9   # 1C gun
+gun_1d_sizes             0   7   6   # 1D gun
+target_1e_sizes          0  12 255   # 1E target, at the start
+bouncer_1f_init_data    14  14   8   # 1F
+car_init_data           32  26  57   # 20 car
+target_25_sizes          0  12   6   # 25 target
+thrown_26_sizes         14  12   2   # 26 thrown object
+burst_27_sizes           0  12   6   # 27
+burst_28_sizes           0  30  14   # 28
+boss_2d_init_data        0   8  14   # 2D boss
+hatch_2f_sizes           0  13   4   # 2F hatch
+boss_34_sizes           32  24  40   # 34 boss
+flyer_35_sizes          13  12   2   # 35
+egg_sizes                0  12  16   # 36 37 egg
+creature_init_data      14  10   2   # 38 39 creature
+boss_3a_sizes            0  24  32   # 3A boss
+homing_sizes             9   6   1   # homing object
