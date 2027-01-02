@@ -27,4 +27,4 @@
 
 ## 권리
 - 원작 게임의 권리는 코나미, 가도카와, 데즈카 프로덕션 등 각 권리자에게 있습니다. 이 작업은 이들과 관계가 없습니다.
-- 한글판 글꼴은 Galmuri7(Copyright © 2019–2025 Lee Minseo, SIL Open Font License 1.1, `release/Galmuri-OFL.txt`)입니다.
+- 한글판 글꼴은 Galmuri7(Copyright © 2019–2025 Lee Minseo, SIL Open Font License 1.1)입니다.
