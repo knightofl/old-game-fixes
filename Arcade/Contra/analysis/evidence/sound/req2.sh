@@ -1,0 +1,9 @@
+cd "$(dirname "$0")/../../.."
+X="S_REQ=w_sound/sites.txt S_PC=82fa,8323,80f8,80be,80b9 S_SHOW=602C:4,6036:2,6000,6003,6006,6009 S_N=6000"
+r() { n=$1; t=$2; shift 2; env K_TAG=w_sound1 $X "$@" tools/mame.sh snd.lua $t > analysis/evidence/sound/req_$n.txt 2>&1; }
+r x7 200 K_PLAY=1 K_STAGE=7 K_GOD=1 K_KEEP=1 K_WEAK=1
+r x2 420 K_PLAY=1 K_STAGE=2 K_GOD=1 K_KEEP=1 K_WEAK=1 K_WEAPON=4 K_SEED=2
+r x5 420 K_PLAY=1 K_STAGE=5 K_GOD=1 K_KEEP=1 K_WEAK=1 K_WEAPON=4 K_SEED=2
+r x4 300 K_PLAY=1 K_STAGE=4 K_GOD=1 K_KEEP=1 K_WEAK=1 K_WEAPON=4 K_SEED=9
+r x1 300 K_PLAY=1 K_STAGE=1 K_GOD=1 K_KEEP=1 K_WEAK=1 K_WEAPON=4 K_SEED=4
+r x3 300 K_PLAY=1 K_STAGE=3 K_GOD=1 K_KEEP=1 K_WEAK=1 K_WEAPON=4 K_SEED=12

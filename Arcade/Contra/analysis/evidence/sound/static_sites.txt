@@ -1,0 +1,98 @@
+b0:77B3 27 hit_shots_soldiers | Player shots (18 records from X = $1390) against the enemies in the 10 records of $48 bytes fro
+b0:783B 27 hit_shot_boss | One player shot X against the boss at $1D50 (6090 draws 6 records from here). Out: carry set = 
+b0:794C 27 body_touch | Player X touches enemy U: the player dies, or, if protected, the enemy dies. BUG? Also entered 
+b0:7A9F 21 object_explode | Let object U explode; sound $21.
+b0:7B8C 45 name_entry_init | Game step 7 (after the last game), sub step 2: insert both scores into the ranking, draw the ta
+b0:7C9E 3A name_flash_button | 
+b0:7CD0 80 name_flash_button | 
+80F6 70 main_start | End of the power-on init (entered from bank 0): tell the sound CPU mono or stereo, load a palet
+81D3 3B irq_handler | Vblank interrupt: the whole game logic of one frame. Shows the sprite buffer filled last time, 
+8289 00 title_draw | Title, sub_step 1: wait for the clear command, then queue the texts.
+8437 4D picture_draw | Picture, step 1: music, palette, colour cycles, tiles.
+8529 05 stage_music_from | 
+85D9 00 continue_setup | Continue screen, sub_step 0.
+85DE 4A continue_setup | Continue screen, sub_step 0.
+8750 00 game_to_attract | End of the game: silence, clear everything, attract mode at the title.
+CAC4 43 color_events_stage6 | Stage 6: at distances $7FE, $CFE and $11FE another palette bank, music and difficulty restart; 
+CB1D 48 palette_banks_0_1 | Show palette bank 0 on chip 1 and bank 1 on chip 2 (normal state).
+CCC9 49 finale_redraw | Step 1: load palette set 0 of the table at b9:6DBE and set up the stage again (the caller has a
+F0FB 09 eshoot_sound_09 | ===== Tables of the fixed ROM F0F9-FFFF. Terms used below: ===== x = record word -$0D (monitor 
+F100 0C eshoot_sound_0c | Same for the kinds 2 and 3; also called by the bursts of types 27 and 28 (E01E)
+D0E4 15 enemy_damage_y | In: Y = record of 6 pointers: sound for x >= $80, sound for x < $80, score table, explosion tab
+D0EB 04 enemy_damage_y | In: Y = record of 6 pointers: sound for x >= $80, sound for x < $80, score table, explosion tab
+D1A5 24 dying_boss | Running death, types $10 and $11: at the end of the explosion everything else dies.
+D1AA 80 dying_boss | Running death, types $10 and $11: at the end of the explosion everything else dies.
+D1E5 28 snd_die_28 | Death sounds, called through the first two words of the death records.
+D1EA 29 snd_die_29 | As above.
+D1EF 2D snd_die_2d | As above, same sound for both halves.
+D1F4 1F snd_die_1f | As above.
+D1F9 29 snd_die_29b | As above.
+D1FE 22 snd_die_22 | As above, boss parts.
+D203 23 snd_die_23 | As above, boss parts.
+D550 2F weapon_box_opening | State 2: opening animation.
+A262 2D eshot3_rise | 
+D8CD 2E blast_delay | States 2 and 6 (type B: 2): delay in units of 2 frames, then start the explosion.
+D9A2 15 core18_full | Type 18, state 2: own hit handling, until 8 hit points are left.
+D9B3 30 core18_full | Type 18, state 2: own hit handling, until 8 hit points are left.
+D9EB 15 core18_weak | Type 18, state 3: last 8 hit points.
+DA11 31 core18_weak | Type 18, state 3: last 8 hit points.
+DA20 2E core18_explode | Type 18, state 4: at the first marker of the explosion all other enemies die.
+DA25 80 core18_explode | Type 18, state 4: at the first marker of the explosion all other enemies die.
+DAAF 15 core0c_full | Type C, state 3: own hit handling, as D988, until 8 hit points are left.
+DAC0 30 core0c_full | Type C, state 3: own hit handling, as D988, until 8 hit points are left.
+DAF8 15 core0c_weak | Type C, state 4: last 8 hit points, as D9D1.
+DB1B 31 core0c_weak | Type C, state 4: last 8 hit points, as D9D1.
+DB2D 2E core0c_explode | Type C, state 5: event value 2 (25 frames) ends the fight, value 1 (18 frames later) replaces t
+DB32 80 core0c_explode | Type C, state 5: event value 2 (25 frames) ends the fight, value 1 (18 frames later) replaces t
+DEAC 32 target_10_level3 | Type 10, state 4: sound every 64 frames.
+DF0D 33 target_11_fight | Type 11, state 2: a hit picture after each hit, a sound every 64 frames.
+E125 15 target_25_fight | Type 25, state 2: own hit handling, because the damage has to be shown.
+E19A 80 boss_15_fight | Type 15, state 2: own hit handling, move and throw.
+E1B7 15 boss_15_fight | Type 15, state 2: own hit handling, move and throw.
+E2F1 15 thrown_26_fly | Type 26, state 2: fly; own hit handling without a picture change.
+E366 4B lift_right_wait | Type 22, state 1: wait for a player.
+E5CA 19 walker_move | Type 20: end of all states. During the pause only the gun is animated, otherwise walk and bob.
+E676 80 boss_2d_fight | Type 2D, state 2: own hit handling, then the phase in -3.
+E68A 15 boss_2d_fight | Type 2D, state 2: own hit handling, then the phase in -3.
+E89C 2E blast_4part_init | Types 2C, 21, 3B and 3C, state 0: explosion picture, no contact.
+E959 0D emitter_run | Types 30-33, state 1: fire when the delay is over and x is inside the window of the variant.
+EA5E 1B boss_3a_full | Type 3A, state 2: until 8 hit points are left.
+EA7B 04 boss_3a_full | Type 3A, state 2: until 8 hit points are left.
+EAAE 1B boss_3a_weak | Type 3A, state 3: last 8 hit points; own kill handling.
+EACB 04 boss_3a_weak | Type 3A, state 3: last 8 hit points; own kill handling.
+EADF 2E boss_3a_weak | Type 3A, state 3: last 8 hit points; own kill handling.
+EAE4 80 boss_3a_weak | Type 3A, state 3: last 8 hit points; own kill handling.
+EB41 4C boss_3a_pause | Type 3A, state 6: pause.
+EE01 1A boss_34_idle | Type 34, state 2: pause, then 4 pictures of random length.
+B551 15 cshots_blow_up | End of the corridor boss: explode the objects that can be shot (records 8-11)
+A8C7 06 foe4_move_in | 
+A9A2 06 foe7_open | Start opening: fires in 32 frames
+A9E4 11 foe7_fire | 
+AA79 17 foe8_launch | 
+ACDF 0C foeC_fire | 
+AD52 07 foeC_hit_test | Test the 18 player shots (X = $1390) against the weak point and the shield
+89FB 03 play_check_bonus | Give an extra life to every player whose score has reached the next bonus score.
+8AE5 1E collide_shots_type5 | Stage type 5: 18 player shots (+5, +6 = hit point x, y) against the first 8 enemy records at 16
+8BCA 37 player_st_under_water | State 4: under water, cannot be hit, comes up after $5F frames or when up is pressed.
+8C5A 37 player_st_water | State 3: swimming. Down dives (state 4), the gun can be used.
+8F82 05 player_landed | 
+8FB8 37 player_leave_water | Floor under a swimming player: climb out, 29 frames.
+8FE7 37 player_enter_water | Change to state 3, splash for 12 frames.
+918A 35 player_items | Apply a picked up item (+$22), continue the laser beam, run the barrier.
+96EA 10 corridor_st_shock | State 3: electric shock from the closed wall, $60 frames.
+97C6 10 corridor_up | Up: walk to the next room, or touch the wall.
+9859 05 corridor_move_height | 
+9941 0E corridor_shot_ptrs | First shot record of player 0 / 1.
+994F 11 corridor_shot_ptrs | First shot record of player 0 / 1.
+9981 12 corridor_shoot_fire | Fire: a shot that circles around its flight path.
+99D2 10 corridor_shoot_laser | 
+9A25 13 corridor_shoot_spread | Spread: up to 5 shots in the free records, aim point by shot number (b6:652D).
+935D 14 shot_corridor_end | 
+943E 39 dying_start | 
+951B 36 dying_floor | 
+9522 37 dying_water | 
+9E24 0F player_shot_ptrs | First shot record of player 0 / 1.
+9E3C 11 player_shot_ptrs | First shot record of player 0 / 1.
+9E77 12 shoot_fire | Fire: circles around a centre that flies straight.
+9EDB 10 shoot_laser | 
+9F24 13 shoot_spread | Spread: up to 5 shots in the free records, angles 0, -1, +1, -2, +2 (32 steps to the circle).

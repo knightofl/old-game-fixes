@@ -1,0 +1,3 @@
+# run.sh TAG SECONDS QUESTIONFILE VAR=.. ...
+t=$1; s=$2; q=$3; shift 3
+env K_TAG=w_foes_$t K_PLAY=1 K_KEEP=1 W_Q=$q "$@" tools/mame.sh ../../analysis/evidence/foes/q.lua $s -snapname "w_foes/$t-%i" > analysis/evidence/foes/$t.txt 2>&1; echo "== $t"; grep -v "NOT.FOUND\|might not run" analysis/evidence/foes/$t.txt | tail -${L:-30}

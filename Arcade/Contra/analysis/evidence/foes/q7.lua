@@ -1,0 +1,10 @@
+-- remaining rare code: v list difficulty and side flag, player 2 penalty target, corridor lob natural, BB34 fight intervals, target b0 (C0), rank; type 9 scale
+assert(loadfile("../analysis/evidence/foes/q3.lua", "t", _ENV))()
+at(0xb801, function() inc("B801 h list entry from the left") end); at(0xbd0e, function() inc("BD0E v list entry, other side") end)
+at(0xb796, function() inc("B796 penalty target p2") end); at(0xb788, function() inc("B788 penalty target p1") end)
+at(0xbb32, function() inc("BB32 fight interval") end); at(0xbd7c, function() inc("BD7C fight interval v") end)
+at(0xa0ea, function() inc("A0EA speed 5/4") end); at(0xa0f5, function() inc("A0F5 speed 3/2") end); at(0xa0da, function() inc("A0DA speed 3/4") end)
+at(0xb1b4, function() inc("B1B4 natural lob") end)
+at(0xb23a, function() inc("B23A height C0, caller") end)
+at(0xbbdb, function() inc("BBDB right side open, stage " .. rd(0x10c6)) end)
+at(0xbbf2, function() inc("BBF2") end)

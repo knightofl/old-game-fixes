@@ -1,0 +1,21 @@
+assert(loadfile("../analysis/evidence/foes/q1.lua", "t", _ENV))()
+-- spawn points: ready / no ground, by side
+at(0xbb16, function() inc("BB16 point ready side " .. rd(0x1059)) end)
+at(0xbb18, function() local x = R"X"; inc("BB18 no ground side " .. rd(0x1059)) end)
+at(0xbb79, function() inc("BB79 foe_new tries a record, side " .. rd(0x1059)) end)
+at(0xbbac, function() inc("BBAC foe made, side " .. rd(0x1059) .. " type " .. rd(R"U"-0xf)) end)
+-- eshot_fire failures by caller
+local caller; at(0xa059, function() caller = rw(R"S") - 3 end)
+at(0xa06b, function() inc(string.format("A06B too near the edge, caller %04X type %02X", caller, rd(R"X"-0xf))) end)
+at(0xa0c6, function() inc(string.format("A0C6 no free record, caller %04X type %02X", caller, rd(R"X"-0xf))) end)
+at(0xa7a7, function() if st["CC"].value & 1 == 0 then inc("A7A7 type 3/13 got no shot, timer now " .. rd(R"X"+5)); if c.a7a7 or 0 < 3 then say("A7A7 no shot: %s", rec(R"X")) end end end)
+-- pieces: target against the target of the thrower
+at(0xa2ea, function() local x = R"X"; inc(string.format("piece at v test ok=%s", tostring((rd(R"U"-0xa & 0xffff)+0x1c-rd(x-0xa)+0x14)&0xff <= 0x29))) end)
+at(0xa201, function() local x = R"X"; if rd(x-0xf) == 4 and rd(x+5) == 0x2c then say("piece lands at v %02X, target %04X, p1 %02X/%02X p2 %02X/%02X", rd(x-0xa), rw(x+6), rd(0x1200), rd(0x1206), rd(0x12c0), rd(0x12c6)) end end)
+at(0xb754, function() inc("B754 penalty shots") end)
+at(0xaf2a, function() inc("AF2A type 10 stops at an edge") end)
+at(0xa589, function() inc(string.format("A589 sinks, stage %d", rd(0x10c6))) end)
+at(0xb1b4, function() say("B1B4 lob from walker: timer %02X", rd(R"X"+5)) end)
+at(0xb437, function() inc("B437 room 0B") end)
+at(0xaecb, function() inc("AECB sniper returns") end)
+at(0xa879, function() inc("A879 frogman kills a player, protected=" .. (rd(R"U"+5) >> 7)) end)

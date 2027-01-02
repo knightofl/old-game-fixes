@@ -1,0 +1,13 @@
+#!/bin/sh
+cd /Users/knightofl/rea-work/contra
+r(){ t=$1; s=$2; shift 2; env K_TAG=w_player_$t K_PLAY=1 "$@" tools/mame.sh cov.lua $s > analysis/evidence/player/cov_$t.txt 2>&1; }
+r 2p0 110 K_STAGE=0 K_TWO=1 K_GOD=1 K_KEEP=1 K_WEAK=1 K_WEAPON=4
+r 2p1 90 K_STAGE=1 K_TWO=1 K_GOD=1 K_KEEP=1 K_WEAK=1 K_WEAPON=4
+r 2p1f 60 K_STAGE=1 K_TWO=1 K_GOD=1 K_KEEP=1 K_WEAK=1 K_WEAPON=14 K_SEED=3
+r 1s 60 K_STAGE=1 K_GOD=1 K_KEEP=1 K_WEAK=1 K_WEAPON=A
+r 2p2 90 K_STAGE=2 K_TWO=1 K_GOD=1 K_KEEP=1 K_WEAK=1 K_WEAPON=14
+r 2p3 120 K_STAGE=3 K_TWO=1 K_GOD=1 K_KEEP=1 K_WEAK=1 K_WEAPON=2
+r 2p5 90 K_STAGE=5 K_TWO=1 K_GOD=1 K_KEEP=1 K_WEAK=1 K_WEAPON=14 K_SEED=2
+r 2p0d 200 K_STAGE=0 K_TWO=1
+r 1p3 150 K_STAGE=3 K_KEEP=1 K_WEAK=1 K_SEED=5
+r 1p6 150 K_STAGE=6 K_KEEP=1 K_WEAK=1 K_SEED=4
