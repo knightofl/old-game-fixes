@@ -1,0 +1,21 @@
+# 참조를 찾지 못했지만 온전히 해독되는 잔존 코드
+code 61fc
+code 6710
+code 7bd0
+code 7bdc
+code 97da
+code 92df
+code 9ac6
+code 9b75
+code a38e
+code aa09
+code aa31
+code b224
+code b4dc
+code bd70
+code bd7f
+code bf6a
+code c5c4
+code bd11   # 쓰이지 않는 소리 요청 $11
+code bd25   # $15
+code bd8e   # $2A

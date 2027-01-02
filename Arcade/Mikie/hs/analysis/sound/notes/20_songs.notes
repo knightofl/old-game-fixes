@@ -1,0 +1,375 @@
+# 곡 표($089F)에서 만든 이름
+L 089F fx_tbl
+H 089F 효과음 $01-$0B, $13-$1F의 곡 포인터: 항목마다 2개 (슬롯 1, 슬롯 6)
+L 08FF song4_tbl
+H 08FF 4채널 음악 $21-$29의 곡 포인터: 항목마다 4개 (슬롯 2-5)
+L 0947 song6_tbl
+H 0947 6채널 음악 $2A-$2F의 곡 포인터: 항목마다 6개 (슬롯 1-6)
+C 089F 효과음 $01
+C 08A3 효과음 $02
+C 08A7 효과음 $03
+C 08AB 효과음 $04
+C 08AF 효과음 $05
+C 08B3 효과음 $06
+C 08B7 효과음 $07
+C 08BB 효과음 $08
+C 08BF 효과음 $09
+C 08C3 효과음 $0A
+C 08C7 효과음 $0B
+C 08CB 효과음 $13
+C 08CF 효과음 $14
+C 08D3 효과음 $15
+C 08D7 효과음 $16
+C 08DB 효과음 $17
+C 08DF 효과음 $18
+C 08E3 효과음 $19
+C 08E7 효과음 $1A
+C 08EB 효과음 $1B
+C 08EF 효과음 $1C
+C 08F3 효과음 $1D
+C 08F7 효과음 $1E
+C 08FB 효과음 $1F
+C 08FF 음악 $21
+C 0907 음악 $22
+C 090F 음악 $23
+C 0917 음악 $24
+C 091F 음악 $25
+C 0927 음악 $26
+C 092F 음악 $27
+C 0937 음악 $28
+C 093F 음악 $29
+C 0947 음악 $2A
+C 0953 음악 $2B
+C 095F 음악 $2C
+C 096B 음악 $2D
+C 0977 음악 $2E
+C 0983 음악 $2F
+L 098F fx01_ch1
+H 098F 효과음 $01, 슬롯 1
+L 0991 fx01_ch1_loop1
+L 0995 fx01_ch1_loop2
+L 099D fx01_ch2
+H 099D 효과음 $01, 슬롯 6
+L 09A2 fx02_ch1
+H 09A2 효과음 $02, 슬롯 1
+L 09A4 fx02_ch1_loop1
+L 09C9 fx02_ch2
+H 09C9 효과음 $02, 슬롯 6
+L 09CE fx03_ch1
+H 09CE 효과음 $03, 슬롯 1
+L 09D0 fx03_ch1_loop1
+L 09E4 fx03_ch1_loop2
+L 09EE fx03_ch1_loop3
+L 0A00 fx03_ch2
+H 0A00 효과음 $03, 슬롯 6
+L 0A05 fx04_ch1
+H 0A05 효과음 $04, 슬롯 1
+L 0A07 fx04_ch1_loop1
+L 0A0A fx04_ch1_loop2
+L 0A2C fx04_ch2
+H 0A2C 효과음 $04, 슬롯 6
+L 0A31 fx05_ch1
+H 0A31 효과음 $05, 슬롯 1
+L 0A33 fx05_ch1_loop1
+L 0A4C fx05_ch2
+H 0A4C 효과음 $05, 슬롯 6
+L 0A51 fx06_ch1
+H 0A51 효과음 $06, 슬롯 1
+L 0A53 fx06_ch1_loop1
+L 0A58 fx06_ch1_loop2
+L 0A6C fx06_ch1_loop3
+L 0A7C fx06_ch1_loop4
+L 0A83 fx06_ch2
+H 0A83 효과음 $06, 슬롯 6
+L 0A88 fx07_ch2
+H 0A88 효과음 $07, 슬롯 6
+L 0A89 fx07_ch1
+H 0A89 효과음 $07, 슬롯 1
+L 0A99 fx08_ch1
+H 0A99 효과음 $08, 슬롯 1
+L 0A9D fx08_ch1_loop1
+L 0A9E fx08_ch1_loop2
+L 0AC7 fx08_ch2
+H 0AC7 효과음 $08, 슬롯 6
+L 0ACF fx09_ch1
+H 0ACF 효과음 $09, 슬롯 1
+L 0AD1 fx09_ch1_loop1
+L 0AEE fx09_ch2
+H 0AEE 효과음 $09, 슬롯 6
+L 0AF3 fx0b_ch1
+H 0AF3 효과음 $0B, 슬롯 1
+L 0AF5 fx0b_ch1_loop1
+L 0AF7 fx0b_ch1_loop2
+L 0B0B fx0b_ch2
+H 0B0B 효과음 $0B, 슬롯 6
+L 0B10 fx13_ch1
+H 0B10 효과음 $13, 슬롯 1
+L 0B12 fx13_ch1_loop1
+L 0B46 fx13_ch2
+H 0B46 효과음 $13, 슬롯 6
+L 0B4B fx14_ch2
+H 0B4B 효과음 $14, 슬롯 6
+L 0B4C fx14_ch1
+H 0B4C 효과음 $14, 슬롯 1
+L 0B60 fx15_ch1
+H 0B60 효과음 $15, 슬롯 1
+L 0B62 fx15_ch1_loop1
+L 0B65 fx15_ch1_loop2
+L 0B70 fx15_ch1_loop3
+L 0B7B fx15_ch2
+H 0B7B 효과음 $15, 슬롯 6
+L 0B80 fx16_ch2
+H 0B80 효과음 $16, 슬롯 6
+L 0B81 fx16_ch1
+H 0B81 효과음 $16, 슬롯 1
+L 0B92 fx17_ch1
+H 0B92 효과음 $17, 슬롯 1
+L 0B97 fx17_ch1_loop1
+L 0BAC fx17_ch1_loop2
+L 0BB7 fx17_ch2
+H 0BB7 효과음 $17, 슬롯 6
+L 0BBC fx17_ch2_loop1
+L 0BD4 fx18_ch1
+H 0BD4 효과음 $18, 슬롯 1
+L 0BE0 fx18_ch1_loop1
+L 0C0C fx18_ch2
+H 0C0C 효과음 $18, 슬롯 6
+L 0C1C fx19_ch1
+H 0C1C 효과음 $19, 슬롯 1
+H 0C1C 효과음 $19, 슬롯 6
+L 0C1D fx1a_ch2
+H 0C1D 효과음 $1A, 슬롯 6
+L 0C1E fx1a_ch1
+H 0C1E 효과음 $1A, 슬롯 1
+L 0C38 fx1b_ch1
+H 0C38 효과음 $1B, 슬롯 1
+H 0C38 효과음 $1B, 슬롯 6
+H 0C38 효과음 $1C, 슬롯 1
+H 0C38 효과음 $1C, 슬롯 6
+L 0C39 fx1d_ch1
+H 0C39 효과음 $1D, 슬롯 1
+L 0C3B fx1d_ch1_loop1
+L 0C3E fx1d_ch1_loop2
+L 0C5D fx1d_ch2
+H 0C5D 효과음 $1D, 슬롯 6
+L 0C62 fx0a_ch1
+H 0C62 효과음 $0A, 슬롯 1
+H 0C62 효과음 $1E, 슬롯 1
+L 0C64 fx0a_ch1_loop1
+L 0C7A fx0a_ch2
+H 0C7A 효과음 $0A, 슬롯 6
+H 0C7A 효과음 $1E, 슬롯 6
+L 0C7F fx1f_ch1
+H 0C7F 효과음 $1F, 슬롯 1
+L 0C81 fx1f_ch1_loop1
+L 0C8B fx1f_ch1_loop2
+L 0C91 fx1f_ch1_loop3
+L 0C98 fx1f_ch1_loop4
+L 0C9F fx1f_ch1_loop5
+L 0CA6 fx1f_ch1_loop6
+L 0CAC fx1f_ch2
+H 0CAC 효과음 $1F, 슬롯 6
+L 0CB1 song21_ch1
+H 0CB1 4채널 음악 $21, 채널 1 (슬롯 2)
+L 0CB6 song21_ch1_loop1
+L 0D3D song21_ch1_loop2
+L 0D4A song21_ch1_loop3
+L 0D9B song21_ch2
+H 0D9B 4채널 음악 $21, 채널 2 (슬롯 3)
+L 0DA0 song21_ch2_loop1
+L 0E87 song21_ch3
+H 0E87 4채널 음악 $21, 채널 3 (슬롯 4)
+L 0E89 song21_ch3_loop1
+L 0E8C song21_ch3_loop2
+L 0F21 song21_ch4
+H 0F21 4채널 음악 $21, 채널 4 (슬롯 5)
+L 0F26 song22_ch1
+H 0F26 4채널 음악 $22, 채널 1 (슬롯 2)
+L 0F49 song22_ch1_loop1
+L 0F6C song22_ch1_loop2
+L 0FAA song22_ch1_loop3
+L 0FAF song22_ch1_loop4
+L 0FE7 song22_ch2
+H 0FE7 4채널 음악 $22, 채널 2 (슬롯 3)
+L 0FF5 song22_ch2_loop1
+L 0FFF song22_ch2_loop2
+L 1002 song22_ch2_loop3
+L 1011 song22_ch2_loop4
+L 1020 song22_ch2_loop5
+L 103C song22_ch3
+H 103C 4채널 음악 $22, 채널 3 (슬롯 4)
+L 105D song22_ch3_loop1
+L 1061 song22_ch3_loop2
+L 10B3 song22_ch3_loop3
+L 10E1 song22_ch4
+H 10E1 4채널 음악 $22, 채널 4 (슬롯 5)
+L 1104 song22_ch4_loop1
+L 1127 song22_ch4_loop2
+L 1165 song22_ch4_loop3
+L 116A song22_ch4_loop4
+L 117E song22_ch4_loop5
+L 1195 song23_ch1
+H 1195 4채널 음악 $23, 채널 1 (슬롯 2)
+L 1196 song24_ch1
+H 1196 4채널 음악 $24, 채널 1 (슬롯 2)
+L 1198 song24_ch1_loop1
+L 119B song24_ch1_loop2
+L 121E song24_ch4
+H 121E 4채널 음악 $24, 채널 4 (슬롯 5)
+L 121F song24_ch3
+H 121F 4채널 음악 $24, 채널 3 (슬롯 4)
+L 1224 song24_ch2
+H 1224 4채널 음악 $24, 채널 2 (슬롯 3)
+L 122B song24_ch2_loop1
+L 123A song24_ch2_loop2
+L 1258 song25_ch2
+H 1258 4채널 음악 $25, 채널 2 (슬롯 3)
+L 125F song25_ch2_loop1
+L 126C song25_ch1
+H 126C 4채널 음악 $25, 채널 1 (슬롯 2)
+L 126E song25_ch1_loop1
+L 1271 song25_ch1_loop2
+L 1293 song25_ch3
+H 1293 4채널 음악 $25, 채널 3 (슬롯 4)
+L 1298 song25_ch4
+H 1298 4채널 음악 $25, 채널 4 (슬롯 5)
+L 1299 song26_ch1
+H 1299 4채널 음악 $26, 채널 1 (슬롯 2)
+L 12A1 song26_ch1_loop1
+L 1396 song26_ch1_loop2
+L 13B9 song26_ch1_loop3
+L 13CF song26_ch3
+H 13CF 4채널 음악 $26, 채널 3 (슬롯 4)
+L 13D7 song26_ch3_loop1
+L 14D9 song26_ch3_loop2
+L 14FC song26_ch3_loop3
+L 1512 song26_ch2
+H 1512 4채널 음악 $26, 채널 2 (슬롯 3)
+L 151D song26_ch2_loop1
+L 1524 song26_ch2_loop2
+L 1535 song26_ch2_loop3
+L 154A song26_ch2_loop4
+L 1551 song26_ch2_loop5
+L 155E song26_ch2_loop6
+L 1565 song26_ch4
+H 1565 4채널 음악 $26, 채널 4 (슬롯 5)
+L 156E song26_ch4_loop1
+L 15DB song26_ch4_loop2
+L 16A6 song27_ch1
+H 16A6 4채널 음악 $27, 채널 1 (슬롯 2)
+L 16A8 song27_ch1_loop1
+L 16C8 song27_ch2
+H 16C8 4채널 음악 $27, 채널 2 (슬롯 3)
+L 16CD song27_ch4
+H 16CD 4채널 음악 $27, 채널 4 (슬롯 5)
+L 16CE song27_ch3
+H 16CE 4채널 음악 $27, 채널 3 (슬롯 4)
+L 16D3 song28_ch1
+H 16D3 4채널 음악 $28, 채널 1 (슬롯 2)
+L 16D5 song28_ch1_loop1
+L 16D8 song28_ch1_loop2
+L 1725 song28_ch1_loop3
+L 1737 song28_ch2
+H 1737 4채널 음악 $28, 채널 2 (슬롯 3)
+L 173C song28_ch3
+H 173C 4채널 음악 $28, 채널 3 (슬롯 4)
+L 173E song28_ch3_loop1
+L 1741 song28_ch3_loop2
+L 1755 song28_ch3_loop3
+L 176B song28_ch4
+H 176B 4채널 음악 $28, 채널 4 (슬롯 5)
+L 1770 song29_ch1
+H 1770 4채널 음악 $29, 채널 1 (슬롯 2)
+L 1771 song2a_ch1
+H 1771 6채널 음악 $2A, 채널 1 (슬롯 1)
+L 1773 song2a_ch1_loop1
+L 1776 song2a_ch1_loop2
+L 17B0 song2a_ch1_loop3
+L 17FC song2a_ch2
+H 17FC 6채널 음악 $2A, 채널 2 (슬롯 2)
+L 1801 song2a_ch3
+H 1801 6채널 음악 $2A, 채널 3 (슬롯 3)
+L 1804 song2a_ch3_loop1
+L 1888 song2a_ch3_loop2
+L 18A0 song2a_ch4
+H 18A0 6채널 음악 $2A, 채널 4 (슬롯 4)
+L 18A3 song2a_ch4_loop1
+L 1928 song2a_ch5
+H 1928 6채널 음악 $2A, 채널 5 (슬롯 5)
+L 192A song2a_ch5_loop1
+L 192D song2a_ch5_loop2
+L 1940 song2a_ch5_loop3
+L 195F song2a_ch6
+H 195F 6채널 음악 $2A, 채널 6 (슬롯 6)
+L 1964 song2b_ch3
+H 1964 6채널 음악 $2B, 채널 3 (슬롯 3)
+L 1965 song2b_ch1
+H 1965 6채널 음악 $2B, 채널 1 (슬롯 1)
+L 1967 song2b_ch1_loop1
+L 1970 song2b_ch4
+H 1970 6채널 음악 $2B, 채널 4 (슬롯 4)
+L 1971 song2b_ch2
+H 1971 6채널 음악 $2B, 채널 2 (슬롯 2)
+L 1973 song2b_ch2_loop1
+L 197C song2b_ch5
+H 197C 6채널 음악 $2B, 채널 5 (슬롯 5)
+L 1981 song2b_ch6
+H 1981 6채널 음악 $2B, 채널 6 (슬롯 6)
+L 1986 song2c_ch3
+H 1986 6채널 음악 $2C, 채널 3 (슬롯 3)
+L 1987 song2c_ch1
+H 1987 6채널 음악 $2C, 채널 1 (슬롯 1)
+L 1989 song2c_ch1_loop1
+L 1994 song2c_ch4
+H 1994 6채널 음악 $2C, 채널 4 (슬롯 4)
+L 1995 song2c_ch2
+H 1995 6채널 음악 $2C, 채널 2 (슬롯 2)
+L 1997 song2c_ch2_loop1
+L 19A2 song2c_ch5
+H 19A2 6채널 음악 $2C, 채널 5 (슬롯 5)
+L 19A7 song2c_ch6
+H 19A7 6채널 음악 $2C, 채널 6 (슬롯 6)
+L 19AC song2d_ch1
+H 19AC 6채널 음악 $2D, 채널 1 (슬롯 1)
+L 19AE song2d_ch1_loop1
+L 19BB song2d_ch2
+H 19BB 6채널 음악 $2D, 채널 2 (슬롯 2)
+L 19BD song2d_ch2_loop1
+L 19CA song2d_ch3
+H 19CA 6채널 음악 $2D, 채널 3 (슬롯 3)
+L 19CC song2d_ch3_loop1
+L 19D9 song2d_ch4
+H 19D9 6채널 음악 $2D, 채널 4 (슬롯 4)
+L 19DE song2d_ch5
+H 19DE 6채널 음악 $2D, 채널 5 (슬롯 5)
+L 19E3 song2d_ch6
+H 19E3 6채널 음악 $2D, 채널 6 (슬롯 6)
+L 19E8 song2e_ch1
+H 19E8 6채널 음악 $2E, 채널 1 (슬롯 1)
+L 19EA song2e_ch1_loop1
+L 1A0F song2e_ch1_loop2
+L 1A2C song2e_ch2
+H 1A2C 6채널 음악 $2E, 채널 2 (슬롯 2)
+L 1A31 song2e_ch3
+H 1A31 6채널 음악 $2E, 채널 3 (슬롯 3)
+L 1A57 song2e_ch4
+H 1A57 6채널 음악 $2E, 채널 4 (슬롯 4)
+L 1A59 song2e_ch4_loop1
+L 1A95 song2e_ch5
+H 1A95 6채널 음악 $2E, 채널 5 (슬롯 5)
+L 1ABD song2e_ch6
+H 1ABD 6채널 음악 $2E, 채널 6 (슬롯 6)
+L 1AC2 song2f_ch1
+H 1AC2 6채널 음악 $2F, 채널 1 (슬롯 1)
+L 1AC4 song2f_ch1_loop1
+L 1AEE song2f_ch3
+H 1AEE 6채널 음악 $2F, 채널 3 (슬롯 3)
+L 1AEF song2f_ch2
+H 1AEF 6채널 음악 $2F, 채널 2 (슬롯 2)
+L 1AF4 song2f_ch4
+H 1AF4 6채널 음악 $2F, 채널 4 (슬롯 4)
+L 1AF6 song2f_ch4_loop1
+L 1B17 song2f_ch6
+H 1B17 6채널 음악 $2F, 채널 6 (슬롯 6)
+L 1B18 song2f_ch5
+H 1B18 6채널 음악 $2F, 채널 5 (슬롯 5)

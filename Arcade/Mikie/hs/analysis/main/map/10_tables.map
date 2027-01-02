@@ -1,0 +1,67 @@
+# 디스패치 테이블 (참조 위치 -> 테이블)
+table ceba 13 2     # mikie 6246 IRQ main_state
+table ce6b 7 2      # mikie 61ba 작업 디스패치
+ptrs  ce79 1 2      # mikie 작업 7번 자리는 데이터 $D42D 를 가리킴(코드 아님)
+table ce7b 9 2
+table cec0 5 2     # mikie 634c
+table ceca 5 2     # mikie 63cc
+table cee3 8 2     # mikie 64d4
+table cf37 3 2     # 6548
+table cfbe 11 2    # mikie 6647
+table cfd4 8 2     # mikie 6655
+table f6ce 4 2     # mikie cad7 테스트 모드
+table cfe4 3 2     # mikie 66b5
+table cfea 3 2     # mikie 6741
+table cff0 5 2     # mikie 6781
+table d01b 8 2     # mikie 6899
+table d02f 4 2     # mikie 69a1
+table d037 6 2     # mikie 6a79
+table d1e6 4 2     # mikie 71f2
+table d82b 9 2     # mikie 7d1a
+ptrs  d83d 6 2     # mikie 위 표에 이어지는 데이터 포인터
+table d849 4 2     # mikie 7def
+table d8bd 7 2    # mikie 8308
+table d933 3 2     # mikie 8756
+table d969 3 2     # mikie 8811
+table e05d 8 2     # mikie 9ca8
+table e176 3 2     # mikie a692
+table ef3c 19 2    # mikie a725
+ptrs  ef62 2 2
+table f6b2 7 2     # mikie c52d
+table f6c0 7 2     # mikie c9f2
+table f6d6 3 2     # mikie cae5
+table f6dc 4 2     # mikie cb33
+table f6e4 4 2     # mikie cb40
+table f6ec 3 2     # mikie cba4
+table cfff 7 2     # mikie 67d8
+table d023 4 2     # mikie 68f2
+table d423 7 2     # mikie 77be (바로 뒤는 데이터)
+table d871 8 2     # mikie 7f23
+table 8680 4 2     # mikie 867b (코드 사이에 놓인 표)
+table da8e 7 2     # mikie 9441
+table dad1 7 2     # mikie 97c6
+table ef4a 5 2     # a736
+table ef54 3 2     # a75f
+table ef5a 4 2     # a780
+table ef90 2 2     # a9c4
+table aad7 4 2     # mikie aadb
+table f045 5 2     # mikie ade1
+table f04f 5 2     # mikie ae01
+table f059 5 2     # mikie af0a
+table f063 5 2     # mikie af2d
+table f071 3 2     # mikie b090
+table f087 5 2     # mikie b258
+table f091 3 2     # mikie b2ca
+table f097 4 2     # mikie b2e4
+table f0c1 7 2     # mikie b6e1
+table f0f1 7 2     # mikie b81b
+table f0ff 4 2     # mikie b871
+table f107 2 2     # mikie b9c8
+table f1ef 8 2     # bf8c
+table f09f 3 2     # mikie b3ff
+table f0a5 7 2     # mikie b45b
+table f0b3 7 2     # mikie b5c4
+table f0d9 3 2     # mikie b72c
+table d8af 7 2     # mikie 80ad -> 8303 의 같은 디스패처 사용
+table da7a 4 2     # 91ca LDY A,U -> 91f8 JSR ,Y (방향별 충돌 판정)
+table f037 7 2     # mikie 6820 -> $29B6 -> ad4c JMP [$29B6] (스테이지별)

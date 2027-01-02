@@ -1,0 +1,6 @@
+# 직접 페이지: 리셋/자가 진단은 $30, 본 프로그램($6095 이후)은 $29
+dp 6000 cc3e 29
+dp cc3f ce06 30
+dp ce07 ffff 29
+func cc3f reset
+func 620a irq_handler

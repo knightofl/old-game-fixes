@@ -1,0 +1,1303 @@
+# 구획 8: $B703-$C3F1, $F2C7-$F43B
+# 방향 값은 pad와 같다: 1 왼쪽(X-), 2 오른쪽(X+), 4 위(Y+), 8 아래(Y-). 0은 정지
+# 확실하지 않은 해석에는 ?를 붙였다.
+
+S B6DD enemies_hall2
+
+# ---- RAM
+R 2989 chase_delay    이전 방의 추적자가 문으로 따라 들어올 때까지 남은 프레임. 0이 되면 등장 단계가 시작된다
+R 298A entry_zone     복도(방 1, 3)에 들어설 때의 구간 번호(0, 5, 6). 추적자의 +2에 들어간다
+R 2C10 obj0_ix        주인공 기준 주소(obj0 + $10). X나 Y에 넣고 -$10..+$27로 접근한다
+R 2C20 end_step     방 7에서는 연출 단계(end_step_tbl의 색인). 방 0에서는 주인공 자리의 X좌표로 쓰인다($C723에서 학생의 자리와 맞바꿈)
+R 2C21 end_timer    방 7에서는 연출 대기 프레임. 방 0에서는 주인공 자리의 Y좌표
+R 2C29 scene_on       방 7 연출이 시작되면 1. obj13을 두 번 애니메이션하지 않게 막는다
+R 2C38 obj1_on        obj1 사용 중. 방마다 주된 추적자, 방 7에서는 탈것
+R 2CB8 obj3_ix        obj3 + $10. 복도에서는 날아가는 물건, 방 2에서는 춤추는 무리의 첫 번째
+R 2EA0 obj12_on       방 6, 7에서는 배경 위쪽을 흐르는 두 칸짜리 물체
+R 2EB0 obj12_ix       obj12 + $10
+R 2EB3 cloud1_ready   구름 1(obj12)을 초기화했으면 1
+R 2EE8 obj13_ix       obj13 + $10. 방 1-5의 두 번째 추적자, 방 6, 7에서는 기다리는 인물
+R 2F5A obj15_12       obj15의 +$12. 방 6을 끝낼 때 지운다. 뜻은 미확인
+R 2FCC cloud2_ready   구름 2(sub0)를 초기화했으면 1
+R 30FD door_rec_ptr   주인공이 서 있는 문의 상태 기록 주소($3120 표 안)
+R 3C94 vram_secret3   숨은 문구를 지울 때 세 번째 줄 시작
+R 3C97 vram_secret2   두 번째 줄 시작
+R 3C9A vram_secret1   첫 번째 줄 시작
+R 3D6C vram_demo_over 데모 중 GAME OVER가 깜박이는 위치
+
+# ======== 복도의 두 번째 추적자(obj13): 같은 구간에 없을 때의 길 찾기와 순찰
+H B6DD ---- chaser2_r1_seg0: 방 1 구간 0에 있는 obj13의 다음 방향
+H B6DD 주인공도 구간 0이면 순찰(patrol_dir), 아니면 obj1과 같은 코드로 구간 출구를 향한다.
+H B6DD X = 추적자, Y = 주인공. 돌려주는 B = 방향. chaser2의 표($F0C1)에서 불린다.
+L B6DD chaser2_r1_seg0
+C B6DD 구간 0의 두 갈래 길 좌표
+C B6E0 주인공의 구간 번호
+C B6E2 같은 구간이면 순찰
+C B6E4 다르면 다음 구간으로 가는 길 찾기
+H B6E7 ---- chaser2_r1_seg5: 방 1 구간 5에 있는 obj13의 다음 방향
+L B6E7 chaser2_r1_seg5
+C B6E7 구간 5의 길 좌표
+C B6EC 주인공도 구간 5인가
+C B6EE 그렇다면 순찰
+H B6F3 ---- chaser2_r1_seg6: 방 1 구간 6에 있는 obj13의 다음 방향
+H B6F3 이 구간에서는 주인공이 다른 곳에 있으면 쫓아가지 않고 멈춘다.
+L B6F3 chaser2_r1_seg6
+C B6F3 구간 6의 길 좌표
+C B6F8 주인공도 구간 6인가
+C B6FC 아니면 정지
+
+H B6FE ---- patrol_dir: 두 갈래 길을 오가는 순찰 방향을 정한다
+H B6FE U = 길 기록 5바이트: 윗길 Y, 아랫길 Y, 막힌 구간의 X 시작과 끝(0 = 없음), 막힌 구간에서 지나갈 수 있는 Y.
+H B6FE 주인공의 위치를 보지 않고 길을 따라 돌아다닌다. +$17 = 마지막 가로 방향, +$18 = 지금 방향, +$1B = 마지막으로 길을 바꾼 X.
+H B6FE ? 원작 버그 후보: 방향이 0($B6FC, $B83C에서 정지)이면 왼쪽 처리로 들어가고, +$1B에서 충분히 멀지 않으면 $B741이 0을 그대로 돌려줘 계속 서 있다.
+L B6FE patrol_dir
+C B6FE 지금 가는 방향
+C B700 1은 0으로, 나머지는 그대로 짝수로 만들어 표의 바이트 위치로 쓴다
+C B702 방향별 순찰 처리
+
+H B708 ---- patrol_left: 왼쪽으로 순찰 중
+H B708 길을 바꾼 곳에서 충분히 멀어졌으면(마친 바퀴가 많을수록 짧은 거리) 다른 길로 옮겨 간다.
+L B708 patrol_left
+C B708 두 픽셀 앞의 위치
+C B70B 그곳이 길 위인가
+C B70D 막혔으면 방향 전환
+L B70F patrol_far_check
+C B70F 길을 바꾸는 간격 표
+C B713 마지막으로 길을 바꾼 X에서
+C B715 얼마나 왔는지
+C B719 절댓값
+C B71A 마친 바퀴 수를 색인으로
+C B71C 최대 3
+C B722 간격보다 가까우면
+C B724 그대로 진행
+C B726 이 자리에서 길을 바꾼다
+C B728 새 기준 위치로 기억
+H B72C 가로로 더 갈 수 없을 때: 가능하면 다른 길로, 안 되면 뒤로 돈다.
+L B72C patrol_blocked
+C B72C 윗길에 있는가
+C B730 아니면 위로 올라가 본다
+C B732 아래로 내려갈 수 있는지 (C = 1이면 불가)
+C B735 갈 수 있으면 아래로
+L B737 patrol_turn_back
+C B737 마지막 가로 방향을 뒤집는다: 1 -> 2
+C B73C 왼쪽이었으면 오른쪽
+C B73E 오른쪽이었으면 왼쪽(1)
+L B741 patrol_keep
+C B741 지금 방향 유지
+L B744 patrol_go_down
+C B744 아래로
+L B747 patrol_try_up
+C B747 위로 올라갈 수 있는지
+C B74A 막혔으면 뒤로 돈다
+C B74C 위로
+L B74F patrol_change_aisle
+C B74F 윗길이면 아래로, 아랫길이면 위로
+C B755 내려갈 수 있는지
+C B75A 안 되면 계속 직진
+C B75C 올라갈 수 있는지
+C B75F 안 되면 계속 직진
+C B761 위로
+
+H B764 ---- can_stand: 좌표가 길 위인지 검사한다
+H B764 입력 A = X, B = Y, U = 길 기록. C = 1이면 갈 수 없는 곳.
+L B764 can_stand
+C B764 윗길보다 위면 불가
+C B768 아랫길보다 아래면 불가
+C B76C 왼쪽 벽 $18
+C B770 오른쪽 벽 $EA
+C B774 막힌 구간이 없는 길이면 통과
+C B778 막힌 구간에서도 이 Y는 지나갈 수 있다
+C B77C 막힌 구간의 왼쪽이면 통과
+C B780 막힌 구간 안이면 불가
+C B784 C = 0: 갈 수 있다
+C B786 C = 1: 갈 수 없다
+H B788 ---- patrol_right: 오른쪽으로 순찰 중. 처리는 patrol_left와 같다
+L B788 patrol_right
+C B788 두 픽셀 오른쪽
+C B78A 길 위인가
+C B78C 막혔으면 방향 전환
+C B78E 아니면 길을 바꿀 때인지 본다
+H B791 ---- patrol_up: 위로 옮겨 가는 중
+L B791 patrol_up
+C B791 바로 다음 명령으로 가는, 하는 일 없는 분기
+H B793 ---- patrol_vertical: 위아래로 옮겨 가는 중. 길 끝에 닿으면 다시 가로로 걷는다
+L B793 patrol_vertical
+C B793 진행 방향으로 두 픽셀 앞
+C B795 아직 두 길 사이면
+C B799 계속 간다
+C B79C 어느 길에 닿았는지: 위로 가던 중이면 윗길
+C B7A2 아래로 가던 중이면 아랫길 Y
+C B7A6 윗길 Y
+C B7A8 도착한 길의 Y
+C B7AA 전에 걷던 가로 방향으로
+C B7AE 두 픽셀 앞의 X를 구하고
+C B7B0 Y는 도착한 길로 바꿔
+C B7B2 갈 수 있는지 본다
+C B7B4 막혔으면 반대쪽으로
+C B7B6 전에 걷던 방향으로 계속
+H B7B9 ---- step_ahead: 방향 A로 두 픽셀 앞의 좌표를 D(A = X, B = Y)로 구한다
+L B7B9 step_ahead
+C B7B9 방향별 (dx, dy) 표, 색인은 짝수 방향 값
+C B7BF X + dx
+C B7C1 Y + dy
+
+H B7C4 ---- room3_chaser2: 방 3의 obj13 (방 1의 $B68A과 같은 구성)
+H B7C4 들어온 뒤 $20프레임은 움직이지 않고, 가로에서 세로로 방향을 바꿀 때도 $20프레임 멈춘다.
+L B7C4 room3_chaser2
+C B7C7 없으면 끝
+C B7CB 상태 $0A = 문이나 고함에 맞아 쓰러진 상태
+C B7CF 일어날 때까지 기다리는 처리로
+C B7D3 등장 직후의 대기 시간
+C B7D5 $20프레임이 지났는가
+C B7D9 아직이면 세기만 한다
+C B7DC 방향 전환 뒤 멈춰 있는가
+C B7E0 멈춤 시간 감소
+C B7E4 다 지났으면 다시 움직인다
+C B7E7 방 3의 구간별 처리 표
+C B7EA Y = 주인공
+C B7EE 이전 방향을 보관
+C B7F2 자기 구간 번호로
+C B7F5 새 방향을 B로 얻는다
+C B7F9 이전이 세로 방향이었으면 멈추지 않는다
+C B7FD 새 방향이 가로여도 멈추지 않는다
+C B801 가로에서 세로로 바뀌면 $20프레임 멈춤
+C B807 새 방향 기록
+C B809 보는 방향이 달라졌는지
+C B80E 달라졌으면 그 방향의 걷기 그림으로
+C B811 이동 방향
+C B813 방 3의 구간 규칙에 따라 이동
+H B817 ---- chaser2_r3_seg0: 방 3 구간 0에 있는 obj13의 다음 방향
+L B817 chaser2_r3_seg0
+C B817 구간 0의 길 좌표
+C B81A 주인공의 구간
+C B81C 같은 구간이면 순찰
+C B820 다르면 구간 출구로
+H B823 ---- chaser2_r3_seg5: 방 3 구간 5에 있는 obj13의 다음 방향
+L B823 chaser2_r3_seg5
+C B823 구간 5의 길 좌표
+C B828 주인공도 구간 5인가
+C B82A 그렇다면 순찰
+H B831 ---- chaser2_r3_seg6: 방 3 구간 6에 있는 obj13의 다음 방향. 주인공이 다른 곳이면 정지
+L B831 chaser2_r3_seg6
+C B831 구간 6의 길 좌표
+C B836 주인공도 구간 6인가
+C B838 그렇다면 순찰
+C B83C 아니면 정지
+
+# ======== 복도 양 끝에서 물건을 던지는 인물 (방 1, 3)
+H B83E ---- hall_thrower: 복도에서 물건을 던지는 인물(obj2)과 날아가는 물건(obj3)을 처리한다
+H B83E obj2 상태(+1): 0 대기, 1 화면 끝에서 걸어 나옴, 2 조준, 3 던진 뒤. +3 = 남은 시간.
+H B83E obj3 상태(+1): 0 날아감, 1 부딪혀 멈춤. +$0D는 진행 방향(0 = 오른쪽).
+L B83E hall_thrower
+C B83E X = 던지는 인물
+C B841 U = 물건
+C B848 상태별 처리
+C B84D 이어서 물건을 움직인다
+H B850 ---- thrower_wait: 상태 0. 다음 등장까지 기다렸다가 주인공이 있는 길의 화면 끝에 나타난다
+L B850 thrower_wait
+C B850 두 프레임에 한 번만 센다
+C B856 등장까지 남은 시간
+C B85A Y = 주인공
+C B860 두 스프라이트를 모두 켠다
+C B864 방 1과 방 3은
+C B868 나타날 자리를 따로 정한다
+C B86C 방 1의 자리: tmp_50 = Y, tmp_51 = 0이면 왼쪽 끝
+L B86E thrower_place
+C B86E 주인공이 다니는 길의 높이에 맞춘다
+C B874 어느 쪽 끝인가
+C B878 물건은 오른쪽으로 날아간다
+C B87A 오른쪽을 보는 그림
+C B87E 인물 X = 6, 물건 X = $10
+C B883 오른쪽 끝: 인물 X = $FA, 물건 X = $F0
+C B886 물건은 왼쪽으로 날아간다
+C B88A 왼쪽을 보는 그림
+C B890 인물과 물건의 X
+C B894 든 자세 $B4, 물건 $BC
+C B89B 물건의 속성
+C B89F 10프레임 동안 걸어 나온다
+C B8A3 상태 1로
+
+H B8A6 ---- thrower_pos_r1: 방 1에서 나타날 자리를 정한다
+H B8A6 결과: tmp_50 = Y, tmp_51 = 0이면 왼쪽 끝, 아니면 오른쪽 끝. 주인공의 구간과 위치를 따른다.
+L B8A6 thrower_pos_r1
+C B8A6 주인공의 구간
+C B8A8 구간 0
+C B8AA 구간 6
+C B8AE 구간 5
+C B8B2 구간 1-4(층 사이): 아래층 Y $12의 오른쪽
+C B8B8 구간 0: 주인공이 아랫길($52)에 있으면 그 길
+C B8BE 아니면 윗길 $5C
+C B8C2 오른쪽 끝
+C B8C5 구간 5: 아랫길 $0A에 있으면
+C B8CB 윗길 $12
+C B8CF 주인공이 X $68보다 오른쪽이면 오른쪽 끝에서
+C B8D5 왼쪽 끝
+C B8D8 오른쪽 끝
+C B8DB 아랫길에서는 언제나 오른쪽 끝
+C B8E0 구간 6: 아랫길 $9A에 있으면 그 길
+C B8EA 아니면 윗길 $A4
+C B8EE 주인공이 화면 오른쪽 절반(X >= $80)이면 오른쪽 끝에서
+C B8F5 왼쪽 끝
+C B8F8 방 3의 자리를 구해
+C B8FA 같은 방법으로 놓는다
+H B8FD ---- thrower_pos_r3: 방 3에서 나타날 자리를 정한다 (방 1과 좌우가 반대인 구조)
+L B8FD thrower_pos_r3
+C B8FD 주인공의 구간
+C B8FF 구간 0
+C B901 구간 6
+C B905 구간 5
+C B909 구간 1-4: Y $5A의 왼쪽
+C B90F 구간 0: 아랫길 $9A
+C B915 또는 윗길 $A4
+C B919 언제나 왼쪽 끝
+C B91C 구간 5: 아랫길 $52에 있으면
+C B922 윗길 $5A
+C B926 주인공이 X $98보다 오른쪽이면 오른쪽 끝에서
+C B92C 왼쪽 끝
+C B92F 오른쪽 끝
+C B932 아랫길에서는 언제나 왼쪽 끝
+C B937 구간 6: 아랫길 $0A에 있으면 그 길
+C B941 아니면 윗길 $12
+C B945 화면 오른쪽 절반이면 오른쪽 끝에서
+C B94C 왼쪽 끝
+
+H B94F ---- thrower_enter: 상태 1. 10프레임 동안 한 픽셀씩 화면 안으로 들어온다
+L B94F thrower_enter
+C B94F 다 나왔으면 조준으로
+C B953 어느 쪽에서 나오는가
+C B957 오른쪽 끝에서 왼쪽으로
+C B959 든 물건도 함께
+C B95C 왼쪽 끝에서 오른쪽으로
+C B961 $40프레임 동안 조준
+C B965 상태 2로
+H B968 ---- thrower_aim: 상태 2. 조준이 끝나면 던진다
+L B968 thrower_aim
+C B968 조준 시간
+C B96C 던지는 소리
+C B96F 던진 자세
+C B973 $80프레임 뒤에 사라진다
+C B977 물건의 +$12를 켜서 날아가게 한다
+C B979 상태 3으로
+H B97C ---- thrower_leave: 상태 3. 잠시 서 있다가 사라지고, 난이도에 따라 다음 등장 시각을 정한다
+L B97C thrower_leave
+C B97C 남은 시간
+C B980 3번 항목 = 다음 등장까지의 시간
+C B982 방 1의 난이도 표
+C B989 다음 등장까지 (두 프레임에 1씩 준다)
+C B98C 인물을 지운다
+C B98E 상태 0으로
+
+H B993 ---- thrown_step: 날아가는 물건(obj3)의 상태별 처리
+L B993 thrown_step
+C B993 물건이 없으면 끝
+C B997 아직 손에 들려 있으면 끝
+C B99B 상태별 처리 표
+H B9A4 ---- thrown_fly: 상태 0. 화면 끝이나 정해진 장애물에 닿을 때까지 날아간다
+L B9A4 thrown_fly
+C B9A4 이번 프레임의 이동
+C B9A8 방향
+C B9AC 오른쪽으로: X $E8에서 끝
+C B9B2 왼쪽으로: X $18에서 끝
+C B9B8 방마다 물건이 걸리는 자리가 있다
+C B9BE 방 1의 장애물 세 곳
+L B9C1 thrown_hit_check
+C B9C1 세 곳을 차례로 본다
+C B9C5 같은 높이인가
+C B9CB X 차이가
+C B9CF 3픽셀 이내인가
+C B9D3 아니면 다음 자리
+L B9D5 thrown_break
+C B9D5 $40프레임 동안 부딪힌 그림 $A0
+C B9DC 상태 1로
+C B9DF 다음 장애물
+C B9E6 방 3의 장애물 세 곳
+L B9EB thrown_move
+C B9F0 문에 맞았는가
+C B9F4 속도 5픽셀
+C B9F9 지금 X
+C B9FB 방향이 왼쪽이면 뺀다
+C B9FF 오른쪽으로
+C BA04 왼쪽으로
+H BA09 ---- thrown_end: 상태 1. $40프레임 뒤에 물건을 지운다
+L BA09 thrown_end
+C BA09 부딪힌 그림을 보이는 시간
+C BA0E 물건을 끄고
+C BA10 상태와 표시를 처음으로
+C BA12 다시 손에 들린 상태
+
+# ======== 방 2의 춤추는 무리
+L BA17 dancer_kick
+C BA17 무리의 이동
+C BA1A 마친 바퀴 수
+C BA1C 둘 이상이면 바로
+C BA20 방에 들어온 뒤의 프레임 수
+C BA29 X = 첫 번째 인물(obj3)
+C BA2C U = 동작의 바깥쪽 절반(obj2)
+C BA2F 이미 누군가 하고 있으면 이어서 한다
+C BA33 아홉 명
+L BA37 kick_find
+C BA37 가로로 $18픽셀 이내이고
+C BA3E (-$18..+$18)
+C BA42 세로로도 $18픽셀 이내인
+C BA47 사람을 찾는다
+C BA4D 바깥쪽 절반을 켠다
+C BA52 누가 하는지 기억
+C BA54 높이를 그 사람에게 맞춘다
+C BA58 두 번째 스프라이트는 16픽셀 위
+C BA5D 기본은 16픽셀 왼쪽
+C BA5F 주인공이 어느 쪽인가
+C BA66 주인공이 오른쪽이거나 같은 자리면 16픽셀 오른쪽
+C BA67 방향 0 = 오른쪽
+C BA6A 방향 1 = 왼쪽
+C BA6C 방향 기록
+C BA70 바깥쪽 절반의 X
+C BA77 두 애니메이션을 처음부터 맞춰 시작
+C BA7D 인물 쪽 그림, 번호 = 방향
+C BA83 X = obj2
+C BA85 바깥쪽 그림
+C BA8D 다음 사람
+H BA95 이미 시작한 동작: 바깥쪽 절반을 인물에 붙여 움직이고 네 번 되풀이하면 끝낸다.
+L BA95 kick_follow
+C BA95 X = 동작 중인 인물
+C BA97 방향에 따라 16픽셀 왼쪽
+C BA9D 또는 오른쪽
+C BA9E 인물의 좌표에 맞춘다
+C BAA2 obj2의 두 스프라이트
+C BAA9 위쪽 절반은 16픽셀 위
+C BAAE X = obj2, U = 인물
+C BAB0 바깥쪽 그림만 진행 (인물은 $AE25에서)
+C BAB3 인물이 마지막 그림(타일 $0A)이고
+C BAB9 그 시간도 끝났으면
+C BABD 한 번 한 것으로 센다
+C BAC1 네 번 했는가
+C BAC5 횟수를 지우고
+C BAC7 obj2를 끈다
+C BACC 인물은 평소의 춤으로 되돌린다
+
+H BAD2 ---- dancers_move: 춤추는 인물 아홉 명(obj3-obj11)의 이동
+H BAD2 +1 = 0이면 제자리(+$12, +$13)를 중심으로 +$14픽셀 안을 좌우로 오가고, 주인공이 가까우면 +1 = 1이 되어 원을 그리며 돈다.
+H BAD2 +$0D: 오갈 때는 0 오른쪽, 2 왼쪽. 원을 돌 때는 16방향 각도(0 위, 4 오른쪽, 8 아래, $0C 왼쪽).
+L BAD2 dancers_move
+C BAD5 아홉 명
+L BAD9 dancer_loop
+C BAD9 없는 자리는 건너뛴다
+C BADF 원을 돌고 있는가
+C BAE3 좌우로 한 걸음
+C BAE5 상태가 바뀐 뒤의 시간
+C BAE8 10프레임 동안은 다시 바꾸지 않는다
+C BAF1 제자리에 왔을 때만
+C BAF4 원을 돌기 시작할 수 있다
+C BAF8 주인공이 가까운가
+C BAFB 멀면 계속 오간다
+C BAFF X를 제자리로 맞추고, B = 제자리 Y
+C BB06 걷던 방향
+C BB0A 오른쪽으로 걷던 중이면 각도 4에서 시작
+C BB0F 주인공이 아래쪽이거나 같은 높이면 시계 방향
+C BB14 위쪽이면 반시계 방향
+C BB16 왼쪽으로 걷던 중이면 각도 $0C에서 시작
+C BB1B 주인공이 위쪽이면 시계 방향
+C BB20 반시계 방향
+C BB21 도는 방향: 0 시계, 1 반시계
+C BB23 각도를 바꿀 시간과
+C BB25 경과 시간을 처음부터
+C BB27 원을 도는 상태로
+H BB2C ---- dancer_sway: 제자리를 중심으로 좌우로 오간다 (프레임당 3/8픽셀)
+L BB2C dancer_sway
+C BB2C 방향
+C BB30 오른쪽으로 $0060/256픽셀
+C BB37 위쪽 스프라이트도 함께
+C BB3A 제자리 + 범위에
+C BB3E 닿았으면
+C BB42 왼쪽으로 돌아선다
+C BB47 왼쪽으로 같은 속도
+C BB4E 위쪽 스프라이트도 함께
+C BB51 제자리 - 범위에 닿으면
+C BB59 오른쪽으로 돌아선다
+H BB5C 원을 도는 중: 제자리로 돌아왔을 때 주인공이 멀어졌으면 다시 좌우로 오간다.
+L BB5C dancer_circle
+C BB5C 원을 따라 한 걸음
+C BB5E 돌기 시작한 뒤의 시간
+C BB61 10프레임 동안은 검사하지 않는다
+C BB69 제자리에 왔는가
+C BB6D 주인공이 아직 가까우면
+C BB6F 한 바퀴 더
+C BB71 제자리에 정확히 맞춘다
+C BB78 높이도
+C BB7A 위쪽 스프라이트
+C BB7F 오가는 상태로
+C BB83 왼쪽부터 걷기 시작
+H BB89 ---- dancer_circle_step: 정해진 프레임마다 각도를 1/16바퀴 돌리고 그 방향으로 움직인다
+L BB89 dancer_circle_step
+C BB89 각도를 바꿀 때가 됐는가
+C BB8D 시계 방향이면 +1
+C BB92 반시계 방향이면 -1
+C BB93 새 각도 (0-15)
+C BB99 각도에 맞는 속도
+C BB9C 4번 항목 = 각도를 유지하는 시간 (길수록 큰 원)
+C BB9E 방 2의 난이도 표
+C BBA7 남은 시간 감소
+C BBA9 속도만큼 이동
+L BBAC dancer_next
+C BBAC 다음 사람
+H BBB6 ---- dancer_at_home: 제자리에서 4픽셀 이내면 C = 1
+L BBB6 dancer_at_home
+C BBB6 제자리와의 가로 차이
+C BBBA -4..+4
+C BBC0 세로 차이
+C BBC4 -4..+4
+C BBCA 제자리다
+C BBCC 제자리가 아니다
+H BBCE ---- dancer_near_player: 주인공이 난이도에 따른 거리 안에 있으면 C = 1
+L BBCE dancer_near_player
+C BBCE 주인공과의 가로 차이
+C BBD5 5번 항목 = 알아차리는 거리
+C BBD7 방 2의 난이도 표
+C BBDE 거리 r
+C BBE2 비교용 2r
+C BBE5 -r..+r 안인가
+C BBEB 세로 차이도
+C BBF0 같은 방법으로
+C BBF6 가깝다
+C BBF8 멀다
+H BBFA ---- set_circle_velocity: 16방향 각도(B)를 속도(+$0E, +$10)로 바꾼다
+H BBFA 4분의 1바퀴의 사인 표를 부호와 순서를 바꿔 네 번 쓴다. 최대 $80/256 = 프레임당 0.5픽셀.
+L BBFA set_circle_velocity
+C BBFA 사분면 안의 위치 0-3
+C BBFF (작은 성분, 큰 성분) 표
+C BC04 속도의 상위 바이트는 0
+C BC05 사분면 번호
+C BC07 0: 위에서 오른쪽으로
+C BC09 1: 오른쪽에서 아래로
+C BC0D 2: 아래에서 왼쪽으로
+C BC11 X 속도 = -표[0]
+C BC13 두 바이트 부호 바꾸기
+C BC1B Y 속도 = -표[1]
+C BC1D 부호 바꾸기
+C BC25 X 속도 = 표[0]
+C BC29 Y 속도 = 표[1]
+C BC2E X 속도 = 표[1]
+C BC32 Y 속도 = -표[0]
+C BC34 부호 바꾸기
+C BC3C 사분면 3: Y 속도 = 표[0]
+C BC40 X 속도 = -표[1]
+C BC42 부호 바꾸기
+
+# ---- 앞부분 보충 주석
+C B6EA 주인공의 구간 번호
+C B6F0 다른 구간이면 구간 5의 길 찾기로
+C B6F6 주인공의 구간 번호
+C B717 음수면
+C B71E 네 단계까지만
+C B72E (윗길 Y와 비교)
+C B739 비트 0이 1이면 왼쪽이었다
+C B753 아랫길에 있으면 위로
+C B758 갈 수 있으면 아래로
+C B766 윗길 위쪽
+C B76A 아랫길 아래쪽
+C B77E 막힌 구간 왼쪽은 통과
+C B79E 위(4)로 가던 중인가
+C B7AC 1은 0으로 바꿔 표의 위치로
+C B7C9 끝
+C B7E2 아직 멈춰 있다
+C B7F7 A = 이전 방향, B = 새 방향
+C B826 주인공의 구간
+C B834 주인공의 구간
+C B854 홀수 프레임은 쉰다
+C B870 인물과
+C B872 물건의 Y
+C B897 인물의 타일
+C B899 물건의 타일
+C B8A1 나오는 시간
+C B8B5 두 값을 한 번에
+C B8C0 정한 Y를
+C B8C7 구간 5의 아랫길
+C B8E2 구간 6의 아랫길
+C B911 구간 0의 아랫길
+C B91E 구간 5의 아랫길
+C B939 구간 6의 아랫길
+C B963 조준 시간
+C B999 아직 손에 있다
+C B9AE 아직 끝이 아니면 장애물 검사
+C B9B0 화면 끝에 닿았다
+C B9B4 아직 끝이 아니면 장애물 검사
+C B9C7 장애물의 Y
+C B9CD 장애물의 X
+C B9D8 부딪힌 그림을 보이는 시간
+C B9E1 남은 자리 수
+C BA01 새 X
+C BA06 새 X
+C BA1E 바로 시작
+C BA35 남은 사람 수
+C BA39 주인공 X
+C BA40 멀면 다음 사람
+C BA44 주인공 Y
+C BA4B 멀면 다음 사람
+C BA4F 위쪽 스프라이트도 켠다
+C BA6E 바깥쪽 그림 번호로도 쓴다
+C BABF 되풀이한 횟수
+C BAE1 그렇다면 원 처리로
+C BAEC 시간만 기록
+C BB0C 각도 4
+C BB18 각도 $0C
+C BB40 아직이면 그대로
+C BB63 넘었으면 검사
+C BB8E 도는 방향
+C BBA5 다음에 각도를 바꿀 시간
+C BBE0 거리의 두 배
+C BBF4 세로로 멀다
+C BBFC 0-3
+C BC18 X 속도 기록
+C BC22 Y 속도 기록
+
+# ======== 사운드 요청
+S BC4A sound_request
+H BC4A ---- snd_request_always: 데모 중이라도 무조건 소리를 요청한다 (A = 소리 번호). 코인 소리만 쓴다
+C BC4A 큐에는 $80 표시를 먼저
+C BC4E 다음에 소리 번호를 넣는다
+H BC52 ---- snd_request: 소리 A를 요청한다. 사운드 큐에 $80, 번호를 차례로 넣는다
+H BC52 데모(game_active = 0)에서는 DIP 스위치의 데모 소리가 켜져 있어야 들어간다. Y와 B가 바뀐다.
+C BC52 $80 = 다음 바이트가 소리 번호라는 표시
+C BC56 소리 번호
+L BC58 snd_put_if_allowed
+H BC58 ---- snd_put_if_allowed: 소리를 내도 될 때만 B를 큐에 넣는다
+C BC58 데모에도 소리를 내는 설정이면 통과
+C BC5C 게임 중인가
+C BC5E 소리 없는 데모면 버린다
+L BC60 snd_put
+H BC60 ---- snd_put: B를 사운드 큐에 넣고 쓰기 위치를 한 칸 옮긴다
+H BC60 넘침 검사는 없다. 큐가 가득 차면 읽지 않은 요청을 덮어쓴다.
+C BC60 쓰기 위치
+C BC65 큐의 끝($2ABF)을 넘으면
+C BC6B 처음으로 돌아간다
+C BC6F 새 쓰기 위치
+H BC73 ---- snd_dispatch: IRQ마다 사운드 CPU에 명령을 최대 한 바이트 보낸다
+H BC73 큐에서 $80, 번호를 꺼내면 snd_seq_tbl에서 (snd_cmds 안의 시작 위치, 명령 수)를 찾아 이번 프레임부터 한 바이트씩 보낸다.
+H BC73 $80이 아닌 값은 명령 바이트로 보고 그대로 보낸다.
+C BC73 보내던 명령이 남아 있으면 이어서
+C BC77 큐에서 한 바이트
+C BC79 비어 있으면 끝
+C BC7B $80 표시인가
+C BC7D 아니면 그 값을 바로 명령으로
+C BC7F 다음 바이트 = 소리 번호
+C BC81 항목은 2바이트
+C BC82 A = 시작 위치, B = 명령 수
+C BC87 남은 명령 수
+C BC89 명령 바이트 목록
+C BC8C 이 소리의 첫 명령
+C BC8E 보낼 위치
+L BC90 snd_send_next
+C BC90 보낼 위치에서
+C BC92 남은 수를 줄이고
+C BC94 한 바이트를 꺼낸다
+C BC96 다음 위치
+L BC98 snd_send
+C BC98 명령 래치에 쓰고
+C BC9B SOUNDON을 0에서 1로 바꿔
+C BCA0 사운드 CPU에 인터럽트를 건다
+L BCA4 snd_get
+H BCA4 ---- snd_get: 사운드 큐에서 한 바이트를 B로 꺼낸다. 비어 있으면 C = 1
+C BCA4 읽기 위치
+C BCA6 쓰기 위치와 같으면 빈 큐
+C BCAA 한 바이트
+C BCAC 끝을 넘으면
+C BCB1 처음으로
+C BCB4 새 읽기 위치
+C BCB6 C = 0: 꺼냈다
+C BCB9 C = 1: 비어 있다
+
+# 소리 번호별 요청 루틴. 명령의 뜻은 사운드 CPU 쪽 분석에 따른다:
+# 00 모든 채널 정지, 01-0A와 15-20 효과음, 0B/0D/0F/11/13 두 채널 효과음, 21-29 네 채널 곡, 2A-2F 여섯 채널 배경음악, 3F 2A 곡 끝내기
+H BCBC ---- snd_stop: 소리 $00 = 명령 00 (모든 소리 정지)
+H BCBC 이 아래의 루틴은 모두 번호를 A에 넣고 snd_request로 간다. 머리 주석의 명령 바이트는 snd_seq_tbl과 snd_cmds에서 찾은 것이다.
+H BCBC 앞에 00이 붙은 소리는 먼저 모든 채널을 멈춘다. 방이 바뀔 때, 이름 입력이 끝날 때, 방 6을 나갈 때 등에 부른다.
+L BCBC snd_stop
+C BCBC 명령 00
+H BCC1 ---- snd_bgm_room0: 소리 $02 = 명령 00, 26. 방 0의 시작 곡 (방별 곡 표 $CFFF)
+L BCC1 snd_bgm_room0
+C BCC1 명령 00, 26
+H BCC6 ---- snd_game_start: 소리 $03 = 명령 00, 2D. 게임을 시작해 첫 화면을 지운 뒤($6715)
+L BCC6 snd_game_start
+C BCC6 명령 00, 2D
+H BCCB ---- snd_coin: 소리 $01 = 명령 00, 2B. 게임 중이 아닐 때 코인을 넣으면($62EB). 데모 소리 설정과 상관없이 난다
+L BCCB snd_coin
+C BCCB 명령 00, 2B
+C BCCD 유일하게 snd_request_always를 쓴다
+H BCD0 ---- snd_push_student: 소리 $04 = 명령 0D. 방 0에서 옆 학생을 엉덩이로 밀 때마다($95BD), 데모에서 같은 동작을 할 때($6DFD)
+L BCD0 snd_push_student
+C BCD0 명령 0D
+H BCD5 ---- snd_knock_away: 소리 $05 = 명령 0F. 학생이 의자에서 떨어질 때($96A5)
+L BCD5 snd_knock_away
+C BCD5 명령 0F
+H BCDA ---- snd_throw: 소리 $06 = 명령 07. 주인공이 물건을 던질 때($8900)와 적의 투척물이 나타날 때($B286)
+L BCDA snd_throw
+C BCDA 명령 07
+H BCDF ---- snd_room_leave: 소리 $07 = 명령 2C. 방을 옮길 때 소리를 멈춘 뒤 내는 음악($68C7)
+L BCDF snd_room_leave
+C BCDF 명령 2C
+H BCE4 ---- snd_caught: 소리 $08 = 명령 1E. 붙잡혀 game_state 6으로 넘어갈 때($6870)
+L BCE4 snd_caught
+C BCE4 명령 1E
+H BCE9 ---- snd_bgm_hall: 소리 $09 = 명령 00, 25. 방 1, 3(복도)의 시작 곡
+L BCE9 snd_bgm_hall
+C BCE9 명령 00, 25
+H BCEE ---- snd_bgm_room4: 소리 $0A = 명령 00, 24. 방 4의 시작 곡
+L BCEE snd_bgm_room4
+C BCEE 명령 00, 24
+H BCF3 ---- snd_bgm_room5: 소리 $0B = 명령 00, 21. 방 5의 시작 곡
+L BCF3 snd_bgm_room5
+C BCF3 명령 00, 21
+H BCF8 ---- snd_thrown_hit2: 소리 $0C = 명령 09. 투척물이 벽 등에 맞을 때, 표 $F091의 둘째 (방향 값 2)
+L BCF8 snd_thrown_hit2
+C BCF8 명령 09
+H BCFD ---- snd_door_open: 소리 $0D = 명령 05. 보통 문을 열 때($C229)
+L BCFD snd_door_open
+C BCFD 명령 05
+H BD02 ---- snd_door_hit: 소리 $0E = 명령 17. 문에 적이 맞았을 때($C204)
+L BD02 snd_door_hit
+C BD02 명령 17
+H BD07 ---- snd_bgm_room2: 소리 $0F = 명령 00, 22. 방 2의 시작 곡
+L BD07 snd_bgm_room2
+C BD07 명령 00, 22
+H BD0C ---- snd_thrown_hit4: 소리 $10 = 명령 08. 투척물이 맞을 때, 표 $F091의 셋째 (방향 값 4)
+L BD0C snd_thrown_hit4
+C BD0C 명령 08
+H BD16 ---- snd_extra_life: 소리 $12 = 명령 1D. 점수로 잔기가 늘 때($9BBA)
+L BD16 snd_extra_life
+C BD16 명령 1D
+H BD1B ---- snd_player_down: 소리 $13 = 명령 18. 주인공이 튕겨 넘어질 때(문 뒤에서 튀어나온 것에 맞음 $A546, 방 2에서 춤추는 인물에 부딪힘 $C5C0)
+L BD1B snd_player_down
+C BD1B 명령 18
+H BD20 ---- snd_miss: 소리 $14 = 명령 00, 27. 붙잡힌 뒤 잔기를 잃는 장면($69C8)
+L BD20 snd_miss
+C BD20 명령 00, 27
+H BD2A ---- snd_name_entry: 소리 $16 = 명령 00, 2A. 순위표에 들어 이름을 입력할 때의 음악($6AFB)
+L BD2A snd_name_entry
+C BD2A 명령 00, 2A
+H BD2F ---- snd_game_over: 소리 $17 = 명령 00, 2E. 잔기가 0이 되었을 때($6A21)
+L BD2F snd_game_over
+C BD2F 명령 00, 2E
+H BD34 ---- snd_door_close: 소리 $18 = 명령 03. 보통 문을 닫을 때($C226)
+L BD34 snd_door_close
+C BD34 명령 03
+H BD39 ---- snd_garden_done: 소리 $19 = 명령 00, 2F. 방 6을 끝내고 방 7로 갈 때($C048)
+L BD39 snd_garden_done
+C BD39 명령 00, 2F
+H BD3E ---- snd_heart_out: 소리 $1A = 명령 06. 방 4의 물건이 부서져 하트가 나올 때($9352), 주운 하트가 글자 칸으로 날아갈 때($A6D8)
+L BD3E snd_heart_out
+C BD3E 명령 06
+H BD43 ---- snd_exit_open: 소리 $1B = 명령 1A. 물건을 다 모아 출구가 열릴 때 한 번($8EAA)
+L BD43 snd_exit_open
+C BD43 명령 1A
+H BD48 ---- snd_enemy_touch: 소리 $1C = 명령 1F. 적이 주인공을 붙잡은 순간($C438 등)
+L BD48 snd_enemy_touch
+C BD48 명령 1F
+H BD4D ---- snd_shout: 소리 $1D = 명령 0B. 고함 동작($9196)과 데모의 같은 장면($6F67)
+L BD4D snd_shout
+C BD4D 명령 0B
+H BD52 ---- snd_letter: 소리 $1E = 명령 11. 편지 글자가 채워질 때($8E0E)와 남은 보너스를 더할 때($8EF0, $90B6)
+L BD52 snd_letter
+C BD52 명령 11
+H BD57 ---- snd_wide_door_close: 소리 $1F = 명령 02. 10번, 18번 문을 닫을 때($C21C)
+L BD57 snd_wide_door_close
+C BD57 명령 02
+H BD5C ---- snd_wide_door_open: 소리 $20 = 명령 04. 10번, 18번 문을 열 때($C21F)
+L BD5C snd_wide_door_open
+C BD5C 명령 04
+H BD61 ---- snd_door_bonus: 소리 $21 = 명령 14. 복도의 문에서 나온 인물이 5000점을 줄 때($A45A)
+L BD61 snd_door_bonus
+C BD61 명령 14
+H BD66 ---- snd_door_trap: 소리 $22 = 명령 15. 복도의 문 뒤에서 무언가 튀어나올 때($A4F7)
+L BD66 snd_door_trap
+C BD66 명령 15
+H BD6B ---- snd_hall_throw: 소리 $23 = 명령 16. 복도의 인물이 물건을 던질 때($B96C)
+L BD6B snd_hall_throw
+C BD6B 명령 16
+H BD70 소리 $24 = 명령 00, 29. 부르는 곳을 찾지 못했다.
+L BD70 snd_24_unused
+C BD70 명령 00, 29
+H BD75 ---- snd_name_done: 소리 $25 = 명령 3F. 이름 입력을 마쳤을 때 되풀이하던 음악(2A)을 끝내게 한다($6BF0)
+L BD75 snd_name_done
+C BD75 명령 3F
+H BD7A ---- snd_secret_near: 소리 $26 = 명령 01. 방 4의 숨은 보너스 자리 앞에 섰을 때($943F)
+L BD7A snd_secret_near
+C BD7A 명령 01
+H BD7F 소리 $27 = 명령 1B (snd_exit_open과 같은 명령). 부르는 곳을 찾지 못했다.
+L BD7F snd_27_unused
+C BD7F 명령 1B
+H BD84 ---- snd_bgm_room6: 소리 $28 = 명령 00, 28. 방 6의 시작 곡
+L BD84 snd_bgm_room6
+C BD84 명령 00, 28
+H BD89 ---- snd_thrown_hit0: 소리 $29 = 명령 0A. 투척물이 맞을 때, 표 $F091의 첫째 (방향 값 0)
+L BD89 snd_thrown_hit0
+C BD89 명령 0A
+
+# ======== 숨은 저작권 문구
+S BD98 scene_ending
+H BD98 ---- secret_copyright: 데모에서 특정 조작을 네 번 하면 숨은 문구를 잠깐 보여준다
+H BD98 "THIS SOFTWARE IS / AN ORIGINAL PRODUCT / OF KONAMI". START1을 누르는 순간 1P 위 + 2P 아래만 눌려 있으면 한 번으로 센다($6EEF).
+H BD98 네 번이면 $2FBB = 8이 되고($6F11), 여기서 매번 줄여 가며 그리다가 0이 되면 지운다.
+L BD98 secret_copyright
+C BD98 남은 횟수
+C BD9B 요청이 없으면 끝
+C BD9D 하나 줄이고
+C BDA0 0이 되었으면 지운다
+C BDA2 첫째 줄
+C BDA7 둘째 줄
+C BDAC 셋째 줄은 아래로 이어서
+H BDAF ---- secret_line: 문구 한 줄을 그린다. U = 화면 위치(2바이트), 글자..., $3F
+L BDAF secret_line
+C BDAF 화면 위치
+C BDB1 색 속성
+L BDB3 secret_char
+C BDB3 다음 글자
+C BDB5 $3F = 끝
+C BDB9 ASCII에서 $30을 빼면 타일 번호 (@ = 빈칸 $10)
+C BDBD 색 RAM
+C BDC1 다음 글자 자리
+H BDC6 ---- secret_erase: 숨은 문구 세 줄을 빈칸으로 덮는다
+L BDC6 secret_erase
+C BDC6 첫째 줄
+C BDCB 둘째 줄
+C BDD0 셋째 줄은 아래로 이어서
+H BDD3 ---- secret_erase_line: X부터 24글자를 빈칸으로 채운다. 색 RAM은 그대로 둔다
+L BDD3 secret_erase_line
+C BDD3 A = 빈칸 타일 $10, B = 24글자
+L BDD6 secret_blank
+C BDD8 다음 글자 자리
+
+# ======== 방 6, 7의 배경과 연출
+H BDDF ---- garden_scenery: 방 6에서 기다리는 인물과 위쪽을 흐르는 두 물체를 처리한다
+H BDDF 흐르는 물체(타일 $A8/$A9와 $AA)는 구름이다. 화면 끝에 닿으면 준비 표시를 지워 처음 위치에서 다시 시작한다.
+L BDDF garden_scenery
+C BDDF 물체 1이 준비되었는가
+C BDE4 기다리는 인물
+C BDE7 두 스프라이트를 켠다
+C BDEE 제자리 애니메이션 4번
+C BDF6 자리: X = $90, Y = $A0
+C BDFC 아래쪽 스프라이트
+C BDFE 위쪽 스프라이트
+C BE01 가로 위치
+C BE08 흐르는 물체 1은 옆으로 두 칸
+C BE0D 스프라이트 두 개
+C BE0F X, Y, 타일, 속성 목록
+L BE12 cloud1_setup
+C BE12 두 칸 모두 켠다
+C BE19 준비 완료
+C BE1C X, Y
+C BE22 타일과 속성
+C BE26 두 번째 스프라이트는 +$28
+L BE2D cloud2_check
+C BE2D 흐르는 물체 2
+C BE30 준비되었으면 바로 이동으로
+C BE32 한 칸짜리(sub0)
+C BE39 준비 완료
+C BE3C 타일 $AA, 속성 $70
+C BE41 왼쪽 X = 8, Y = $C8에서 시작
+H BE48 ---- garden_drift: 기다리는 인물의 애니메이션과 흐르는 물체 이동 (방 6, 7 공용)
+H BE48 처음 위치를 넣을 때 X의 하위 바이트는 그대로 두므로, 물체 1은 시작 X = 끝 X($F8)인데도 몇 프레임 뒤 $F9로 넘어가 다시 흐른다.
+L BE48 garden_drift
+C BE48 방 7의 연출 중에는
+C BE4D 연출 쪽이 인물을 움직인다
+C BE53 흐르는 물체 1
+C BE56 프레임당 3/16픽셀 오른쪽으로
+C BE5D 오른쪽 절반은 16픽셀 옆
+C BE62 X $F8에 오면
+C BE68 끄고
+C BE6B 다시 준비하게 한다
+C BE6E 흐르는 물체 2
+C BE71 프레임당 1/4픽셀 오른쪽으로
+C BE78 X $E8에 오면
+C BE7E 끄고
+C BE81 다시 준비하게 한다
+
+L BE85 ending_scene
+C BE85 배경과 흐르는 물체
+C BE88 단계별 처리 표
+C BE8B 지금 단계
+H BE91 ---- end_step0: 연출 준비. 추적자를 지우고 두 사람을 제자리에 놓는다
+L BE91 end_step0
+C BE94 추적자들을 없앤다
+C BE9D 복도 물건을 얻은 표시($2993-$299A)를 모두 지운다
+C BEA5 X = 주인공
+C BEA8 Y = 기다리는 인물
+C BEAC 기다리는 인물의 새 애니메이션
+C BEB1 색과 방향
+C BEB8 주인공 위치: X = $81, Y = $90
+C BEC2 위쪽 스프라이트
+C BEC7 애니메이션 시간을 0으로
+C BEC9 위로 걷는 애니메이션
+C BECE 첫 그림을 바로 적용
+C BED1 다음 단계
+C BED4 연출 중 표시
+H BED8 ---- end_step1: 주인공이 인물이 있는 높이까지 천천히 올라간다
+L BED8 end_step1
+C BED8 기다리는 인물
+C BEDE 주인공
+C BEEB 위쪽 스프라이트
+C BEF0 Y가 $A0에 닿을 때까지
+C BEF4 $20프레임 쉬고
+C BEF9 다음 단계
+H BEFD ---- end_step2: $20프레임 동안 기다리는 인물만 움직인다
+L BEFD end_step2
+C BEFD 기다리는 인물
+L BF03 end_wait
+C BF03 시간이 다 되면
+C BF08 다음 단계
+H BF0C ---- end_step3: 주인공이 하트가 그려진 편지를 내민다 (MAME 화면으로 확인)
+L BF0C end_step3
+C BF0C 주인공
+C BF0F 아래 타일 $49, 위 타일 $41
+C BF17 속성 $30
+C BF1E 기다리는 인물
+C BF21 아래 타일 $9C, 위 타일 $94
+L BF29 end_next_40
+C BF29 이 자세로 $40프레임
+C BF2E 다음 단계
+H BF32 ---- end_step4: 자세를 유지하며 기다린다
+L BF32 end_step4
+C BF32 시간만 센다
+H BF34 ---- end_step5: 기다리던 인물이 주인공에게 입을 맞춘다
+L BF34 end_step5
+C BF34 주인공
+C BF37 타일 $4A/$42
+C BF3F 기다리는 인물
+C BF42 타일 $88/$80
+C BF4A $40프레임 뒤 다음 단계
+H BF4C ---- end_step6: 기다린 뒤 주인공이 웃는 그림으로 바꾼다
+L BF4C end_step6
+C BF4C 자세 유지
+C BF51 주인공만
+C BF5C $40프레임 뒤 마지막 단계
+L BF5E end_step7
+C BF5E 자세 유지
+H BF6A ---- anim_step_five_unused: 객체 0-3과 11의 애니메이션을 한 단계씩 진행한다. 부르는 곳을 찾지 못했다
+L BF6A anim_step_five_unused
+C BF6A 객체 0부터
+C BF6D 네 개
+C BF74 다음 객체
+C BF7B 객체 11
+H BF82 ---- demo_game_over_blink: 게임 중이 아니면(데모) GAME OVER를 16프레임마다 켰다 껐다 한다
+H BF82 방 0의 추적자 처리($A72C)와 방 시작 연출($90EA)에서 부른다.
+L BF82 demo_game_over_blink
+C BF82 실제 게임이면 하지 않는다
+C BF86 프레임 번호가
+C BF8A 16의 배수일 때만 건너뛴다
+C BF8C 쓸 자리
+C BF8F 색 속성 (스프라이트보다 앞)
+C BF91 16프레임마다 번갈아
+C BF93 글자를 보일 차례
+C BF95 빈칸 아홉 개
+C BF99 빈칸 타일
+L BF9B over_erase
+C BFA1 다음 글자 자리
+L BFA9 over_show
+C BFA9 글자 타일 목록
+C BFAC 두 낱말
+L BFB0 over_word
+C BFB0 네 글자씩
+L BFB4 over_char
+C BFB4 다음 글자
+C BFBC 다음 자리
+C BFC3 낱말 사이 한 칸
+
+# ======== 방에서 매 프레임 하는 일과 문
+S BFCB room_step
+H BFCB ---- room_step: 게임 중 매 프레임, 주인공과 적이 움직인 뒤에 부르는 처리 목록 ($684C)
+L BFCB room_step
+C BFCB 적이나 물건에 맞았는가
+C BFCE 하트와 물건 줍기
+C BFD1 모은 하트에 따라 편지 글자 보이기
+C BFD4 주울 것을 화면에 놓기
+C BFD7 복도의 문 뒤 사건
+C BFDA 복도의 깜박이는 표시
+C BFDD 복도의 화살표 점멸
+C BFE0 주운 하트를 날릴 준비
+C BFE3 날아가는 하트의 이동
+C BFE6 방 4, 5의 깜박이는 표식
+C BFE9 방 시작 직후의 정리
+C BFEC 방 4의 숨은 보너스 자리
+C BFEF 문에 맞은 obj1
+C BFF2 문에 맞은 obj13
+C BFF5 문에 맞은 obj3
+C BFF8 던진 물건이 적에 맞았는가
+C BFFB 열린 문 닫기
+C BFFE 방 6의 끝
+C C001 문 열고 나가기
+C C004 방마다 다른 처리
+C C006 방 0
+C C008 방 2가 아니면 끝
+C C00C 방 2: 이미 넘어지는 중(동작 6)이면
+C C011 검사하지 않는다
+C C013 춤추는 인물과 부딪혔는가
+L C018 room_step_students
+C C018 방 0: 밀려난 학생의 이동
+C C01B 오래 붙어 있으면 학생이 밀쳐 낸다
+L C01E room_step_popups
+C C01E 점수 글자의 표시 시간
+
+H C022 ---- garden_exit_check: 방 6에서 하트를 다 모으고 위쪽 가운데로 가면 방 7(엔딩)로 넘어간다
+L C022 garden_exit_check
+C C022 방 6에서만
+C C028 하트를 다 모았는가
+C C02D Y $8C 이상이고
+C C034 X $68부터
+C C039 왼쪽 밖이면 아직
+C C03B $98까지면
+C C03F 주인공 표시와
+C C042 obj15 표시를 지우고
+C C045 소리를 멈춘 뒤
+C C048 완료 음악
+C C04B 방 7, 단계 5(다음 방 준비)로
+
+H C053 ---- door_control: 문 앞에 선 주인공의 문 열기, 닫기, 나가기를 처리한다
+H C053 door_phase: 0 문 밖, 2 문 앞, 4 문을 지나감. 문 열기 버튼은 버튼 1(pad 비트 4)이다.
+H C053 방 1, 3에서는 언제나, 나머지 방에서는 exit_open이 켜진 뒤에만 열 수 있다.
+H C053 +$1A(주인공) = 행선지 항목 주소 {새 방에서 추적자가 열고 들어올 문 번호, 방 번호, 입구 번호}. 첫 바이트 0 = 들어갈 수 없는 문.
+L C053 door_control
+C C053 X = 주인공
+C C056 문을 지나갔으면
+C C05B 다음 방으로
+C C05F 동작 2 중에는 문을 다루지 않는다
+C C065 어느 문 앞에 있는가
+C C068 문 앞이 아니다
+C C06A 행선지 항목 기억
+C C06D 문 영역 항목 기억
+C C070 문 번호 (비트 7은 목록 끝 표시)
+C C074 1부터이므로 하나 뺀다
+C C075 상태 기록은 문마다 8바이트
+C C07D 문 앞에 있는 동안은 자동으로 닫히지 않게 시간을 되돌린다
+C C07F find_door가 막 2로 해 두었으므로
+C C084 언제나 여기서 갈라진다
+C C086 아래 두 명령은 실행되지 않는 것으로 보인다
+L C08B door_not_here
+C C08B 깜박이던 문의 색을 되돌린다
+L C08F door_check
+C C08F 문이 열려 있는가
+C C093 닫혀 있다
+L C095 door_is_open
+C C095 고함(동작 4) 중에는 들어가지 않는다
+C C09B 행선지 항목
+C C09E 들어갈 수 없는 문이면
+C C0A0 건너뛴다
+C C0A2 방 1과
+C C0A6 방 3은 언제나 드나들 수 있고
+C C0AC 다른 방은 하트를 다 모아야 한다
+L C0B1 door_walk_in
+C C0B1 동작 5 = 열린 문 안에서 걷기
+L C0B5 door_try_close
+C C0B5 문 앞이면
+C C0BA 버튼으로 닫을 수 있다
+L C0BF door_is_closed
+C C0BF 방 1과
+C C0C3 방 3은 바로 열 수 있다
+C C0C9 다른 방은 출구가 열려야 한다
+C C0D0 방 번호 비교의 결과는
+C C0D4 어느 쪽이든 다음 명령으로 가므로
+C C0D8 쓸모가 없다
+L C0DA door_try_open
+C C0DA 이미 열렸으면 끝
+C C0E0 지금 문을 기억
+C C0E3 열 수 있는 문이라고 깜박인다
+C C0E6 고함(동작 4) 중이거나
+C C0EE 동작 2이면 열지 않는다
+C C0F4 이번 프레임에 새로 눌린
+C C0F9 버튼 1
+C C0FF 깜박임을 끄고
+C C102 열림으로 표시
+C C104 그림 번호 0-21 = 열린 문
+C C109 문을 그린다
+C C10E 여는 소리
+C C111 문 앞에 있던 적을 친다:
+C C115 obj1
+C C118 obj13
+C C11C (같은 검사)
+C C11F obj3
+L C128 door_close_check
+C C128 닫혀 있으면 끝
+C C12C 지금 문을 기억
+C C12F 깜박인다
+C C132 고함(동작 4) 중이면
+C C136 닫지 않는다
+C C138 새로 눌린
+C C13D 버튼 1
+C C141 깜박임을 끄고
+C C144 넘어지는 중(동작 6)이면 닫지 않는다
+C C14A 걷기 상태로
+C C14C 닫힘으로 표시
+C C151 그림 번호 22-43 = 닫힌 문
+C C155 문을 그린다
+C C158 닫히는 문도 앞에 있던 적을 친다
+C C15C obj1
+C C15F obj13
+C C166 obj3
+C C16F 닫는 소리
+
+H C173 ---- door_hit_enemy: 여닫는 문 앞에 적(Y)이 있으면 문으로 쳐서 600점을 준다
+H C173 문 번호 3 이상이고 $0A, $12가 아닌 문(복도의 보통 문)만 해당한다. +$19 = 1로 하면 door_hit 루틴들이 적을 날려 보낸다.
+H C173 적이 문턱보다 0-$10픽셀 위에 있고 X가 문의 왼쪽 - 8에서 오른쪽 사이면 맞는다.
+L C173 door_hit_enemy
+C C173 X = 주인공
+C C176 적이 없으면 끝
+C C17A 주인공이 동작 2이면 끝
+C C180 이미 맞은 적이면 끝
+C C184 문 영역 {번호, Y, X 왼쪽, X 오른쪽}
+C C187 문 번호
+C C18B 1, 2번은 방의 출구
+C C18F $0A와
+C C193 $12는 넓은 문
+C C197 적이 주인공보다
+C C19B 아래에 있거나
+C C19D $10픽셀보다 위면 빗나감
+C C1A1 문의 오른쪽 끝
+C C1A7 문의 왼쪽 끝은 8픽셀 여유
+C C1AD 쓰러져 있던(상태 $0A) 적이면
+C C1B1 먼저 일으켜 세운다
+C C1B5 X = 적
+C C1B7 문의 상태
+C C1BA 열리면 오른쪽(0)
+C C1BF 닫히면 왼쪽(2)
+C C1C1 적이 보는 방향
+C C1C3 두 번째 스프라이트를
+C C1C8 다시 몸 위에 맞춘다
+C C1CF obj1의 걷기 애니메이션
+C C1D7 obj13과 obj3은 다른 표
+L C1DA door_hit_anim
+C C1DA 방향에 맞는 걷기로
+C C1DD 방향에 맞는 속도
+L C1E2 door_hit_mark
+C C1E2 문에 맞았다는 표시
+C C1E9 열리는 문이면 오른쪽, 닫히는 문이면 왼쪽으로 날아간다
+C C1EE 걷던 가로 방향을 뒤집는다
+C C1F3 마지막 가로 방향과
+C C1F5 지금 방향
+C C1F7 점수 글자는
+C C1FB 적보다 $28픽셀 위
+C C1FF 점수 종류 2 = 600점
+C C204 문에 맞는 소리
+H C208 ---- door_open_sound: 문(U)을 여는 소리. 문 $0A, $12는 다른 소리를 쓴다
+L C208 door_open_sound
+C C208 1 = 열기
+H C20C ---- door_close_sound: 문(U)을 닫는 소리
+L C20C door_close_sound
+C C20C 2 = 닫기
+L C20E door_sound
+C C20E 문 번호
+C C210 $0A(방 1)와
+C C214 $12(방 3)는 넓은 문
+C C218 여는 중인가
+C C21C 넓은 문 닫기
+C C21F 넓은 문 열기
+C C222 여는 중인가
+C C226 보통 문 닫기
+C C229 보통 문 열기
+
+H C22C ---- leave_room: 문을 지나갔을 때 다음 방과 추적자의 등장 시각을 정한다
+H C22C chase_delay = 추적자와의 거리(가로 + 세로, 최소 $60). 멀리 떼어 놓을수록 다음 방에 늦게 따라온다.
+H C22C 거리를 재는 상대는 obj0 + $70 = obj2인데 다음 방에 따라오는 것은 obj1이다. obj1까지의 간격은 $38이므로 원작의 실수일 수 있다(?).
+H C22C 이 방의 첫 방문이면 남은 던질 물건 수에 따라 보너스를 준다. 끝나면 game_state = 5(다음 방 준비).
+L C22C leave_room
+C C22C 추적자 등장 단계를 처음으로
+C C22E obj2가 있는가
+C C233 가로 거리
+C C23A 절댓값
+C C23D 세로 거리
+C C244 절댓값
+C C245 두 거리의 합
+C C249 넘치면 $FF
+C C24D 상대가 없으면 $80
+L C24F leave_min_delay
+C C24F 최소 $60프레임
+C C255 다음 방에서 추적자가 나올 때까지
+C C257 이 방의 방문 횟수를 찾는다
+C C25B 방 0
+C C263 방 4
+C C26B 방 5
+C C273 방 2
+L C277 leave_first_visit
+C C277 첫 방문인가
+C C27B 다음 방에서 남은 보너스를 세게 한다
+C C27E 남은 던질 물건 세 자리의 합
+C C287 하나도 없으면 보너스 없음
+C C289 남은 수별 점수 표
+C C28C 1개부터 시작
+C C28F 작업 4 = 점수 더하기
+L C294 leave_next_room
+C C294 행선지 항목에서
+C C296 다음 방 번호와 입구 번호
+C C29A 다음 방 준비 단계로
+C C2A3 입구 번호
+C C2A7 입구별 좌표 표 (Y, X)
+C C2AD A = Y, B = X
+C C2AF 추적자가 나타날 X
+C C2B1 문턱보다 8픽셀 위에서 내려온다
+C C2B5 방 1의 구간 번호 표
+C C2B9 다음 방이 방 1인가
+C C2BF 방 3의 구간 번호 표
+C C2C3 다음 방이 방 3인가
+C C2C7 다른 방은 구간이 없다
+L C2CB leave_seg
+C C2CB 입구의 높이로 구간을 정한다
+C C2CD Y $98 이상: 위층
+C C2D5 Y $50 이상: 가운데층
+C C2DD 그 아래: 아래층
+L C2DF leave_seg_set
+C C2DF 추적자의 시작 구간
+L C2E1 leave_done
+C C2E3 추적자가 열고 들어올 문
+C C2E7 문 상태를 처음으로
+
+# ======== 데이터
+S F10B data_scenes
+H F10B ---- thrown_stops_r1: 방 1에서 던진 물건이 부딪혀 멈추는 자리 (X, Y) 세 곳. thrown_fly($B9BE)가 읽는다
+L F10B thrown_stops_r1
+D F10B 6 fcb 2
+C F10B 구간 0의 아랫길
+C F10D 구간 5의 윗길
+H F111 ---- thrown_stops_r3: 방 3의 같은 표 ($B9E6)
+L F111 thrown_stops_r3
+D F111 6 fcb 2
+C F111 구간 0의 아랫길
+C F113 구간 5의 윗길
+H F117 ---- quarter_sine: 4분의 1바퀴를 넷으로 나눈 (sin, cos) x $80. set_circle_velocity가 읽는다
+L F117 quarter_sine
+D F117 8 fcb 2
+C F117 0도
+C F119 22.5도
+C F11B 45도
+C F11D 67.5도
+H F11F ---- snd_seq_tbl: 소리 번호 $00-$2C마다 (snd_cmds 안의 시작 위치, 명령 수). snd_dispatch가 읽는다
+H F11F $BC85의 LDD B,X에서 A(첫 바이트)는 LEAX A,X의 변위, B(둘째 바이트)는 snd_seq_left가 된다.
+H F11F 한 줄에 번호 네 개.
+L F11F snd_seq_tbl
+C F11F 번호 $00-$03
+C F127 번호 $04-$07
+C F12F 번호 $08-$0B
+C F137 번호 $0C-$0F
+C F13F 번호 $10-$13
+C F147 번호 $14-$17
+C F14F 번호 $18-$1B
+C F157 번호 $1C-$1F
+C F15F 번호 $20-$23
+C F167 번호 $24-$27
+C F16F 번호 $28-$2B
+C F175 번호 $2C
+L F177 snd_cmds
+D F177 3B fcb 8
+H F1B2 ---- secret_text1-3: 숨은 저작권 문구 세 줄. 화면 위치(2바이트), 글자, $3F. secret_copyright가 읽는다
+L F1B2 secret_text1
+G F1B2 0
+L F1C5 secret_text2
+G F1C5 0
+L F1DB secret_text3
+G F1DB 0
+H F1E7 ---- cloud1_sprites: 방 6, 7에서 흐르는 물체 1의 두 스프라이트 (X, Y, 타일, 속성)
+L F1E7 cloud1_sprites
+D F1E7 8 fcb 4
+C F1E7 왼쪽 절반
+C F1EB 오른쪽 절반
+H F1EF ---- end_step_tbl: 방 7 연출의 단계별 처리. ending_scene이 end_step으로 고른다
+L F1EF end_step_tbl
+H F1FF ---- demo_over_tiles: GAME OVER의 타일 번호 (ASCII - $30). 네 글자씩 두 낱말
+L F1FF demo_over_tiles
+D F1FF 8 fcb 4
+C F1FF GAME
+C F203 OVER
+H F207 ---- stock_bonus_tbl: 방을 나갈 때 남은 던질 물건 수(1-9)별 점수 종류. leave_room이 작업 4의 인자로 쓴다
+H F207 1-4개 200점, 5-6개 1000점, 7개 2000점, 8개 3000점, 9개 5000점 (점수 표 $D1A2에서 확인).
+L F207 stock_bonus_tbl
+D F207 9 fcb 9
+H F210 ---- entry_seg_r1: 방 1에 들어갈 때 입구 높이(위층, 가운데층, 아래층)별 구간 번호
+L F210 entry_seg_r1
+D F210 3 fcb 3
+H F213 ---- entry_seg_r3: 방 3의 같은 표
+L F213 entry_seg_r3
+D F213 3 fcb 3
+H F216 ---- door_gfx_idx: 문 그림 44개마다 (타일 묶음 번호, 색 묶음 번호). draw_door($C33D)가 읽는다
+H F216 앞의 22개는 열린 문 1-22, 뒤의 22개는 닫힌 문 1-22. 묶음 번호는 $F26E(타일)와 $F292(색) 포인터 표의 색인.
+H F216 한 줄에 문 네 개.
+L F216 door_gfx_idx
+D F216 58 fcb 8
+C F216 열린 문 1-4
+C F21E 열린 문 5-8
+C F226 열린 문 9-12
+C F22E 열린 문 13-16
+C F236 열린 문 17-20
+C F23E 열린 문 21, 22와 닫힌 문 1, 2
+C F246 닫힌 문 3-6
+C F24E 닫힌 문 7-10
+C F256 닫힌 문 11-14
+C F25E 닫힌 문 15-18
+C F266 닫힌 문 19-22
+
+# ---- 뒷부분 보충 주석
+C BC4C 데모 여부를 묻지 않고 넣는다
+C BC54 허락될 때만 넣는다
+C BC63 한 바이트 쓰고 다음 칸
+C BC85 A = 시작 위치, B = 명령 수
+C BC9E 래치를 1로 되돌린다
+C BCA8 읽을 것이 없다
+C BDBB 비디오 RAM에 글자
+C BDD6 빈칸 한 글자
+C BDE2 이미 놓았으면 건너뛴다
+C BDF0 기다리는 인물의 애니메이션 표
+C BDF9 아래쪽 Y = $A0, 위쪽 Y = $B0
+C BE14 첫 스프라이트
+C BE35 켜고 준비 표시도 1로
+C BE64 화면 오른쪽 끝
+C BE7A 화면 오른쪽 끝
+C BE91 D = 0, 지우는 데 쓴다
+C BEAF obj13의 프레임 포인터
+C BEB3 두 스프라이트에 같은 속성
+C BECC 주인공의 프레임 포인터
+C BEDB 제자리 애니메이션
+C BEE1 걷는 그림
+C BF00 제자리 애니메이션
+C BF12 아래쪽 스프라이트
+C BF14 위쪽 스프라이트
+C BF24 아래쪽 스프라이트
+C BF26 위쪽 스프라이트
+C BF71 그림 한 단계 진행
+C BF7E 객체 11도
+C BF9D 색 RAM에 색
+C BFB6 비디오 RAM에 글자
+C BFB8 색 RAM에 색
+C C00A (방 1, 3-7)
+C C026 다른 방이면 끝
+C C02B 아직 다 모으지 않았다
+C C032 아직 아래쪽이다
+C C063 문 앞 처리 없이 끝
+C C072 문 번호만 남긴다
+C C078 문 상태 기록 표
+C C088 무조건 닫기 검사로
+C C0AF 출구가 아직 닫혀 있다
+C C0B3 주인공 동작 5로
+C C0CC 열 수 없는 문이면 끝
+C C0F0 동작 2
+C C0F6 직전에 눌리지 않았고
+C C0F7 지금 눌린 비트
+C C0FB 누르지 않았다
+C C123 던지는 인물의 물건도 문에 튕긴다
+C C13A 직전에 눌리지 않았고
+C C13B 지금 눌린 비트
+C C14E 문 번호
+C C163 같은 검사
+C C199 적과 주인공의 높이 차
+C C1A3 문 오른쪽 끝보다 오른쪽이면 빗나감
+C C1A9 문 왼쪽 끝보다 왼쪽이면 빗나감
+C C1D2 obj1인가
+C C1E6 지금 문
+C C1EB 날아갈 방향으로 쓰인다 ($C64D)
+C C1F0 1은 2로, 2는 1로
+C C201 점수를 더하고 글자를 띄운다
+C C235 obj2의 X
+C C23B 가로 거리 보관
+C C23F obj2의 Y
+C C281 두 번째 자리
+C C284 세 번째 자리
+C C291 점수 요청
+C C2A5 입구 번호 0-15
+C C2B3 추적자가 나타날 Y
+C C2D1 위층의 구간
+C C2D9 가운데층의 구간
+C F10F 구간 5의 윗길
+C F115 구간 5의 윗길

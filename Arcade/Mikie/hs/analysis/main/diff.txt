@@ -1,0 +1,479 @@
+@ 6403
+  +                                  6406 LDB #0x11
+  +                                  6408 JSR 0x730a
+@ 656D
+  +                                  6574 LDB #0x11
+  +                                  6576 JSR 0x730a
+@ 65C0
+  ~ 65C0 BRA 0x65e4               => 65CA BRA 0x65ee
+@ 65E4
+  - 65E4 LDX #0x3f33
+  - 65E7 LDY #0xd15b
+  - 65EB LDA #0x5
+  - 65ED LDU ,Y++
+  - 65EF STU ,X
+  - 65F1 LEAX 0x20,X
+  - 65F4 DECA
+  - 65F5 BNE 0x65ed
+  +                                  65F6 LDX #0x3f37
+  - 65FF LDX #0x3877
+  - 6602 LDU #0xd12e
+  - 6605 BSR 0x6615
+  - 6607 LDX #0x3f37
+  - 660A LDU #0xd13d
+  - 660D BSR 0x6615
+  - 660F LDX #0x3b37
+@ 66BA
+  +                                  66A4 LDA #0x38
+  +                                  66A6 LDX #0x2970
+  +                                  66A9 LDY #0x2ac0
+  +                                  66AD CLRB
+  +                                  66AE STB ,X+
+  +                                  66B0 STB ,Y+
+  +                                  66B2 DECA
+  +                                  66B3 BNE 0x66ae
+  - 66BD JSR 0x6c74
+  - 66C0 LDA #0x2
+  - 66C2 LDX #0x297c
+  - 66C5 LDY #0x2acc
+  - 66C9 JSR 0x6c88
+@ 6859
+  ~ 6859 LBEQ 0x9057              => 6842 LBEQ 0x904e
+@ 68CB
+  ~ 68CB BLS 0x68cf               => 68B4 BLS 0x68b8
+  +                                  68B8 ANDB #0x1f
+@ 7456
+  ~ 7456 LDB #0xc0                => 7441 LDB #0xe0
+@ 892C
+  +                                  8919 LDA <0x71
+  +                                  891B CMPA #0x2
+  +                                  891D BNE 0x8924
+  +                                  891F CLR 0x2ea0
+  +                                  8922 BRA 0x8927
+  +                                  8924 CLR 0x2e68
+@ 89F6
+  - 89F6 SUBA #0x10
+@ 8A03
+  - 8A03 ADDA #0x10
+  +                                  8A01 ADDA #0x10
+@ 9057
+  - 9057 LDA <0x9b
+  - 9059 BNE 0x9079
+  - 905B JSR 0xbdb4
+  - 905E INC <0x9b
+  - 9060 LDU #0xdbf8
+  - 9063 LDX #0x3d72
+  - 9066 LDB #0xa
+  - 9068 STB <0x50
+  - 906A LDD ,U++
+  - 906C STA ,X
+  - 906E STB -0x400,X
+  - 9072 LEAX 0x20,X
+  - 9075 DEC <0x50
+  - 9077 BNE 0x906a
+@ 9110
+  - 9110 LDA <0x9b
+  - 9112 CMPA #0x1
+  - 9114 BNE 0x913d
+  - 9116 INC <0x9b
+  - 9118 LDU #0x3d72
+  - 911B LDB #0xa
+  - 911D STB <0x50
+  - 911F LDB #0xe0
+  - 9121 LDA #0x6a
+  - 9123 STA ,U
+  - 9125 STB -0x400,U
+  - 9129 LEAU 0x20,U
+  - 912C DEC <0x50
+  - 912E BEQ 0x913d
+  - 9130 LDA <0x50
+  - 9132 CMPA #0x5
+  - 9134 BNE 0x9121
+  - 9136 LDB #0x60
+  ~ 9138 BRA 0x9121               => 90E5 BRA 0x90ea
+@ 9146
+  +                                  90F6 LBNE 0x919b
+  - 9149 BNE 0x919c
+  +                                  9102 CLR <0x57
+  +                                  9104 CLR <0x58
+  +                                  9106 LDY #0xf830
+  +                                  910A CLRA
+  - 9153 LDA -0xc,X
+  ~ 9157 BEQ 0x9178               => 910D BEQ 0x9149
+  ~ 915B BEQ 0x9172               => 9111 BEQ 0x913f
+  +                                  9113 LDA <0x58
+  +                                  9115 ADDA #0x4
+  +                                  9117 STA <0x58
+  +                                  9119 INC <0x57
+  +                                  9122 LDY #0xf230
+  +                                  9126 LDU #0x1b13
+  +                                  9129 LDA <0x58
+  +                                  912B SUBA #0x8
+  +                                  912D STA <0x58
+  +                                  912F DEC <0x57
+  +                                  9131 DEC <0x57
+  - 9164 LDU #0x1b13
+  +                                  913C CLRA
+  +                                  913D BRA 0x9151
+  +                                  913F LDY #0xf030
+  +                                  9143 LDB #0x30
+  +                                  9145 LDA #0xf3
+  +                                  9147 BRA 0x9151
+  +                                  9149 LDY #0xf010
+  +                                  914D LDB #0x10
+  +                                  914F LDA #0xd
+  +                                  9151 PSHS  B A
+  +                                  9153 LDU #0x2eb0
+  +                                  9156 LDA <0x71
+  +                                  9158 CMPA #0x2
+  +                                  915A BEQ 0x915f
+  +                                  915C LDU #0x2e78
+  +                                  915F PULS  A B
+  +                                  9161 ADDA -0xc,X
+  +                                  9163 STA -0xc,U
+  +                                  9165 STA 0x1c,U
+  +                                  9168 LDA -0xa,X
+  +                                  916A ADDA <0x57
+  +                                  916C STA -0xa,U
+  +                                  916E ADDA #0x10
+  +                                  9170 ADDA <0x58
+  +                                  9172 STA 0x1e,U
+  +                                  9175 STY 0x20,U
+  +                                  9179 LDY #0x4330
+  +                                  917D STY -0x8,U
+  +                                  9180 INC -0x10,U
+  +                                  9182 INC 0x18,U
+  - 9170 BRA 0x9186
+  - 9172 LDB #0x30
+  - 9174 SUBA #0x6
+  - 9176 BRA 0x917c
+  - 9178 LDB #0x10
+  - 917A ADDA #0x6
+  - 917C STA 0x1c,X
+  - 917F LDA -0xa,X
+  - 9181 ADDA #0xc
+  - 9183 STA 0x1e,X
+@ 91B6
+  +                                  91B8 LDA <0x71
+  +                                  91BA CMPA #0x2
+  +                                  91BC BEQ 0x91c6
+  +                                  91BE CLR 0x2e68
+  +                                  91C1 CLR 0x2e90
+  +                                  91C4 BRA 0x91cc
+  +                                  91C6 CLR 0x2ea0
+  +                                  91C9 CLR 0x2ec8
+@ 91CD
+  ~ 91CD LDB #0x4                 => 91E0 LDB #0x3
+  ~ 91D1 CMPA #0x6                => 91E4 CMPA #0x2
+  +                                  91E6 BEQ 0x921c
+  +                                  91E8 CMPA #0x6
+  +                                  91EA BEQ 0x91f2
+  +                                  91EC CMPA #0x4
+  +                                  91EE BCC 0x91f2
+  +                                  91F0 LDB #0x1
+  +                                  91F2 LDU #0xda82
+  +                                  91F5 LDA <0x71
+  +                                  91F7 CMPA #0x6
+  +                                  91F9 BNE 0x91fe
+  - 91D3 BNE 0x91d6
+  - 91D5 DECB
+  - 91D6 CMPA #0x4
+  - 91D8 BCC 0x91dc
+  - 91DA LDB #0x2
+  - 91DC LDA <0x71
+  - 91DE CMPA #0x6
+  - 91E0 BEQ 0x91e7
+  - 91E2 LDU #0xdc14
+  - 91E5 BRA 0x91ea
+@ 91FD
+  ~ 91FD BNE 0x91dc               => 9211 BNE 0x91f2
+@ 92BB
+  ~ 92BB JSR 0xca77               => 92CF JSR 0xc93d
+@ 94A5
+  - 94A5 RTS
+@ 94F6
+  - 94F6 RTS
+@ 97DB
+  ~ 97DB JSR 0xca77               => 97ED JSR 0xc93d
+@ 97EB
+  ~ 97EB JSR 0xca77               => 97FD JSR 0xc93d
+@ 9C7E
+  +                                  9C93 BNE 0x9c98
+  +                                  9C95 SUBD #0x1
+  +                                  9C98 STD 0x30ab
+  - 9C81 CMPD #0xff00
+  - 9C85 BCS 0x9c8a
+  - 9C87 SUBD #0x1
+  - 9C8A STD 0x30ab
+  - 9C8D CMPD #0x1e00
+  - 9C91 BNE 0x9c96
+  - 9C93 JSR 0xbd37
+@ 9D26
+  ~ 9D26 CMPD #0x280              => 9D2B CMPD #0x700
+@ 9D3D
+  ~ 9D3D CMPD #0x280              => 9D42 CMPD #0x980
+@ 9D54
+  ~ 9D54 CMPD #0x380              => 9D59 CMPD #0xa00
+@ 9F6E
+  ~ 9F6E JSR 0xbdb9               => 9F73 JSR 0xbd93
+@ A5F9
+  ~ A5F9 JSR 0xbdb9               => A5FE JSR 0xbd93
+@ A754
+  - A754 BITA #0x1
+@ A7BC
+  +                                  A7C1 BNE 0xa840
+  - A7BE LBNE 0xa846
+@ A83A
+  - A83A TST 0x31d4
+  - A83D BNE 0xa841
+  - A83F EORA #0x20
+@ ADF4
+  ~ ADF4 BSR 0xae66               => ADEE BSR 0xae60
+@ AE65
+  +                                  AE60 LDX #0x2ee8
+  +                                  AE63 LDD 0x30ab
+  +                                  AE66 CMPD #0x2100
+  +                                  AE6A BCS 0xae76
+  +                                  AE6C LBHI 0xb03b
+  +                                  AE70 LDX #0x2ee8
+  +                                  AE73 JSR 0xaf4d
+  - AE66 LDD 0x30ab
+  - AE69 CMPD #0x2007
+  - AE6D BCS 0xae7b
+  - AE6F LDX #0x2c48
+  - AE72 JSR 0xaf6c
+  - AE75 LDX #0x2ee8
+  - AE78 JSR 0xaf6c
+  - AE7B LDX #0x2ee8
+  - AE86 LDD 0x30ab
+  - AE89 CMPD #0x2002
+  - AE8D LBHI 0xb05a
+@ AF3D
+  +                                  AF2D CMPD #0x2200
+  +                                  AF31 BCS 0xaf35
+  +                                  AF33 BSR 0xaf4d
+  - AF40 CMPD #0x2001
+  - AF44 BCS 0xaf54
+  - AF46 BSR 0xaf6c
+  - AF48 LDX #0x2e08
+  - AF4B JSR 0xaf6c
+  - AF4E LDX #0x2ee8
+  - AF51 JSR 0xaf6c
+@ B01E
+  +                                  B001 LDB 0x12,X
+  +                                  B004 BITB #0x2
+  +                                  B006 BEQ 0xb010
+  +                                  B008 LDB 0x26,X
+  +                                  B00B STB -0xc,X
+  +                                  B00D STB 0x1c,X
+  - B020 LDB -0xc,X
+  - B022 STB 0x1c,X
+  - B025 LDB -0xa,X
+  - B027 ADDB #0x10
+  - B029 STB 0x1e,X
+@ B043
+  +                                  B029 LDB #0x4
+  +                                  B02B LDA -0x7,X
+  +                                  B02D BITA #0x20
+  +                                  B02F BEQ 0xb032
+  +                                  B031 NEGB
+  +                                  B032 ADDB 0x26,X
+  +                                  B035 STB -0xc,X
+  +                                  B037 STB 0x1c,X
+  - B045 LDU -0x6,X
+  - B047 LDA 0x3,U
+  - B049 BITA #0x80
+  - B04B BEQ 0xb059
+  - B04D LDA -0xc,X
+  - B04F ADDA #0x10
+  - B051 STA 0x1c,X
+  - B054 LDB -0xa,X
+  - B056 STB 0x1e,X
+@ B211
+  - B211 LDB <0x22
+  - B213 ANDB #0xff
+  - B215 BNE 0xb21a
+  - B217 JSR 0xbdbe
+@ B224
+  +                                  B1FE BHI 0xb20f
+@ B2EF
+  ~ B2EF LDD 0x30ab               => B2C9 LDD 0x2f95
+@ B33F
+  ~ B33F LDD 0x30ab               => B319 LDD 0x2f95
+  ~ B342 CMPD #0x2000             => B31C CMPD #0x3c00
+@ BA11
+  ~ BA11 LDD #0x2c0               => B9EB LDD #0x200
+@ BA49
+  ~ BA49 CMPD #0x2000             => BA23 CMPD #0x3000
+@ BD37
+  - BD37 LDA #0x11
+  - BD39 JMP 0xbc78
+@ BD48
+  - BD48 JMP 0xbc78
+  - BD4B LDA #0x15
+@ BDB1
+  +                                  BD93 LDA #0x2b
+  - BDB4 LDA #0x2a
+  - BDB6 JMP 0xbc78
+  - BDB9 LDA #0x2b
+  - BDBB JMP 0xbc78
+  - BDBE LDA #0x2c
+@ BEA7
+  ~ BEA7 BNE 0xbeaf               => BE7C BNE 0xbe84
+  - BEAF LDA 0x28ea
+  - BEB2 BEQ 0xbef7
+  - BEB4 LDX #0x2c48
+  - BEB7 LDA 0x2c4b
+  - BEBA BNE 0xbef8
+  - BEBC LDA #0x2
+  - BEBE STA <0x50
+  - BEC0 LDU #0xf3ad
+  - BEC3 LDA 0x31ff
+  - BEC6 BEQ 0xbecb
+  - BEC8 LDU #0xf3b5
+  - BECB LDA #0x1
+  - BECD STA -0x10,X
+  - BECF STA 0x18,X
+  - BED2 STA 0x2c4b
+  - BED5 LDD ,U++
+  - BED7 STA -0xc,X
+  - BED9 STB -0xa,X
+  - BEDB LDD ,U++
+  - BEDD STD -0x8,X
+  - BEDF LEAX 0x28,X
+  - BEE2 DEC <0x50
+  - BEE4 BNE 0xbecb
+  - BEE6 LDD #0xd0d0
+  - BEE9 LDU #0x5050
+  - BEEC LDX #0x3975
+  - BEEF LDY #0x3a95
+  - BEF3 STD ,X
+  - BEF5 STU ,Y
+  - BEF7 RTS
+  - BEF8 LDA 0x28ea
+  - BEFB CMPA #0x2
+  - BEFD BEQ 0xbf19
+  - BEFF LDX #0x2c48
+  - BF02 LDD -0xc,X
+  - BF04 ADDD #0xff
+  - BF07 STD -0xc,X
+  - BF09 ADDA #0x10
+  - BF0B STA 0x1c,X
+  - BF0E LDA -0xc,X
+  - BF10 CMPA #0x78
+  - BF12 BNE 0xbef7
+  - BF14 LDA #0x2
+  - BF16 STA 0x28ea
+  - BF19 LDA 0x31ff
+  - BF1C BEQ 0xbef7
+  - BF1E LDA 0x2c4c
+  - BF21 BNE 0xbf2c
+  - BF23 CLR 0x2c4b
+  - BF26 JSR 0xbeaf
+  - BF29 JSR 0xbd4b
+  - BF2C LDA 0x2c4c
+  - BF2F CMPA #0x90
+  - BF31 BEQ 0xbf57
+  - BF33 INC 0x2c4c
+  - BF36 INC 0x2c4d
+  - BF39 LDX #0x2c48
+  - BF3C LDA 0x2c4d
+  - BF3F CMPA #0x4
+  - BF41 BEQ 0xbf48
+  - BF43 CMPA #0x8
+  - BF45 BEQ 0xbf4e
+  - BF47 RTS
+  - BF48 INC -0xc,X
+  - BF4A INC 0x1c,X
+  - BF4D RTS
+  - BF4E DEC -0xc,X
+  - BF50 DEC 0x1c,X
+  - BF53 CLR 0x2c4d
+  - BF56 RTS
+  - BF57 LDX #0x2c48
+  - BF5A LDD -0xc,X
+  - BF5C ADDD #0xff
+  - BF5F STD -0xc,X
+  - BF61 ADDA #0x10
+  - BF63 STA 0x1c,X
+  - BF66 LDA -0xc,X
+  - BF68 CMPA #0xf8
+  - BF6A BNE 0xbf81
+  - BF6C LDD #0x0
+  - BF6F STA 0x2c29
+  - BF72 STA 0x2c38
+  - BF75 STA 0x28ea
+  - BF78 STA 0x31ff
+  - BF7B STD 0x2c4b
+  - BF7E INC 0x2eea
+@ BFA2
+  - BFA2 LDA #0x1
+  - BFA4 STA 0x28ea
+@ BFE8
+  ~ BFE8 ADDD #0x15               => BEE6 ADDD #0x20
+@ C053
+  +                                  BF54 LDD #0x4840
+  - C056 LDD #0x4c44
+@ C063
+  +                                  BF63 INC 0x2eea
+  +                                  BF66 CLR 0x2c29
+  - C065 LDA #0x1
+  - C067 STA 0x31ff
+  - C06A CLR 0x2c00
+  - C06D CLR 0x2ed8
+@ C731
+  +                                  C62C BEQ 0xc692
+  - C733 LBEQ 0xc7ba
+@ C77D
+  - C77D LDA -0xe,X
+  - C77F CMPA #0x5
+  - C781 BNE 0xc7a5
+  - C783 LDA -0xc,X
+  - C785 CMPA #0x28
+  - C787 BLS 0xc7a5
+  - C789 CMPA #0xd8
+  - C78B BCC 0xc7a5
+  - C78D TFR X,U
+  - C78F LDA #0x4
+  - C791 STA <0x5f
+  - C793 LDA 0x12,U
+  - C796 ORA #0x2
+  - C798 STA 0x12,U
+  - C79B JSR 0xca77
+  - C79E CLR 0x9,X
+  - C7A0 CLR 0xa,X
+  - C7A2 CLR 0xe,X
+  - C7A4 RTS
+  +                                  C681 LDA 0x2c01
+  +                                  C684 CMPA #0x2
+  +                                  C686 BEQ 0xc68a
+  +                                  C688 CLR -0xf,X
+@ C7D2
+  - C7D2 LDA #0x1
+  - C7D4 STA -0xd,X
+@ CA1C
+  +                                  C8F2 BEQ 0xc973
+  - CA1E LBEQ 0xcac5
+  ~ CA27 ADDB #0xb                => C8F9 ADDB #0xa
+  ~ CA29 CMPB #0x16               => C8FB CMPB #0x14
+  +                                  C8FD BHI 0xc973
+  - CA2B LBHI 0xcac5
+  ~ CA34 ADDB #0xc                => C904 ADDB #0xa
+  ~ CA36 CMPB #0x18               => C906 CMPB #0x14
+  +                                  C908 BHI 0xc973
+  - CA38 LBHI 0xcac5
+@ CA72
+  - CA72 ANDB #0xfd
+  - CA74 STB 0x12,U
+  - CA77 LDB 0x12,U
+@ CA8B
+  ~ CA8B BRA 0xca8f               => C951 BRA 0xc955
+  - CA8F LDY 0x30ab
+  - CA93 CMPY #0x2004
+  - CA97 BCS 0xcaa7
+  - CA99 LDB #0x30
+  - CA9B TST <0x71
+  - CA9D BNE 0xcaa7
+  - CA9F CMPY #0x2500
+  - CAA3 BCS 0xcaa7
+  - CAA5 LDB #0x20

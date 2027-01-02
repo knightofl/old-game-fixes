@@ -1,0 +1,1476 @@
+# 구획 6: $9D8C-$AAD4, $DD71-$E18C, $E22A-$E337
+# 하트 줍기, 복도의 문 사건, 하트가 날아가는 연출, 교실 선생님, 추적 방향 계산
+
+S 9D91 hearts
+S A0CC door_events
+S A721 teacher
+S DBDD data_anim
+S E074 data_events
+
+# ---- RAM: 하트
+R 28C1 bonus_hearts    보너스 표시와 겹친 하트를 주운 횟수 (전부면 $8E99에서 따로 처리)
+R 28CC fly_step        하트가 날아가기 전 준비 단계 (0-2), heart_fly_tbl의 색인
+R 28CF heart_x         방금 주운 하트의 X좌표
+R 28D0 heart_y         방금 주운 하트의 Y좌표
+R 28D1 heart_fly       1 = 하트를 글자 칸으로 날려 보내라는 요청
+R 28E2 heart_done_7    방 5 첫 회의 물건 속 하트를 주웠으면 1 ($28DB 배열의 8번째)
+R 2993 items_hall1     방 1의 물건 3개를 주웠는지 (3바이트)
+R 2996 items_hall3     방 3의 물건 3개를 주웠는지 (3바이트)
+R 2F2F heart_flags_m1  하트별 상태 배열 $2F30의 한 칸 앞. 남은 개수(1-8)를 그대로 색인으로 쓴다
+R 305E sub5_y          날아가는 하트의 Y좌표
+R 3068 sub5_ix         날아가는 하트 객체(+$10 위치)
+R 30DC mark_x          보너스 표시의 X좌표
+R 30DE mark_y          보너스 표시의 Y좌표
+R 3119 fly_target_x    하트가 날아갈 목적지 X. $3115를 객체처럼 볼 때의 +4
+R 311B fly_target_y    하트가 날아갈 목적지 Y. $3115를 객체처럼 볼 때의 +6
+R 2C00 obj0_on         주인공 객체의 시작
+
+# ---- RAM: 복도의 문
+R 28C5 door_left       이번 순회에서 아직 검사하지 않은 문의 수 + 1
+R 28C9 door_list_ptr   문 목록에서 다음에 볼 자리
+R 28CA door_list_ptr_lo
+R 28D2 trap_x          문에서 나온 것에 맞는 범위의 중심 X
+R 28D3 trap_y          문에서 나온 것에 맞는 범위의 중심 Y
+R 28D4 door_bonus_done 이번 복도에서 5000점 문 사건이 끝났으면 1
+R 28D5 door_dice       매 프레임 0-5를 도는 카운터. 문 뒤에 무엇이 있을지 정하는 난수 대신 쓴다
+R 28D9 trap_side       나쁜 문 사건마다 +1. 4로 나누어떨어질 때만 반대쪽 모습
+R 28E9 door_item_got   문 뒤 물건의 점수를 이미 주었으면 1
+R 28EB trap_delay      문 $15의 나쁜 사건을 몇 프레임 늦추는 카운터
+R 2999 door_item_done3 방 3의 문($12) 뒤 물건이 끝났으면 1
+R 299A door_item_done1 방 1의 문($0A) 뒤 물건이 끝났으면 1
+R 2C16 obj0_hitter     주인공을 때린 객체의 주소
+R 2CE0 obj4_on         복도에서는 5000점 문 사건의 인물
+R 2CE4 obj4_x
+R 2CE6 obj4_y
+R 2CE8 obj4_tile
+R 2CF2 obj4_timer      5000점 문 사건이 시작된 뒤의 프레임 수
+R 2CF5 obj4_door       인물이 나온 문 번호, 0 = 없음
+R 2CF6 obj4_placed     인물의 좌표와 타일을 정했으면 1
+R 2D08 obj4_on2
+R 2D0C obj4_x2
+R 2D0E obj4_y2
+R 2D10 obj4_tile2
+R 2D18 obj5_on         복도에서는 나쁜 문 사건 또는 문 뒤의 물건
+R 2D1C obj5_x
+R 2D1E obj5_y
+R 2D20 obj5_tile       타일과 속성
+R 2D2A obj5_active     나쁜 문 사건 진행 중, 또는 물건을 보여준 프레임 수
+R 2D2D obj5_door       사건이 일어난 문 번호, 0 = 없음
+R 2D2E obj5_tries      나쁜 사건을 준비한 횟수, $0B이면 자리 잡기를 건너뛴다
+R 2D2F obj5_out        튀어나온 모습으로 바뀌었으면 1
+R 2D30 obj5_time       튀어나온 뒤의 프레임 수 ($40에서 끝)
+R 2D31 obj5_shake      좌우 떨림 주기 (0-3)
+R 2D32 obj5_hit        주인공을 이미 맞혔으면 1
+R 2D50 obj6_on         복도에서는 5000점 문 사건의 두 번째 물체
+R 2D54 obj6_x
+R 2D56 obj6_y
+R 2D58 obj6_tile
+R 2D59 obj6_attr
+R 2D78 obj6_on2
+R 2DE8 obj8_on2
+R 3018 sub3_on         복도의 깜박이는 표시
+
+# ---- RAM: 적과 교실
+R 295A chase_x         적이 가려는 목표 X
+R 295B chase_y         적이 가려는 목표 Y
+R 2FC8 sub0_ix         적이 던진 물건(+$10 위치)
+R 2FD8 sub1_on         교실에서는 선생님 머리 위의 표시
+R 311D throw_step      던지기 단계: 0 자세 잡기, 1 던지기
+R 311E throw_wait      던지는 자세를 유지할 남은 프레임
+R 31D0 teacher_mode    교실 선생님: 0 칠판과 자리 주변, 1 추적, 2 칠판으로 돌아감
+R 31D1 teacher_step    teacher_mode 0의 단계: 0 칠판 쓰기, 1 주인공 옆으로, 2 옆에 서 있기, 3 돌아가기
+R 31D2 teacher_dest_x  단계 1에서 걸어갈 목표 X
+R 31D3 teacher_dest_y  단계 1에서 걸어갈 목표 Y
+R 31D4 board_msg       칠판에 쓰는 글의 번호 (0, 1)
+R 31D5 board_row       글 안의 줄 번호 (0, 1)
+R 31D6 board_wait      한 줄을 다 써서 다음 왕복까지 쓰지 않으면 1 이상
+R 31D7 teacher_timer   단계 0에서는 8프레임마다 +1, 단계 2에서는 남은 프레임
+R 31D8 throwing        obj1이 물건을 던지는 중이면 1 (이동과 고함 판정이 멈춘다)
+R 31D9 enemy_throw_timer     다음 던지기까지 남은 시간, 16프레임 단위
+
+# ================ 하트 줍기 ================
+L 9D91 pick_hearts
+H 9D91 ---- pick_hearts: 주인공이 하트나 물건에 닿았는지 매 프레임 검사한다
+H 9D91 방 0, 2, 5, 6: 바닥의 하트. 방 4: 객체 속의 하트. 방 5: 둘 다. 방 1, 3(복도): 물건 3개.
+H 9D91 방 0, 2, 4, 5는 그 방의 방문 카운터($298D-$2990)가 1일 때만 검사한다.
+H 9D91 한 프레임에 하트 하나만 처리한다.
+C 9D93 방 0
+C 9D97 방 1: 복도
+C 9D9D 방 3: 복도
+C 9DA3 방 4: 객체 속의 하트
+C 9DA7 방 5
+C 9DAB 방 2
+C 9DAF 방 6은 방문 카운터를 보지 않는다
+C 9DB2 방 0의 방문 카운터
+L 9DB4 pick_if_first
+C 9DB6 첫 방문일 때만 하트가 있다
+C 9DB9 방 4의 방문 카운터
+C 9DBD 바닥 하트 없이 바로 객체 검사로
+C 9DC2 방 5의 방문 카운터
+C 9DC6 방 2의 방문 카운터
+L 9DCA pick_floor
+C 9DCA 바닥 하트는 방마다 8자리
+C 9DCE 자리별 "주웠음" 표시 8바이트
+C 9DD2 주인공
+C 9DD5 첫 회의 하트 좌표표
+C 9DDA loops_done가 0이면 첫 회
+C 9DDC 2회째부터는 하트가 더 많은 좌표표
+C 9DE1 표는 방 1부터 센다. 방 0은 방 1과 같은 첫 항목을 쓴다
+C 9DE4 방 번호 - 1이 색인
+C 9DE6 이 방의 좌표 목록
+C 9DEC 방 5만 바닥 하트 수가 다르다
+C 9DEE 2회째부터 6개
+C 9DF6 첫 회는 7자리
+L 9DFA pick_loop
+C 9DFA 하트의 X좌표
+C 9DFF 주인공 X와의 차이
+C 9E01 -8..+7이면 겹친 것
+C 9E05 X가 멀다
+C 9E07 하트의 VRAM 위치를 미리 계산: 줄 = X / 8
+C 9E0A (X / 8) * 32 = (X & $F8) * 4
+C 9E10 화면에서 지울 자리의 앞부분
+C 9E12 하트의 Y좌표
+C 9E19 방 0만 다르다
+C 9E1B 방 0은 판정 위치가 8픽셀 위
+C 9E1D 주인공 Y와의 차이
+C 9E23 Y도 -8..+6이면 주웠다
+L 9E25 pick_next
+C 9E25 닿지 않았으니 좌표를 비운다
+C 9E2B 다음 하트 좌표
+C 9E2D 다음 표시
+C 9E31 남은 자리가 있으면 계속
+C 9E37 방 5는 이어서 물건 속 하트도 본다
+L 9E3A pick_got
+C 9E3C 이미 주운 하트
+C 9E3E 돌아다니는 보너스 표시의 위치
+C 9E44 하트와 표시의 X 차이
+C 9E4B 표시와 겹치지 않았다
+C 9E4D 하트와 표시의 Y 차이
+C 9E56 보너스로 주운 하트 수
+C 9E59 이번 글자는 다른 색으로 나온다($8E05)
+C 9E5E 점수를 띄울 좌표
+C 9E61 보너스 하트는 1000점
+C 9E63 점수 스프라이트를 띄우고 점수를 더한다
+L 9E68 pick_plain
+C 9E6A 점수를 띄울 좌표
+C 9E6D 보통 하트는 200점
+L 9E71 pick_mark
+C 9E73 글자는 하트가 도착한 뒤에 나온다
+C 9E76 날아가는 연출을 요청
+C 9E7B 이 하트는 주웠음
+C 9E7D 하트의 Y좌표
+C 9E81 Y / 8 = 줄 안의 칸
+C 9E84 앞에서 구한 줄 위치
+C 9E8A 하트가 있던 VRAM 자리($3C00 기준). 화면에서 지울 때 쓴다
+C 9E8D 자리별 상태 배열
+C 9E90 남은 개수로 자리를 고른다
+C 9E96 이미 1 이상이면 그대로
+C 9E98 1 = 주웠음, 화면 처리는 $8CE2에서
+L 9E9A pick_done
+C 9E9E 방 5는 물건 속 하트도 검사
+L 9EA1 pick_objects
+C 9EA1 객체가 가지고 있던 하트를 줍는다 (방 4와 5)
+C 9EA5 방 4
+C 9EA9 방 5의 2회째부터는 두 개
+C 9EAB 첫 회는 물건이 하나
+C 9EAE 주웠음 표시의 마지막 칸
+C 9EB1 하트를 숨긴 객체 목록
+C 9EB5 한 개만 검사
+L 9EBB pick_objects_5b
+C 9EBB 물건 두 개의 드러남 표시
+C 9EBE 주웠음 표시의 마지막 두 칸
+C 9EC5 두 개 검사
+L 9ECB pick_objects_4
+C 9ECB 방 4의 드러남 표시. 여러 번 건드린 객체에 생긴다($9357)
+C 9ED1 첫 회는 객체 6개
+C 9EDD 2회째부터는 객체 8개
+L 9EE5 pick_obj_loop
+C 9EE7 하트가 드러난 객체
+L 9EE9 pick_obj_next
+C 9EEB 다음 객체 주소
+C 9EF1 새로 주운 것 없음
+L 9EF2 pick_obj_got
+C 9EF4 이미 주웠다
+C 9EF6 주인공과의 거리는 보지 않는다. 드러나는 순간 주운 것이 된다
+C 9EFB 하트를 가진 객체
+C 9EFD 객체의 X좌표
+C 9EFF 객체의 Y좌표
+C 9F01 날아가기 시작할 자리
+C 9F04 보너스 표시와 X 비교
+C 9F0B 겹치지 않음
+C 9F0D 보너스 표시와 Y 비교
+C 9F16 보너스로 얻은 하트 수
+C 9F19 글자 색을 바꾸게 한다
+C 9F1E 점수는 16픽셀 위에 띄우려 한 듯하지만
+C 9F23 ? 바로 U를 다시 읽으므로 계산한 B는 쓰이지 않는다
+C 9F26 1000점
+L 9F2D pick_obj_plain
+C 9F2F 위와 같이 쓰이지 않는 계산
+C 9F37 200점
+L 9F3C pick_obj_end
+C 9F3E 이 하트는 주웠음
+L 9F43 pick_hall
+C 9F43 복도에는 물건 3개
+C 9F47 방 1의 주웠음 표시
+C 9F4A 물건 스프라이트 3개의 주소
+C 9F54 방 3의 주웠음 표시
+L 9F57 pick_hall_loop
+C 9F57 물건 스프라이트
+C 9F59 물건과 주인공의 X 차이
+C 9F5E -8..+7이면 겹침
+C 9F64 물건과 주인공의 Y 차이
+C 9F71 이미 주웠다
+C 9F73 물건을 줍는 소리
+C 9F76 A = 주웠음, B = 스프라이트 끔
+C 9F79 다시 와도 나오지 않는다
+C 9F7B 화면에서 없앤다
+C 9F81 점수는 물건보다 16픽셀 위에
+C 9F85 1000점
+L 9F8B pick_hall_next
+C 9F8B 다음 표시
+C 9F8F 세 개를 모두 본다
+
+L 9F92 draw_hearts
+H 9F92 ---- draw_hearts: 아직 줍지 않은 하트를 화면에 그리고 깜박인다
+H 9F92 바닥 하트는 배경 타일 $B4, 객체 속 하트는 그 객체의 타일을 바꿔서, 복도의 물건은 스프라이트로 나타낸다.
+H 9F92 방 번호에 따른 갈림은 pick_hearts와 같다. 방을 그릴 때($67ED)와 게임 중 매 프레임 불린다.
+C 9F94 방 0
+C 9F98 방 1: 복도
+C 9F9E 방 3: 복도
+C 9FA4 방 4
+C 9FA8 방 5
+C 9FAC 방 2
+C 9FB0 방 6
+C 9FB3 방 0의 방문 카운터
+L 9FB5 draw_if_first
+C 9FB7 첫 방문일 때만 그린다
+C 9FBA 방 4의 방문 카운터
+C 9FBE 객체 속 하트만 있다
+C 9FC1 방 5의 방문 카운터
+C 9FC5 방 2의 방문 카운터
+L 9FC9 draw_floor
+C 9FCD 방 5가 아니면 바로 바닥 하트로
+C 9FD2 방 5는 물건 준비를 먼저 한 번 한다. 끝나면 여기로 돌아온다
+C 9FD4 첫 회의 좌표표
+C 9FDB 2회째부터의 좌표표
+C 9FE0 방 0은 방 1과 같은 항목
+C 9FE5 이 방의 하트 좌표 목록
+C 9FE7 8자리
+C 9FF1 방 5: 2회째부터 6자리
+C 9FF7 방 5: 첫 회 7자리
+L 9FFB draw_loop
+C 9FFC X좌표
+C A000 화면 줄 = X / 8, VRAM에서는 $20 간격
+C A006 Y좌표
+C A008 화면 칸 = Y / 8
+C A00B 줄 위치에 칸을 더한다
+C A013 VRAM 시작 주소
+C A018 자리별 상태 배열
+C A022 이미 주운 자리는 그리지 않는다
+C A024 색 $C0과 $C1을
+C A026 8프레임마다 번갈아
+C A02E 하트 타일
+C A032 색 RAM
+C A038 다음 자리
+L A03B draw_obj_hearts
+C A03E 이미 한 번 했다
+C A040 방 4의 객체 타일 $F4
+C A04A 방 5의 물건 타일 $46
+C A04E 첫 회는 물건 1개
+C A059 2회째부터 2개
+C A062 방 4 첫 회는 6개
+C A06D 방 4 2회째부터 8개
+L A074 draw_obj_loop
+C A074 객체 주소
+C A078 그 객체의 타일을 바꾼다
+C A07E 방마다 한 번만 한다
+C A087 방 5는 바닥 하트도 그린다
+L A08C draw_hall
+C A08F 이미 놓았다
+C A091 물건 3개
+C A095 방 1의 주웠음 표시
+C A098 스프라이트 주소 목록 (첫 항목만 쓴다)
+C A09B 방 1의 물건 좌표
+C A0A5 방 3의 주웠음 표시
+C A0A8 방 3의 물건 좌표
+L A0AE draw_hall_loop
+C A0AE 물건의 타일 $F9, 속성 $70
+C A0B3 X, Y좌표
+C A0B9 주웠는지 확인
+C A0BB 주운 물건은 켜지 않는다
+C A0BD 스프라이트를 켠다
+C A0C1 작은 객체는 $20바이트 간격
+C A0C8 A는 여기서 항상 0이 아니다. 다시 놓지 않게 한다
+# 보강
+C 9D91 방마다 하트가 놓인 방식이 다르다
+C 9DB1 방 7에는 하트가 없다
+C 9DCC 남은 자리 수
+C 9DE3 방 0을 방 1로 바꾼다
+C 9DE5 포인터 하나가 2바이트
+C 9DF4 2회째부터는 6자리 그대로
+C 9DFC 점수와 연출에 쓸 좌표
+C 9E03 범위 폭 16픽셀
+C 9E0E 16비트로 두 번 민다
+C 9E14 점수와 연출에 쓸 좌표
+C 9E1F 범위를 0부터로 옮겨 한 번에 비교
+C 9E28 Y도 비운다
+C 9E33 맞은 하트가 없었다
+C 9E39 방 5 외에는 끝
+C 9E41 표시의 Y좌표
+C 9E5C 목록과 표시 포인터를 보존
+C 9E66 보너스가 아닌 경우를 건너뛴다
+C 9E68 목록과 표시 포인터를 보존
+C 9E86 줄 위치 + 칸
+C 9E88 올림수 처리
+C 9E92 자리에 해당하는 칸
+C 9EA0 방 5 외에는 끝
+C 9EB9 검사 시작
+C 9EC9 검사 시작
+C 9ED5 객체 수
+C 9ED9 첫 회인지 확인
+C 9EE9 다음 주웠음 표시
+C 9EEF 모든 객체를 본다
+C 9EF8 날아가는 연출을 요청
+C 9F07 -8..+7이면 겹침
+C 9F10 Y도 -8..+7
+C 9F1C 객체와 표시 포인터를 보존
+C 9F2B 보통 점수를 건너뛴다
+C 9F2D 객체와 표시 포인터를 보존
+C 9F42 한 프레임에 하나만
+C 9F4E 방 1인지 방 3인지
+C 9F69 -8..+7이면 겹침
+C 9F6D Y가 멀다
+C 9F8A 한 프레임에 하나만
+C 9FB2 방 7은 그릴 것이 없다
+C 9FC9 방 5인지 확인
+C 9FDE 방 번호로 좌표 목록을 고른다
+C 9FEB 방 5만 자리 수가 다르다
+C 9FF9 자리 수를 바꾼다
+C A004 줄 위치를 잠시 보관
+C A016 X = 이 하트의 VRAM 주소
+C A01C 남은 개수가 곧 배열 색인
+C A02C 깜박임의 두 번째 색
+C A03A 바닥 하트 끝
+C A044 방 4인지 5인지
+C A060 목록을 읽으러 간다
+C A071 2회째 객체 목록
+C A080 객체 준비 완료
+C A08B 방 4는 바닥 하트가 없다
+C A093 남은 물건 수
+C A09F 방 1인지 방 3인지
+C A0AC 첫 물건 스프라이트 $2FB8
+C A0C6 세 개를 모두 놓는다
+
+# ================ 복도의 문 사건 ================
+L A0CC update_doors
+H A0CC ---- update_doors: 복도(방 1, 3)에서 열린 문마다 뒤에서 무엇이 나오는지 처리한다
+H A0CC 문은 $3120 + 8 * (문 번호 - 1)의 기록으로 관리한다(+0 번호, +1 열림, +2 열린 시간, +3 그릴 주소). 여기서는 Y = 기록 +1.
+H A0CC 방 1은 문 4, 7, 9, $0A, $0C, 방 3은 문 $0D, $0F, $11, $12, $14, $15를 본다.
+H A0CC 문 $0A와 $12 뒤에는 물건이, 나머지 문 뒤에는 5000점짜리 인물 또는 주인공을 때리는 것이 있다.
+H A0CC 열린 문을 하나 처리하면 그 프레임은 끝나고, 다음 프레임에 목록의 다음 문부터 이어서 본다.
+C A0CC 매 프레임 0-5를 돈다
+C A0D2 6이 되면
+C A0D6 0으로
+L A0D9 doors_check_stage
+C A0DD 방 1
+C A0E1 방 3
+C A0E3 복도가 아니면 순회 상태를 비워 둔다
+C A0E6 16비트 포인터를 한 바이트씩 지운다
+L A0ED door_next
+C A0F0 0이면 목록을 처음부터 다시
+C A0F2 지난번에 멈춘 자리
+L A0F7 door_restart
+C A0F7 방 1은 문 5개 (+1)
+C A0FC 방 1의 문 목록
+C A105 방 3의 문 목록
+C A108 방 3은 문 6개 (+1)
+L A10D door_take
+C A110 이번 순회 끝
+C A112 문 기록의 "열림" 바이트를 가리킨다
+C A115 이어서 볼 자리를 기억
+L A11B door_ret
+L A11C door_dispatch
+H A11C ---- door_dispatch: 문 번호(기록 +0)별로 자리와 사건을 정한다
+H A11C 문마다 하는 일은 같다. 닫혀 있으면 그 문에서 시작한 사건을 치우고, 열려 있으면 다음 값을 정해 사건으로 간다.
+H A11C trap_x/y = 때리는 것에 맞는 범위의 중심, X = 나올 것의 좌표(상위 X, 하위 Y), B = 문 번호.
+H A11C 이미 이 문에서 사건이 시작됐으면 같은 사건을 계속하고, 아니면 door_pick_event에서 고른다.
+C A11C 문 번호
+C A120 문 4가 아니다
+C A122 열려 있는가
+C A124 열림
+C A126 문 4가 닫혔다. 여기서 인물이 나왔었는가
+C A12B 인물을 치운다
+C A12D 여기서 나쁜 사건이 났었는가
+C A132 아니면 다음 문
+L A134 door_clear_trap
+C A134 나쁜 사건을 모두 지운다
+C A137 스프라이트 끔
+C A13A 문 $15의 지연 카운터
+C A13D 다음에 새로 시작하게 한다
+C A140 문 번호와 시도 횟수
+C A143 튀어나옴 표시와 시간
+C A146 떨림과 맞힘 표시
+C A149 다음 문으로
+L A14B door_clear_bonus
+C A14B 인물 사건을 모두 지운다
+C A14D 문 $15의 지연 카운터
+C A150 인물 끔
+C A153 시간을 처음으로
+C A156 문 번호와 자리 정함 표시
+C A159 두 번째 물체도 끔
+C A15F ? 복도에서 obj8을 켜는 곳은 이 구획에 없다
+C A165 다음 문으로
+L A167 door4_open
+N A16D
+C A167 맞는 범위의 중심: X = $66, Y = $A4
+C A16D 나올 자리: X = $6A, Y = $A8 (주소가 아니라 좌표)
+C A170 A는 읽는 곳이 없고 B = 문 번호
+C A175 이 문의 인물 사건이 진행 중인가
+C A17A 계속한다
+C A17E 이 문의 나쁜 사건이 진행 중인가
+C A183 계속한다
+C A187 새로 고른다
+L A18A door7
+C A18C 문 7이 아니다
+C A190 열림
+C A192 문 7이 닫혔다
+C A197 인물을 치운다
+C A19E 다음 문
+C A1A2 나쁜 사건을 치운다
+L A1A4 door7_open
+N A1A4
+N A1AA
+C A1A4 맞는 범위: X = $66, Y = $5C (주소가 아니라 좌표)
+C A1AA 나올 자리: X = $6B, Y = $60 (주소가 아니라 좌표)
+C A1AD B = 문 번호 7
+C A1B7 인물 사건을 계속
+C A1C0 나쁜 사건을 계속
+C A1C4 새로 고른다
+L A1C7 door9
+C A1C9 문 9가 아니다
+C A1CD 열림
+C A1D4 닫혔으니 인물을 치운다
+C A1DD 다음 문
+C A1E1 나쁜 사건을 치운다
+L A1E4 door9_open
+N A1E4
+N A1EA
+C A1E4 맞는 범위: X = $D6, Y = $5C (좌표)
+C A1EA 나올 자리: X = $DB, Y = $60 (좌표)
+C A1ED B = 문 번호 9
+C A1F7 인물 사건을 계속
+C A200 나쁜 사건을 계속
+C A204 새로 고른다
+L A207 door10
+C A209 문 $0A가 아니다
+C A20D 열림
+C A214 닫혔으니 치운다. 이 문에서는 인물이 나오지 않는다
+C A21D 다음 문
+C A221 보여주던 물건을 치운다
+L A224 door10_open
+N A224
+C A224 물건을 보여줄 자리: X = $28, Y = $18 (RAM 주소가 아니라 좌표)
+C A227 문 번호
+C A229 이 문 뒤에는 항상 물건이 있다
+L A22C door12
+C A22E 문 $0C가 아니다
+C A232 열림
+C A239 닫혔으니 인물을 치운다
+C A242 다음 문
+C A246 나쁜 사건을 치운다
+L A249 door12_open
+N A249
+N A24F
+C A249 맞는 범위: X = $D6, Y = $14 (좌표)
+C A24F 나올 자리: X = $DB, Y = $18 (좌표)
+C A252 B = 문 번호 $0C
+C A25C 인물 사건을 계속
+C A265 나쁜 사건을 계속
+C A269 새로 고른다
+L A26C door13
+C A26E 문 $0D가 아니다. 여기부터는 방 3의 문
+C A272 열림
+C A279 닫혔으니 인물을 치운다
+C A282 다음 문
+C A286 나쁜 사건을 치운다
+L A289 door13_open
+C A289 맞는 범위: X = $22, Y = $A4
+C A28F 나올 자리: X = $26, Y = $A8
+C A292 B = 문 번호 $0D
+C A29C 인물 사건을 계속
+C A2A5 나쁜 사건을 계속
+C A2A9 새로 고른다
+L A2AC door15
+C A2AE 문 $0F가 아니다
+C A2B2 열림
+C A2B9 닫혔으니 인물을 치운다
+C A2C2 다음 문
+C A2C6 나쁜 사건을 치운다
+L A2C9 door15_open
+C A2C9 맞는 범위: X = $92, Y = $A4
+C A2CF 나올 자리: X = $96, Y = $A8
+C A2D2 B = 문 번호 $0F
+C A2DC 인물 사건을 계속
+C A2E5 나쁜 사건을 계속
+C A2E9 새로 고른다
+L A2EC door17
+C A2EE 문 $11이 아니다
+C A2F2 열림
+C A2F9 닫혔으니 인물을 치운다
+C A302 다음 문
+C A306 나쁜 사건을 치운다
+L A309 door17_open
+C A309 맞는 범위: X = $5A, Y = $5C
+C A30F 나올 자리: X = $5F, Y = $60
+C A312 B = 문 번호 $11
+C A31C 인물 사건을 계속
+C A325 나쁜 사건을 계속
+C A329 새로 고른다
+L A32C door18
+C A32E 문 $12가 아니다
+C A332 열림
+C A339 닫혔으니 치운다. 이 문에서는 인물이 나오지 않는다
+L A33D door18_closed
+C A342 다음 문
+C A346 보여주던 물건을 치운다
+L A349 door18_open
+N A349
+C A349 물건을 보여줄 자리: X = $D8, Y = $60 (좌표)
+C A34E 이 문 뒤에는 항상 물건이 있다
+L A351 door20
+C A353 문 $14가 아니다
+C A357 열림
+C A35E 닫혔으니 인물을 치운다
+C A367 다음 문
+C A36B 나쁜 사건을 치운다
+L A36E door20_open
+C A36E 맞는 범위: X = $5A, Y = $14
+C A374 나올 자리: X = $5F, Y = $18
+C A377 B = 문 번호 $14
+C A381 인물 사건을 계속
+C A388 나쁜 사건을 계속
+C A38C 새로 고른다
+C A38E 실행되지 않는다
+L A38F door21
+C A391 목록에 없는 번호는 무시
+C A395 열림
+C A39C 닫혔으니 인물을 치운다
+C A3A5 다음 문
+C A3A9 나쁜 사건을 치운다
+L A3AC door21_open
+N A3B2
+C A3AC 맞는 범위: X = $94, Y = $14
+C A3B2 나올 자리: X = $96, Y = $18 (주소가 아니라 좌표)
+C A3B5 B = 문 번호 $15
+C A3BF 인물 사건을 계속
+C A3C6 나쁜 사건을 계속
+C A3CA 새로 고른다
+
+L A3CD door_pick_event
+H A3CD ---- door_pick_event: 막 열린 문 뒤에 무엇이 있을지 고른다
+H A3CD 난수 대신 매 프레임 도는 door_dice를 쓴다. 1-4는 나쁜 사건, 5는 5000점 인물.
+H A3CD 0이면 이번 프레임은 아무 일도 없고, 문이 아직 열려 있으면 다음에 다시 고른다.
+C A3D2 1: 나쁜 사건
+C A3D8 2: 나쁜 사건
+C A3DE 3: 나쁜 사건
+C A3E4 4: 나쁜 사건
+C A3EA 5: 인물이 나온다
+C A3EC 0: 이번에는 고르지 않는다
+
+L A3F0 door_bonus_event
+H A3F0 ---- door_bonus_event: 문에서 인물이 나와 5000점을 준다. 복도마다 한 번뿐이다
+H A3F0 X = 나올 좌표, B = 문 번호. 16프레임 뒤 점수를 주고 32프레임이 지나면 사라진다.
+C A3F3 이미 점수를 준 뒤에는 자리를 새로 잡지 않는다
+C A3F8 자리를 이미 정했다
+C A3FA 어느 문의 사건인지 기억
+C A3FD A = X좌표, B = Y좌표
+C A3FF 아래쪽 스프라이트
+C A402 위쪽 스프라이트도 같은 X
+C A408 16픽셀 위
+N A40D
+C A40D 아래 타일 $3B, 속성 $70 (주소가 아니라 값)
+N A413
+C A413 위 타일 $33, 속성 $70 (주소가 아니라 값)
+C A41C 두 번째 물체가 남아 있으면 다음 프레임에 다시 정한다
+C A41E 자리 정함
+L A421 bonus_step
+C A421 나온 뒤의 시간
+C A427 32프레임까지 보인다
+C A429 끝났다
+C A42E 점수를 이미 주었으면 그대로 서 있는다
+C A430 인물을 보이게 한다
+C A43B 16프레임째에
+C A43D 아직
+C A441 두 번째 물체는 8픽셀 오른쪽, 32픽셀 위
+C A44A 점수는 그보다 7픽셀 왼쪽에
+C A451 이미 나와 있다
+C A453 점수를 띄울 좌표
+C A455 5000점
+C A457 점수 스프라이트를 띄우고 점수를 더한다
+C A45A 효과음 $21
+C A45D 이 복도에서는 다시 주지 않는다
+C A460 두 번째 물체의 타일 $6F, 속성 $30
+C A46B 두 번째 물체를 켠다
+N A46E
+C A46E 인물의 자세를 바꾼다: 아래 타일 $3D (주소가 아니라 값)
+N A474
+C A474 위 타일 $35 (주소가 아니라 값)
+C A47A 한 번 더 세고 끝난다
+L A47C bonus_hide
+C A47E 두 번째 물체 끔
+C A481 인물 끔
+C A48A 이미 끝난 것으로 되어 있다
+C A48C 점수를 주지 못했어도 다시 나오지 않는다
+L A48F bonus_ret
+
+L A490 door_trap_event
+H A490 ---- door_trap_event: 문 뒤에서 무언가 튀어나와 가까이 있는 주인공을 때린다
+H A490 X = 나올 좌표, B = 문 번호, trap_x/y = 맞는 범위. 첫 프레임에 자리를 잡고, 다음 프레임에 튀어나와 $40프레임 동안 떤다.
+C A490 문 $15만
+C A494 5프레임 늦게 나온다
+C A49C 이제 나온다
+L A49F trap_start
+C A49F 인물 객체를 끈다
+C A4A5 이미 나왔다
+C A4A7 좌우 모습을 정할 횟수
+C A4AA 어느 문의 사건인지 기억
+C A4B3 ? 11번째 준비에서만 자리 잡기를 건너뛴다. 까닭 미확인
+C A4B7 A = X좌표, B = Y좌표
+C A4B9 반대쪽 모습: 2픽셀 왼쪽
+C A4BB 11픽셀 위
+C A4C3 첫 회의 타일 $1C, 속성 $50
+N A4CB
+C A4CB 2회째부터는 타일 $EF, 속성 $10 (주소가 아니라 값)
+L A4CF trap_side_pick
+C A4D2 네 번에 한 번만 반대쪽 모습
+C A4D8 보통 모습: 4픽셀 오른쪽
+C A4E2 같은 타일을 뒤집은 속성 $70
+N A4EA
+C A4EA 2회째부터는 타일 $EF, 속성 $30 (주소가 아니라 값)
+L A4EE trap_show
+C A4F5 이미 보이면 소리를 다시 내지 않는다
+C A4F7 튀어나오는 소리 $22
+L A4FA trap_begin
+C A4FC 보이게 한다
+C A4FF 다음 프레임부터 때리는 단계
+L A503 trap_hit
+C A506 이미 뻗은 상태
+C A508 한 번만 자리를 옮긴다
+C A510 반대쪽 모습은 13픽셀 오른쪽으로
+C A517 반대쪽 모습이다
+C A519 보통 모습은 9픽셀 왼쪽으로 (13 - 22)
+L A51B trap_reach
+L A51F trap_check
+C A522 이미 맞혔으면 다시 검사하지 않는다
+C A527 맞는 범위의 중심 X
+C A52D 보통 모습이면 그대로
+C A531 반대쪽 모습이면 범위도 10픽셀 오른쪽
+L A533 trap_check_x
+C A533 주인공과의 X 차이
+C A537 -13..+10
+C A539 빗나감
+C A53B 맞는 범위의 중심 Y
+C A53E 주인공과의 Y 차이
+C A542 -11..+8
+C A544 빗나감
+C A546 맞는 소리 $13
+C A549 때린 객체를 주인공에게 알린다
+C A54F ? B는 바로 다음에 쓰이지 않는다
+C A551 주인공 동작 6 = 맞음
+C A556 한 사건에 한 번만 맞힌다
+C A55B ? $31F0 = 1, $31F1 = 0. 맞은 연출의 초기값으로 보인다
+L A561 trap_anim
+C A561 뻗은 모습: 타일 $14, 속성 $50
+N A569
+C A569 2회째부터는 타일 $F5, 속성 $10 (주소가 아니라 값)
+L A56D trap_anim_side
+C A572 반대쪽 모습이다
+C A574 뒤집은 속성 $70
+N A57C
+C A57C 2회째부터는 타일 $F5, 속성 $30 (주소가 아니라 값)
+L A580 trap_shake
+C A587 $40프레임이 지나면 끝
+C A58E 떨림 주기 4프레임
+C A596 두 번째 프레임에 왼쪽으로
+C A59A 네 번째 프레임에 되돌린다
+L A59D trap_left
+C A59D 2픽셀 왼쪽
+L A5A4 trap_right
+C A5A4 2픽셀 오른쪽
+C A5AA 주기를 다시 시작
+L A5AE trap_end
+C A5B0 문 $15의 지연도 다시
+C A5B3 타일을 지운다
+C A5B6 문이 계속 열려 있으면 같은 사건을 다시 시작한다
+C A5B9 스프라이트 끔
+C A5BF 튀어나옴 표시와 시간을 지운다
+C A5C2 주인공을 보통 동작 0으로 풀어 준다
+C A5C5 때린 객체 기록을 지운다
+
+L A5C9 door_item_event
+H A5C9 ---- door_item_event: 문 $0A(방 1)와 $12(방 3) 뒤의 물건을 보여주고 1000점을 준다
+H A5C9 X = 물건 좌표, B = 문 번호. 방마다 한 번뿐이다. 물건은 32프레임 가까이 보인 뒤 사라진다.
+C A5CD 방 1
+C A5CF 방 3의 물건
+C A5D1 이미 끝났다
+L A5D5 item_hall1
+C A5D5 방 1의 물건
+C A5D7 이미 끝났다
+L A5D9 item_start
+C A5DC 이미 보이고 있다
+C A5DE 어느 문인지 기억
+C A5E1 A = X좌표, B = Y좌표
+C A5E9 첫 회의 타일 $44, 속성 $70
+C A5F1 2회째부터는 타일 $45
+L A5F5 item_show
+C A5FC 점수는 한 번만
+C A5FE 물건을 줍는 소리 $2B
+C A603 점수는 16픽셀 위에
+C A607 1000점
+L A60C item_on
+C A60E 보이게 한다
+C A611 시간을 세기 시작
+C A614 점수를 주었다
+L A618 item_wait
+C A61E $20이 될 때까지 보인다
+C A622 방별로 끝났다고 기록
+C A628 방 1 (A = 1)
+L A62C item_done3
+C A62C 방 3 (A = 3)
+L A62E item_hide
+C A62E 물건을 없앤다
+L A634 item_ret
+
+L A635 draw_hall_marker
+H A635 ---- draw_hall_marker: 복도에서 깜박이는 표시 하나를 그린다
+H A635 주인공이 위층에 있는지 아래층에 있는지에 따라 자리가 바뀐다. ? 나갈 문을 알려주는 표시로 보이나 용도 미확인.
+C A639 방 1
+C A63D 방 3
+C A63F 다른 방에는 없다
+L A640 marker_hall1
+C A643 높이 $90이 경계
+C A645 경계보다 아래
+N A647
+C A647 X = $DA, Y = $C8 (주소가 아니라 좌표)
+L A64D marker_hall1_low
+N A64D
+C A64D X = $A3, Y = $38 (주소가 아니라 좌표)
+L A653 marker_hall3
+C A656 높이 $48이 경계
+C A65A X = $26, Y = $80
+L A660 marker_hall3_low
+C A660 X = $CF, Y = $38
+L A664 marker_draw
+C A664 속성 $70과 $78을
+C A668 8프레임마다 바꿔 깜박인다
+L A672 marker_put
+C A675 A = X좌표, B = Y좌표
+C A67B 표시 타일 $BF
+C A685 켠다
+
+# ================ 하트가 날아가는 연출 ================
+L A688 heart_fly_start
+H A688 ---- heart_fly_start: 주운 하트를 화면 위의 글자 칸으로 날려 보낼 준비를 한다
+H A688 요청(heart_fly)이 있으면 fly_step에 따라 세 단계를 거친다. 속도 계산은 작업 $10에 맡긴다.
+C A68B 요청 없음
+C A68D 날아가는 하트 객체
+L A699 heart_fly_ret
+L A69A fly_set_target
+H A69A ---- fly_set_target: 단계 0. 하트를 놓고 목적지를 정한다
+C A69D 다른 물체가 속도 계산을 쓰는 중이면 기다린다
+C A69F 속도 계산 자리를 차지한다
+C A6A2 다음 글자 칸의 X좌표. 글자마다 8씩 커진다($8E38)
+C A6A5 글자 칸의 높이 $E8
+C A6AD 하트를 주운 자리에서 출발
+C A6B4 하트 타일 $9F, 속성 $30
+C A6B9 거리를 잴 때의 출발점은 주인공 자리로 한다
+C A6BF 결과를 받을 객체
+C A6C2 다음 단계
+L A6C6 fly_ask_speed
+H A6C6 ---- fly_ask_speed: 단계 1. 거리를 구하고 속도 계산 작업을 요청한다
+C A6C9 목적지를 객체처럼 본 주소 (+4 = X, +6 = Y)
+C A6CD 두 점의 X, Y 거리
+C A6D0 작업 $10. A는 0이 아니므로 대기 표시로도 쓴다
+C A6D8 하트가 날아가는 소리 $1A
+C A6DB 다음 단계
+L A6DF fly_launch
+H A6DF ---- fly_launch: 단계 2. 계산이 끝나면 하트를 띄운다
+C A6E1 계산 작업이 아직 끝나지 않았다
+C A6E5 하트를 보이게 한다
+C A6E7 ? 작은 객체의 +$18 = 1, 용도 미확인
+C A6E9 Y속도를 4배로
+C A6F1 X속도도 4배로
+C A6F9 속도 계산 자리를 내놓는다
+C A6FC 다음 하트를 위해 단계를 되돌린다
+C A6FF 요청 처리 완료
+L A702 heart_move_ret
+L A703 heart_fly_move
+H A703 ---- heart_fly_move: 날아가는 하트를 움직이고, 도착하면 글자 하나를 보여준다
+C A708 날아가는 하트 없음
+C A70A 속도만큼 움직인다
+C A710 글자 줄 가까이($E0) 왔는가
+C A714 하트를 없앤다
+C A719 글자를 나타내라는 신호
+C A71E 바로 글자를 하나 표시한다
+# 보강
+C A0CF 여섯 가지 값
+C A0D9 복도인지 확인
+C A0EC 복도가 아니면 끝
+C A0ED 순회 중이던 문이 있는가
+C A0F5 이어서 본다
+C A0FF 방 1인지 방 3인지
+C A10D 문 하나를 센다
+C A118 문 번호별 처리로
+C A11E 문 4
+C A15C 두 번째 물체의 위쪽
+C A173 이 값은 다시 쓰이지 않는다
+C A16A 때리는 사건에서 쓴다
+C A18A 문 7
+C A199 여기서 나쁜 사건이 났었는가
+C A1A7 때리는 사건에서 쓴다
+C A1C7 문 9
+C A1CF 여기서 인물이 나왔었는가
+C A1D8 여기서 나쁜 사건이 났었는가
+C A1E7 때리는 사건에서 쓴다
+C A207 문 $0A
+C A218 여기서 물건을 보여주고 있었는가
+C A22C 문 $0C
+C A234 여기서 인물이 나왔었는가
+C A24C 때리는 사건에서 쓴다
+C A26C 문 $0D
+C A274 여기서 인물이 나왔었는가
+C A28C 때리는 사건에서 쓴다
+C A2AC 문 $0F
+C A2B4 여기서 인물이 나왔었는가
+C A2CC 때리는 사건에서 쓴다
+C A2EC 문 $11
+C A2F4 여기서 인물이 나왔었는가
+C A30C 때리는 사건에서 쓴다
+C A32C 문 $12
+C A33D 여기서 물건을 보여주고 있었는가
+C A351 문 $14
+C A359 여기서 인물이 나왔었는가
+C A371 때리는 사건에서 쓴다
+C A38F 문 $15
+C A397 여기서 인물이 나왔었는가
+C A3AF 때리는 사건에서 쓴다
+C A3CC 목록 밖의 문
+C A3CD 0-5 중 하나
+C A3EF 문이 열려 있으면 다음에 다시 고른다
+C A405 아래쪽 스프라이트의 높이
+C A410 타일과 속성을 한꺼번에
+C A42B 점수를 준 뒤인가
+C A435 위쪽 스프라이트도
+C A444 두 번째 물체의 자리
+C A44C 점수 좌표를 잠시 보관
+C A466 색
+C A477 위쪽 스프라이트도 바꾼다
+C A49E 아직 기다린다
+C A4AD 준비 횟수
+C A4C7 첫 회인지 확인
+C A4E6 첫 회인지 확인
+C A502 때리는 단계는 다음 프레임부터
+C A50D 현재 X좌표
+C A51E 이번 프레임은 자리만 옮긴다
+C A535 범위의 시작을 0으로
+C A540 범위의 시작을 0으로
+C A55E 두 바이트를 함께 쓴다
+C A580 타일과 속성을 쓴다
+C A58B 뻗은 시간
+C A59C 나머지 프레임은 그대로
+C A5D3 아직이면 보여준다
+C A5ED 첫 회인지 확인
+C A609 점수 스프라이트를 띄우고 점수를 더한다
+C A618 보인 시간
+C A666 기본 속성
+C A672 표시용 작은 객체
+C A67F 색을 바꾼다
+C A693 단계 번호로 갈라진다
+C A6BC 출발 객체로 등록
+C A6D5 작업 큐에 넣는다
+C A6EB 16비트 왼쪽 두 칸 = 4배
+C A716 단계를 처음으로
+
+# ================ 교실 선생님과 던지기 ================
+L A721 update_enemies
+H A721 ---- update_enemies: 방 번호별 적 처리 루틴으로 간다 ($EF3C 표)
+C A721 첫 번째 적
+C A727 방 번호가 색인
+C A72A 방 0은 바로 아래 room0_enemies
+
+L A72C room0_enemies
+H A72C ---- room0_enemies: 방 0(교실)의 적 처리
+H A72C $2986의 단계에 따라 $EF4A 표로 다시 갈라진다. 단계 0이 선생님의 보통 행동이다.
+C A72C 데모 화면의 깜박이는 글자
+C A72F ? $3104 단계에 따른 별도 사건 처리
+C A732 선생님 객체
+C A738 이 방 적들의 단계
+C A73B $EF4A 표로
+
+L A73D room0_teacher
+H A73D ---- room0_teacher: 단계 0. 선생님 한 프레임
+H A73D 속도를 정하고, 물건 던지기와 학생들의 애니메이션을 처리한 뒤 teacher_mode에 따라 움직인다.
+C A73D 추적 중인지에 따라 속도를 정한다
+C A740 물건 던지기
+C A743 학생 9명의 애니메이션
+C A746 다시 선생님
+C A74B 상태 $0A = 쓰러져 있음
+C A74D 일어날 때까지 쓰러진 처리만
+C A754 던지는 동안은 멈춘다
+C A756 얼굴을 마주쳐 멈칫한 상태(비트 0)
+C A759 멈칫한 동안은 움직이지 않는다
+C A75B 0 칠판, 1 추적, 2 돌아감
+C A762 $EF54 표로
+
+L A764 teacher_at_board
+H A764 ---- teacher_at_board: teacher_mode 0. 주인공이 자리에서 일어났는지 살핀다
+H A764 주인공이 앉아 있지 않으면 64프레임에 한 번 추적을 시작한다. 그 밖에는 teacher_step의 행동을 한다.
+C A764 주인공의 비트 0 = 자리에 앉아 있음($7FFA에서 켜진다)
+C A769 앉아 있으면 하던 일을 계속
+C A76B 64프레임에 한 번만 알아챈다
+C A76F 아직 모른다
+C A771 머리 위의 표시를 지운다
+C A774 곧바로 방향을 다시 고르게 한다
+C A778 추적 시작
+L A77B teacher_ret
+L A77C teacher_step_go
+C A77C 0 칠판, 1 다가가기, 2 서 있기, 3 돌아가기
+C A783 $EF5A 표로
+
+L A785 teacher_write
+H A785 ---- teacher_write: teacher_step 0. 칠판 앞을 오가며 글을 쓴다
+C A785 이동과 글쓰기
+C A787 팔 동작 애니메이션
+L A78A teacher_write_move
+H A78A ---- teacher_write_move: 칠판 앞을 좌우로 오가고, 오른쪽으로 갈 때 글자를 하나씩 쓴다
+H A78A X좌표 $56-$A0 사이를 오간다. 글자는 $EF62 표의 글에서 X좌표 8픽셀마다 하나씩 나온다.
+H A78A 약 1024프레임이 지나면 글쓰기를 멈추고 주인공 자리로 간다.
+C A78A 위아래로는 움직이지 않는다 (Y속도 = 0)
+C A78E 8프레임마다
+C A794 칠판 앞에서 보낸 시간
+C A79A $80 = 1024프레임
+C A79C 아직 쓴다
+C A79E 주인공 옆 24픽셀에 선다
+C A7A3 주인공이 화면 왼쪽 반에 있으면 오른쪽에
+C A7A5 오른쪽 반이면 왼쪽에
+L A7A6 teacher_visit
+C A7A9 주인공보다
+C A7AC 24픽셀 위
+C A7AE 목적지
+C A7B1 지금 방향에 맞는 속도로 되돌린다
+C A7B4 곧 방향을 다시 고르게 한다
+C A7B8 시간을 처음으로
+C A7BB 다가가는 단계로
+L A7BF teacher_pace
+C A7BF 방향이 0(오른쪽)이 아니면
+C A7C3 4프레임에 1픽셀 오른쪽으로
+C A7C8 움직인다
+C A7CB 오른쪽 끝 $A0에 왔는가
+C A7CF 아직 쓰는 구간
+C A7D1 다음 왕복부터 다시 쓸 수 있다
+C A7D4 왼쪽으로 돌아선다
+L A7D8 board_ret
+L A7D9 board_write
+C A7DB X가 8의 배수일 때만 한 글자
+C A7DF 이번 왕복에 쓸 줄이 끝났는가
+C A7E4 글은 X = $68부터
+C A7E6 아직 왼쪽
+C A7E8 칠판 글 목록
+C A7EB 지금 쓰는 글
+C A7EF 글자 자료
+C A7F1 (X - $68) / 8 = 몇 번째 글자
+C A7F4 둘째 줄이면
+C A7F9 첫 줄 7바이트 뒤
+L A7FB board_char
+C A7FB 이번 글자
+C A7FD $FD = 첫 줄 끝
+C A801 둘째 줄로
+C A804 다음 왕복까지 쉰다
+L A808 board_next_msg
+C A808 $FE = 글 끝
+C A80C 다음 글로
+C A80F 첫 줄부터
+C A812 다음 왕복까지 쉰다
+L A816 board_wrap
+C A816 $FF = 마지막 글의 끝
+C A81A 첫 글로 돌아간다
+C A820 다음 왕복까지 쉰다
+L A824 board_put
+C A824 글자를 잠시 보관
+C A827 선생님의 X좌표
+C A829 X / 8 * 32 = 화면 줄 위치
+C A82D 칠판 윗줄은 19번째($19) 칸
+C A830 둘째 줄은 한 칸 아래
+C A835 글자 타일
+C A837 칠판에 쓴다
+L A83B board_color
+C A83B 색 RAM
+L A840 teacher_pace_left
+C A840 4프레임에 1픽셀 왼쪽으로
+C A84A 왼쪽 끝 $56에 왔는가
+C A84C 아직
+C A84E 다시 오른쪽으로 쓰기 시작
+
+L A851 teacher_approach
+H A851 ---- teacher_approach: teacher_step 1. 앉아 있는 주인공 옆으로 걸어간다
+C A851 원래 방향을 보존
+C A855 주인공 옆자리
+C A85A 목표의 방향을 구한다
+C A85D 막힌 곳을 피해 갈 방향을 고른다
+C A862 방향이 바뀌었으면 돌고 걷는다
+C A865 목적지와의 X 차이
+C A86A -4..+4이면 도착
+C A86E 아직
+C A870 목적지와의 Y 차이
+C A875 이것도 -4..+4
+C A87B 128프레임 동안 서 있는다
+C A880 아래쪽(주인공 쪽)을 본다
+C A884 선생님 애니메이션 1: 아래로 걷기
+C A88A 다음 단계
+L A88D approach_ret
+
+L A88E teacher_scold
+H A88E ---- teacher_scold: teacher_step 2. 주인공 옆에 서서 머리 위에 표시를 깜박인다
+C A88E 머리 위 표시
+C A891 남은 시간
+C A896 표시를 지운다
+C A898 칠판으로 돌아가는 단계
+L A89C show_teacher_mark
+H A89C ---- show_teacher_mark: 객체 X의 머리 위에 표시 U를 16프레임 간격으로 깜박인다
+H A89C 잔기 상실 화면($69E2)에서도 sub0을 표시로 써서 부른다.
+C A89E 16프레임 켜고 16프레임 끈다
+C A8A2 표시 타일 $A2, 속성 $70
+C A8A7 선생님과 같은 X
+C A8AD 28픽셀 위
+
+L A8B2 teacher_go_back
+H A8B2 ---- teacher_go_back: teacher_step 3. 칠판으로 걸어 돌아간다
+C A8B2 도착하면 teacher_step이 0이 된다
+C A8B8 아직 걷는 중
+C A8BA 다시 글을 쓸 수 있다
+L A8BD go_back_ret
+
+L A8BE teacher_chase
+H A8BE ---- teacher_chase: teacher_mode 1. 돌아다니는 주인공을 쫓아간다
+C A8BE 주인공이 다시 앉았는가
+C A8C3 아직 서 있다
+C A8C5 앉으면 추적을 그만두고 칠판으로
+C A8C8 곧 방향을 다시 고른다
+L A8CD chase_step
+C A8CD 방향을 고를 때까지 남은 프레임
+C A8CF 그동안은 같은 방향으로 걷는다
+C A8D3 6프레임마다 방향을 고른다
+C A8D7 원래 방향을 보존
+C A8DB 목표 = 주인공의 자리
+C A8E3 목표의 방향을 구한다
+C A8E6 막힌 곳을 피해 갈 방향을 고른다
+C A8EB 방향을 바꾸고 걷는다
+
+L A8EF teacher_return
+H A8EF ---- teacher_return: teacher_mode 2. 칠판으로 돌아가다가 주인공이 일어나면 다시 쫓는다
+C A8EF 주인공이 앉아 있는가
+C A8F4 앉아 있으면 계속 돌아간다
+C A8F6 64프레임에 한 번만 알아챈다
+C A8FC 곧 방향을 고르게 한다
+C A900 다시 추적으로
+L A904 walk_to_board
+H A904 ---- walk_to_board: 칠판 앞(X = $66, Y = $AA)으로 걷고, 도착하면 글쓰기를 다시 시작한다
+C A904 칠판 앞자리
+C A909 원래 방향을 보존
+C A90D 목표의 방향을 구한다
+C A910 막힌 곳을 피해 갈 방향을 고른다
+C A915 방향을 바꾸고 걷는다
+C A91A 칠판 높이까지 올라왔는가
+C A91C 아직
+C A920 X는 $66에서 -3..+3
+C A926 아직
+P A928
+C A928 글쓰는 팔 동작
+C A92F 오른쪽을 보고 있으면 오른쪽부터
+C A931 아니면 왼쪽으로 가는 것으로 시작
+C A935 왼쪽으로 4프레임에 1픽셀
+L A93A board_right
+C A93A 오른쪽으로 4프레임에 1픽셀
+L A93D board_restart
+C A93F 칠판 앞 행동으로
+C A942 글쓰기 단계부터
+L A945 walk_board_ret
+
+L A946 set_teacher_speed
+H A946 ---- set_teacher_speed: 선생님의 속도를 난이도와 상태에 맞춘다
+C A946 추적 중에는 속도표 0번
+C A94A 추적 중인가
+C A94E 그 밖에는 속도표 1번
+L A950 teacher_speed_tbl
+C A950 방 0의 속도표
+L A954 set_actor_speed
+H A954 ---- set_actor_speed: 객체 X의 속도 번호를 난이도별 표에서 골라 적용한다
+H A954 Y = 속도표 묶음, B = 묶음 안의 번호. +$27의 아래 5비트가 속도 번호, 위 3비트는 인물 종류다.
+C A954 현재 난이도에 맞는 속도 번호
+C A95A 인물 종류는 그대로 둔다
+C A95E 속도 번호를 합친다
+C A963 지금 방향의 속도로 바꾼다
+
+L A966 update_throw
+H A966 ---- update_throw: obj1의 물건 던지기 전체 처리 (방 0과 방 4)
+C A966 언제 던질지
+C A968 던지는 동작
+C A96A 던진 물건
+C A96F 날아가는 중이면 물건을 움직인다
+L A974 throw_check
+H A974 ---- throw_check: 던질 때가 되었는지 센다
+C A979 쓰러져 있으면 던지지 않는다
+C A980 이미 던지는 중
+C A982 16프레임마다 하나씩 센다
+C A988 다음 던지기까지
+C A98D 방마다 다른 표
+C A997 묶음의 3번 = 던지는 간격
+C A999 난이도에 맞는 간격
+C A99C 다른 동작 중(멈칫 등)인가
+C A9A1 그러면 160프레임 뒤에 다시
+L A9A5 throw_begin
+C A9A5 던지기 시작
+L A9A8 throw_set_timer
+C A9A8 다음 간격
+L A9AB throw_ret
+L A9AC throw_run
+H A9AC ---- throw_run: 던지는 중이면 throw_step에 따라 진행한다
+C A9AF 던지는 중이 아니다
+C A9B1 단계 번호. 아래의 비교와 다시 읽기는 결과에 영향이 없다
+L A9B9 throw_run_go
+C A9BE $EF90 표로
+L A9C0 throw_pose
+H A9C0 ---- throw_pose: 던지기 단계 0. 던지는 자세를 잡는다
+C A9C0 24프레임 동안 자세를 유지
+C A9C5 방향별 자세 타일
+C A9C9 지금 방향
+C A9CE 아래쪽 타일
+C A9D0 위쪽 타일
+C A9D3 다음 단계
+L A9D7 throw_release
+H A9D7 ---- throw_release: 던지기 단계 1. 시간이 되면 물건을 손에서 내보낸다
+C A9D7 자세를 유지하는 시간
+C A9DC 던진 물건 객체
+C A9E1 앞에 던진 것이 아직 날고 있다
+C A9E4 다음에는 자세부터
+C A9E7 던지기 끝, 다시 움직인다
+C A9EA 물건을 켠다
+C A9EC 처음 단계부터 ($F087 표)
+C A9EE 던진 사람의 위쪽 스프라이트
+C A9F2 출발점으로 기억한다
+C A9F5 물건 타일 $87, 속성 $40
+C A9FA 던진 사람의 머리 높이에서 출발
+L AA03 throw_wait_free
+C AA03 다음 프레임에 다시 확인
+C AA09 여기부터 $AA1B까지는 부르는 곳을 찾지 못했다
+C AA0F 8프레임마다 방향을 고른다
+C AA13 목표의 방향을 구한다
+C AA15 갈 방향을 고른다
+L AA18 unused_set_speed
+C AA18 방향에 맞는 속도
+
+L AA1C move_actor
+H AA1C ---- move_actor: 객체 X를 속도만큼 옮기고 위쪽 스프라이트를 맞춘다
+C AA1C X좌표 += X속도
+C AA22 위쪽 스프라이트의 X
+C AA25 Y좌표 += Y속도
+C AA2B 위쪽 스프라이트는 16픽셀 위
+L AA30 move_actor_ret
+L AA31 unused_turn
+H AA31 ---- unused_turn: 다른 방향으로 꺾을 수 있으면 바로 꺾는다. $AA0D에서만 오므로 쓰이지 않는 코드로 보인다
+C AA31 목표의 방향을 구한다
+C AA36 홀수 = 위아래로 가는 중
+C AA38 왼쪽/오른쪽으로 가는 중: 8픽셀 앞을 본다
+C AA3D 왼쪽이면 -8
+L AA3E unused_ahead_x
+C AA42 그 자리가 막혔는지 검사
+C AA45 막히지 않았으면 그대로
+C AA47 위아래 방향으로 꺾는다
+L AA4D unused_vertical
+C AA4D 위아래로 가는 중: 2픽셀 앞을 본다
+C AA52 ? 부호 처리
+L AA53 unused_ahead_y
+C AA59 그 자리가 막혔는지 검사
+C AA5C 막히지 않았으면 그대로
+C AA5E 좌우 방향으로 꺾는다
+
+L AA64 aim_x_equal
+H AA64 목표와 X가 같을 때. 좌우 중 하나를 임시로 정한다.
+H AA64 ? 이때 $2950/$2951(X 범위)은 새로 쓰지 않아 앞서 쓰던 값이 남는다.
+C AA66 위아래로 가는 중인가
+C AA6A 아래(1)면 오른쪽(0), 위(3)면 왼쪽(2)
+L AA6D aim_x_reverse
+C AA6D 좌우로 가던 중이면 반대 방향
+L AA71 aim_x_store
+C AA71 좌우 방향 후보
+L AA75 aim_y_equal
+H AA75 목표와 Y가 같을 때. 위아래 중 하나를 임시로 정한다. Y 범위는 역시 새로 쓰지 않는다.
+C AA77 위아래로 가는 중인가
+C AA7B 오른쪽(0)이면 아래(1), 왼쪽(2)이면 위(3)
+L AA7E aim_y_reverse
+C AA7E 위아래로 가던 중이면 반대 방향
+L AA82 aim_y_store
+C AA82 위아래 방향 후보
+
+L AA86 aim_target
+H AA86 ---- aim_target: 객체 X에서 목표(chase_x, chase_y)까지의 방향과 지나갈 범위를 구한다
+H AA86 결과: $2956 = 좌우 방향(0 오른쪽, 2 왼쪽), $2957 = 위아래 방향(1 아래, 3 위).
+H AA86 $2950/$2951 = X 범위의 큰 값/작은 값, $2952/$2953 = Y 범위의 큰 값/작은 값.
+H AA86 $2954/$2955 = 지금 방향으로 끝까지 간 뒤 꺾을 모서리의 X, Y. 이어지는 $AACF가 벽 검사에 쓴다.
+C AA8A 목표가 왼쪽
+C AA8C X가 같다
+C AA8E 작은 X = 지금 자리
+C AA92 큰 X = 목표
+C AA94 오른쪽으로
+L AA98 aim_left
+C AA98 A = 지금 X
+C AA9A 큰 X = 지금 자리, 작은 X = 목표
+C AA9C 왼쪽으로
+L AAA0 aim_y
+C AAA4 목표가 아래쪽
+C AAA6 Y가 같다
+C AAA8 작은 Y = 지금 자리
+C AAAC 큰 Y = 목표
+C AAAE 위로 (Y가 클수록 화면 위쪽)
+L AAB4 aim_down
+C AAB6 큰 Y = 지금 자리, 작은 Y = 목표
+C AAB8 아래로
+L AABC aim_corner
+C AABE 비트 0 = 위아래로 가는 중
+C AAC1 좌우로 가는 중: 목표 X에서
+C AAC3 지금 높이에서 꺾는다
+C AAC5 모서리 좌표
+L AAC8 aim_corner_vert
+C AAC8 위아래로 가는 중: 지금 X에서
+C AACA 목표 높이에서 꺾는다
+C AACC 모서리 좌표
+
+# ================ 애니메이션 표 ================
+# 인물 종류(+$27의 위 3비트)별 표는 $D9BB에서 고른다. 번호 0-3 = 방향(0 오른쪽, 1 아래, 2 왼쪽, 3 위).
+A DBDD 9
+L DBDD anim_player
+H DBDD ---- anim_player: 주인공 애니메이션 (인물 종류 0)
+H DBDD 0 오른쪽, 1 아래, 2 왼쪽, 3 위로 걷기. $D83D 표와 주인공 이동 루틴들이 쓴다.
+H DBDD 5 = 자리에 앉은 모습($7FDE에서 anim_player_sit의 1번으로 부른다).
+H DBDD 7, 8 = 잡혀서 쓰러지는 모습($8A06에서 anim_player_caught의 0, 1번으로 부른다). 둘은 좌우로 뒤집은 것.
+H DBDD 4, 6은 두 동작 뒤 마지막 모습으로 오래 멈춘다. 이 번호로 부르는 곳은 찾지 못했다.
+L DBE5 anim_player_sit
+L DBEB anim_player_caught
+A DC7B 4
+L DC7B anim_unused_DC7B
+H DC7B ---- anim_unused_DC7B: 참조하는 곳을 찾지 못한 표
+H DC7B 0과 2는 주인공의 오른쪽/왼쪽 걷기와 같은 프레임, 1과 3은 위쪽 타일이 0인 별도 모습이다.
+A DCA7 3
+L DCA7 anim_player_scene
+H DCA7 ---- anim_player_scene: 주인공 상태 2의 장면(scene_step)에서 쓰는 모습
+H DCA7 0 오른쪽을 보는 걷기($9870, X를 줄이며 쓰므로 뒷걸음), 1 제자리에서 천천히 바뀌는 모습($9811), 2 왼쪽을 보는 걷기($9852, $9894).
+H DCA7 0과 2는 보통 걷기와 아래 타일이 같고 위 타일만 다르다.
+A DCDF 6
+L DCDF anim_actor3
+H DCDF ---- anim_actor3: 인물 종류 3. 복도(방 1, 3)와 방 4의 obj13
+H DCDF 0-3 방향별 걷기, 4와 5는 쓰러진 뒤의 모습($DADF 표를 거쳐 쓴다). 쓰러진 모습은 끝의 두 프레임을 되풀이한다.
+A DD4B 7
+L DD4B anim_teacher
+H DD4B ---- anim_teacher: 인물 종류 1. 방 0의 선생님
+H DD4B 0-3 방향별 걷기, 4-6은 쓰러진 뒤의 모습. 처음 자세로 32-48프레임 있다가 끝의 두 프레임을 되풀이한다.
+F DDC7
+L DDC7 anim_ddc7
+H DDC7 ---- anim_ddc7, anim_ddd1, anim_dddb, anim_dde5: 두 프레임을 되풀이하는 모습 4개
+H DDC7 $DAEF의 포인터 목록에 차례로 들어 있다. 앞의 둘과 뒤의 둘은 각각 좌우로 뒤집은 쌍이다.
+F DDD1
+L DDD1 anim_ddd1
+F DDDB
+L DDDB anim_dddb
+F DDE5
+L DDE5 anim_dde5
+F DDEF
+L DDEF anim_teacher_write
+H DDEF ---- anim_teacher_write: 칠판에 글을 쓰는 팔 동작 ($A928, 선생님 초기값 $D4E1)
+F DE49
+L DE49 anim_unused_DE49
+H DE49 ---- anim_unused_DE49: 네 프레임 반복. 참조하는 곳을 찾지 못했다
+F DE5B
+L DE5B anim_unused_DE5B
+H DE5B ---- anim_unused_DE5B: 네 프레임 반복. 참조하는 곳을 찾지 못했다
+F DE6D
+L DE6D anim_room2_sit
+H DE6D ---- anim_room2_sit: 방 2에 있는 인물 9명의 보통 모습 ($D70F의 초기값, $BA7D의 동작이 끝나면 $BACC에서 되돌린다)
+A DE7F 2
+L DE7F anim_room2_grab
+H DE7F ---- anim_room2_grab: 방 2에서 가까이 온 주인공 쪽으로 움직이는 인물 ($BA7D)
+H DE7F 번호 0 = 주인공이 오른쪽, 1 = 왼쪽. 아래의 anim_room2_grab_2와 함께 한 쌍의 객체로 그린다.
+A DEA7 2
+L DEA7 anim_room2_grab_2
+H DEA7 ---- anim_room2_grab_2: anim_room2_grab과 짝을 이루는 바깥쪽 절반 ($BA85)
+F DECF
+L DECF anim_student_a
+H DECF ---- anim_student_a, anim_student_b, anim_student_c: 방 0에 앉은 학생들의 모습
+H DECF 9명의 초기값($D613)에 들어 있고, room0_teacher가 부르는 $AD9E가 진행한다.
+F DEDD
+L DEDD anim_student_b
+F DEEB
+L DEEB anim_student_c
+A DEF9 7
+L DEF9 anim_actor2
+H DEF9 ---- anim_actor2: 인물 종류 2. 방 4와 5의 obj9, 방 5의 obj10과 obj13
+H DEF9 0-3 방향별 걷기, 4-6은 쓰러진 뒤의 모습.
+A DF75 5
+L DF75 anim_actor5
+H DF75 ---- anim_actor5: 인물 종류 5. 방 6의 적들
+H DF75 0-3 방향별 걷기, 4 쓰러진 뒤의 모습.
+
+# ================ 하트와 문의 자료 ================
+D E074 c ptr 6
+L E074 heart_objs_4a
+H E074 ---- heart_objs_4a: 방 4 첫 회에 하트를 가진 객체 6개
+H E074 방 4의 객체 검사($9305), 하트 줍기, 하트 그리기가 함께 읽는다.
+D E080 10 ptr 8
+L E080 heart_objs_4b
+H E080 ---- heart_objs_4b: 방 4의 2회째부터 하트를 가진 객체 8개
+D E090 2 ptr 1
+L E090 heart_objs_5a
+H E090 ---- heart_objs_5a: 방 5 첫 회에 하트를 숨긴 물건 1개
+D E092 4 ptr 2
+L E092 heart_objs_5b
+H E092 ---- heart_objs_5b: 방 5의 2회째부터 하트를 숨긴 물건 2개
+D E096 6 ptr 3
+L E096 hall_items
+H E096 ---- hall_items: 복도의 물건 3개를 그릴 작은 객체
+D E09C c ptr 6
+L E09C heart_pos_tbl_a
+H E09C ---- heart_pos_tbl_a: 첫 회의 방별 하트 좌표 목록
+H E09C 항목은 방 1-6 순서다. 방 0은 방 1의 항목을 쓴다. 복도인 방 1, 3은 실제로 쓰지 않는다.
+D E0A8 c ptr 6
+L E0A8 heart_pos_tbl_b
+H E0A8 ---- heart_pos_tbl_b: 2회째부터의 방별 하트 좌표 목록 (항목 순서는 같다)
+D E0B4 10 fcb 8
+L E0B4 heart_pos_0a
+H E0B4 ---- 하트 좌표 목록: 자리마다 X, Y 1바이트씩, 0, 0은 빈자리
+H E0B4 방 0 첫 회는 5개
+D E0C4 10 fcb 8
+L E0C4 heart_pos_2a
+H E0C4 방 2 첫 회는 8개
+D E0D4 10 fcb 8
+L E0D4 heart_pos_4a
+H E0D4 방 4 첫 회는 6개. 방 4는 하트를 객체에서 줍는다. 이 좌표는 보너스 표시($DAAB)가 옮겨 다닐 자리로 쓰인다
+D E0E4 10 fcb 8
+L E0E4 heart_pos_5a
+H E0E4 방 5 첫 회는 바닥 7개. 마지막 좌표는 물건 속의 하트로, 보너스 표시만 쓴다
+D E0F4 10 fcb 8
+L E0F4 heart_pos_6a
+H E0F4 방 6 첫 회는 8개
+D E104 10 fcb 8
+L E104 heart_pos_0b
+H E104 방 0의 2회째부터는 8개
+D E114 10 fcb 8
+L E114 heart_pos_2b
+H E114 방 2의 2회째부터 (첫 회와 같다)
+D E124 10 fcb 8
+L E124 heart_pos_4b
+H E124 방 4의 2회째부터 8개. 보너스 표시용
+D E134 10 fcb 8
+L E134 heart_pos_5b
+H E134 방 5의 2회째부터 바닥 6개. 마지막 두 좌표는 물건 속의 하트로, 보너스 표시만 쓴다
+D E144 10 fcb 8
+L E144 heart_pos_6b
+H E144 방 6의 2회째부터 (첫 회와 같다)
+D E154 6 fcb 6
+L E154 hall1_item_pos
+H E154 ---- hall1_item_pos: 방 1의 물건 3개 좌표 (X, Y)
+D E15A 6 fcb 6
+L E15A hall3_item_pos
+H E15A ---- hall3_item_pos: 방 3의 물건 3개 좌표 (X, Y)
+D E160 a ptr 5
+L E160 hall1_doors
+H E160 ---- hall1_doors: 방 1에서 살필 문의 "열림" 바이트 주소 (문 4, 7, 9, $0A, $0C)
+D E16A c ptr 6
+L E16A hall3_doors
+H E16A ---- hall3_doors: 방 3에서 살필 문의 "열림" 바이트 주소 (문 $0D, $0F, $11, $12, $14, $15)
+L E176 heart_fly_tbl
+H E176 ---- heart_fly_tbl: 하트를 날리기 전의 준비 단계별 루틴 (fly_step)
+# 보강
+C A735 방 0의 단계표
+C A73A 포인터 하나가 2바이트
+C A749 선생님의 상태
+C A782 포인터 하나가 2바이트
+C A78C Y속도의 하위 바이트
+C A7A0 주인공의 X좌표
+C A7D6 방향 2 = 왼쪽
+C A7D9 X좌표
+C A81D 첫 줄부터
+C A845 움직인다
+C A8CA 2프레임 뒤 방향을 고른다
+C A8FE 2프레임 뒤 방향을 고른다
+C A933 방향 2 = 왼쪽
+C A97D 던지는 중에는 세지 않는다
+C A9AC 던지는 중인가
+C A9B9 던지기 단계표
+C A9FC 물건의 X
+C AA00 물건의 Y
+C AA29 새 Y좌표
+C AA33 지금 방향
+C AA3E 앞쪽 X
+C AA53 앞쪽 Y
+C AA86 지금 X좌표
+C AAA0 지금 Y좌표
+
+# ---- 애니메이션 프레임 이름
+L DBEF anim_player_up
+L DC01 anim_player_right
+L DC13 anim_player_down
+L DC25 anim_player_left
+L DC37 anim_player_seated
+L DC41 anim_player_pose_6
+L DC4F anim_player_pose_4
+L DC5D anim_player_fall_a
+L DC67 anim_player_fall_b
+L DC83 anim_unused_DC83
+L DC95 anim_unused_DC95
+L DCAD anim_scene_right
+L DCBF anim_scene_still
+L DCCD anim_scene_left
+L DCEB anim_actor3_right
+L DCFD anim_actor3_down
+L DD0F anim_actor3_left
+L DD21 anim_actor3_up
+L DD3D anim_actor3_knock_b
+L DD41 anim_actor3_knock_b_loop
+L DD59 anim_teacher_right
+L DD6B anim_teacher_down
+L DD7D anim_teacher_left
+L DD8F anim_teacher_up
+L DDB9 anim_teacher_knock_c
+L DDBD anim_teacher_knock_c_loop
+L DE01 anim_actor4_right
+L DE13 anim_actor4_down
+L DE25 anim_actor4_left
+L DE37 anim_actor4_up
+L DE83 anim_room2_grab_right
+L DE95 anim_room2_grab_left
+L DEAB anim_room2_grab_2_right
+L DEBD anim_room2_grab_2_left
+L DF07 anim_actor2_right
+L DF19 anim_actor2_down
+L DF2B anim_actor2_left
+L DF3D anim_actor2_up
+L DF59 anim_actor2_knock_b
+L DF5D anim_actor2_knock_b_loop
+L DF67 anim_actor2_knock_c
+L DF6B anim_actor2_knock_c_loop
+L DF7F anim_actor5_right
+L DF91 anim_actor5_down
+L DFA3 anim_actor5_left
+L DFB5 anim_actor5_up
+
+# 문 표($3120, 8바이트씩)의 +1 = 상태. $E31C, $E326의 목록이 가리킨다
+R 3139 door04_state    문 4의 상태 (문 표 +1)
+R 3151 door07_state    문 7의 상태 (문 표 +1)
+R 3161 door09_state    문 9의 상태 (문 표 +1)
+R 3169 door10_state    문 10의 상태 (문 표 +1)
+R 3179 door12_state    문 12의 상태 (문 표 +1)
+R 3181 door13_state    문 13의 상태 (문 표 +1)
+R 3191 door15_state    문 15의 상태 (문 표 +1)
+R 31A1 door17_state    문 17의 상태 (문 표 +1)
+R 31A9 door18_state    문 18의 상태 (문 표 +1)
+R 31B9 door20_state    문 20의 상태 (문 표 +1)
+R 31C1 door21_state    문 21의 상태 (문 표 +1)

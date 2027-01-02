@@ -1,0 +1,310 @@
+# mikiehs에서 mikie와 다른 곳의 이름과 주석. 나머지 파일은 mikie의 주석을 주소만 바꿔 옮긴 것이다
+C 6406 색 메시지 $11 = "HIGHSCHOOL GRAFFITI / MIKIE" 부제
+C 6408 바로 그린다 (mikie에는 없는 부분)
+C 6574 색 메시지 $11 = 부제
+C 6576 타이틀과 같은 부제를 그린다
+L 66A4 clear_players
+C 66A4 상태 블록 $38바이트
+C 66A6 지금 플레이어
+C 66A9 다른 플레이어
+C 66AD 0으로 채운다
+L 66AE clear_players_loop
+C 66AE 점수까지 한꺼번에 지운다
+C 66B0 다른 플레이어도 같은 자리
+C 66B3 $38바이트
+C 68B6 최대값에 묶는다
+C 68B8 이미 0-31이라 달라지는 것이 없다 (mikie에서는 이 명령이 빠졌다)
+C 7441 타일 256-511을 쓰고 좌우를 바로 세우는 색 $E0 (mikie는 $C0)
+C 8919 고함 그림이 남아 있으면 지운다
+C 891B 방 2에서는
+C 891F obj12를 쓴다
+L 8924 knocked_clear_wave
+C 8924 그 밖의 방은 obj11
+L 8927 knocked_begin
+C 8A01 머리 쪽 스프라이트를 16픽셀 위에 그대로 둔다 (mikie는 옆으로 눕힌다)
+L 904E stage_intro_step
+S 904E stage_intro
+H 904E ---- stage_intro_step: stage_ready가 서기 전의 방 시작 연출 (한 프레임)
+H 904E 방 0에서는 앉아 있던 주인공을 일으킨다. 앞 방에 던질 물건을 남기고 왔으면 100점씩 20번(2000점)을 더하고, 주인공을 점멸시키다가 조작을 시작하게 한다.
+H 904E mikie에 있는 시작 안내판과 시작 소리는 없다.
+H 90F3 ---- state_shout: 주인공 동작 4 = 고함
+H 90F3 첫 프레임에 자세를 잡고 고함이 닿은 것을 모두 검사한다. 16프레임 뒤 $31F7에 적어 둔 동작으로 돌아간다.
+H 90F3 입 앞에 소리 물결 스프라이트(두 칸)를 따로 놓는다(방 2는 obj12, 다른 방은 obj11). mikie에서는 이 동작이 박치기로 바뀌고 물결 대신 머리 스프라이트를 옮긴다 (MAME 화면으로 확인).
+C 90F6 첫 프레임이 아니면 자세 유지로
+C 9102 소리 물결의 Y 보정 (위아래 공통). 여기서는 임시 변수로 쓴다
+C 9104 소리 물결의 위쪽 칸만 더하는 Y 보정
+N 9106
+C 9106 위를 볼 때 위쪽 칸의 타일 $F8, 속성 $30
+C 910A 위아래를 볼 때 X 보정은 0
+C 910D 오른쪽을 볼 때로
+C 9111 왼쪽을 볼 때로
+C 9113 위쪽 칸을
+C 9115 4픽셀 더 위로
+C 9117 저장
+C 9119 전체를 1픽셀 위로
+N 9122
+C 9122 아래를 볼 때 위쪽 칸의 타일 $F2, 속성 $30
+C 9126 아래를 볼 때의 주인공 그림
+C 9129 4를 더해 둔 값에서
+C 912B 8을 빼면 -4
+C 912D 위쪽 칸을 4픽셀 아래로
+C 912F 1을 더해 둔 값에서
+C 9131 2를 빼면 -1: 전체를 1픽셀 아래로
+C 913C X 보정 0
+C 913D 소리 물결 놓기로
+L 913F shout_face_left
+N 913F
+C 913F 왼쪽: 위쪽 칸의 타일 $F0, 속성 $30
+C 9143 주인공의 속성
+C 9145 13픽셀 왼쪽
+L 9149 shout_face_right
+N 9149
+C 9149 오른쪽: 위쪽 칸의 타일 $F0, 속성 $10
+C 914D 주인공의 속성
+C 914F 13픽셀 오른쪽
+L 9151 shout_place
+C 9151 A = X 보정, B = 주인공의 속성을 보관
+C 9153 방 2에서는 obj11이 춤추는 인물이므로 obj12를 쓴다
+C 9156 방 번호
+C 915A 방 2이면 그대로
+C 915C 그 밖의 방은 obj11
+L 915F shout_place_go
+C 915F 보관한 값을 꺼낸다
+C 9161 주인공 X에 보정을 더해
+C 9163 아래 칸
+C 9165 위 칸
+C 9168 주인공 Y
+C 916A 전체 보정
+C 916C 아래 칸
+C 916E 위 칸은 16픽셀 위
+C 9170 위 칸만의 보정
+C 9172 저장
+C 9175 위 칸의 타일과 속성
+C 9179 아래 칸은 타일 $43, 속성 $30
+C 917D 저장
+C 9180 두 칸을 켠다 (0에서 1로)
+C 9182 두 번째 스프라이트
+L 919B shout_hold
+C 91B8 소리 물결을 치운다
+C 91BA 방 2는
+C 91BC obj12
+C 91BE 그 밖의 방은 obj11
+C 91C1 두 번째 스프라이트도
+L 91C6 shout_clear12
+C 91C6 obj12를 끈다
+C 91C9 두 번째 스프라이트도
+L 91CC shout_tick
+H 91D0 ---- shout_enemies: 고함이 쫓아오는 상대에게 맞았는지 검사한다
+H 91D0 X = 주인공(obj0_ix). 주인공 상태 4의 첫 프레임에 한 번 불린다($918A).
+H 91D0 방에 따라 검사할 상대 수가 다르다: 방 0, 1, 3은 obj13, 방 2는 없음, 방 4, 5는 obj13, obj9, obj10, 방 6은 obj1-obj3.
+H 91D0 방 0에는 obj13이 나오지 않으므로 고함이 아무에게도 통하지 않고, 방 0-5의 obj1에게는 어디서도 통하지 않는다 (MAME으로 확인). mikie는 방 0-5에서 obj1도 맞힌다.
+H 91D0 tmp_50/51 = 점수를 띄울 좌표, tmp_52 = 점수 종류(0 = 맞은 상대 없음), tmp_53 = 맞은 수.
+H 91D0 한 번에 여러 명을 맞히면 점수가 커진다. 점수는 마지막에 한 번만 띄운다.
+C 91E0 방 4, 5, 6은 3명
+C 91E4 방 2에서는
+C 91E6 검사하지 않는다
+C 91E8 방 6이면
+C 91EA 3명 그대로
+C 91EC 방 4 이상이면
+C 91EE 3명 그대로
+C 91F0 방 0, 1, 3은 1명
+L 91F2 shout_next
+C 91F2 방 0-5의 상대 목록
+C 91F5 방 6은 상대가 들어 있는 객체가 다르다
+C 91F7 방 6인가
+C 91F9 아니면 이 목록으로
+D DA82 6 ptr 3
+L DA82 shout_hit_targets
+H DA82 ---- shout_hit_targets: 방 0-5에서 고함 대상이 되는 상대(객체 + $10). 방 0, 1, 3은 첫 칸만 쓴다. 차례로 obj13, obj9, obj10. mikie와 달리 obj1이 없다
+H 9C8D ---- room_clock: 방에서 보낸 시간을 세고 시간에 따라 난이도를 올린다
+H 9C8D 시간은 두 개다. $30AB와 $31E0 모두 $FFFF에서 멈춘다. $31E0은 난이도에만 쓴다.
+H 9C8D 라운드 난이도가 홀수이면 $31E0은 $0100에서 시작한다($7793). 그만큼 일찍 어려워진다.
+C 9C90 한 프레임 지났다
+C 9C93 넘쳐서 0이 되었으면
+C 9C95 $FFFF로 되돌린다
+L 9C98 room_clock_store
+C 9C98 저장. mikie처럼 시간이 지났다고 알리는 소리는 없다
+D 9CF1 8 fdb 4
+H 9D23 ---- room2_clock: 방 2(6)의 난이도 상승. 두 번째 방문이거나 1792프레임이 지나면 오른다 (mikie는 640)
+C 9D2B 1792프레임
+H 9D32 ---- room4_clock: 방 4의 난이도 상승. 어려운 DIP 설정, 두 번째 방문, 2432프레임 경과 가운데 하나면 오른다 (mikie는 640)
+C 9D42 2432프레임
+H 9D49 ---- room5_clock: 방 5의 난이도 상승. room4_clock과 같고 기다리는 시간만 2560프레임이다 (mikie는 896)
+C 9D59 2560프레임
+C A751 물건을 던지는 중인가 (mikie는 비트 0만 본다)
+C A7C1 왼쪽으로 되돌아가는 중
+C A839 색과 타일 뱅크. mikie와 달리 두 글이 같은 색이다
+L AE60 room2_patrol
+H AE60 ---- room2_patrol: 방 2의 obj13. 두 지점 ($58,$9C)와 ($A8,$9C)를 오가다가 주인공이 가까이 오면 쫓는다
+H AE60 주인공 Y가 난이도별 경계보다 위이거나 방에 오래 있으면 추적으로 바뀐다. mikie와 달리 obj1의 속도는 올리지 않는다.
+C AE60 순찰자
+C AE63 방에 머문 시간
+C AE66 $2100프레임 (약 2분 20초)
+C AE6A 아직 시간 전
+C AE6C 시간이 넘으면 순찰하지 않고 계속 추적
+C AE70 꼭 $2100프레임째에
+C AE73 obj13을 최고 속도로
+L AE76 room2_patrol_state
+C AF2D $2200프레임 (약 2분 25초)
+C AF31 아직 시간 전
+C AF33 obj1만 최고 속도로. X가 obj1에 그대로 있으므로 mikie($AF54)와 같은 실수가 없다
+C AF35 사용 중인가
+H AFF9 ---- enemy_down: 쓰러진 적(+1 = $0A). 시간이 다 되면 일어난다
+H AFF9 옆으로 누운 적은 그림에 맞춰 X를 좌우로 4픽셀 흔든다. 원래 X는 +$36에 있다.
+C B001 흔들던 적이었나 (+$22 비트 1)
+C B006 아니면 X는 그대로다
+C B008 +$36에 보관한 원래 X로
+C B00B 되돌린다
+C B00D 두 번째 스프라이트도
+L B010 enemy_down_stand
+C B029 4픽셀
+C B02B 지금 그림의 속성
+C B02D 비트 5(좌우 뒤집기 안 함)에 따라
+C B031 반대쪽으로
+L B032 enemy_down_shake
+C B032 원래 X + 또는 - 4
+C B035 두 스프라이트 모두 옮긴다
+C B037 두 번째 스프라이트
+L B1F2 room6_enemies
+H B1F2 ---- room6_enemies: 방 6의 적 obj1, obj2, obj3과 장식 객체
+C B1FE 꼭 $0F00프레임째에만 속도를 올린다
+H B2C0 ---- volley_wait: 0단계. 조건이 맞으면 던질 학생을 찾는다
+H B2C0 첫 바퀴에서는 $3C00프레임(약 4분 16초)이 지난 뒤에만, 그 뒤 바퀴에서는 $2000프레임이 지났거나 주인공 Y가 $90보다 클 때 던진다.
+H B2C0 시간은 방 0 전용 시계 $2F95로 잰다. mikie에서는 room_timer로 바뀌어 $2F95를 읽는 곳이 없어졌다.
+C B319 방 0 전용 시계
+C B31C 첫 바퀴는 $3C00프레임(약 4분 16초)이 지나야
+H B9EB ---- thrown_move: 물건을 진행 방향으로 옮긴다
+H B9EB 보통은 프레임당 2픽셀 (mikie는 2.75). +$19가 켜지면(문에 맞은 경우, $C1E4) 5픽셀로 빨라진다.
+C B9EB 속도 2픽셀 (8.8 고정소수점)
+H BA17 ---- dancer_kick: 방 2에서 주인공이 가까이 오면 춤추는 인물이 주인공 쪽으로 큰 동작을 한다
+H BA17 두 바퀴째(loops_done 0, 1)까지는 방에 들어온 지 $3000프레임(약 3분 25초)이 지나야 시작한다.
+H BA17 obj2를 큰 동작의 바깥쪽 절반(? 뻗은 다리)으로 쓴다. 한 번에 한 명만 한다.
+C BA23 $3000 미만이면 아직
+L BD11 snd_11_unused
+H BD11 소리 $11 = 명령 19. 부르는 곳을 찾지 못했다. mikie는 방에 오래 있을 때의 재촉 소리로 쓴다
+C BD11 명령 19
+L BD25 snd_15_unused
+H BD25 소리 $15 = 명령 00, 23. 부르는 곳을 찾지 못했다. mikie는 엔딩의 자동차가 떠날 때 쓴다
+C BD25 명령 00, 23
+L BD8E snd_2a_unused
+H BD8E 소리 $2A = 명령 00, 1C. 부르는 곳을 찾지 못했다. mikie는 방을 시작할 때 쓴다
+C BD8E 명령 00, 1C
+L BD93 snd_pickup
+H BD93 ---- snd_pickup: 소리 $2B = 명령 13. 복도의 물건을 주웠을 때($9F73)와 넓은 문 뒤의 물건을 얻었을 때($A5FE)
+C BD93 명령 13
+H BE85 ---- ending_scene: 방 7의 엔딩 연출을 한 프레임 진행한다 ($68F9에서 부른다)
+H BE85 배경을 움직인 뒤 end_step에 따라 여덟 단계를 거친다. 주인공(obj0)이 문 앞에서 기다리는 인물(obj13)에게 다가간다. mikie와 달리 자동차가 나오지 않는다.
+C BEE4 프레임당 1/8픽셀 위로
+C BF54 타일 $48/$40
+H BF5E ---- end_step7: 기다린 뒤 연출을 끝낸다
+H BF5E ending_done이 서면 ending_play가 다음 바퀴로 넘긴다. 두 사람은 자동차를 타지 않고 그대로 있다.
+C BF63 연출 끝
+C BF66 연출 중 표시를 내린다
+C C62C 멈춰 있는 처리로
+L C681 door_hit_state
+C C681 주인공이 상태 2이면
+C C684 (쓰이지 않는 상태)
+C C686 적의 상태는 그대로
+C C688 벽에 부딪힌 적의 상태를 0으로
+L C68A door_hit_pose
+H C614 ---- door_hit_obj13: 문에 맞은 obj13을 옆으로 날려 보낸다
+H C614 +$19 = 1 동안 프레임마다 6픽셀씩 밀려가다가 벽에 닿으면 부딪힌 그림으로 바뀌고(+$19 = 2)
+H C614 $30프레임 뒤에 원래 애니메이션으로 돌아온다. mikie와 달리 화면 가운데에서 막혀도 쓰러지지 않는다.
+C C8F9 좌우 10픽셀 이내 (mikie는 11)
+C C8FD X가 떨어져 있음
+C C904 위아래 10픽셀 이내 (mikie는 12)
+C C908 Y가 떨어져 있음
+L C93D knock_down
+H C93D ---- knock_down: 적 U를 상태 $0A(쓰러짐)로 만들고 쓰러져 있을 시간을 정한다
+H C93D knock_anim = 애니메이션 번호. 방에 오래 있어도 쓰러져 있는 시간은 줄지 않는다 (mikie는 줄어든다).
+C C93D 적의 표시 (+$22)
+C C940 비트 0(비틀거림)을 내림
+L CF95 logo_l_tiles
+L CFA4 logo_r_tiles
+H CFA4 ---- logo_r_tiles: vram_logo_r에 그리는 타일 3 x 5
+C CFAD 색은 따로 쓰지 않는다 (mikie는 색 표도 있다)
+H CF3D ---- logo_sprites: 로고 스프라이트 21항목. place_logo_sprites가 읽는다
+H CF3D 앞의 12항목은 X, Y, 타일1, 타일2(X + 16에 놓음). 뒤의 9항목($CF6D부터)은 X, Y, 타일, 속성.
+C CF6D 여기부터 한 개짜리 9항목
+H D04C ---- plain_msg_table: 작업 1(task_print_msg)이 쓰는 메시지 14개의 포인터
+H D04C 메시지 형식: 화면 위치 2바이트, 글자들. 글자 - $30이 타일 번호이고 $40은 빈칸, 0은 건너뛰기, $2F는 새 위치, $3F는 끝.
+H D04C 대문자는 ASCII와 같다. 색은 메시지에 없고 작업 2로 정한 text_color를 쓴다.
+M D04C 14 0
+L D18F msg_all_star
+H D18F "-AN ALL-STAR CAST"로 보이는 문구. 번호 $0D로 요청하는 곳을 찾지 못했다. mikie에는 없다
+H D21E ---- color_msg_table: task_print_color_msg가 쓰는 색 있는 메시지 18개의 포인터
+H D21E 형식은 plain_msg_table과 같지만 화면 위치마다 색 속성 1바이트가 따라온다. $0A-$10은 방 번호 0-6의 이름, $11은 부제이다.
+H D21E 3번은 순위 머리글(1번)의 셋째 줄 "3RD"부터를 가리킨다(쓰는 곳은 찾지 못함).
+M D21E 18 1
+H D2DA 방 이름. mikie와 다른 것은 2번 GYM(DANCE STUDIO), 5번 CANTEEN(RESTAURANT), 6번 SCHOOL YARD(GARDEN)이다
+L D335 cmsg_room6
+L D348 cmsg_subtitle
+H D348 타이틀과 순위표에 나오는 부제
+C D1A4 1: 200점
+C D1A6 2: 400점
+C D1A8 3: 600점
+C D1AA 4: 800점
+C D1AC 5: 1000점
+C D1AE 6: 1200점
+C D1B0 7: 1500점
+C D1B2 8: 5000점
+C D1B4 9: 2000점
+C D1B6 $0A: 3000점
+C D1B8 $0B: 100점
+C CEE5 1 준비
+C CEE7 2 방 불러오기
+C CEE9 3 주인공 배치
+C CEEB 4 플레이
+C CEED 5 방 이동
+C CEEF 6 잡힘
+C CEF1 7 데모 끝
+C CF39 1 그리기
+C CF3B 2 대기
+C DA7C 아래
+C DA7E 왼쪽
+C DA80 위
+L DD33 anim_actor3_knock_a
+L DDA1 anim_teacher_knock_a
+L DDAB anim_teacher_knock_b
+L DDAF anim_teacher_knock_b_loop
+L DF4F anim_actor2_knock_a
+L DFC7 anim_actor5_knock
+A DDF9 4
+L DDF9 anim_actor4
+H DDF9 ---- anim_actor4: 인물 종류 4. 방 2의 obj13
+H DDF9 0-3 방향별 걷기. 고함 대상이 아니어서 mikie에 있는 쓰러진 모습(4)이 없다.
+D EF62 4 ptr 2
+L EF66 board_text_0
+H EF66 칠판에 한 칸씩 쓰는 타일 번호. 두 줄 x 7바이트이고 끝 표시는 $FD 다음 줄, $FE 둘째 벌로, $FF 처음으로
+D EF66 E fcb 7
+L EF74 board_text_1
+H EF74 둘째 벌은 모두 빈 칠판 타일 $1E로, 앞에 쓴 것을 지운다
+D EF74 E fcb 7
+D EF82 E ptr 1
+D F11F 58 fcb 8
+D D1A2 18 ptr 1
+D CEF3 44 fcb 8
+D CF95 F fcb 3
+D CFA4 F fcb 3
+H F177 ---- snd_cmds: 사운드 CPU로 보내는 명령 바이트를 이어 붙인 목록 (59바이트)
+H F177 00 = 모든 채널 정지. 곡 앞에는 대부분 00이 붙어 있다. 01-0B, 13-1F 효과음, 0D/0F/11 두 채널 효과음,
+H F177 21-29 네 채널 곡, 2A-2F 여섯 채널 배경음악, 3F 2A 곡의 되풀이 끝내기 (사운드 CPU 쪽 분석). 번호가 큰 명령이 우선한다.
+R 2E68 obj11_on         obj11 사용 중. 방 2에서는 춤추는 인물, 그 밖의 방에서는 고함칠 때 소리 물결
+R 2EEA ending_done      obj13의 +$12. 방 7의 연출이 끝나면 1 ($BF63)
+R 2F95 room0_timer     방 0에서 매 프레임 +1, $EE43에서 멈춤. 학생들의 일제 투척(volley_wait)이 읽는다
+H FFF0 ---- 6809 벡터: 예약, SWI3, SWI2, FIRQ, IRQ, SWI, NMI, RESET. IRQ만 irq_handler이고 나머지는 모두 reset이다
+L FFF0 vectors
+D FFF0 10 ptr 1
+C FFF0 예약
+C FFF2 SWI3
+C FFF4 SWI2
+C FFF6 FIRQ
+C FFF8 IRQ (수직 귀선)
+C FFFA SWI
+C FFFC NMI
+C FFFE RESET
+# ---- MAME 화면으로 확인한 것 ----
+H 9447 ---- shout_secret: 방별 숨은 보너스 검사로 갈라진다 (고함칠 때 한 번)
+H 9447 방 1과 3은 여기서 걸러지므로 secret_tbl의 그 칸(방 2, 4의 루틴)은 쓰이지 않는다.
+C DA90 방 1 (위에서 걸러져 쓰이지 않음)
+C DA94 방 3 (위에서 걸러져 쓰이지 않음)

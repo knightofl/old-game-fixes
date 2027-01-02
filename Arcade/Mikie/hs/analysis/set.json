@@ -1,1 +1,7 @@
-
+{
+ "main": {"TITLE": ["Mikie: High School Graffiti (mikiehs, Konami GX469, 1984) 메인 CPU 프로그램 - 6809, $6000-$FFFF",
+   "빌드: python3 -I hs/tools/build.py   (lwasm 문법, 이름과 주석은 정적 분석에 따른 해석)"]},
+ "sound": {"TITLE": ["Mikie: High School Graffiti (mikiehs, Konami GX469, 1984) 사운드 CPU 프로그램 - Z80, $0000-$1FFF",
+   "빌드: python3 -I hs/tools/build.py   (이름과 주석은 정적 분석에 따른 해석)"],
+   "SONG_TABLE": 2207, "SONG_COUNT": 120, "SONG_END": 6941, "KEYS": 1482}
+}
