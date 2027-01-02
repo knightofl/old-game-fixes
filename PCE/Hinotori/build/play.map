@@ -1,0 +1,452 @@
+Modules list:
+-------------
+zregs.o:
+    ZEROPAGE          Offs=000000  Size=000013  Align=00001  Fill=0000
+    KERNEL            Offs=000000  Size=000076  Align=00001  Fill=0000
+play.o:
+    ZEROPAGE          Offs=000013  Size=0000A4  Align=00001  Fill=0000
+    KERNEL            Offs=000076  Size=00107F  Align=00001  Fill=0000
+    OV_SYS            Offs=000000  Size=000E82  Align=00001  Fill=0000
+    SCRCODE           Offs=000000  Size=000485  Align=00001  Fill=0000
+    VECTORS           Offs=000000  Size=00000A  Align=00001  Fill=0000
+    BANKS             Offs=000000  Size=0AA000  Align=00001  Fill=0000
+z80code.o:
+    ZCODE             Offs=000000  Size=006718  Align=00001  Fill=0000
+    OV_SYS            Offs=000E82  Size=000456  Align=00001  Fill=0000
+    OV_ENEMY          Offs=000000  Size=001E3A  Align=00001  Fill=0000
+    OV_BOSS           Offs=000000  Size=001A2B  Align=00001  Fill=0000
+    ZTAB              Offs=000000  Size=00042E  Align=00001  Fill=0000
+    ZDATA             Offs=000000  Size=0014A5  Align=00001  Fill=0000
+scrcode.o:
+    SCRCODE           Offs=000485  Size=005658  Align=00001  Fill=0000
+    SCRDATA           Offs=000000  Size=0024C9  Align=00001  Fill=0000
+
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+BANKS                 000000  0A9FFF  0AA000  00001
+ZEROPAGE              000000  0000B6  0000B7  00001
+SCRCODE               004000  009ADC  005ADD  00001
+ZCODE                 004000  00A717  006718  00001
+SCRDATA               009ADD  00BFA5  0024C9  00001
+ZDATA                 00A718  00BBBC  0014A5  00001
+OV_BOSS               00C000  00DA2A  001A2B  00001
+OV_ENEMY              00C000  00DE39  001E3A  00001
+OV_SYS                00C000  00D2D7  0012D8  00001
+KERNEL                00E000  00F0F4  0010F5  00001
+ZTAB                  00F0F5  00F522  00042E  00001
+VECTORS               00FFF6  00FFFF  00000A  00001
+
+
+Exports list by name:
+---------------------
+far_call                  00E238 RLA    n_ldir0                   00E000 RLA    
+n_ldir1                   00E03B RLA    palette_load_list         00ED4A RLA    
+palette_set               00ED05 RLA    q_SNSMAT                  00C821 RLA    
+q_WRTVDP                  00C834 RLA    q_area_load_keep_tiles    00C81C RLA    
+q_area_load_tiles_and_bgm 00C818 RLA    q_boot_logo_draw          00C8A1 RLA    
+q_clear_page0_color_00    00C8B5 RLA    q_clear_page0_color_ff    00C8B8 RLA    
+q_demo_caption            00C9F4 RLA    q_hide_all_sprites        00C848 RLA    
+q_load_tiles_at_block     00C856 RLA    q_palette_fade_begin      00C875 RLA    
+q_password_keyboard       00CC5D RLA    q_pause_menu              00CB4E RLA    
+q_play_area_setup         00C814 RLA    q_play_update             00C811 RLA    
+q_ram_clear               00C8A6 RLA    q_read_joy_and_keys       00C831 RLA    
+q_screen_disable          00C85B RLA    q_screen_enable           00C85E RLA    
+q_sprite_script_run_banked 00CB3B RLA    q_sprite_upload           00C820 RLA    
+q_vdp_copy_logical_scrolled 00C972 RLA    q_vdp_copy_logical_wrap_dy 00C986 RLA    
+q_vdp_copy_logical_wrap_dy_x 00C98B RLA    q_vdp_copy_rect           00C958 RLA    
+q_vdp_copy_rect_wrap_dy   00C958 RLA    q_vdp_copy_rect_wrap_dy_x 00C95D RLA    
+q_vdp_copy_rect_wrap_sy   00C820 RLA    q_vdp_copy_rect_wrap_sy_x 00C820 RLA    
+q_vdp_copy_rect_x         00C95D RLA    q_vdp_fill_rect           00C9A1 RLA    
+q_vdp_fill_rect_wrap_dy   00C9A1 RLA    q_vdp_fill_rect_wrap_dy_x 00C9AA RLA    
+q_win_restore             00C921 RLA    q_win_save                004000 RLA    
+r_reg                     00E265 RLA    rnd_xor                   00E251 RLA    
+s_demo_input_step         0067F1 RLA    s_draw_char_scrolled      005C6D RLA    
+s_draw_text_list_scrolled 0050CE RLA    s_state00_boot_seq        0051D8 RLA    
+s_state01_title           005250 RLA    s_state02_demo            00528C RLA    
+s_state03_play_start      005303 RLA    s_state04_stage_setup     005384 RLA    
+s_state05_play            0053B3 RLA    s_state06_rest_check      00541A RLA    
+s_state07_game_over       005455 RLA    s_state08_rest_inc        0054E7 RLA    
+s_state10_pause           0054FD RLA    s_state12_ending          0056A5 RLA    
+s_state13_key_F2          00570E RLA    s_state14_key_F4          0080C6 RLA    
+s_state15_key_F5          00812C RLA    s_state17_key_F3          00571C RLA    
+s_state18_message         00572A RLA    s_state_post              005738 RLA    
+screen_disable            00ECF9 RLA    sound_request             00F033 RLA    
+sound_request_filtered    00F025 RLA    vdp_copy_logical_wrap_dy  00E60B RLA    
+vdp_copy_logical_wrap_dy_x 00E610 RLA    vdp_copy_rect_wrap_dy     00E59F RLA    
+vdp_copy_rect_wrap_dy_x   00E5A4 RLA    vdp_copy_rect_wrap_sy     00E59E RLA    
+vdp_copy_rect_wrap_sy_x   00E59E RLA    vdp_fill_rect_wrap_dy     00E5ED RLA    
+vdp_fill_rect_wrap_dy_x   00E5F2 RLA    zA2                       000000 RLZ    
+zB0                       000008 RLZ    zB1                       00000E RLZ    
+zC0                       000007 RLZ    zC1                       00000D RLZ    
+zD0                       00000A RLZ    zD1                       000010 RLZ    
+zE0                       000009 RLZ    zE1                       00000F RLZ    
+zFar                      00001E RLZ    zH0                       00000C RLZ    
+zH1                       000012 RLZ    zIX                       000003 RLZ    
+zIY                       000005 RLZ    zL0                       00000B RLZ    
+zL1                       000011 RLZ    zR                        000001 RLZ    
+zXP                       000002 RLZ    z_area_objects_reset      00D0D9 RLA    
+z_autospawn_timers_reset  007B73 RLA    z_boss_update             00A65F RLA    
+z_clear_item_timers       00CE98 RLA    z_clear_sat_buffer        00CEB6 RLA    
+z_collision_all           006940 RLA    z_column_wrap_check       006DE0 RLA    
+z_enemyA_apply_shapes     0073D8 RLA    z_enemyA_sprites_to_sat   007557 RLA    
+z_enemyA_update_all       006ED6 RLA    z_enemyA_update_slots     006ED9 RLA    
+z_enemyB_draw_all         007FC7 RLA    z_enemyB_update_all       007F4B RLA    
+z_enemy_shot_apply_shapes 007393 RLA    z_enemy_shot_sprites_to_sat 007510 RLA    
+z_enemy_shot_update_all   00825F RLA    z_item_update_all         008841 RLA    
+z_play_latch_destroy_freeze_requests 00CF32 RLA    z_player_init_at_current_pos 00D161 RLA    
+z_player_init_from_restart_point 00D199 RLA    z_player_shots_release_and_draw 009CA7 RLA    
+z_player_shots_update_motion 009F55 RLA    z_player_update           009563 RLA    
+z_rank_update             0078B1 RLA    z_reset_d413_d439         00D111 RLA    
+z_reset_spawn_indices     00CE82 RLA    z_set_default_scroll_speed 00CEA3 RLA    
+z_spawn_update            007B8E RLA    z_stage_spawn_init        00CFFD RLA    
+z_weapon_update           009C9A RLA    
+
+
+Exports list by value:
+----------------------
+zA2                       000000 RLZ    zR                        000001 RLZ    
+zXP                       000002 RLZ    zIX                       000003 RLZ    
+zIY                       000005 RLZ    zC0                       000007 RLZ    
+zB0                       000008 RLZ    zE0                       000009 RLZ    
+zD0                       00000A RLZ    zL0                       00000B RLZ    
+zH0                       00000C RLZ    zC1                       00000D RLZ    
+zB1                       00000E RLZ    zE1                       00000F RLZ    
+zD1                       000010 RLZ    zL1                       000011 RLZ    
+zH1                       000012 RLZ    zFar                      00001E RLZ    
+q_win_save                004000 RLA    s_draw_text_list_scrolled 0050CE RLA    
+s_state00_boot_seq        0051D8 RLA    s_state01_title           005250 RLA    
+s_state02_demo            00528C RLA    s_state03_play_start      005303 RLA    
+s_state04_stage_setup     005384 RLA    s_state05_play            0053B3 RLA    
+s_state06_rest_check      00541A RLA    s_state07_game_over       005455 RLA    
+s_state08_rest_inc        0054E7 RLA    s_state10_pause           0054FD RLA    
+s_state12_ending          0056A5 RLA    s_state13_key_F2          00570E RLA    
+s_state17_key_F3          00571C RLA    s_state18_message         00572A RLA    
+s_state_post              005738 RLA    s_draw_char_scrolled      005C6D RLA    
+s_demo_input_step         0067F1 RLA    z_collision_all           006940 RLA    
+z_column_wrap_check       006DE0 RLA    z_enemyA_update_all       006ED6 RLA    
+z_enemyA_update_slots     006ED9 RLA    z_enemy_shot_apply_shapes 007393 RLA    
+z_enemyA_apply_shapes     0073D8 RLA    z_enemy_shot_sprites_to_sat 007510 RLA    
+z_enemyA_sprites_to_sat   007557 RLA    z_rank_update             0078B1 RLA    
+z_autospawn_timers_reset  007B73 RLA    z_spawn_update            007B8E RLA    
+z_enemyB_update_all       007F4B RLA    z_enemyB_draw_all         007FC7 RLA    
+s_state14_key_F4          0080C6 RLA    s_state15_key_F5          00812C RLA    
+z_enemy_shot_update_all   00825F RLA    z_item_update_all         008841 RLA    
+z_player_update           009563 RLA    z_weapon_update           009C9A RLA    
+z_player_shots_release_and_draw 009CA7 RLA    z_player_shots_update_motion 009F55 RLA    
+z_boss_update             00A65F RLA    q_play_update             00C811 RLA    
+q_play_area_setup         00C814 RLA    q_area_load_tiles_and_bgm 00C818 RLA    
+q_area_load_keep_tiles    00C81C RLA    q_sprite_upload           00C820 RLA    
+q_vdp_copy_rect_wrap_sy   00C820 RLA    q_vdp_copy_rect_wrap_sy_x 00C820 RLA    
+q_SNSMAT                  00C821 RLA    q_read_joy_and_keys       00C831 RLA    
+q_WRTVDP                  00C834 RLA    q_hide_all_sprites        00C848 RLA    
+q_load_tiles_at_block     00C856 RLA    q_screen_disable          00C85B RLA    
+q_screen_enable           00C85E RLA    q_palette_fade_begin      00C875 RLA    
+q_boot_logo_draw          00C8A1 RLA    q_ram_clear               00C8A6 RLA    
+q_clear_page0_color_00    00C8B5 RLA    q_clear_page0_color_ff    00C8B8 RLA    
+q_win_restore             00C921 RLA    q_vdp_copy_rect           00C958 RLA    
+q_vdp_copy_rect_wrap_dy   00C958 RLA    q_vdp_copy_rect_wrap_dy_x 00C95D RLA    
+q_vdp_copy_rect_x         00C95D RLA    q_vdp_copy_logical_scrolled 00C972 RLA    
+q_vdp_copy_logical_wrap_dy 00C986 RLA    q_vdp_copy_logical_wrap_dy_x 00C98B RLA    
+q_vdp_fill_rect           00C9A1 RLA    q_vdp_fill_rect_wrap_dy   00C9A1 RLA    
+q_vdp_fill_rect_wrap_dy_x 00C9AA RLA    q_demo_caption            00C9F4 RLA    
+q_sprite_script_run_banked 00CB3B RLA    q_pause_menu              00CB4E RLA    
+q_password_keyboard       00CC5D RLA    z_reset_spawn_indices     00CE82 RLA    
+z_clear_item_timers       00CE98 RLA    z_set_default_scroll_speed 00CEA3 RLA    
+z_clear_sat_buffer        00CEB6 RLA    z_play_latch_destroy_freeze_requests 00CF32 RLA    
+z_stage_spawn_init        00CFFD RLA    z_area_objects_reset      00D0D9 RLA    
+z_reset_d413_d439         00D111 RLA    z_player_init_at_current_pos 00D161 RLA    
+z_player_init_from_restart_point 00D199 RLA    n_ldir0                   00E000 RLA    
+n_ldir1                   00E03B RLA    far_call                  00E238 RLA    
+rnd_xor                   00E251 RLA    r_reg                     00E265 RLA    
+vdp_copy_rect_wrap_sy     00E59E RLA    vdp_copy_rect_wrap_sy_x   00E59E RLA    
+vdp_copy_rect_wrap_dy     00E59F RLA    vdp_copy_rect_wrap_dy_x   00E5A4 RLA    
+vdp_fill_rect_wrap_dy     00E5ED RLA    vdp_fill_rect_wrap_dy_x   00E5F2 RLA    
+vdp_copy_logical_wrap_dy  00E60B RLA    vdp_copy_logical_wrap_dy_x 00E610 RLA    
+screen_disable            00ECF9 RLA    palette_set               00ED05 RLA    
+palette_load_list         00ED4A RLA    sound_request_filtered    00F025 RLA    
+sound_request             00F033 RLA    
+
+
+Imports list:
+-------------
+far_call (play.o):
+    z80code.o                 src/zregs.inc(12)
+n_ldir0 (zregs.o):
+    scrcode.o                 src/zregs.inc(10)
+    z80code.o                 src/zregs.inc(10)
+n_ldir1 (zregs.o):
+    scrcode.o                 src/zregs.inc(10)
+    z80code.o                 src/zregs.inc(10)
+palette_load_list (play.o):
+    scrcode.o                 src/zregs.inc(13)
+    z80code.o                 src/zregs.inc(13)
+palette_set (play.o):
+    scrcode.o                 src/zregs.inc(13)
+    z80code.o                 src/zregs.inc(13)
+q_SNSMAT (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_WRTVDP (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_area_load_keep_tiles (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_area_load_tiles_and_bgm (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_boot_logo_draw (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_clear_page0_color_00 (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_clear_page0_color_ff (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_demo_caption (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_hide_all_sprites (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_load_tiles_at_block (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_palette_fade_begin (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_password_keyboard (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_pause_menu (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_play_area_setup (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_play_update (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_ram_clear (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_read_joy_and_keys (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_screen_disable (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_screen_enable (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_sprite_script_run_banked (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_sprite_upload (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_vdp_copy_logical_scrolled (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_vdp_copy_logical_wrap_dy (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_vdp_copy_logical_wrap_dy_x (play.o):
+    scrcode.o                 build/scrcode.s(30)
+q_vdp_copy_rect (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_vdp_copy_rect_wrap_dy (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_vdp_copy_rect_wrap_dy_x (play.o):
+    scrcode.o                 build/scrcode.s(30)
+q_vdp_copy_rect_wrap_sy (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_vdp_copy_rect_wrap_sy_x (play.o):
+    scrcode.o                 build/scrcode.s(30)
+q_vdp_copy_rect_x (play.o):
+    scrcode.o                 build/scrcode.s(30)
+q_vdp_fill_rect (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_vdp_fill_rect_wrap_dy (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_vdp_fill_rect_wrap_dy_x (play.o):
+    scrcode.o                 build/scrcode.s(30)
+q_win_restore (play.o):
+    scrcode.o                 build/scrcode.s(29)
+q_win_save (play.o):
+    scrcode.o                 build/scrcode.s(29)
+r_reg (play.o):
+    scrcode.o                 src/zregs.inc(12)
+    z80code.o                 src/zregs.inc(12)
+rnd_xor (play.o):
+    scrcode.o                 src/zregs.inc(12)
+    z80code.o                 src/zregs.inc(12)
+s_demo_input_step (scrcode.o):
+    play.o                    build/play.s(3215)
+s_draw_char_scrolled (scrcode.o):
+    play.o                    build/play.s(3216)
+s_draw_text_list_scrolled (scrcode.o):
+    play.o                    build/play.s(3216)
+s_state00_boot_seq (scrcode.o):
+    play.o                    build/play.s(3213)
+s_state01_title (scrcode.o):
+    play.o                    build/play.s(3213)
+s_state02_demo (scrcode.o):
+    play.o                    build/play.s(3213)
+s_state03_play_start (scrcode.o):
+    play.o                    build/play.s(3213)
+s_state04_stage_setup (scrcode.o):
+    play.o                    build/play.s(3213)
+s_state05_play (scrcode.o):
+    play.o                    build/play.s(3213)
+s_state06_rest_check (scrcode.o):
+    play.o                    build/play.s(3214)
+s_state07_game_over (scrcode.o):
+    play.o                    build/play.s(3214)
+s_state08_rest_inc (scrcode.o):
+    play.o                    build/play.s(3214)
+s_state10_pause (scrcode.o):
+    play.o                    build/play.s(3214)
+s_state12_ending (scrcode.o):
+    play.o                    build/play.s(3214)
+s_state13_key_F2 (scrcode.o):
+    play.o                    build/play.s(3214)
+s_state14_key_F4 (scrcode.o):
+    play.o                    build/play.s(3215)
+s_state15_key_F5 (scrcode.o):
+    play.o                    build/play.s(3215)
+s_state17_key_F3 (scrcode.o):
+    play.o                    build/play.s(3215)
+s_state18_message (scrcode.o):
+    play.o                    build/play.s(3215)
+s_state_post (scrcode.o):
+    play.o                    build/play.s(3215)
+screen_disable (play.o):
+    z80code.o                 src/zregs.inc(13)
+sound_request (play.o):
+    scrcode.o                 src/zregs.inc(12)
+    z80code.o                 src/zregs.inc(12)
+sound_request_filtered (play.o):
+    scrcode.o                 src/zregs.inc(12)
+    z80code.o                 src/zregs.inc(12)
+vdp_copy_logical_wrap_dy (play.o):
+    z80code.o                 src/zregs.inc(13)
+vdp_copy_logical_wrap_dy_x (play.o):
+    z80code.o                 src/zregs.inc(14)
+vdp_copy_rect_wrap_dy (play.o):
+    z80code.o                 src/zregs.inc(12)
+vdp_copy_rect_wrap_dy_x (play.o):
+    z80code.o                 src/zregs.inc(14)
+vdp_copy_rect_wrap_sy (play.o):
+    z80code.o                 src/zregs.inc(12)
+vdp_copy_rect_wrap_sy_x (play.o):
+    z80code.o                 src/zregs.inc(14)
+vdp_fill_rect_wrap_dy (play.o):
+    z80code.o                 src/zregs.inc(13)
+vdp_fill_rect_wrap_dy_x (play.o):
+    z80code.o                 src/zregs.inc(14)
+zA2 (zregs.o):
+    scrcode.o                 src/zregs.inc(2)
+    z80code.o                 src/zregs.inc(2)
+zB0 (zregs.o):
+    scrcode.o                 src/zregs.inc(3)
+    z80code.o                 src/zregs.inc(3)
+    play.o                    src/zregs.inc(3)
+zB1 (zregs.o):
+    scrcode.o                 src/zregs.inc(3)
+    z80code.o                 src/zregs.inc(3)
+    play.o                    src/zregs.inc(3)
+zC0 (zregs.o):
+    scrcode.o                 src/zregs.inc(3)
+    z80code.o                 src/zregs.inc(3)
+    play.o                    src/zregs.inc(3)
+zC1 (zregs.o):
+    scrcode.o                 src/zregs.inc(3)
+    z80code.o                 src/zregs.inc(3)
+    play.o                    src/zregs.inc(3)
+zD0 (zregs.o):
+    scrcode.o                 src/zregs.inc(3)
+    z80code.o                 src/zregs.inc(3)
+    play.o                    src/zregs.inc(3)
+zD1 (zregs.o):
+    scrcode.o                 src/zregs.inc(3)
+    z80code.o                 src/zregs.inc(3)
+    play.o                    src/zregs.inc(3)
+zE0 (zregs.o):
+    scrcode.o                 src/zregs.inc(3)
+    z80code.o                 src/zregs.inc(3)
+    play.o                    src/zregs.inc(3)
+zE1 (zregs.o):
+    scrcode.o                 src/zregs.inc(3)
+    z80code.o                 src/zregs.inc(3)
+    play.o                    src/zregs.inc(3)
+zFar (play.o):
+    z80code.o                 src/zregs.inc(11)
+zH0 (zregs.o):
+    scrcode.o                 src/zregs.inc(3)
+    z80code.o                 src/zregs.inc(3)
+    play.o                    src/zregs.inc(3)
+zH1 (zregs.o):
+    scrcode.o                 src/zregs.inc(3)
+    z80code.o                 src/zregs.inc(3)
+    play.o                    src/zregs.inc(3)
+zIX (zregs.o):
+    scrcode.o                 src/zregs.inc(2)
+    z80code.o                 src/zregs.inc(2)
+zIY (zregs.o):
+    z80code.o                 src/zregs.inc(2)
+zL0 (zregs.o):
+    scrcode.o                 src/zregs.inc(3)
+    z80code.o                 src/zregs.inc(3)
+    play.o                    src/zregs.inc(3)
+zL1 (zregs.o):
+    scrcode.o                 src/zregs.inc(3)
+    z80code.o                 src/zregs.inc(3)
+    play.o                    src/zregs.inc(3)
+zR (zregs.o):
+    scrcode.o                 src/zregs.inc(2)
+zXP (zregs.o):
+    scrcode.o                 src/zregs.inc(2)
+    z80code.o                 src/zregs.inc(2)
+z_area_objects_reset (z80code.o):
+    play.o                    build/play.s(13)
+z_autospawn_timers_reset (z80code.o):
+    play.o                    build/play.s(11)
+z_boss_update (z80code.o):
+    play.o                    build/play.s(8)
+z_clear_item_timers (z80code.o):
+    play.o                    build/play.s(12)
+z_clear_sat_buffer (z80code.o):
+    play.o                    build/play.s(12)
+z_collision_all (z80code.o):
+    play.o                    build/play.s(6)
+z_column_wrap_check (z80code.o):
+    play.o                    build/play.s(9)
+z_enemyA_apply_shapes (z80code.o):
+    play.o                    build/play.s(7)
+z_enemyA_sprites_to_sat (z80code.o):
+    play.o                    build/play.s(7)
+z_enemyA_update_all (z80code.o):
+    play.o                    build/play.s(8)
+z_enemyA_update_slots (z80code.o):
+    play.o                    build/play.s(10)
+z_enemyB_draw_all (z80code.o):
+    play.o                    build/play.s(9)
+z_enemyB_update_all (z80code.o):
+    play.o                    build/play.s(9)
+z_enemy_shot_apply_shapes (z80code.o):
+    play.o                    build/play.s(7)
+z_enemy_shot_sprites_to_sat (z80code.o):
+    play.o                    build/play.s(7)
+z_enemy_shot_update_all (z80code.o):
+    play.o                    build/play.s(8)
+z_item_update_all (z80code.o):
+    play.o                    build/play.s(9)
+z_play_latch_destroy_freeze_requests (z80code.o):
+    play.o                    build/play.s(11)
+z_player_init_at_current_pos (z80code.o):
+    play.o                    build/play.s(13)
+z_player_init_from_restart_point (z80code.o):
+    play.o                    build/play.s(13)
+z_player_shots_release_and_draw (z80code.o):
+    play.o                    build/play.s(10)
+z_player_shots_update_motion (z80code.o):
+    play.o                    build/play.s(10)
+z_player_update (z80code.o):
+    play.o                    build/play.s(6)
+z_rank_update (z80code.o):
+    play.o                    build/play.s(8)
+z_reset_d413_d439 (z80code.o):
+    play.o                    build/play.s(12)
+z_reset_spawn_indices (z80code.o):
+    play.o                    build/play.s(13)
+z_set_default_scroll_speed (z80code.o):
+    play.o                    build/play.s(12)
+z_spawn_update (z80code.o):
+    play.o                    build/play.s(8)
+z_stage_spawn_init (z80code.o):
+    play.o                    build/play.s(13)
+z_weapon_update (z80code.o):
+    play.o                    build/play.s(6)
+
