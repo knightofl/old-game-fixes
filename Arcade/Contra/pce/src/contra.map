@@ -1,0 +1,144 @@
+Modules list:
+-------------
+contra.o:
+    BSS               Offs=000000  Size=0001FE  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000023  Align=00001  Fill=0000
+    BSS2              Offs=000000  Size=0002F8  Align=00001  Fill=0000
+    BSS3              Offs=000000  Size=0001D8  Align=00001  Fill=0000
+    BSS4              Offs=000000  Size=0000C3  Align=00001  Fill=0000
+    BSS5              Offs=000000  Size=000008  Align=00001  Fill=0000
+    KERNEL            Offs=000000  Size=00198E  Align=00001  Fill=0000
+    VECTORS           Offs=000000  Size=00000A  Align=00001  Fill=0000
+    TABLES            Offs=000000  Size=00105F  Align=00001  Fill=0000
+    NATIVE            Offs=000000  Size=001775  Align=00001  Fill=0000
+    CODE0             Offs=000000  Size=003DB2  Align=00001  Fill=0000
+    CODE1             Offs=000000  Size=003FF1  Align=00001  Fill=0000
+    CODE2             Offs=000000  Size=003DC6  Align=00001  Fill=0000
+    CODE3             Offs=000000  Size=003CCC  Align=00001  Fill=0000
+    CODE4             Offs=000000  Size=003CB0  Align=00001  Fill=0000
+    CODE5             Offs=000000  Size=003CA0  Align=00001  Fill=0000
+    CODE6             Offs=000000  Size=001122  Align=00001  Fill=0000
+    ARC0              Offs=000000  Size=002000  Align=00001  Fill=0000
+    ARC1              Offs=000000  Size=002000  Align=00001  Fill=0000
+    ARC5              Offs=000000  Size=002000  Align=00001  Fill=0000
+    ARC6              Offs=000000  Size=002000  Align=00001  Fill=0000
+    ARC7              Offs=000000  Size=002000  Align=00001  Fill=0000
+    ARC8              Offs=000000  Size=002000  Align=00001  Fill=0000
+    ARC9              Offs=000000  Size=002000  Align=00001  Fill=0000
+    ARCA              Offs=000000  Size=002000  Align=00001  Fill=0000
+    ARCB              Offs=000000  Size=002000  Align=00001  Fill=0000
+    STRIPS            Offs=000000  Size=001F38  Align=00001  Fill=0000
+    PALLOG            Offs=000000  Size=000E9B  Align=00001  Fill=0000
+    SLOTS             Offs=000000  Size=005558  Align=00001  Fill=0000
+    PAIRS             Offs=000000  Size=009400  Align=00001  Fill=0000
+    SCENES            Offs=000000  Size=008578  Align=00001  Fill=0000
+    PATTERNS          Offs=000000  Size=04A940  Align=00001  Fill=0000
+    CELLDIR           Offs=000000  Size=008000  Align=00001  Fill=0000
+    CELLS             Offs=000000  Size=04F2F8  Align=00001  Fill=0000
+    FONT              Offs=000000  Size=002B80  Align=00001  Fill=0000
+    SOUND             Offs=000000  Size=001CD5  Align=00001  Fill=0000
+    MUSIC             Offs=000000  Size=001FBF  Align=00001  Fill=0000
+    SNDFX             Offs=000000  Size=0012E0  Align=00001  Fill=0000
+
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ARC0                  000000  001FFF  002000  00001
+ARC1                  000000  001FFF  002000  00001
+ARC5                  000000  001FFF  002000  00001
+ARC6                  000000  001FFF  002000  00001
+ARC7                  000000  001FFF  002000  00001
+ARC8                  000000  001FFF  002000  00001
+ARC9                  000000  001FFF  002000  00001
+ARCA                  000000  001FFF  002000  00001
+ARCB                  000000  001FFF  002000  00001
+CELLDIR               000000  007FFF  008000  00001
+CELLS                 000000  04F2F7  04F2F8  00001
+FONT                  000000  002B7F  002B80  00001
+MUSIC                 000000  001FBE  001FBF  00001
+PAIRS                 000000  0093FF  009400  00001
+PALLOG                000000  000E9A  000E9B  00001
+PATTERNS              000000  04A93F  04A940  00001
+SCENES                000000  008577  008578  00001
+SLOTS                 000000  005557  005558  00001
+SNDFX                 000000  0012DF  0012E0  00001
+STRIPS                000000  001F37  001F38  00001
+ZEROPAGE              000000  000022  000023  00001
+BSS5                  0025D0  0025D7  000008  00001
+BSS                   002A00  002BFD  0001FE  00001
+BSS2                  002D00  002FF7  0002F8  00001
+BSS4                  00302B  0030ED  0000C3  00001
+BSS3                  003E00  003FD7  0001D8  00001
+SOUND                 004000  005CD4  001CD5  00001
+TABLES                008000  00905E  00105F  00001
+CODE0                 00A000  00DDB1  003DB2  00001
+CODE1                 00A000  00DFF0  003FF1  00001
+CODE2                 00A000  00DDC5  003DC6  00001
+CODE3                 00A000  00DCCB  003CCC  00001
+CODE4                 00A000  00DCAF  003CB0  00001
+CODE5                 00A000  00DC9F  003CA0  00001
+CODE6                 00A000  00B121  001122  00001
+NATIVE                00A000  00B774  001775  00001
+KERNEL                00E000  00F98D  00198E  00001
+VECTORS               00FFF6  00FFFF  00000A  00001
+
+
+Exports list by name:
+---------------------
+ARCBANK                   000012 REA    CDIRBANK                  000050 REA    
+CELLBANK                  000054 REA    CODEBANK                  000004 REA    
+FONTBANK                  00007C REA    NATIVEBANK                000002 REA    
+PAIRBANK                  000020 REA    PATBANK                   00002A REA    
+PLOGBANK                  00001C REA    SCENEBANK                 000025 REA    
+SLOTBANK                  00001D REA    SNDBANK                   00007E REA    
+SNDFX                     000011 REA    STRIPBANK                 00001B REA    
+TABBANK                   000001 REA    
+
+
+Exports list by value:
+----------------------
+TABBANK                   000001 REA    NATIVEBANK                000002 REA    
+CODEBANK                  000004 REA    SNDFX                     000011 REA    
+ARCBANK                   000012 REA    STRIPBANK                 00001B REA    
+PLOGBANK                  00001C REA    SLOTBANK                  00001D REA    
+PAIRBANK                  000020 REA    SCENEBANK                 000025 REA    
+PATBANK                   00002A REA    CDIRBANK                  000050 REA    
+CELLBANK                  000054 REA    FONTBANK                  00007C REA    
+SNDBANK                   00007E REA    
+
+
+Imports list:
+-------------
+ARCBANK ([linker generated]):
+    contra.o                  contra.asm(7)
+CDIRBANK ([linker generated]):
+    contra.o                  contra.asm(7)
+CELLBANK ([linker generated]):
+    contra.o                  contra.asm(7)
+CODEBANK ([linker generated]):
+    contra.o                  contra.asm(7)
+FONTBANK ([linker generated]):
+    contra.o                  contra.asm(7)
+NATIVEBANK ([linker generated]):
+    contra.o                  contra.asm(7)
+PAIRBANK ([linker generated]):
+    contra.o                  contra.asm(7)
+PATBANK ([linker generated]):
+    contra.o                  contra.asm(7)
+PLOGBANK ([linker generated]):
+    contra.o                  contra.asm(7)
+SCENEBANK ([linker generated]):
+    contra.o                  contra.asm(7)
+SLOTBANK ([linker generated]):
+    contra.o                  contra.asm(7)
+SNDBANK ([linker generated]):
+    contra.o                  contra.asm(7)
+SNDFX ([linker generated]):
+    contra.o                  contra.asm(7)
+STRIPBANK ([linker generated]):
+    contra.o                  contra.asm(7)
+TABBANK ([linker generated]):
+    contra.o                  contra.asm(7)
+
