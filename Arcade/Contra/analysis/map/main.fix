@@ -1,0 +1,10 @@
+# decisions for tools/flows.py that the data flow cannot make on its own
+len F2C0 4        # $C040 $04FC ... behind it are parameters
+len F2FD 8        # $6214 $6214 ... behind it are parameters
+# the targets are routine starts in bank 0 only (they fill the gaps of that bank); callers run with bank 0 as default bank
+bank 84D0 b0
+bank 85ED b0
+bank 861C b0
+bank 8A76 b0
+bank 8A79 b0
+bank 826C b0

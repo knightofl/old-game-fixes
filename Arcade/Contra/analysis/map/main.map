@@ -1,0 +1,61 @@
+# table entries that point at data (text of an unused message command, stale pointers)
+nocode b0:6ADB
+nocode F786
+# $CD25-$CD31: LDU #$FA6D / LEAU D,U / JSR [,U]: handler for each enemy type
+table FA6D 67 2
+# $F35F: 7 records of 12 bytes used at $D067-$D141: hit sound left/right half, 2 data pointers, score/death routine, end routine
+table F35F 7 12
+table F361 7 12
+table F367 7 12
+table F369 7 12
+# no caller found: well-formed routines that join known code or mirror a neighbour (tools/probe.sh); a static finding, not proof that they never run
+code 8C82
+code AB9E
+code ABCC
+code ABDB
+code ABF4
+code C114
+code C606
+code CFC9
+code CFD5
+code D079
+code D0CC
+code D1D4
+code 85F9
+code b0:7126
+# states -2 and -1: [r,U] adds the signed state, so the two words in front of these tables are table entries as well
+table A4EE 2 2
+table A5B4 2 2
+table A67F 2 2
+table A775 2 2
+table A887 2 2
+table A96E 2 2
+table AA28 2 2
+table AA88 2 2
+table AC86 2 2
+table ADB3 2 2
+table AF38 2 2
+table B03D 2 2
+table B06F 2 2
+table B15D 2 2
+table B285 2 2
+table B2F9 2 2
+table B418 2 2
+table B4A5 2 2
+table B50D 2 2
+table B596 2 2
+table B611 2 2
+table 9374 1 2
+table 8B75 1 2
+table B063 1 2
+table b6:68D8 2 2
+table b6:6DD6 2 2
+table b6:6F92 2 2
+table b6:701E 2 2
+# fragments without a caller that fall into the next routine
+code 8151
+code AD8A
+code D206
+code b6:6F7F
+code 9CED
+code F0F8

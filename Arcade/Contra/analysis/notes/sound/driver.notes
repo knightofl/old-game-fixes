@@ -1,0 +1,6170 @@
+# sound CPU driver: 8000-8C46 code, 8C47-C593 music data, C594-C844 music player, F2D7-FFFF tables and helpers
+# First assembled from three parts (code by hand, drums and music generated); edit this file
+S 8000 driver
+S 8653 music_drums
+S 8C47 music_voices
+S 9667 music_tunes_1
+S A9D9 music_tunes_2
+S B4A0 music_tunes_3
+S C594 music_player
+S F2D7 command_tables
+# ---- RAM ----
+R 6000 chan0_command 채널 0의 슬롯: 울리는 소리의 번호(곧 우선순위), 0 = 비어 있음. 3바이트 슬롯 9개: 번호, 처리기
+R 6001 chan0_handler Y가 여기를 가리키는 채로 틱마다 한 번 호출된다
+R 6003 chan1_command
+R 6004 chan1_handler
+R 6006 chan2_command
+R 6007 chan2_handler
+R 6009 chan3_command 채널 3-7 은 음악을 연주한다: 곡 번호
+R 600A chan3_handler
+R 600D chan4_handler
+R 6010 chan5_handler
+R 6013 chan6_handler
+R 6016 chan7_handler
+R 601D lfo_reset 음악 명령 $0C 의 b7: 키 온마다 LFO를 다시 시작한다(쓰는 곡 없음)
+R 601E tl_count 아직 쓸 캐리어 수
+R 601F slot_count 이 틱에 남은 채널 슬롯
+R 6020 loop_count
+R 6021 pitch_tmp 음높이를 변환하는 동안의 반음 또는 옥타브 비트
+R 6022 ym_data_tmp ym_write 가 기다리는 동안 YM 레지스터에 쓸 값
+R 6026 trk_count 초기화할 남은 트랙
+R 6027 trk_event 읽고 있는 트랙의 이벤트 바이트
+R 602C fade_active 1 = 음악이 페이드아웃 중
+R 602D fade_steps 마친 단계
+R 602E fade_atten 음악의 TL에 더한다, 단계마다 + 2
+R 602F fade_timer 다음 단계까지의 틱
+R 6031 music_atten 7, 음악의 TL에 더한다(0.75 dB 단위)
+R 6032 tl_next 1 = 다음 오퍼레이터 바이트가 TL
+R 6033 op_reg 모든 TL을 설정하는 동안의 채널 카운터
+R 6034 fx_atten 8, 효과음의 TL에 더한다
+R 6036 extra_tracks 곡이 채널 0-2 에 트랙을 갖는다: 1 = 곡 $4D, 2 = 곡 $49
+R 6037 queued_tune 페이드가 끝나면 시작하는 곡 명령
+R 6038 tune_number 곡 명령 AND $3F = music_tune_table 의 인덱스
+R 6039 trk_ch3 $10 바이트짜리 트랙 기록 8개. 구조는 music_track_tick 참고
+R 603B trk_ch3_ptr
+R 6049 trk_ch4
+R 6059 trk_ch5
+R 6069 trk_ch6
+R 6079 trk_ch7
+R 6089 trk_ch0 곡 $49 와 $4D 만
+R 6099 trk_ch1
+R 60A9 trk_ch2
+R 60BA drum3_steps 드럼 음색: 남은 단계, 1/64 반음 단위 음높이, 다음 단계까지의 틱
+R 60BB drum3_pitch
+R 60BD drum3_timer
+R 60BE drum1_pitch
+R 60C0 drum1_steps
+R 60C1 drum1_timer
+R 60C2 drum2_timer
+R 60C3 drumu1_steps
+R 60C4 drumu1_pitch
+R 60C6 drumu1_timer
+R 60C7 drumu2_timer
+R 60C8 drum4_timer 드럼 루틴 4와 7
+R 60C9 drum4_steps
+R 60CA drum4_pitch
+R 60CC drum4_falling 1 = 지금 음높이가 내려간다
+R 60CD drum8_timer
+R 60CE drum8_steps
+R 60CF drum8_pitch
+R 60D1 drum9_pitch
+R 60D3 drum9_steps
+R 60D4 drum9_timer
+R 60D5 drum10_timer 드럼 11 과 12 도 실수로 여기에 쓴다(89C4, 8A06)
+R 60D6 drum11_timer 설정되는 일 없이 감소만 한다
+R 60D7 drum12_timer 설정되는 일 없이 감소만 한다
+R 60D8 drum13_steps
+R 60D9 drum13_note 상위 니블에 옥타브, 하위 니블에 반음
+R 60DB drum13_timer
+R 60DC drum14_steps
+R 60DD drum14_pitch
+R 60DF drum14_timer
+R 60E0 drum15_steps
+R 60E1 drum15_pitch
+R 60E3 drum15_timer
+R 60E4 drum6_steps
+R 60E5 drum6_pitch
+R 60E7 drum6_timer
+R 60E8 drum5_steps
+R 60E9 drum5_pitch
+R 60EB drum5_timer
+# ---- YM access, reset, main loop ----
+H 8000 YM2151 레지스터 A = B로 쓴다. A, B와 인덱스 레지스터는 보존.
+C 8000 상태를 읽는 데 B가 필요하다
+C 8006 b7 = 앞의 쓰기로 바쁨
+C 800D 주소를 쓴 뒤에도 기다린다
+C 8014 값
+L 801B ym_timer_restart
+H 801B 타이머 B를 다시 시작한다(정지, 플래그 지움, $F9 넣음, 실행): 7 * 1024 / 3.579545 MHz = 2.0025 ms 뒤에 오버플로한다. 이것이 드라이버의 틱이며 초당 약 499 번.
+C 801B 두 플래그를 지운다, 타이머 B 정지
+C 8020 타이머 B 값: 256 - 7
+C 8025 타이머 B가 도는 상태로 같은 것
+L 802A sound_reset
+H 802A RESET: RAM을 지우고 YM2151 을 무음으로 한 뒤 주 루프: 틱마다 한 바퀴
+C 802A 6000-67FE 를 지운다
+C 8037 스택은 RAM 꼭대기
+C 803B 다이렉트 페이지 60
+C 803F 인터럽트 켬: 명령 래치만 쓴다
+C 8041 무음, 모든 슬롯 유휴
+C 8044 음악의 전체 감쇠
+C 8049 효과음의 전체 감쇠: 0.75 dB 더 작게
+C 8050 키 오프, 채널 0-7
+C 8055 채널 번호, ym_write 뒤에도 남아 있다
+L 805D sound_main_loop
+C 805D 버그, 입증됨: 여기부터 8065 사이에 온 명령은 응답만 되고 사라진다(플레이 중 전체 명령의 0.4 %). 기판의 인터럽트 플립플롭(13D)은 4000-5FFF 의 어느 접근으로도 지워진다, MAME와 같다
+C 806A b1 = 타이머 B 오버플로: 틱을 기다린다
+C 806E 다음 틱은 여기부터 센다
+C 8070 인터럽트가 설정한다
+C 8078 소리를 시작하거나 멈춘다
+C 807B 0 = 페이드 없음
+C 8080 리셋 뒤 설정되지 않는다: 첫 페이드의 첫 단계는 256 틱이 걸린다(측정함), 무해
+C 8085 60 틱 = 단계당 0.12 초
+C 808D 1.5 dB 더 작게
+C 808F 최대 감쇠를 넘지 않는다
+C 8096 한 단계 더
+C 8099 페이드아웃: 18 단계 = 2.2 초, $24 = 27 dB
+C 809B 곡이 기다리고 있다
+C 80A0 그러면 12 단계만 = 1.4 초
+C 80A7 페이드 끝. 0 = 곡 없음
+C 80AF 기다리던 곡을 시작하는가?
+C 80B4 채널 8개를 다 쓰는 곡인가?
+C 80B9 그러면 효과음까지 모두 무음으로 한다
+C 80BE 채널 3-7 을 멈춘다
+C 80C3 다시 최대 음량
+C 80C9 곡의 명령 번호
+C 80D2 채널 0-8 의 슬롯
+C 80DB 채널 8은 존재하지 않는다: 그 슬롯은 쓰이지 않는다
+C 80DE Y는 계속 처리기 주소를 가리킨다
+C 80E0 다음 슬롯
+L 80ED chan_stop
+H 80ED 끝난 소리의 처리기: 키 오프, 슬롯 비움(번호 0), 이제부터 처리기 = RTS
+C 80F0 비어 있음, 가장 낮은 우선순위
+C 80F5 이후 틱에는 할 일이 없다
+L 80F7 chan_idle
+# ---- commands ----
+L 80F8 command_dispatch
+H 80F8 명령 cmd_number 를 실행한다: 0 무음; $01-$3B 효과음; $40-$4D 곡; $70 스테레오, $71 모노; $80 음악 페이드아웃; 나머지는 모두 무시한다.
+H 80F8 효과음 번호 = 우선순위. 채널 0-2 가운데 비었거나 번호가 더 낮은 슬롯을 차지한다. 이미 울리는 효과음은 자기 슬롯에서 다시 시작한다.
+C 80FB 모두 무음으로 한다
+C 80FF 스테레오
+C 8105 모노
+C 810B 페이드아웃
+C 810F 나머지는 주 루프가 한다
+C 8115 b6: 곡
+C 811B 가장 높은 효과음 번호
+C 8121 B = 슬롯 번호
+C 8125 채널 0이 이미 울리고 있는가?
+C 812D 채널 1인가?
+C 8132 채널 2인가?
+C 8137 $2F-$34: 이 그룹은 한 번에 하나만
+C 813D 그룹에 속한 소리의 슬롯 B를 차지한다
+C 8141 $14, $15: 마찬가지
+C 8149 항상 분기: 여기서 Z가 켜져 있다
+C 814C 효과음이 이미 슬롯 B에서 울린다
+C 814F 채널 하나: 그 자리에서 다시 시작한다
+C 8151 채널 둘: 첫 슬롯
+C 8153 둘째 슬롯을 찾는다
+C 815A 같은 번호
+C 8160 찾지 못함: 번호가 가장 낮은 슬롯을 차지한다
+C 8164 슬롯 0이 슬롯 1보다 높다
+C 816C 또는 슬롯 2보다
+C 8170 슬롯 1 또는 2
+C 817A b4: 효과음의 둘째 부분
+C 817F 그다음 먼저 찾은 슬롯에 첫 부분
+L 8181 command_pick_slots
+H 8181 새 효과음: 슬롯을 정렬한다. B = 번호가 가장 낮은 슬롯, A = 그다음 슬롯(두 채널 효과음의 둘째 부분용)
+C 8181 A = 슬롯 2, B = 슬롯 1
+C 818A 슬롯 2이 슬롯 1보다 낮다
+C 818F 슬롯 1이 슬롯 0보다 낮다
+C 8191 순서 0, 1
+C 8199 슬롯 2이 슬롯 0보다 낮다
+C 819B 순서 1, 0
+C 81A0 순서 1, 2
+C 81A8 슬롯 2가 가장 낮다
+C 81AA 순서 0, 2
+C 81B2 슬롯 1이 슬롯 0보다 낮다
+C 81B4 순서 2, 0
+C 81B9 순서 2, 1
+C 81BC 번호가 $1C-$24 인가?
+C 81BF 아니오: 채널 하나, 슬롯 B
+C 81C3 둘째 부분을 슬롯 A에
+C 81CC 첫 부분, 또는 유일한 부분
+L 81D0 effect_start
+H 81D0 번호가 거기서 울리는 번호보다 낮지 않으면 슬롯 B AND 3에서 효과음 cmd_number 를 시작한다. B의 b4 = 둘째 부분(표 fx_table_part2). 모든 레지스터 보존.
+C 81D5 슬롯 0-2
+C 81DA X = 슬롯
+C 81E2 번호가 곧 우선순위
+C 81E4 더 낮음: 새 효과음을 버린다
+C 81E8 두 채널 효과음인가?
+C 81EF 둘째 부분인가?
+C 81F3 명령 $1C 부터의 인덱스
+C 81FA 모든 효과음의 표. A = 명령
+C 81FE 시작 루틴
+C 8202 다시 슬롯 번호
+C 8206 이 채널의 이전 소리를 빨리 끝낸다
+C 820C 슬롯당 5바이트
+C 8211 릴리스 속도 15
+L 8216 command_is_double
+H 8216 cmd_number 가 두 채널 효과음($1C-$24)인가? 출력: Z = 0 예, Z = 1 아니오. A 보존.
+C 821D $1C 미만: 아니오
+C 8221 여기서 Z는 0
+C 8223 아니오
+L 8227 command_stereo
+C 8229 번호를 더는 변환하지 않는다, 패닝은 데이터대로
+L 8230 command_mono
+C 8230 번호를 변환하고 음악 음색을 가운데로 패닝한다
+L 8234 command_find_group
+H 8234 배타 그룹. 입력: A = 명령, U = 검사 루틴(그룹에 속하면 Z = 1). 출력: 명령과 그 슬롯의 효과음이 모두 그룹에 속하면 Z = 1, B = 슬롯.
+C 8236 새 명령이 그룹에 속하는가?
+C 823B 슬롯 0-2
+C 8240 울리는 효과음이 그룹에 속하는가?
+C 824D 없음: Z = 0
+L 8251 command_group_2f
+H 8251 그룹 검사: $2F-$34 이면 Z = 1
+C 8259 속한다
+C 825D 속하지 않는다
+L 8260 command_group_14
+H 8260 그룹 검사: $14, $15 이면 Z = 1
+C 8268 속한다
+C 826C 속하지 않는다
+L 826F release_regs_slot
+D 826F F fcb 5
+H 826F 채널 0, 1, 2의 오퍼레이터 4개의 D1L/RR 레지스터. 인덱스 슬롯 * 5. 0 = 끝. 8206 에서 읽는다.
+C 826F 채널 0
+C 8274 채널 1
+C 8279 채널 2
+L 827E release_regs_music
+D 827E 15 fcb 5
+H 827E 채널 3-7 용으로 같은 것(오퍼레이터 M1, M2, C1, C2 차례). 0 = 끝. 838D 에서 읽는다.
+L 8293 release_regs_all
+D 8293 21 fcb 8
+H 8293 모든 채널용으로 같은 것. 실행되지 않는 경로인 8388 에서 읽는다.
+L 82B4 command_ignored
+L 82B5 sound_silence
+H 82B5 모든 채널을 무음으로: 모든 오퍼레이터의 TL = $7F, 슬롯 9개를 모두 비우고 처리기는 chan_stop
+C 82B8 A = 첫 TL 레지스터, 오퍼레이터 4개
+C 82BB 이 채널의
+C 82C1 가장 작은 소리
+C 82C6 다음 오퍼레이터
+C 82D0 채널 8개
+C 82D7 슬롯 9개
+C 82DF 번호 0
+C 82E2 다음 틱에 키 오프
+P 82E2
+L 82ED command_music
+H 82ED 명령 $40-$4D: 곡을 시작한다. $43 과 $48 은 먼저 이전 음악을 페이드아웃하고, 나머지는 바로 시작한다. $49 와 $4D 는 채널 0-2 도 쓴다.
+C 82ED 곡은 14 개뿐
+C 82F1 채널 0-2 에 있는 $49 나 $4D 의 트랙은 새 곡이 멈추지 않는다(강제로 만들어 입증됨). 플레이 중에는 생기지 않는다: $00 이나 곡의 끝이 먼저 온다
+C 82F7 최대 음량
+C 82FA 버그, 입증됨: fade_steps 값이 그대로 남아, 끊긴 페이드 다음의 페이드가 더 짧다(관찰: 18 단계 대신 10 단계)
+C 82FD 트랙이 세 개 더 있는 곡
+C 8307 마찬가지
+C 8310 먼저 이전 음악을 페이드아웃한다
+C 8316 마찬가지
+L 831A music_start_after_fade
+C 831A 주 루프가 80CF 에서 시작한다
+L 8323 music_start
+H 8323 곡 A($40-$4D)를 채널 3-7 에서 시작한다. extra_tracks 이면 채널 0-2 에서도. 트랙 기록은 채널 3의 첫 틱에 설정한다.
+C 8325 곡의 인덱스
+C 832B 채널 3-7 만
+C 832D 채널 0-2 의 효과음은 끊긴다
+C 833F 곡 번호, $40 말고는 0이 되지 않는다
+C 8342 모든 트랙 기록도 초기화한다
+C 8360 이전 음표를 빨리 릴리스한다
+L 8362 music_stop
+H 8362 채널 3-7 을 멈춘다(페이드 뒤). 입력: A = 0
+C 8362 슬롯 비어 있음
+C 8365 다음 틱에 키 오프
+C 8386 항상 분기: 유일하게 호출한 쪽이 extra_tracks 를 먼저 검사한다
+C 8388 쓰이지 않음: 모든 채널
+L 838D music_release_old
+L 8390 ym_fast_release
+H 8390 목록 U의 레지스터에 $1F (D1L 1, 릴리스 속도 15)를 쓴다, 0 = 끝
+C 8394 목록의 끝
+L 839D ym_write_list
+H 839D U부터 레지스터, 값 쌍을 0 한 쌍이 나올 때까지 쓴다
+C 839F 목록의 끝
+# ---- parameter blocks ----
+L 83A8 ym_load_voice
+H 83A8 U에 있는 27 바이트 음색을 넣는다, TL은 그대로(음량 명령이 캐리어를 설정한다). 모노에서는 음색이 양쪽에서 들린다. 끝나면 U는 블록 뒤.
+H 83A8 블록: +0 오른쪽 b7, 왼쪽 b6, 피드백 b5-3, 연결 b2-0; +1 KF; +2 PMS b6-4, AMS b1-0; 그다음 오퍼레이터 M1, C1, M2, C2 용 4 x 6바이트:
+H 83A8 DT1/MUL, TL, KS/AR, AMS-EN/D1R, DT2/D2R, D1L/RR. 효과음과 드럼 블록도 형식이 같고, 거기서는 TL 바이트의 b7 이 캐리어를 표시한다.
+C 83AB 오른쪽/왼쪽, 피드백, 연결
+C 83B2 스테레오: 음색의 패닝
+C 83B7 모노: 양쪽
+C 83BC KF(음높이 소수부)
+C 83C6 LFO 감도
+C 83D0 오퍼레이터 M1
+C 83D4 C1
+C 83D8 M2
+C 83DC C2
+C 83E1 쓰이지 않음: 호출하는 곳 없음. 레지스터 A + 채널에 한 바이트를 쓴다
+L 83E1 ym_write_next_unused
+L 83E9 ym_load_operator
+H 83E9 U에서 6바이트를 레지스터 A + 채널, + $20, ... $E0 + x 까지 복사한다
+C 83F1 같은 오퍼레이터의 다음 레지스터 그룹
+C 83F5 합이 $00 이나 $10 으로 넘쳤다: 끝
+L 83FC ym_load_drum
+H 83FC 드럼 음색용 매개변수 블록 U를 넣는다: 캐리어의 TL + music_atten + fade_atten. 패닝은 항상 블록대로
+C 83FF 오른쪽/왼쪽, 피드백, 연결
+C 8409 KF(음높이 소수부)
+C 8413 LFO 감도
+C 841D 오퍼레이터의 둘째 바이트가 TL
+C 8422 오퍼레이터 M1
+C 842B C1
+C 8434 M2
+C 843D C2
+L 8442 ym_load_operator_drum
+H 8442 U에서 6바이트를 오퍼레이터 A의 레지스터에 복사한다. b7 이 켜진 TL은 캐리어이고 음악 음량을 받는다
+C 844A 다음 레지스터 그룹
+C 844E 넘침: 끝
+C 8455 이 바이트가 TL인가?
+C 845C 캐리어
+C 8460 자체 레벨
+C 8462 음악의 전체 레벨
+C 8465 페이드
+C 846C 제한: 가장 작은 소리
+C 846E 나머지 바이트는 그대로 복사한다
+L 8474 ym_load_effect
+H 8474 효과음용 매개변수 블록 U를 넣는다: 캐리어의 TL + fx_atten. 패닝은 항상 블록대로
+C 8477 오른쪽/왼쪽, 피드백, 연결
+C 8481 KF(음높이 소수부)
+C 848B LFO 감도
+C 8495 오퍼레이터의 둘째 바이트가 TL
+C 849A 오퍼레이터 M1
+C 84A3 C1
+C 84AC M2
+C 84B5 C2
+L 84BA ym_load_operator_effect
+H 84BA ym_load_operator_drum 과 같고 효과음 음량을 쓴다
+C 84C2 다음 레지스터 그룹
+C 84C6 넘침: 끝
+C 84CD 이 바이트가 TL인가?
+C 84D4 캐리어
+C 84DA 효과음의 전체 레벨. $7F 로 제한하지 않는다
+L 84E3 ym_key_on
+H 84E3 키 온, cur_channel 의 오퍼레이터 4개 모두
+C 84E6 모든 곡에서 0
+C 84E8 테스트 레지스터 b1: LFO를 처음으로 되돌린다
+C 84EE 그리고 돌린다
+C 84F5 오퍼레이터 M1, C1, M2, C2
+L 84FC ym_key_off
+H 84FC 키 오프, cur_channel. 출력: A = 8
+C 8501 슬롯 8에는 채널이 없다
+C 8505 오퍼레이터 비트 0
+L 850C ym_set_pitch
+H 850C cur_channel 의 음높이. 입력: D = 1/64 반음 단위 음높이(0 = C#0, $0E40 = 57 반음 = A#4). X 보존.
+C 850E D * 4: A = 반음, B = 키 소수부(b7-2)
+C 851A KF(음높이 소수부)
+C 8520 반음 모듈로 96
+C 852B 반음의 키 코드
+L 8537 semitone_keycodes
+D 8537 60 fcb 12
+H 8537 반음 0-95 의 YM2151 키 코드(옥타브 b6-4, 음 b3-0), 0 = C#0. 한 줄에 한 옥타브 C#-C.
+L 8597 sound_irq
+H 8597 IRQ: 메인 CPU가 명령을 보냈다. 명령은 메인 루프가 실행한다.
+C 859D 명령
+C 85A0 스테레오: 번호 그대로
+C 85A5 곡과 제어 명령은 변환하지 않음
+C 85AB 모노: 효과음의 좌/우 버전을 하나로
+C 85B3 다음 틱에 확인됨
+# ---- music handlers ----
+L 85B9 music_ch3_first
+H 85B9 채널 3에서 곡의 첫 틱: 모든 채널의 트랙 기록을 준비한다. 그 뒤로는 핸들러가 트랙을 연주한다
+C 85B9 첫 틱: 모든 트랙 기록
+C 85BC 다음 틱부터
+L 85C2 music_ch4_first
+L 85C8 music_ch5_first
+L 85CE music_ch6_first
+L 85D4 music_ch7_first
+L 85DA music_ch0_first
+L 85E0 music_ch1_first
+L 85E6 music_ch2_first
+H 85C2 첫 틱, 채널 4: 아직 할 일 없음. 기록은 같은 틱에 채널 3이 준비한다
+H 85DA 곡 $49 와 $4D 의 추가 채널 셋: 기록은 이 틱의 뒤쪽에서 채널 3이 준비한다
+L 85EC music_ch3_tick
+H 85EC 음악 채널 핸들러: X의 트랙 기록을 한 틱 연주한다
+C 85F2 $FF: 트랙이 끝났음
+C 85F5 다음 틱에 채널 해제
+L 85EF music_run_track
+L 85FB music_ch4_tick
+L 8600 music_ch5_tick
+L 8605 music_ch6_tick
+L 860A music_ch7_tick
+L 860F music_ch0_tick
+L 8614 music_ch1_tick
+L 8619 music_ch2_tick
+C 85FB 채널 4
+C 8600 채널 5
+C 8605 채널 6
+C 860A 채널 7
+C 860F 채널 0
+C 8614 채널 1
+C 8619 채널 2
+L 861E music_fade_unused
+H 861E 쓰이지 않음: 호출하는 곳 없음. 입력: B = 연결 * 2: 캐리어 수. 아래 루프는 연주기가 C5C6 에서 하듯 음량에 페이드를 더한다
+C 8623 첫 캐리어 레지스터
+C 862A 음량 + 페이드
+C 8630 다음 오퍼레이터
+# ---- drums ----
+H 8653 드럼 루틴 1-15 (music_drum_table). 드럼 모드 트랙의 음표 바이트가 시작한다. 입력: X = 트랙 기록. 기록의 +9에 다음 틱부터 쓸 루틴이 들어간다.
+H 8653 각 루틴은 매개변수 블록을 싣고 음높이를 정한 뒤 단계적으로 떨어뜨리며, 끝나면 키 오프. 트랙의 다음 이벤트가 그 전에 끊을 수도 있다.
+L 8638 drum3_params
+H 8638 드럼 3의 매개변수 블록(형식: ym_load_voice)
+L 8653 drum3_start
+H 8653 드럼 3: 음높이 50반음, 8틱마다 -1/2반음, 64단계. 어느 곡도 쓰지 않음
+C 8659 음높이
+C 8662 단계 수
+C 8667 단계당 틱
+C 866C 다음 틱부터
+C 8677 단계가 안 끝남
+C 867E 반음의 절반 아래로
+C 868A 마지막 단계?
+C 868F 끝: 무음
+C 8692 더 할 일 없음
+L 8674 drum3_tick
+L 8698 drum1_params
+H 8698 드럼 1의 매개변수 블록
+L 86B3 drum1_start
+H 86B3 드럼 1: 음높이 29 반음, 4틱마다 -1/4반음, 128 단계(117 단계 뒤 0 아래로 내려감). 어느 곡도 쓰지 않음
+C 86B9 음높이
+C 86C2 단계 수
+C 86C7 단계당 틱
+C 86CC 다음 틱부터
+C 86D7 단계가 안 끝남
+C 86DE 반음의 1/4 아래로
+C 86EA 마지막 단계?
+C 86F2 끝
+L 86D4 drum1_tick
+L 86F7 drum_idle
+H 86F7 끝난 모든 드럼의 틱 루틴
+L 86F8 drum2_params
+H 86F8 드럼 2의 매개변수 블록
+L 8713 drum2_start
+H 8713 드럼 2: 일정한 음높이, 74 반음, 87 틱. 어느 곡도 쓰지 않음
+C 8719 음높이
+C 871F 길이(틱)
+C 8724 다음 틱부터
+C 872F 아직 울림
+C 8734 끝
+L 872C drum2_tick
+L 873A drumu1_params
+H 873A 아래의 쓰이지 않는 드럼의 매개변수 블록
+L 8755 drumu1_start
+H 8755 쓰이지 않음: 표 항목 없음. 15 번과 비슷한 드럼: 50 반음, 8틱마다 -1/2반음, 64 단계
+C 875B 음높이
+C 8764 단계 수
+C 8769 단계당 틱
+C 876E 다음 틱부터
+C 8779 단계가 안 끝남
+C 8780 반음의 절반 아래로
+C 878C 마지막 단계?
+C 8794 끝
+L 8776 drumu1_tick
+L 879A drumu2_params
+H 879A 아래의 쓰이지 않는 드럼의 매개변수 블록
+L 87B5 drumu2_start
+H 87B5 쓰이지 않음: 표 항목 없음. 일정한 음높이, 72 반음, 192 틱
+C 87BB 음높이
+C 87C1 길이(틱)
+C 87C6 다음 틱부터
+C 87D1 아직 울림
+C 87D6 끝
+L 87CE drumu2_tick
+L 87DC drum4_params
+H 87DC 드럼 4, 7, 8의 음색, ym_load_voice 가 싣는다: TL에 마스터 음량이 빠져 있고 페이드되지 않음
+L 87F7 drum4_lfo
+D 87F7 A fcb 2
+H 87F7 YM 레지스터, 값의 쌍: 드럼 4와 7의 비브라토. 0, 0 = 끝
+C 87F7 LFO 주파수
+C 87F9 음높이 변조 깊이 $56
+C 87FB 진폭 변조 깊이 0
+C 87FD 삼각파
+L 8801 drum4_start
+H 8801 드럼 4와 7: 비브라토가 있는 음, 256 틱: 4틱짜리 42 단계는 일정, 그 뒤 하강. 어느 곡도 쓰지 않음
+C 8801 83반음
+L 8807 drum7_start
+C 8807 84반음
+C 8810 LFO: 모든 채널에 적용됨
+C 8816 음색
+C 881C 단계당 틱
+C 8821 단계 수
+C 8826 아직 하강 전
+C 8829 다음 틱부터
+C 8834 단계가 안 끝남
+C 883E 음높이 아직 일정
+C 8843 약 0.6반음 아래로
+C 884C 마지막 단계?
+C 8851 22 단계 남음: 하강 시작
+C 885F 끝
+L 8831 drum4_tick
+L 8865 drum8_start
+H 8865 드럼 8: 사이렌 같은 미끄러짐: 68 반음에서 83.5 까지 오르고 67.5 까지 내렸다가 80.5 까지 오름. 3틱마다 1/2반음. 어느 곡도 쓰지 않음
+C 8865 드럼 4와 같은 음색
+C 886B 음높이
+C 8874 단계당 틱
+C 8879 40 단계, 마지막 9단계는 변화 없음
+C 8881 다음 틱부터: 상승
+C 8889 단계가 안 끝남
+C 8893 반음의 절반 위로
+C 8896 한계: 84 반음
+C 88A5 단계가 남음
+C 88A7 32 단계 하강
+C 88AC 다음 부분
+L 8886 drum8_up
+L 88B2 drum8_down
+C 88B5 단계가 안 끝남
+C 88BF 반음의 절반 아래로
+C 88CB 단계가 남음
+C 88CD 다음 부분
+L 88D3 drum8_up2
+C 88D6 단계가 안 끝남
+C 88E0 반음의 절반 위로
+C 88E3 81 반음에서 끝
+C 88F0 끝: 무음
+L 88F9 drum9_params
+H 88F9 드럼 9의 매개변수 블록
+L 8914 drum9_start
+H 8914 드럼 9: 음높이 44 반음, 2틱마다 -1/4반음, 128 단계
+C 891A 음높이
+C 8923 단계 수
+C 8928 단계당 틱
+C 892D 다음 틱부터
+C 8938 단계가 안 끝남
+C 893F 반음의 1/4 아래로
+C 894B 마지막 단계?
+C 8953 끝
+L 8935 drum9_tick
+L 8959 drum10_params
+H 8959 드럼 10의 매개변수 블록
+L 8974 drum10_start
+H 8974 드럼 10 : 일정한 음높이, 72 반음, 87 틱
+C 897A 음높이
+C 8980 길이(틱)
+C 8985 다음 틱부터
+C 8990 아직 울림
+C 8995 끝
+L 898D drum10_tick
+L 899B drum11_params
+H 899B 드럼 11의 매개변수 블록
+L 89B6 drum11_start
+H 89B6 드럼 11 : 일정한 음높이, 74 반음
+C 89BC 음높이
+C 89C2 버그, 입증됨: 43 틱을 의도했지만 이것은 드럼 10 의 타이머다. 아래에서 쓰는 타이머는 설정되지 않는다: 27-255 틱으로 측정함, 거의 들리지 않음
+C 89C7 다음 틱부터
+C 89CF 0부터, 또는 지난 타격이 끊긴 값부터 센다
+C 89D7 끝
+L 89CF drum11_tick
+L 89DD drum12_params
+H 89DD 드럼 12의 매개변수 블록
+L 89F8 drum12_start
+H 89F8 드럼 12 : 일정한 음높이, 81 반음. 어느 곡도 쓰지 않음
+C 89FE 음높이
+C 8A04 드럼 11 과 같은 버그: 64 틱을 드럼 10 의 타이머에 쓴다. 영향 없음, 이 드럼을 쓰는 곡이 없음
+C 8A09 다음 틱부터
+C 8A11 설정되지 않음
+C 8A19 끝
+L 8A11 drum12_tick
+L 8A1F drum13_params
+H 8A1F 드럼 13의 매개변수 블록
+L 8A3A drum13_start
+H 8A3A 드럼 13 : 음 $38 (옥타브 3, 반음 8), 그 뒤 8틱마다 5씩 감소: 거친 하강. 하위 니블이 15 까지 세고 값 12-15 는 다음 옥타브의 음이기 때문
+C 8A40 옥타브 3, A
+C 8A48 단계 수. 12 단계 뒤 음이 0 아래로 넘어가 옥타브 7이 됨
+C 8A4D 단계당 틱
+C 8A52 다음 틱부터
+C 8A5D 단계가 안 끝남
+C 8A64 음 코드 - 5
+C 8A6F 마지막 단계?
+C 8A77 끝
+L 8A5A drum13_tick
+L 8A7D drum14_params
+H 8A7D 드럼 14의 매개변수 블록, 모노: 양쪽
+L 8A98 drum14_params_stereo
+H 8A98 드럼 14 의 매개변수 블록, 스테레오: 왼쪽
+L 8AB3 drum14_start
+H 8AB3 드럼 14 : 음높이 40 반음, 틱마다 -1/16 반음, 192 단계. 스테레오에서는 왼쪽
+C 8AB3 스테레오?
+C 8AC3 음높이
+C 8ACC 단계 수
+C 8AD1 틱마다 한 단계
+C 8AD6 다음 틱부터
+C 8AE1 분기하지 않음: 단계당 1틱
+C 8AE8 1/16반음 아래로
+C 8AF4 마지막 단계?
+C 8AFC 끝
+L 8ADE drum14_tick
+L 8B02 drum15_params
+H 8B02 드럼 15의 매개변수 블록
+L 8B1D drum15_start
+H 8B1D 드럼 15: 음높이 50반음, 8틱마다 -5/16반음, 64단계. 어느 곡도 쓰지 않음
+C 8B23 음높이
+C 8B2C 단계 수
+C 8B31 단계당 틱
+C 8B36 다음 틱부터
+C 8B41 단계가 안 끝남
+C 8B48 5/16반음 아래로
+C 8B54 마지막 단계?
+C 8B5C 끝
+L 8B3E drum15_tick
+L 8B62 drum6_params
+H 8B62 드럼 6의 매개변수 블록
+L 8B7D drum6_start
+H 8B7D 드럼 6: 음높이 36 반음, 틱마다 -1/16 반음, 192 단계
+C 8B83 음높이
+C 8B8C 단계 수
+C 8B91 틱마다 한 단계
+C 8B96 다음 틱부터
+C 8BA1 분기하지 않음: 단계당 1틱
+C 8BA8 1/16반음 아래로
+C 8BB4 마지막 단계?
+C 8BBC 끝
+L 8B9E drum6_tick
+L 8BC2 drum5_params
+H 8BC2 드럼 5의 매개변수 블록, 모노: 양쪽
+L 8BDD drum5_params_stereo
+H 8BDD 드럼 5의 매개변수 블록, 스테레오: 오른쪽
+L 8BF8 drum5_start
+H 8BF8 드럼 5: 음높이 38 반음, 틱마다 -1/16 반음, 192 단계. 스테레오에서는 오른쪽
+C 8BF8 스테레오?
+C 8C08 음높이
+C 8C11 단계 수
+C 8C16 틱마다 한 단계
+C 8C1B 다음 틱부터
+C 8C26 분기하지 않음: 단계당 1틱
+C 8C2D 1/16반음 아래로
+C 8C39 마지막 단계?
+C 8C41 끝
+L 8C23 drum5_tick
+# ---- music player ----
+L C594 music_track_tick
+H C594 cur_channel 에서 트랙 기록 X를 한 틱 연주한다. 출력: 트랙이 끝났으면 A = $FF
+H C594 기록($10 바이트): +0 이벤트의 남은 단위 수($FF = 끝남), +1 단위의 남은 틱, +2 다음 바이트의 주소, +4 옥타브, +5 키 오프할 때의 남은 단위 수,
+H C594 +6 게이트(음표에서 소리 없는 부분, n/256), +7 음색의 연결 * 2, +8 드럼 모드, +9 연주 중인 드럼의 루틴, +$0B 템포 = 단위당 틱,
+H C594 +$0C 호출의 복귀 주소, +$0E 음량(캐리어의 TL), +$0F 반복 구간의 카운터
+C C598 이미 끝났음
+C C59A 단위 안의 틱
+C C59E 다음 단위
+C C5A2 이벤트의 단위 수
+C C5A4 이벤트 끝: 다음 것을 읽음
+C C5A8 드럼 모드: 게이트 없음
+C C5AC 음표를 놓을 때?
+C C5B2 $FF 아님: 계속
+C C5B4 페이드는 울리는 음표의 음량도 바꾼다
+C C5BB 어느 오퍼레이터가 들리는지
+C C5C6 트랙의 음량
+C C5C8 페이드
+C C5CB 마스터 레벨
+C C5D2 제한: 가장 작은 소리
+C C5D7 다음 오퍼레이터
+C C5DF 선율인가 드럼인가?
+C C5E3 틱마다: 드럼의 루틴
+L C5E8 music_next_event
+H C5E8 시간을 쓰는 이벤트(음표, 쉼표, 끝)가 나올 때까지 읽는다
+C C5E8 이벤트 바이트
+C C5F0 하위 니블 0: 쉼표
+C C5F9 상위 니블 0: 명령
+C C5FD 길이
+C C603 드럼 모드?
+C C609 음 1-15
+C C60D 옥타브를 b6-4로
+C C61A 키 코드. 키 소수부는 음색에서 온다
+C C61D 게이트
+C C61F 길이(단위)
+C C624 반올림
+C C629 음표를 놓을 때의 남은 단위 수. 0 = 다음 이벤트 전에는 놓지 않음
+L C633 music_track_advance
+H C633 트랙 X의 데이터 포인터 + 1
+L C63B music_play_drum
+C C63D 드럼 1-15
+C C642 시작 루틴: 음색을 싣고 키 온, +9 설정
+L C649 music_drum_table
+H C649 드럼 1-15 의 시작 루틴. 인덱스는 이벤트의 하위 니블 - 1. 곡들은 5, 6, 9, 10, 11, 13, 14 만 쓴다.
+C C649 드럼 1
+C C651 드럼 5
+C C65D 드럼 11
+L C667 music_note_keycodes
+D C667 F fcb 15
+H C667 옥타브 * 16 에 더하는 값: 음 1-15 = C, C#, ... B, C, C#, D의 키 코드. 키 코드는 C#에서 시작하므로 C는 -2(아래 옥타브의 음 $E).
+L C676 music_rest
+C C67B 드럼 모드: 다음 이벤트까지 할 일 없음
+C C67E 드럼 모드에서만 쓰임
+L C685 music_set_length
+H C685 trk_event 의 상위 니블에서 이벤트의 단위 수를 얻는다
+P C68E =C696
+C C68E 길이는 인덱스 1부터. 항목 0은 바로 앞의 RTS 명령 코드가 된다. 인덱스 0으로 여기 오는 이벤트는 바이트 $00 뿐
+L C696 music_lengths
+D C696 F fcb 15
+H C696 길이(단위), 인덱스 1-15 ( C695 + 인덱스로 읽음). $FF (인덱스 1과 7)는 트랙을 끝낼 값이며 곡들은 쓰지 않는다.
+L C6A5 music_command
+H C6A5 이벤트 바이트 $01-$0F : $01-$07 은 옥타브 설정, $08-$0F 는 music_command_table 참고. 다음 이벤트가 곧바로 이어진다.
+C C6AA 옥타브
+C C6AC 명령 바이트 건너뜀
+C C6BC 포인터 = 첫 피연산자
+L C6BE music_command_table
+H C6BE 명령 $08-$0F
+C C6BE $08 드럼 모드
+C C6C0 $09 템포
+C C6C2 $0A 음량
+C C6C4 $0B 게이트
+C C6C6 $0C LFO
+C C6C8 $0D 반복, 호출, 복귀
+C C6CA $0E 음색
+C C6CC $0F 끝
+L C6CE music_cmd_drum_mode
+H C6CE $08 n: n = 1: 이어지는 음표의 하위 니블이 드럼 루틴, 0: 선율
+C C6D1 드럼 모드
+L C6D5 music_set_octave
+C C6D8 명령 1-7 = 옥타브 0-6
+L C6DD music_cmd_tempo
+H C6DD $09 n: 단위당 n틱
+C C6E0 이번 단위에도
+C C6E2 이어지는 모든 단위에
+L C6E6 music_cmd_volume
+H C6E6 $0A s m: 음량 = 캐리어의 TL, 스테레오면 s, 모노면 m. 캐리어를 고르는 음색 명령 뒤에 와야 한다.
+C C6E9 스테레오: 첫째 피연산자
+C C6EB 모노: 둘째 피연산자
+C C6EE 이 연결의 캐리어
+C C6FE 페이드용으로 보관
+C C700 마스터 레벨
+C C703 페이드
+C C70A 제한: 가장 작은 소리
+C C70F 다음 오퍼레이터
+C C719 모노: 포인터가 이미 마지막 피연산자에 있음
+C C71B 스테레오: 모노용 피연산자 건너뜀
+L C720 alg_carriers
+D C720 10 fcb 2
+H C720 연결 0-7마다: 첫 캐리어(들리는 오퍼레이터)의 TL 레지스터, 캐리어 수. 다음 캐리어는 + 8 위치. 인덱스는 연결 * 2.
+C C720 연결 0: C2
+C C728 연결 4: C1 과 C2
+C C72A 연결 5: M2, C1, C2
+C C72E 연결 7: 넷 모두
+L C730 music_cmd_gate
+H C730 $0B n: 음표를 끝나기 전 길이의 n/256 만큼 일찍 놓는다. 0 = 놓지 않음
+L C735 music_next_byte
+C C735 마지막 피연산자 건너뜀
+C C73F $0D 3 x: 효과 없음
+C C742 값은 쓰이지 않음
+L C747 music_cmd_jump
+H C747 $0D 0 n addr: 구간이 n번 연주될 때까지 addr부터 연주, n = 0이면 무한. $0D 1 addr: 호출. $0D 2: 복귀. $0D 3 x: 아무 일 없음.
+H C747 트랙마다 카운터 하나와 복귀 주소 하나: 반복도 호출도 중첩할 수 없다. 1-3을 쓰는 곡은 없다.
+C C74C 3: 건너뜀
+C C751 0: 반복
+C C754 1: 호출
+C C756 2와 그 밖: 복귀
+C C760 횟수
+C C763 0: 무한
+C C765 연주한 횟수
+C C769 충분함
+C C76E 주소: 점프
+C C776 다음 반복 준비
+C C77A 횟수와 주소 건너뜀
+C C784 주소 뒤
+C C786 복귀 주소
+C C78B 주소: 점프
+L C793 music_cmd_lfo
+H C793 $0C f a p w: LFO 주파수, 레지스터 $19 의 깊이 값 둘, w = b7 키 온 때 재시작, b1-0 파형. 어느 곡도 쓰지 않음.
+C C796 LFO 주파수
+C C7A1 깊이. b7이 음높이/진폭을 고름
+C C7AC 둘째 깊이
+C C7B7 b7: ym_key_on 이 LFO를 재시작
+C C7BF 파형
+L C7C9 music_cmd_voice
+H C7C9 $0E addr: 27 바이트 음색을 싣는다. 음색의 TL에는 마스터 레벨이 없으므로 음량 명령이 뒤따라야 한다.
+C C7CE 연결
+C C7D1 음량을 적용할 캐리어를 고름
+L C7DC music_cmd_end
+H C7DC $0F : 트랙의 끝
+C C7DC A = $FF : 핸들러가 채널을 해제
+L C7E1 music_init_tracks
+H C7E1 곡 tune_number 의 트랙 기록을 준비한다: 5개, extra_tracks 가 있으면 8개
+C C7E4 채널 5개
+C C7E6 채널 8개
+C C7F2 첫 이벤트는 다음 틱에 읽음
+C C7F7 선율
+C C7F9 반복 카운터
+C C803 채널 3-7의 포인터
+C C80E 곡마다 2바이트 포인터 5개
+C C811 첫 기록의 데이터 포인터
+C C822 끝
+C C827 채널 0-2의 포인터
+C C82C 곡 $49
+C C832 1: 곡 $4D
+C C836 둘째 줄
+# ---- command tables ----
+L F2D7 fx_table
+H F2D7 사운드 명령 $00-$3B 의 시작 루틴, 인덱스는 명령 * 2 ( 81FA ). $1C-$24 (채널 둘)는 첫째 부분.
+L F34F fx_mono_map
+D F34F 3C fcb 16
+H F34F 모노: 인터럽트에서 하는 명령 $00-$3B 의 변환( 85AB ). $07-$09 -> $09, $0A-$0C -> $0C, $1C-$2D : 셋씩 묶인 조(왼쪽, 오른쪽, 가운데) -> 그 마지막 것.
+C F34F $00-$0F
+C F35F $10-$1F
+C F36F $20-$2F
+C F37F $30-$3B
+L F38B fx_table_part2
+H F38B 채널 둘을 쓰는 효과음 $1C-$24 의 둘째 부분, 인덱스는 (명령 - $1C ) * 2 ( 81F5 ). 채널 0-2 중 다른 채널에서 실행된다
+# ---- helpers for the effects ----
+L F39D ym_set_note
+H F39D 음 코드로 cur_channel 의 음높이 설정. 입력: A = 옥타브 b6-4, 반음 b3-0 (0 = C#, 11 = C, 12-15 = 다음 옥타브). 키 소수부 0. X 보존.
+C F3A3 옥타브
+C F3AB YM2151의 음 값(3, 7, 11 은 빠짐)
+C F3B0 키 코드 레지스터
+C F3B8 키 소수부 0
+L F3C3 ym_set_semitone
+H F3C3 cur_channel 의 음높이 설정. 입력: A = 반음 0-95 (0 = C#0, 더 크거나 음수인 값은 모듈로 96 ). 키 소수부 0. X 보존.
+C F3C5 모듈로 96
+C F3D0 키 코드
+C F3DA 키 소수부 0
+L F3E5 ym_set_level
+H F3E5 효과음의 음량. 입력: A = 감쇠, B = 매개변수 블록의 연결(0-7). 모든 캐리어의 TL = A + fx_atten
+C F3E5 레벨은 ,S, B는 1,S
+C F3EB 첫 캐리어 레지스터, 캐리어 수
+C F3F0 카운터
+C F3F4 효과음의 전체 레벨. $7F 로 제한하지 않는다
+C F3FA 다음 오퍼레이터
+L F403 note_keycodes
+D F403 10 fcb 16
+H F403 반음 0-15 의 YM2151 음 값(0 = C#). $0F 보다 큰 값은 다음 옥타브에 속한다
+C F403 마지막 항목은 $14 (E)여야 한다. $13 은 정규 음 값이 아니지만 칩은 같은 음을 내므로(ymfm: 음 3 = 음 4) 들리는 차이는 없다
+L F413 rnd_semitones_wide
+D F413 80 fcb 16
+H F413 쓰이지 않음: 참조 없음. 아래 표와 같은 꼴이며 양쪽으로 3씩 더 크다
+L F493 rnd_semitones
+D F493 80 fcb 16
+H F493 무작위처럼 보이는 순서의 부호 있는 반음 변화량, 8개 묶음마다 합이 0에 가깝다. 인덱스 = 카운터 AND $7F . 효과음이 음 코드나 반음에 더한다.
+L F513 fx_note_steps
+D F513 30 fcb 16
+H F513 효과음 CFAF 와 CFB4 가 음 코드에 더하는 부호 있는 변화량. 인덱스 = 카운터 AND $0F 이므로 첫 줄만 쓰인다
+C F513 15 번 위로, 그 뒤 15 번 아래로
+C F523 쓰이지 않음
+C F533 쓰이지 않음
+H F543 쓰이지 않는 ROM
+D FFF8 2 ptr 1
+D FFFA 4 fdb 1
+D FFFE 2 ptr 1
+H FFF8 6809 벡터
+C FFF8 IRQ: 메인 CPU의 명령
+C FFFA SWI, 쓰이지 않음
+C FFFC NMI, 쓰이지 않음
+C FFFE RESET
+L FFF8 sound_vectors
+C 8348 채널 4
+C 8354 채널 6
+C 836E 채널 4
+C 837A 채널 6
+C 85C2 다음 틱부터 연주
+C 85C8 마찬가지
+C 85CE 마찬가지
+C 85D4 마찬가지
+C 85DA 마찬가지
+C 85E0 마찬가지
+C 85E6 마찬가지
+C F3C9 한 바퀴 = 8옥타브
+C F3FC 캐리어를 모두 썼나?
+C F3AD 옥타브 + 음
+C 831D 곡 $43, $48 : 음악이 없을 때도 1.4초를 기다린다
+D 8638 3 fcb 3
+C 8638 왼쪽+오른쪽, 피드백 0, 연결 0
+D 863B 6 fcb 6
+C 863B M1: DT1 4 MUL 0, TL 0, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 12
+D 8641 6 fcb 6
+C 8641 C1: DT1 4 MUL 0, TL 2, KS 0 AR 26, D1R 17, DT2 0 D2R 0, D1L 12 RR 6
+D 8647 6 fcb 6
+C 8647 M2: DT1 4 MUL 0, TL 6, KS 0 AR 29, D1R 16, DT2 0 D2R 19, D1L 1 RR 6
+D 864D 6 fcb 6
+C 864D C2 (캐리어): DT1 4 MUL 0, TL 4 + 감쇠, KS 0 AR 26, D1R 16, DT2 0 D2R 19, D1L 1 RR 6
+D 8698 3 fcb 3
+C 8698 왼쪽+오른쪽, 피드백 7, 연결 6
+D 869B 6 fcb 6
+C 869B M1: DT1 0 MUL 15, TL 10, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 15 RR 8
+D 86A1 6 fcb 6
+C 86A1 C1 (캐리어): DT1 0 MUL 0, TL 12 + 감쇠, KS 0 AR 31, D1R 22, DT2 0 D2R 0, D1L 15 RR 8
+D 86A7 6 fcb 6
+C 86A7 M2 (캐리어): DT1 0 MUL 1, TL 16 + 감쇠, KS 0 AR 31, D1R 18, DT2 0 D2R 0, D1L 15 RR 8
+D 86AD 6 fcb 6
+C 86AD C2 (캐리어): DT1 0 MUL 1, TL 16 + 감쇠, KS 0 AR 31, D1R 18, DT2 0 D2R 0, D1L 15 RR 8
+D 86F8 3 fcb 3
+C 86F8 왼쪽+오른쪽, 피드백 0, 연결 3
+D 86FB 6 fcb 6
+C 86FB M1: DT1 4 MUL 6, TL 42, KS 0 AR 20, D1R 0, DT2 0 D2R 0, D1L 15 RR 15
+D 8701 6 fcb 6
+C 8701 C1: DT1 4 MUL 5, TL 8, KS 0 AR 30, D1R 7, DT2 3 D2R 8, D1L 8 RR 9
+D 8707 6 fcb 6
+C 8707 M2: DT1 4 MUL 3, TL 8, KS 0 AR 28, D1R 20, DT2 0 D2R 0, D1L 15 RR 15
+D 870D 6 fcb 6
+C 870D C2 (캐리어): DT1 4 MUL 0, TL 21 + 감쇠, KS 0 AR 18, D1R 18, DT2 3 D2R 0, D1L 15 RR 5
+D 873A 3 fcb 3
+C 873A 왼쪽+오른쪽, 피드백 7, 연결 4
+D 873D 6 fcb 6
+C 873D M1: DT1 0 MUL 15, TL 8, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 15 RR 8
+D 8743 6 fcb 6
+C 8743 C1 (캐리어): DT1 0 MUL 0, TL 11 + 감쇠, KS 0 AR 23, D1R 17, DT2 0 D2R 17, D1L 13 RR 12
+D 8749 6 fcb 6
+C 8749 M2: DT1 0 MUL 0, TL 8, KS 0 AR 31, D1R 24, DT2 0 D2R 0, D1L 4 RR 8
+D 874F 6 fcb 6
+C 874F C2 (캐리어): DT1 0 MUL 0, TL 27 + 감쇠, KS 0 AR 31, D1R 19, DT2 0 D2R 16, D1L 13 RR 12
+D 879A 3 fcb 3
+C 879A 왼쪽+오른쪽, 피드백 6, 연결 2
+D 879D 6 fcb 6
+C 879D M1: DT1 4 MUL 15, TL 4, KS 0 AR 26, D1R 16, DT2 0 D2R 4, D1L 1 RR 5
+D 87A3 6 fcb 6
+C 87A3 C1: DT1 4 MUL 0, TL 23, KS 0 AR 18, D1R 16, DT2 0 D2R 18, D1L 6 RR 12
+D 87A9 6 fcb 6
+C 87A9 M2: DT1 4 MUL 0, TL 26, KS 0 AR 16, D1R 16, DT2 0 D2R 18, D1L 7 RR 8
+D 87AF 6 fcb 6
+C 87AF C2 (캐리어): DT1 4 MUL 0, TL 32 + 감쇠, KS 0 AR 16, D1R 10, DT2 0 D2R 18, D1L 2 RR 9
+D 87DC 3 fcb 3
+C 87DC 왼쪽+오른쪽, 피드백 7, 연결 4, PMS 5 AMS 0
+D 87DF 6 fcb 6
+C 87DF M1: DT1 3 MUL 1, TL 45, KS 0 AR 31, AM D1R 15, DT2 3 D2R 0, D1L 15 RR 9
+D 87E5 6 fcb 6
+C 87E5 C1 (캐리어): DT1 4 MUL 2, TL 42, KS 0 AR 15, AM D1R 8, DT2 0 D2R 0, D1L 0 RR 9
+D 87EB 6 fcb 6
+C 87EB M2: DT1 3 MUL 0, TL 45, KS 0 AR 25, AM D1R 16, DT2 1 D2R 0, D1L 7 RR 9
+D 87F1 6 fcb 6
+C 87F1 C2 (캐리어): DT1 4 MUL 2, TL 21, KS 0 AR 13, AM D1R 8, DT2 0 D2R 0, D1L 1 RR 9
+D 88F9 3 fcb 3
+C 88F9 왼쪽+오른쪽, 피드백 7, 연결 6
+D 88FC 6 fcb 6
+C 88FC M1: DT1 4 MUL 0, TL 0, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 12
+D 8902 6 fcb 6
+C 8902 C1 (캐리어): DT1 4 MUL 1, TL 6 + 감쇠, KS 0 AR 24, D1R 24, DT2 0 D2R 0, D1L 15 RR 11
+D 8908 6 fcb 6
+C 8908 M2 (캐리어): DT1 4 MUL 1, TL 8 + 감쇠, KS 0 AR 29, D1R 24, DT2 0 D2R 12, D1L 1 RR 6
+D 890E 6 fcb 6
+C 890E C2 (캐리어): DT1 4 MUL 1, TL 8 + 감쇠, KS 0 AR 26, D1R 24, DT2 0 D2R 12, D1L 1 RR 6
+D 8959 3 fcb 3
+C 8959 왼쪽+오른쪽, 피드백 0, 연결 3
+D 895C 6 fcb 6
+C 895C M1: DT1 4 MUL 6, TL 42, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 15 RR 15
+D 8962 6 fcb 6
+C 8962 C1: DT1 4 MUL 5, TL 15, KS 0 AR 20, D1R 7, DT2 3 D2R 8, D1L 8 RR 8
+D 8968 6 fcb 6
+C 8968 M2: DT1 4 MUL 3, TL 15, KS 0 AR 20, D1R 20, DT2 0 D2R 0, D1L 15 RR 15
+D 896E 6 fcb 6
+C 896E C2 (캐리어): DT1 4 MUL 0, TL 6 + 감쇠, KS 0 AR 20, D1R 18, DT2 3 D2R 0, D1L 15 RR 5
+D 899B 3 fcb 3
+C 899B 왼쪽+오른쪽, 피드백 7, 연결 4
+D 899E 6 fcb 6
+C 899E M1: DT1 4 MUL 14, TL 14, KS 0 AR 31, D1R 31, DT2 1 D2R 0, D1L 1 RR 0
+D 89A4 6 fcb 6
+C 89A4 C1 (캐리어): DT1 4 MUL 2, TL 8 + 감쇠, KS 2 AR 31, D1R 31, DT2 2 D2R 4, D1L 1 RR 2
+D 89AA 6 fcb 6
+C 89AA M2: DT1 7 MUL 1, TL 8, KS 0 AR 25, D1R 28, DT2 2 D2R 5, D1L 3 RR 3
+D 89B0 6 fcb 6
+C 89B0 C2 (캐리어): DT1 4 MUL 0, TL 10 + 감쇠, KS 2 AR 31, D1R 31, DT2 3 D2R 5, D1L 7 RR 2
+D 89DD 3 fcb 3
+C 89DD 왼쪽+오른쪽, 피드백 0, 연결 4
+D 89E0 6 fcb 6
+C 89E0 M1: DT1 4 MUL 6, TL 19, KS 0 AR 31, D1R 31, DT2 0 D2R 0, D1L 0 RR 5
+D 89E6 6 fcb 6
+C 89E6 C1 (캐리어): DT1 3 MUL 2, TL 18 + 감쇠, KS 0 AR 31, D1R 10, DT2 2 D2R 0, D1L 15 RR 5
+D 89EC 6 fcb 6
+C 89EC M2: DT1 4 MUL 6, TL 8, KS 0 AR 31, D1R 31, DT2 0 D2R 0, D1L 0 RR 1
+D 89F2 6 fcb 6
+C 89F2 C2 (캐리어): DT1 7 MUL 2, TL 18 + 감쇠, KS 0 AR 31, D1R 10, DT2 1 D2R 0, D1L 15 RR 5
+D 8A1F 3 fcb 3
+C 8A1F 왼쪽+오른쪽, 피드백 6, 연결 6
+D 8A22 6 fcb 6
+C 8A22 M1: DT1 4 MUL 6, TL 0, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 12
+D 8A28 6 fcb 6
+C 8A28 C1 (캐리어): DT1 4 MUL 1, TL 0 + 감쇠, KS 0 AR 26, D1R 17, DT2 0 D2R 0, D1L 15 RR 15
+D 8A2E 6 fcb 6
+C 8A2E M2 (캐리어): DT1 4 MUL 1, TL 0 + 감쇠, KS 0 AR 29, D1R 16, DT2 0 D2R 19, D1L 1 RR 15
+D 8A34 6 fcb 6
+C 8A34 C2 (캐리어): DT1 4 MUL 1, TL 0 + 감쇠, KS 0 AR 26, D1R 16, DT2 0 D2R 19, D1L 1 RR 15
+D 8A7D 3 fcb 3
+C 8A7D 왼쪽+오른쪽, 피드백 7, 연결 6
+D 8A80 6 fcb 6
+C 8A80 M1: DT1 4 MUL 15, TL 0, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 12
+D 8A86 6 fcb 6
+C 8A86 C1 (캐리어): DT1 4 MUL 2, TL 7 + 감쇠, KS 0 AR 31, D1R 24, DT2 0 D2R 0, D1L 15 RR 11
+D 8A8C 6 fcb 6
+C 8A8C M2 (캐리어): DT1 4 MUL 2, TL 7 + 감쇠, KS 0 AR 31, D1R 24, DT2 0 D2R 12, D1L 1 RR 6
+D 8A92 6 fcb 6
+C 8A92 C2 (캐리어): DT1 4 MUL 2, TL 7 + 감쇠, KS 0 AR 31, D1R 24, DT2 0 D2R 12, D1L 1 RR 6
+D 8A98 3 fcb 3
+C 8A98 왼쪽, 피드백 7, 연결 6
+D 8A9B 6 fcb 6
+C 8A9B M1: DT1 4 MUL 15, TL 0, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 12
+D 8AA1 6 fcb 6
+C 8AA1 C1 (캐리어): DT1 4 MUL 2, TL 4 + 감쇠, KS 0 AR 31, D1R 24, DT2 0 D2R 0, D1L 15 RR 11
+D 8AA7 6 fcb 6
+C 8AA7 M2 (캐리어): DT1 4 MUL 2, TL 4 + 감쇠, KS 0 AR 31, D1R 24, DT2 0 D2R 12, D1L 1 RR 6
+D 8AAD 6 fcb 6
+C 8AAD C2 (캐리어): DT1 4 MUL 2, TL 4 + 감쇠, KS 0 AR 31, D1R 24, DT2 0 D2R 12, D1L 1 RR 6
+D 8B02 3 fcb 3
+C 8B02 왼쪽+오른쪽, 피드백 7, 연결 4
+D 8B05 6 fcb 6
+C 8B05 M1: DT1 0 MUL 15, TL 6, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 15 RR 8
+D 8B0B 6 fcb 6
+C 8B0B C1 (캐리어): DT1 0 MUL 0, TL 8 + 감쇠, KS 0 AR 23, D1R 14, DT2 0 D2R 17, D1L 13 RR 4
+D 8B11 6 fcb 6
+C 8B11 M2: DT1 0 MUL 0, TL 8, KS 0 AR 31, D1R 24, DT2 0 D2R 0, D1L 4 RR 8
+D 8B17 6 fcb 6
+C 8B17 C2 (캐리어): DT1 0 MUL 0, TL 20 + 감쇠, KS 0 AR 31, D1R 19, DT2 0 D2R 16, D1L 13 RR 4
+D 8B62 3 fcb 3
+C 8B62 왼쪽+오른쪽, 피드백 7, 연결 6
+D 8B65 6 fcb 6
+C 8B65 M1: DT1 4 MUL 15, TL 0, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 12
+D 8B6B 6 fcb 6
+C 8B6B C1 (캐리어): DT1 4 MUL 2, TL 5 + 감쇠, KS 0 AR 24, D1R 24, DT2 0 D2R 0, D1L 15 RR 11
+D 8B71 6 fcb 6
+C 8B71 M2 (캐리어): DT1 4 MUL 2, TL 5 + 감쇠, KS 0 AR 29, D1R 24, DT2 0 D2R 12, D1L 1 RR 6
+D 8B77 6 fcb 6
+C 8B77 C2 (캐리어): DT1 4 MUL 2, TL 5 + 감쇠, KS 0 AR 26, D1R 24, DT2 0 D2R 12, D1L 1 RR 6
+D 8BC2 3 fcb 3
+C 8BC2 왼쪽+오른쪽, 피드백 7, 연결 6
+D 8BC5 6 fcb 6
+C 8BC5 M1: DT1 4 MUL 15, TL 0, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 12
+D 8BCB 6 fcb 6
+C 8BCB C1 (캐리어): DT1 4 MUL 2, TL 7 + 감쇠, KS 0 AR 24, D1R 24, DT2 0 D2R 0, D1L 15 RR 11
+D 8BD1 6 fcb 6
+C 8BD1 M2 (캐리어): DT1 4 MUL 2, TL 7 + 감쇠, KS 0 AR 29, D1R 24, DT2 0 D2R 12, D1L 1 RR 6
+D 8BD7 6 fcb 6
+C 8BD7 C2 (캐리어): DT1 4 MUL 2, TL 7 + 감쇠, KS 0 AR 26, D1R 24, DT2 0 D2R 12, D1L 1 RR 6
+D 8BDD 3 fcb 3
+C 8BDD 오른쪽, 피드백 7, 연결 6
+D 8BE0 6 fcb 6
+C 8BE0 M1: DT1 4 MUL 15, TL 0, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 12
+D 8BE6 6 fcb 6
+C 8BE6 C1 (캐리어): DT1 4 MUL 2, TL 4 + 감쇠, KS 0 AR 24, D1R 24, DT2 0 D2R 0, D1L 15 RR 11
+D 8BEC 6 fcb 6
+C 8BEC M2 (캐리어): DT1 4 MUL 2, TL 4 + 감쇠, KS 0 AR 29, D1R 24, DT2 0 D2R 12, D1L 1 RR 6
+D 8BF2 6 fcb 6
+C 8BF2 C2 (캐리어): DT1 4 MUL 2, TL 4 + 감쇠, KS 0 AR 26, D1R 24, DT2 0 D2R 12, D1L 1 RR 6
+C F2D7 $00 무음: 표를 읽기 전에 처리됨
+C F2D9 $01
+C F2DB $02
+C F2DD $03
+C F2DF $04
+C F2E1 $05
+C F2E3 $06
+C F2E5 $07
+C F2E7 $08
+C F2E9 $09
+C F2EB $0A
+C F2ED $0B
+C F2EF $0C
+C F2F1 $0D
+C F2F3 $0E
+C F2F5 $0F
+C F2F7 $10
+C F2F9 $11
+C F2FB $12
+C F2FD $13
+C F2FF $14
+C F301 $15
+C F303 $16
+C F305 $17
+C F307 $18
+C F309 $19
+C F30B $1A
+C F30D $1B
+C F30F $1C, 채널 둘, 부분 1
+C F38B $1C, 부분 2
+C F311 $1D, 채널 둘, 부분 1
+C F38D $1D, 부분 2
+C F313 $1E, 채널 둘, 부분 1
+C F38F $1E, 부분 2
+C F315 $1F, 채널 둘, 부분 1
+C F391 $1F, 부분 2
+C F317 $20, 채널 둘, 부분 1
+C F393 $20, 부분 2
+C F319 $21, 채널 둘, 부분 1
+C F395 $21, 부분 2
+C F31B $22, 채널 둘, 부분 1
+C F397 $22, 부분 2
+C F31D $23, 채널 둘, 부분 1
+C F399 $23, 부분 2
+C F31F $24, 채널 둘, 부분 1
+C F39B $24, 부분 2
+C F321 $25
+C F323 $26
+C F325 $27
+C F327 $28
+C F329 $29
+C F32B $2A
+C F32D $2B
+C F32F $2C
+C F331 $2D
+C F333 $2E
+C F335 $2F
+C F337 $30
+C F339 $31
+C F33B $32
+C F33D $33
+C F33F $34
+C F341 $35
+C F343 $36
+C F345 $37
+C F347 $38
+C F349 $39
+C F34B $3A
+C F34D $3B
+# ---- voices, tunes ----
+L 8C47 music_voice_00
+H 8C47 음색 $00, 쓰는 곡: $4D
+D 8C47 3 fcb 3
+C 8C47 왼쪽+오른쪽, 피드백 6, 연결 3
+D 8C4A 6 fcb 6
+C 8C4A M1: DT1 7 MUL 1, TL 35, KS 0 AR 8, AM D1R 8, DT2 3 D2R 1, D1L 10 RR 3
+D 8C50 6 fcb 6
+C 8C50 C1: DT1 7 MUL 0, TL 8, KS 0 AR 20, AM D1R 7, DT2 1 D2R 1, D1L 10 RR 3
+D 8C56 6 fcb 6
+C 8C56 M2: DT1 3 MUL 5, TL 25, KS 0 AR 10, AM D1R 9, DT2 1 D2R 0, D1L 6 RR 1
+D 8C5C 6 fcb 6
+C 8C5C C2 (캐리어): DT1 3 MUL 0, TL 8, KS 0 AR 13, AM D1R 6, DT2 0 D2R 0, D1L 3 RR 3
+L 8C62 music_voice_01
+H 8C62 음색 $01, 쓰이지 않음: 고르는 트랙 없음
+D 8C62 3 fcb 3
+C 8C62 왼쪽+오른쪽, 피드백 0, 연결 3
+D 8C65 6 fcb 6
+C 8C65 M1: DT1 2 MUL 3, TL 42, KS 0 AR 3, AM D1R 8, DT2 3 D2R 1, D1L 1 RR 3
+D 8C6B 6 fcb 6
+C 8C6B C1: DT1 7 MUL 1, TL 8, KS 0 AR 6, AM D1R 7, DT2 1 D2R 1, D1L 10 RR 4
+D 8C71 6 fcb 6
+C 8C71 M2: DT1 3 MUL 2, TL 25, KS 0 AR 6, AM D1R 9, DT2 2 D2R 0, D1L 6 RR 1
+D 8C77 6 fcb 6
+C 8C77 C2 (캐리어): DT1 6 MUL 3, TL 8, KS 0 AR 8, AM D1R 6, DT2 0 D2R 0, D1L 3 RR 5
+L 8C7D music_voice_02
+H 8C7D 음색 $02, 쓰이지 않음: 고르는 트랙 없음
+D 8C7D 3 fcb 3
+C 8C7D 왼쪽+오른쪽, 피드백 0, 연결 6
+D 8C80 6 fcb 6
+C 8C80 M1: DT1 7 MUL 7, TL 25, KS 0 AR 7, D1R 5, DT2 0 D2R 1, D1L 5 RR 5
+D 8C86 6 fcb 6
+C 8C86 C1 (캐리어): DT1 3 MUL 2, TL 33, KS 0 AR 7, D1R 5, DT2 2 D2R 1, D1L 5 RR 5
+D 8C8C 6 fcb 6
+C 8C8C M2 (캐리어): DT1 7 MUL 4, TL 33, KS 0 AR 7, D1R 5, DT2 1 D2R 1, D1L 5 RR 5
+D 8C92 6 fcb 6
+C 8C92 C2 (캐리어): DT1 7 MUL 4, TL 16, KS 0 AR 8, D1R 5, DT2 0 D2R 1, D1L 4 RR 5
+L 8C98 music_voice_03
+H 8C98 음색 $03, 쓰는 곡: $49
+D 8C98 3 fcb 3
+C 8C98 왼쪽+오른쪽, 피드백 7, 연결 2
+D 8C9B 6 fcb 6
+C 8C9B M1: DT1 2 MUL 0, TL 33, KS 1 AR 30, D1R 1, DT2 0 D2R 0, D1L 1 RR 5
+D 8CA1 6 fcb 6
+C 8CA1 C1: DT1 3 MUL 2, TL 51, KS 1 AR 31, D1R 1, DT2 0 D2R 0, D1L 1 RR 5
+D 8CA7 6 fcb 6
+C 8CA7 M2: DT1 3 MUL 1, TL 39, KS 1 AR 30, D1R 1, DT2 0 D2R 0, D1L 1 RR 5
+D 8CAD 6 fcb 6
+C 8CAD C2 (캐리어): DT1 7 MUL 1, TL 16, KS 1 AR 13, D1R 2, DT2 0 D2R 0, D1L 0 RR 6
+L 8CB3 music_voice_04
+H 8CB3 음색 $04, 쓰는 곡: $43 $45
+D 8CB3 3 fcb 3
+C 8CB3 왼쪽+오른쪽, 피드백 3, 연결 4
+D 8CB6 6 fcb 6
+C 8CB6 M1: DT1 3 MUL 11, TL 35, KS 3 AR 31, D1R 14, DT2 0 D2R 0, D1L 15 RR 15
+D 8CBC 6 fcb 6
+C 8CBC C1 (캐리어): DT1 0 MUL 1, TL 28, KS 3 AR 30, D1R 9, DT2 0 D2R 7, D1L 1 RR 6
+D 8CC2 6 fcb 6
+C 8CC2 M2: DT1 0 MUL 7, TL 24, KS 1 AR 31, D1R 16, DT2 0 D2R 5, D1L 10 RR 0
+D 8CC8 6 fcb 6
+C 8CC8 C2 (캐리어): DT1 7 MUL 1, TL 16, KS 3 AR 30, D1R 7, DT2 0 D2R 4, D1L 1 RR 7
+L 8CCE music_voice_05
+H 8CCE 음색 $05, 쓰는 곡: $45
+D 8CCE 3 fcb 3
+C 8CCE 오른쪽, 피드백 3, 연결 4
+D 8CD1 6 fcb 6
+C 8CD1 M1: DT1 3 MUL 11, TL 35, KS 3 AR 31, D1R 14, DT2 0 D2R 0, D1L 15 RR 15
+D 8CD7 6 fcb 6
+C 8CD7 C1 (캐리어): DT1 0 MUL 1, TL 28, KS 3 AR 30, D1R 9, DT2 0 D2R 7, D1L 1 RR 6
+D 8CDD 6 fcb 6
+C 8CDD M2: DT1 0 MUL 7, TL 24, KS 1 AR 31, D1R 16, DT2 0 D2R 5, D1L 10 RR 0
+D 8CE3 6 fcb 6
+C 8CE3 C2 (캐리어): DT1 7 MUL 1, TL 16, KS 3 AR 30, D1R 7, DT2 0 D2R 4, D1L 1 RR 7
+L 8CE9 music_voice_06
+H 8CE9 음색 $06, 쓰는 곡: $45
+D 8CE9 3 fcb 3
+C 8CE9 왼쪽, 피드백 3, 연결 4
+D 8CEC 6 fcb 6
+C 8CEC M1: DT1 3 MUL 11, TL 35, KS 3 AR 31, D1R 14, DT2 0 D2R 0, D1L 15 RR 15
+D 8CF2 6 fcb 6
+C 8CF2 C1 (캐리어): DT1 0 MUL 1, TL 28, KS 3 AR 30, D1R 9, DT2 0 D2R 7, D1L 1 RR 6
+D 8CF8 6 fcb 6
+C 8CF8 M2: DT1 0 MUL 7, TL 24, KS 1 AR 31, D1R 16, DT2 0 D2R 5, D1L 10 RR 0
+D 8CFE 6 fcb 6
+C 8CFE C2 (캐리어): DT1 7 MUL 1, TL 16, KS 3 AR 30, D1R 7, DT2 0 D2R 4, D1L 1 RR 7
+L 8D04 music_voice_07
+H 8D04 음색 $07, 쓰는 곡: $40
+D 8D04 3 fcb 3
+C 8D04 왼쪽+오른쪽, 피드백 3, 연결 4, KF 6
+D 8D07 6 fcb 6
+C 8D07 M1: DT1 3 MUL 11, TL 35, KS 3 AR 31, D1R 14, DT2 0 D2R 0, D1L 15 RR 15
+D 8D0D 6 fcb 6
+C 8D0D C1 (캐리어): DT1 0 MUL 1, TL 28, KS 3 AR 30, D1R 9, DT2 0 D2R 7, D1L 1 RR 4
+D 8D13 6 fcb 6
+C 8D13 M2: DT1 0 MUL 7, TL 24, KS 1 AR 31, D1R 16, DT2 0 D2R 5, D1L 10 RR 0
+D 8D19 6 fcb 6
+C 8D19 C2 (캐리어): DT1 7 MUL 1, TL 16, KS 3 AR 30, D1R 7, DT2 0 D2R 4, D1L 1 RR 4
+L 8D1F music_voice_08
+H 8D1F 음색 $08, 쓰는 곡: $49 $4A
+D 8D1F 3 fcb 3
+C 8D1F 왼쪽+오른쪽, 피드백 6, 연결 4
+D 8D22 6 fcb 6
+C 8D22 M1: DT1 3 MUL 3, TL 35, KS 1 AR 27, D1R 4, DT2 0 D2R 0, D1L 15 RR 6
+D 8D28 6 fcb 6
+C 8D28 C1 (캐리어): DT1 4 MUL 1, TL 16, KS 2 AR 31, D1R 7, DT2 0 D2R 0, D1L 15 RR 7
+D 8D2E 6 fcb 6
+C 8D2E M2: DT1 7 MUL 14, TL 41, KS 1 AR 31, D1R 7, DT2 0 D2R 0, D1L 14 RR 4
+D 8D34 6 fcb 6
+C 8D34 C2 (캐리어): DT1 7 MUL 4, TL 23, KS 0 AR 31, D1R 8, DT2 0 D2R 0, D1L 15 RR 7
+L 8D3A music_voice_09
+H 8D3A 음색 $09, 쓰는 곡: $48 $4C $4D
+D 8D3A 3 fcb 3
+C 8D3A 왼쪽+오른쪽, 피드백 7, 연결 1
+D 8D3D 6 fcb 6
+C 8D3D M1: DT1 3 MUL 0, TL 29, KS 0 AR 29, D1R 6, DT2 0 D2R 8, D1L 15 RR 4
+D 8D43 6 fcb 6
+C 8D43 C1: DT1 1 MUL 0, TL 24, KS 0 AR 29, D1R 0, DT2 1 D2R 8, D1L 0 RR 4
+D 8D49 6 fcb 6
+C 8D49 M2: DT1 3 MUL 0, TL 40, KS 0 AR 29, D1R 13, DT2 0 D2R 8, D1L 2 RR 4
+D 8D4F 6 fcb 6
+C 8D4F C2 (캐리어): DT1 4 MUL 0, TL 0, KS 0 AR 31, D1R 0, DT2 0 D2R 10, D1L 0 RR 5
+L 8D55 music_voice_0A
+H 8D55 음색 $0A, 쓰는 곡: $47 $48 $4B
+D 8D55 3 fcb 3
+C 8D55 왼쪽+오른쪽, 피드백 7, 연결 5, PMS 3 AMS 0
+D 8D58 6 fcb 6
+C 8D58 M1: DT1 4 MUL 1, TL 27, KS 0 AR 20, D1R 8, DT2 0 D2R 0, D1L 1 RR 2
+D 8D5E 6 fcb 6
+C 8D5E C1 (캐리어): DT1 4 MUL 2, TL 16, KS 0 AR 14, D1R 5, DT2 0 D2R 0, D1L 1 RR 7
+D 8D64 6 fcb 6
+C 8D64 M2 (캐리어): DT1 4 MUL 2, TL 16, KS 2 AR 12, D1R 2, DT2 0 D2R 0, D1L 1 RR 7
+D 8D6A 6 fcb 6
+C 8D6A C2 (캐리어): DT1 4 MUL 2, TL 16, KS 0 AR 14, D1R 5, DT2 0 D2R 0, D1L 1 RR 7
+L 8D70 music_voice_0B
+H 8D70 음색 $0B, 쓰는 곡: $47 $4B
+D 8D70 3 fcb 3
+C 8D70 오른쪽, 피드백 7, 연결 5, PMS 3 AMS 0
+D 8D73 6 fcb 6
+C 8D73 M1: DT1 4 MUL 1, TL 27, KS 0 AR 20, D1R 8, DT2 0 D2R 0, D1L 1 RR 2
+D 8D79 6 fcb 6
+C 8D79 C1 (캐리어): DT1 4 MUL 2, TL 16, KS 0 AR 14, D1R 5, DT2 0 D2R 0, D1L 1 RR 7
+D 8D7F 6 fcb 6
+C 8D7F M2 (캐리어): DT1 4 MUL 2, TL 16, KS 2 AR 12, D1R 2, DT2 0 D2R 0, D1L 1 RR 7
+D 8D85 6 fcb 6
+C 8D85 C2 (캐리어): DT1 4 MUL 2, TL 16, KS 0 AR 14, D1R 5, DT2 0 D2R 0, D1L 1 RR 7
+L 8D8B music_voice_0C
+H 8D8B 음색 $0C, 쓰는 곡: $47 $4B
+D 8D8B 3 fcb 3
+C 8D8B 왼쪽, 피드백 7, 연결 5, PMS 3 AMS 0
+D 8D8E 6 fcb 6
+C 8D8E M1: DT1 4 MUL 1, TL 27, KS 0 AR 20, D1R 8, DT2 0 D2R 0, D1L 1 RR 2
+D 8D94 6 fcb 6
+C 8D94 C1 (캐리어): DT1 4 MUL 2, TL 16, KS 0 AR 14, D1R 5, DT2 0 D2R 0, D1L 1 RR 7
+D 8D9A 6 fcb 6
+C 8D9A M2 (캐리어): DT1 4 MUL 2, TL 16, KS 2 AR 12, D1R 2, DT2 0 D2R 0, D1L 1 RR 7
+D 8DA0 6 fcb 6
+C 8DA0 C2 (캐리어): DT1 4 MUL 2, TL 16, KS 0 AR 14, D1R 5, DT2 0 D2R 0, D1L 1 RR 7
+L 8DA6 music_voice_0D
+H 8DA6 음색 $0D, 쓰는 곡: $40 $42 $44
+D 8DA6 3 fcb 3
+C 8DA6 왼쪽+오른쪽, 피드백 7, 연결 2
+D 8DA9 6 fcb 6
+C 8DA9 M1: DT1 5 MUL 2, TL 21, KS 2 AR 15, D1R 6, DT2 0 D2R 2, D1L 1 RR 8
+D 8DAF 6 fcb 6
+C 8DAF C1: DT1 4 MUL 1, TL 26, KS 1 AR 24, D1R 8, DT2 0 D2R 0, D1L 1 RR 8
+D 8DB5 6 fcb 6
+C 8DB5 M2: DT1 3 MUL 2, TL 23, KS 0 AR 28, D1R 14, DT2 0 D2R 0, D1L 2 RR 8
+D 8DBB 6 fcb 6
+C 8DBB C2 (캐리어): DT1 7 MUL 2, TL 0, KS 1 AR 31, D1R 3, DT2 0 D2R 0, D1L 2 RR 5
+L 8DC1 music_voice_0E
+H 8DC1 음색 $0E, 쓰이지 않음: 고르는 트랙 없음
+D 8DC1 3 fcb 3
+C 8DC1 오른쪽, 피드백 7, 연결 2
+D 8DC4 6 fcb 6
+C 8DC4 M1: DT1 5 MUL 2, TL 21, KS 2 AR 15, D1R 6, DT2 0 D2R 2, D1L 1 RR 8
+D 8DCA 6 fcb 6
+C 8DCA C1: DT1 4 MUL 1, TL 26, KS 1 AR 24, D1R 8, DT2 0 D2R 0, D1L 1 RR 8
+D 8DD0 6 fcb 6
+C 8DD0 M2: DT1 3 MUL 2, TL 23, KS 0 AR 28, D1R 14, DT2 0 D2R 0, D1L 2 RR 8
+D 8DD6 6 fcb 6
+C 8DD6 C2 (캐리어): DT1 7 MUL 2, TL 0, KS 1 AR 31, D1R 3, DT2 0 D2R 0, D1L 2 RR 5
+L 8DDC music_voice_0F
+H 8DDC 음색 $0F, 쓰이지 않음: 고르는 트랙 없음
+D 8DDC 3 fcb 3
+C 8DDC 왼쪽, 피드백 7, 연결 2
+D 8DDF 6 fcb 6
+C 8DDF M1: DT1 5 MUL 2, TL 21, KS 2 AR 15, D1R 6, DT2 0 D2R 2, D1L 1 RR 8
+D 8DE5 6 fcb 6
+C 8DE5 C1: DT1 4 MUL 1, TL 26, KS 1 AR 24, D1R 8, DT2 0 D2R 0, D1L 1 RR 8
+D 8DEB 6 fcb 6
+C 8DEB M2: DT1 3 MUL 2, TL 23, KS 0 AR 28, D1R 14, DT2 0 D2R 0, D1L 2 RR 8
+D 8DF1 6 fcb 6
+C 8DF1 C2 (캐리어): DT1 7 MUL 2, TL 0, KS 1 AR 31, D1R 3, DT2 0 D2R 0, D1L 2 RR 5
+L 8DF7 music_voice_10
+H 8DF7 음색 $10, 쓰는 곡: $4C
+D 8DF7 3 fcb 3
+C 8DF7 왼쪽+오른쪽, 피드백 0, 연결 4
+D 8DFA 6 fcb 6
+C 8DFA M1: DT1 4 MUL 2, TL 26, KS 0 AR 31, D1R 7, DT2 0 D2R 0, D1L 1 RR 3
+D 8E00 6 fcb 6
+C 8E00 C1 (캐리어): DT1 1 MUL 2, TL 16, KS 0 AR 15, D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+D 8E06 6 fcb 6
+C 8E06 M2: DT1 5 MUL 1, TL 12, KS 0 AR 31, D1R 7, DT2 0 D2R 0, D1L 1 RR 3
+D 8E0C 6 fcb 6
+C 8E0C C2 (캐리어): DT1 7 MUL 6, TL 16, KS 0 AR 21, D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+L 8E12 music_voice_11
+H 8E12 음색 $11, 쓰는 곡: $42 $46
+D 8E12 3 fcb 3
+C 8E12 왼쪽+오른쪽, 피드백 7, 연결 4
+D 8E15 6 fcb 6
+C 8E15 M1: DT1 3 MUL 2, TL 30, KS 0 AR 31, D1R 7, DT2 0 D2R 0, D1L 1 RR 3
+D 8E1B 6 fcb 6
+C 8E1B C1 (캐리어): DT1 3 MUL 2, TL 16, KS 0 AR 15, D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+D 8E21 6 fcb 6
+C 8E21 M2: DT1 7 MUL 1, TL 12, KS 0 AR 31, D1R 7, DT2 0 D2R 0, D1L 1 RR 3
+D 8E27 6 fcb 6
+C 8E27 C2 (캐리어): DT1 4 MUL 2, TL 16, KS 0 AR 26, D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+L 8E2D music_voice_12
+H 8E2D 음색 $12, 쓰는 곡: $46
+D 8E2D 3 fcb 3
+C 8E2D 오른쪽, 피드백 7, 연결 4
+D 8E30 6 fcb 6
+C 8E30 M1: DT1 3 MUL 2, TL 30, KS 0 AR 31, D1R 7, DT2 0 D2R 0, D1L 1 RR 3
+D 8E36 6 fcb 6
+C 8E36 C1 (캐리어): DT1 3 MUL 2, TL 16, KS 0 AR 15, D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+D 8E3C 6 fcb 6
+C 8E3C M2: DT1 7 MUL 1, TL 12, KS 0 AR 31, D1R 7, DT2 0 D2R 0, D1L 1 RR 3
+D 8E42 6 fcb 6
+C 8E42 C2 (캐리어): DT1 4 MUL 2, TL 16, KS 0 AR 26, D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+L 8E48 music_voice_13
+H 8E48 음색 $13, 쓰는 곡: $46
+D 8E48 3 fcb 3
+C 8E48 왼쪽, 피드백 7, 연결 4
+D 8E4B 6 fcb 6
+C 8E4B M1: DT1 3 MUL 2, TL 30, KS 0 AR 31, D1R 7, DT2 0 D2R 0, D1L 1 RR 3
+D 8E51 6 fcb 6
+C 8E51 C1 (캐리어): DT1 3 MUL 2, TL 16, KS 0 AR 15, D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+D 8E57 6 fcb 6
+C 8E57 M2: DT1 7 MUL 1, TL 12, KS 0 AR 31, D1R 7, DT2 0 D2R 0, D1L 1 RR 3
+D 8E5D 6 fcb 6
+C 8E5D C2 (캐리어): DT1 4 MUL 2, TL 16, KS 0 AR 26, D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+L 8E63 music_voice_14
+H 8E63 음색 $14, 쓰는 곡: $40 $43
+D 8E63 3 fcb 3
+C 8E63 왼쪽+오른쪽, 피드백 0, 연결 4
+D 8E66 6 fcb 6
+C 8E66 M1: DT1 7 MUL 3, TL 20, KS 0 AR 31, D1R 13, DT2 0 D2R 0, D1L 5 RR 0
+D 8E6C 6 fcb 6
+C 8E6C C1 (캐리어): DT1 3 MUL 2, TL 16, KS 0 AR 20, D1R 10, DT2 0 D2R 1, D1L 5 RR 6
+D 8E72 6 fcb 6
+C 8E72 M2: DT1 3 MUL 4, TL 20, KS 0 AR 31, D1R 13, DT2 0 D2R 0, D1L 1 RR 0
+D 8E78 6 fcb 6
+C 8E78 C2 (캐리어): DT1 7 MUL 2, TL 16, KS 0 AR 15, D1R 2, DT2 0 D2R 1, D1L 2 RR 6
+L 8E7E music_voice_15
+H 8E7E 음색 $15, 쓰는 곡: $43
+D 8E7E 3 fcb 3
+C 8E7E 오른쪽, 피드백 0, 연결 4
+D 8E81 6 fcb 6
+C 8E81 M1: DT1 7 MUL 3, TL 20, KS 0 AR 31, D1R 13, DT2 0 D2R 0, D1L 5 RR 0
+D 8E87 6 fcb 6
+C 8E87 C1 (캐리어): DT1 3 MUL 2, TL 16, KS 0 AR 20, D1R 10, DT2 0 D2R 1, D1L 5 RR 6
+D 8E8D 6 fcb 6
+C 8E8D M2: DT1 3 MUL 4, TL 20, KS 0 AR 31, D1R 13, DT2 0 D2R 0, D1L 1 RR 0
+D 8E93 6 fcb 6
+C 8E93 C2 (캐리어): DT1 7 MUL 2, TL 16, KS 0 AR 15, D1R 2, DT2 0 D2R 1, D1L 2 RR 6
+L 8E99 music_voice_16
+H 8E99 음색 $16, 쓰는 곡: $43
+D 8E99 3 fcb 3
+C 8E99 왼쪽, 피드백 0, 연결 4
+D 8E9C 6 fcb 6
+C 8E9C M1: DT1 7 MUL 3, TL 20, KS 0 AR 31, D1R 13, DT2 0 D2R 0, D1L 5 RR 0
+D 8EA2 6 fcb 6
+C 8EA2 C1 (캐리어): DT1 3 MUL 2, TL 16, KS 0 AR 20, D1R 10, DT2 0 D2R 1, D1L 5 RR 6
+D 8EA8 6 fcb 6
+C 8EA8 M2: DT1 3 MUL 4, TL 20, KS 0 AR 31, D1R 13, DT2 0 D2R 0, D1L 1 RR 0
+D 8EAE 6 fcb 6
+C 8EAE C2 (캐리어): DT1 7 MUL 2, TL 16, KS 0 AR 15, D1R 2, DT2 0 D2R 1, D1L 2 RR 6
+L 8EB4 music_voice_17
+H 8EB4 음색 $17, 쓰는 곡: $45
+D 8EB4 3 fcb 3
+C 8EB4 왼쪽+오른쪽, 피드백 7, 연결 5
+D 8EB7 6 fcb 6
+C 8EB7 M1: DT1 0 MUL 1, TL 28, KS 2 AR 31, D1R 10, DT2 0 D2R 14, D1L 15 RR 3
+D 8EBD 6 fcb 6
+C 8EBD C1 (캐리어): DT1 0 MUL 2, TL 16, KS 0 AR 31, D1R 12, DT2 0 D2R 14, D1L 15 RR 8
+D 8EC3 6 fcb 6
+C 8EC3 M2 (캐리어): DT1 0 MUL 2, TL 16, KS 2 AR 31, D1R 12, DT2 0 D2R 14, D1L 15 RR 8
+D 8EC9 6 fcb 6
+C 8EC9 C2 (캐리어): DT1 0 MUL 2, TL 16, KS 0 AR 31, D1R 12, DT2 0 D2R 14, D1L 15 RR 8
+L 8ECF music_voice_18
+H 8ECF 음색 $18, 쓰는 곡: $44
+D 8ECF 3 fcb 3
+C 8ECF 왼쪽+오른쪽, 피드백 3, 연결 7, PMS 2 AMS 0
+D 8ED2 6 fcb 6
+C 8ED2 M1 (캐리어): DT1 6 MUL 6, TL 15, KS 0 AR 28, AM D1R 18, DT2 0 D2R 0, D1L 15 RR 15
+D 8ED8 6 fcb 6
+C 8ED8 C1 (캐리어): DT1 3 MUL 1, TL 8, KS 2 AR 24, AM D1R 15, DT2 0 D2R 0, D1L 0 RR 15
+D 8EDE 6 fcb 6
+C 8EDE M2 (캐리어): DT1 7 MUL 3, TL 8, KS 0 AR 31, AM D1R 15, DT2 0 D2R 0, D1L 0 RR 15
+D 8EE4 6 fcb 6
+C 8EE4 C2 (캐리어): DT1 2 MUL 2, TL 22, KS 0 AR 31, AM D1R 15, DT2 0 D2R 0, D1L 0 RR 15
+L 8EEA music_voice_19
+H 8EEA 음색 $19, 쓰는 곡: $40
+D 8EEA 3 fcb 3
+C 8EEA 왼쪽+오른쪽, 피드백 5, 연결 4, PMS 2 AMS 0
+D 8EED 6 fcb 6
+C 8EED M1: DT1 7 MUL 2, TL 32, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 0
+D 8EF3 6 fcb 6
+C 8EF3 C1 (캐리어): DT1 7 MUL 4, TL 16, KS 0 AR 31, D1R 10, DT2 0 D2R 0, D1L 1 RR 7
+D 8EF9 6 fcb 6
+C 8EF9 M2: DT1 3 MUL 2, TL 16, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 0
+D 8EFF 6 fcb 6
+C 8EFF C2 (캐리어): DT1 3 MUL 4, TL 16, KS 0 AR 31, D1R 10, DT2 0 D2R 0, D1L 1 RR 7
+L 8F05 music_voice_1A
+H 8F05 음색 $1A, 쓰는 곡: $48
+D 8F05 3 fcb 3
+C 8F05 오른쪽, 피드백 5, 연결 4, PMS 2 AMS 0
+D 8F08 6 fcb 6
+C 8F08 M1: DT1 7 MUL 2, TL 32, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 0
+D 8F0E 6 fcb 6
+C 8F0E C1 (캐리어): DT1 7 MUL 4, TL 16, KS 0 AR 31, D1R 10, DT2 0 D2R 0, D1L 1 RR 7
+D 8F14 6 fcb 6
+C 8F14 M2: DT1 3 MUL 2, TL 16, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 0
+D 8F1A 6 fcb 6
+C 8F1A C2 (캐리어): DT1 3 MUL 4, TL 16, KS 0 AR 31, D1R 10, DT2 0 D2R 0, D1L 1 RR 7
+L 8F20 music_voice_1B
+H 8F20 음색 $1B, 쓰는 곡: $48
+D 8F20 3 fcb 3
+C 8F20 왼쪽, 피드백 5, 연결 4, PMS 2 AMS 0
+D 8F23 6 fcb 6
+C 8F23 M1: DT1 7 MUL 2, TL 32, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 0
+D 8F29 6 fcb 6
+C 8F29 C1 (캐리어): DT1 7 MUL 4, TL 16, KS 0 AR 31, D1R 10, DT2 0 D2R 0, D1L 1 RR 7
+D 8F2F 6 fcb 6
+C 8F2F M2: DT1 3 MUL 2, TL 16, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 0
+D 8F35 6 fcb 6
+C 8F35 C2 (캐리어): DT1 3 MUL 4, TL 16, KS 0 AR 31, D1R 10, DT2 0 D2R 0, D1L 1 RR 7
+L 8F3B music_voice_1C
+H 8F3B 음색 $1C, 쓰는 곡: $43
+D 8F3B 3 fcb 3
+C 8F3B 왼쪽+오른쪽, 피드백 0, 연결 4
+D 8F3E 6 fcb 6
+C 8F3E M1: DT1 5 MUL 2, TL 8, KS 3 AR 21, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+D 8F44 6 fcb 6
+C 8F44 C1 (캐리어): DT1 3 MUL 2, TL 16, KS 1 AR 21, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+D 8F4A 6 fcb 6
+C 8F4A M2: DT1 2 MUL 0, TL 16, KS 0 AR 21, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+D 8F50 6 fcb 6
+C 8F50 C2 (캐리어): DT1 7 MUL 1, TL 16, KS 1 AR 21, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+L 8F56 music_voice_1D
+H 8F56 음색 $1D, 쓰는 곡: $4A
+D 8F56 3 fcb 3
+C 8F56 왼쪽+오른쪽, 피드백 0, 연결 4
+D 8F59 6 fcb 6
+C 8F59 M1: DT1 5 MUL 2, TL 8, KS 3 AR 26, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+D 8F5F 6 fcb 6
+C 8F5F C1 (캐리어): DT1 3 MUL 2, TL 16, KS 1 AR 26, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+D 8F65 6 fcb 6
+C 8F65 M2: DT1 2 MUL 0, TL 16, KS 0 AR 26, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+D 8F6B 6 fcb 6
+C 8F6B C2 (캐리어): DT1 7 MUL 1, TL 16, KS 1 AR 26, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+L 8F71 music_voice_1E
+H 8F71 음색 $1E, 쓰는 곡: $4A
+D 8F71 3 fcb 3
+C 8F71 오른쪽, 피드백 0, 연결 4
+D 8F74 6 fcb 6
+C 8F74 M1: DT1 5 MUL 2, TL 8, KS 3 AR 26, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+D 8F7A 6 fcb 6
+C 8F7A C1 (캐리어): DT1 3 MUL 2, TL 16, KS 1 AR 26, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+D 8F80 6 fcb 6
+C 8F80 M2: DT1 2 MUL 0, TL 16, KS 0 AR 26, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+D 8F86 6 fcb 6
+C 8F86 C2 (캐리어): DT1 7 MUL 1, TL 16, KS 1 AR 26, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+L 8F8C music_voice_1F
+H 8F8C 음색 $1F, 쓰는 곡: $4A
+D 8F8C 3 fcb 3
+C 8F8C 왼쪽, 피드백 0, 연결 4
+D 8F8F 6 fcb 6
+C 8F8F M1: DT1 5 MUL 2, TL 8, KS 3 AR 26, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+D 8F95 6 fcb 6
+C 8F95 C1 (캐리어): DT1 3 MUL 2, TL 16, KS 1 AR 26, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+D 8F9B 6 fcb 6
+C 8F9B M2: DT1 2 MUL 0, TL 16, KS 0 AR 26, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+D 8FA1 6 fcb 6
+C 8FA1 C2 (캐리어): DT1 7 MUL 1, TL 16, KS 1 AR 26, D1R 5, DT2 0 D2R 5, D1L 2 RR 12
+L 8FA7 music_voice_20
+H 8FA7 음색 $20, 쓰는 곡: $46 $4D
+D 8FA7 3 fcb 3
+C 8FA7 왼쪽+오른쪽, 피드백 5, 연결 4
+D 8FAA 6 fcb 6
+C 8FAA M1: DT1 7 MUL 2, TL 22, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 0
+D 8FB0 6 fcb 6
+C 8FB0 C1 (캐리어): DT1 7 MUL 8, TL 16, KS 0 AR 18, D1R 10, DT2 0 D2R 0, D1L 1 RR 6
+D 8FB6 6 fcb 6
+C 8FB6 M2: DT1 3 MUL 4, TL 23, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 0
+D 8FBC 6 fcb 6
+C 8FBC C2 (캐리어): DT1 3 MUL 4, TL 16, KS 0 AR 18, D1R 10, DT2 0 D2R 0, D1L 1 RR 6
+L 8FC2 music_voice_21
+H 8FC2 음색 $21, 쓰이지 않음: 고르는 트랙 없음
+D 8FC2 3 fcb 3
+C 8FC2 오른쪽, 피드백 5, 연결 4
+D 8FC5 6 fcb 6
+C 8FC5 M1: DT1 7 MUL 2, TL 22, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 0
+D 8FCB 6 fcb 6
+C 8FCB C1 (캐리어): DT1 7 MUL 8, TL 16, KS 0 AR 18, D1R 10, DT2 0 D2R 0, D1L 1 RR 6
+D 8FD1 6 fcb 6
+C 8FD1 M2: DT1 3 MUL 4, TL 23, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 0
+D 8FD7 6 fcb 6
+C 8FD7 C2 (캐리어): DT1 3 MUL 4, TL 16, KS 0 AR 18, D1R 10, DT2 0 D2R 0, D1L 1 RR 6
+L 8FDD music_voice_22
+H 8FDD 음색 $22, 쓰는 곡: $42
+D 8FDD 3 fcb 3
+C 8FDD 왼쪽, 피드백 5, 연결 4
+D 8FE0 6 fcb 6
+C 8FE0 M1: DT1 7 MUL 2, TL 22, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 0
+D 8FE6 6 fcb 6
+C 8FE6 C1 (캐리어): DT1 7 MUL 8, TL 16, KS 0 AR 18, D1R 10, DT2 0 D2R 0, D1L 1 RR 6
+D 8FEC 6 fcb 6
+C 8FEC M2: DT1 3 MUL 4, TL 23, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 0
+D 8FF2 6 fcb 6
+C 8FF2 C2 (캐리어): DT1 3 MUL 4, TL 16, KS 0 AR 18, D1R 10, DT2 0 D2R 0, D1L 1 RR 6
+L 8FF8 music_voice_23
+H 8FF8 음색 $23, 쓰이지 않음: 고르는 트랙 없음
+D 8FF8 3 fcb 3
+C 8FF8 왼쪽+오른쪽, 피드백 7, 연결 2
+D 8FFB 6 fcb 6
+C 8FFB M1: DT1 1 MUL 1, TL 25, KS 1 AR 25, D1R 10, DT2 0 D2R 0, D1L 1 RR 5
+D 9001 6 fcb 6
+C 9001 C1: DT1 1 MUL 5, TL 15, KS 1 AR 25, D1R 11, DT2 0 D2R 0, D1L 5 RR 8
+D 9007 6 fcb 6
+C 9007 M2: DT1 0 MUL 15, TL 53, KS 1 AR 28, D1R 13, DT2 0 D2R 0, D1L 2 RR 6
+D 900D 6 fcb 6
+C 900D C2 (캐리어): DT1 1 MUL 1, TL 16, KS 1 AR 18, D1R 4, DT2 0 D2R 0, D1L 0 RR 6
+L 9013 music_voice_24
+H 9013 음색 $24, 쓰는 곡: $47
+D 9013 3 fcb 3
+C 9013 왼쪽+오른쪽, 피드백 7, 연결 2
+D 9016 6 fcb 6
+C 9016 M1: DT1 3 MUL 2, TL 30, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 901C 6 fcb 6
+C 901C C1: DT1 7 MUL 1, TL 25, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 9022 6 fcb 6
+C 9022 M2: DT1 7 MUL 2, TL 25, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 9028 6 fcb 6
+C 9028 C2 (캐리어): DT1 4 MUL 1, TL 16, KS 0 AR 31, D1R 0, DT2 0 D2R 1, D1L 0 RR 8
+L 902E music_voice_25
+H 902E 음색 $25, 쓰이지 않음: 고르는 트랙 없음
+D 902E 3 fcb 3
+C 902E 왼쪽+오른쪽, 피드백 5, 연결 4
+D 9031 6 fcb 6
+C 9031 M1: DT1 4 MUL 4, TL 25, KS 0 AR 27, D1R 6, DT2 0 D2R 11, D1L 10 RR 4
+D 9037 6 fcb 6
+C 9037 C1 (캐리어): DT1 4 MUL 4, TL 16, KS 0 AR 30, D1R 7, DT2 0 D2R 1, D1L 15 RR 4
+D 903D 6 fcb 6
+C 903D M2: DT1 3 MUL 4, TL 25, KS 0 AR 27, D1R 6, DT2 0 D2R 11, D1L 10 RR 4
+D 9043 6 fcb 6
+C 9043 C2 (캐리어): DT1 3 MUL 4, TL 16, KS 0 AR 30, D1R 7, DT2 0 D2R 1, D1L 15 RR 4
+L 9049 music_voice_26
+H 9049 음색 $26, 쓰이지 않음: 고르는 트랙 없음
+D 9049 3 fcb 3
+C 9049 오른쪽, 피드백 5, 연결 4
+D 904C 6 fcb 6
+C 904C M1: DT1 4 MUL 4, TL 25, KS 0 AR 27, D1R 6, DT2 0 D2R 11, D1L 10 RR 4
+D 9052 6 fcb 6
+C 9052 C1 (캐리어): DT1 4 MUL 4, TL 16, KS 0 AR 30, D1R 7, DT2 0 D2R 1, D1L 15 RR 4
+D 9058 6 fcb 6
+C 9058 M2: DT1 3 MUL 4, TL 25, KS 0 AR 27, D1R 6, DT2 0 D2R 11, D1L 10 RR 4
+D 905E 6 fcb 6
+C 905E C2 (캐리어): DT1 3 MUL 4, TL 16, KS 0 AR 30, D1R 7, DT2 0 D2R 1, D1L 15 RR 4
+L 9064 music_voice_27
+H 9064 음색 $27, 쓰는 곡: $49
+D 9064 3 fcb 3
+C 9064 왼쪽, 피드백 5, 연결 4
+D 9067 6 fcb 6
+C 9067 M1: DT1 4 MUL 4, TL 25, KS 0 AR 27, D1R 6, DT2 0 D2R 11, D1L 10 RR 4
+D 906D 6 fcb 6
+C 906D C1 (캐리어): DT1 4 MUL 4, TL 16, KS 0 AR 30, D1R 7, DT2 0 D2R 1, D1L 15 RR 4
+D 9073 6 fcb 6
+C 9073 M2: DT1 3 MUL 4, TL 25, KS 0 AR 27, D1R 6, DT2 0 D2R 11, D1L 10 RR 4
+D 9079 6 fcb 6
+C 9079 C2 (캐리어): DT1 3 MUL 4, TL 16, KS 0 AR 30, D1R 7, DT2 0 D2R 1, D1L 15 RR 4
+L 907F music_voice_28
+H 907F 음색 $28, 쓰는 곡: $40
+D 907F 3 fcb 3
+C 907F 왼쪽+오른쪽, 피드백 0, 연결 4
+D 9082 6 fcb 6
+C 9082 M1: DT1 7 MUL 7, TL 32, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 15 RR 0
+D 9088 6 fcb 6
+C 9088 C1 (캐리어): DT1 3 MUL 2, TL 16, KS 0 AR 31, D1R 8, DT2 0 D2R 1, D1L 5 RR 6
+D 908E 6 fcb 6
+C 908E M2: DT1 3 MUL 7, TL 32, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 15 RR 0
+D 9094 6 fcb 6
+C 9094 C2 (캐리어): DT1 7 MUL 2, TL 16, KS 0 AR 31, D1R 8, DT2 0 D2R 1, D1L 5 RR 6
+L 909A music_voice_29
+H 909A 음색 $29, 쓰는 곡: $40 $46
+D 909A 3 fcb 3
+C 909A 왼쪽+오른쪽, 피드백 2, 연결 2
+D 909D 6 fcb 6
+C 909D M1: DT1 0 MUL 0, TL 15, KS 0 AR 31, D1R 31, DT2 0 D2R 0, D1L 0 RR 10
+D 90A3 6 fcb 6
+C 90A3 C1: DT1 0 MUL 4, TL 26, KS 0 AR 31, D1R 12, DT2 0 D2R 12, D1L 8 RR 11
+D 90A9 6 fcb 6
+C 90A9 M2: DT1 0 MUL 0, TL 32, KS 0 AR 31, D1R 14, DT2 0 D2R 10, D1L 3 RR 8
+D 90AF 6 fcb 6
+C 90AF C2 (캐리어): DT1 0 MUL 0, TL 16, KS 0 AR 30, AM D1R 11, DT2 0 D2R 9, D1L 1 RR 12
+L 90B5 music_voice_2A
+H 90B5 음색 $2A, 쓰는 곡: $43 $44 $46 $48
+D 90B5 3 fcb 3
+C 90B5 왼쪽+오른쪽, 피드백 7, 연결 4
+D 90B8 6 fcb 6
+C 90B8 M1: DT1 3 MUL 0, TL 32, KS 2 AR 31, D1R 14, DT2 0 D2R 0, D1L 13 RR 15
+D 90BE 6 fcb 6
+C 90BE C1 (캐리어): DT1 2 MUL 4, TL 0, KS 0 AR 31, D1R 13, DT2 0 D2R 0, D1L 13 RR 15
+D 90C4 6 fcb 6
+C 90C4 M2: DT1 4 MUL 0, TL 1, KS 0 AR 31, D1R 9, DT2 0 D2R 0, D1L 13 RR 7
+D 90CA 6 fcb 6
+C 90CA C2 (캐리어): DT1 7 MUL 0, TL 0, KS 0 AR 31, AM D1R 9, DT2 0 D2R 0, D1L 13 RR 8
+L 90D0 music_voice_2B
+H 90D0 음색 $2B, 쓰는 곡: $43
+D 90D0 3 fcb 3
+C 90D0 왼쪽+오른쪽, 피드백 0, 연결 0
+D 90D3 6 fcb 6
+C 90D3 M1: DT1 3 MUL 4, TL 32, KS 3 AR 16, D1R 15, DT2 0 D2R 0, D1L 3 RR 3
+D 90D9 6 fcb 6
+C 90D9 C1: DT1 5 MUL 2, TL 20, KS 0 AR 19, D1R 31, DT2 0 D2R 0, D1L 0 RR 5
+D 90DF 6 fcb 6
+C 90DF M2: DT1 0 MUL 2, TL 22, KS 0 AR 26, D1R 16, DT2 0 D2R 0, D1L 0 RR 3
+D 90E5 6 fcb 6
+C 90E5 C2 (캐리어): DT1 0 MUL 4, TL 16, KS 0 AR 27, D1R 16, DT2 0 D2R 0, D1L 0 RR 8
+L 90EB music_voice_2C
+H 90EB 음색 $2C, 쓰이지 않음: 고르는 트랙 없음
+D 90EB 3 fcb 3
+C 90EB 오른쪽, 피드백 0, 연결 0
+D 90EE 6 fcb 6
+C 90EE M1: DT1 3 MUL 4, TL 32, KS 3 AR 16, D1R 15, DT2 0 D2R 0, D1L 3 RR 3
+D 90F4 6 fcb 6
+C 90F4 C1: DT1 5 MUL 2, TL 20, KS 0 AR 19, D1R 31, DT2 0 D2R 0, D1L 0 RR 5
+D 90FA 6 fcb 6
+C 90FA M2: DT1 0 MUL 2, TL 22, KS 0 AR 26, D1R 16, DT2 0 D2R 0, D1L 0 RR 3
+D 9100 6 fcb 6
+C 9100 C2 (캐리어): DT1 0 MUL 4, TL 16, KS 0 AR 27, D1R 16, DT2 0 D2R 0, D1L 0 RR 8
+L 9106 music_voice_2D
+H 9106 음색 $2D, 쓰이지 않음: 고르는 트랙 없음
+D 9106 3 fcb 3
+C 9106 왼쪽, 피드백 0, 연결 0
+D 9109 6 fcb 6
+C 9109 M1: DT1 3 MUL 4, TL 32, KS 3 AR 16, D1R 15, DT2 0 D2R 0, D1L 3 RR 3
+D 910F 6 fcb 6
+C 910F C1: DT1 5 MUL 2, TL 20, KS 0 AR 19, D1R 31, DT2 0 D2R 0, D1L 0 RR 5
+D 9115 6 fcb 6
+C 9115 M2: DT1 0 MUL 2, TL 22, KS 0 AR 26, D1R 16, DT2 0 D2R 0, D1L 0 RR 3
+D 911B 6 fcb 6
+C 911B C2 (캐리어): DT1 0 MUL 4, TL 16, KS 0 AR 27, D1R 16, DT2 0 D2R 0, D1L 0 RR 8
+L 9121 music_voice_2E
+H 9121 음색 $2E, 쓰는 곡: $42
+D 9121 3 fcb 3
+C 9121 왼쪽+오른쪽, 피드백 7, 연결 0
+D 9124 6 fcb 6
+C 9124 M1: DT1 3 MUL 3, TL 32, KS 3 AR 16, D1R 15, DT2 0 D2R 0, D1L 3 RR 3
+D 912A 6 fcb 6
+C 912A C1: DT1 0 MUL 1, TL 20, KS 0 AR 19, D1R 31, DT2 0 D2R 0, D1L 0 RR 5
+D 9130 6 fcb 6
+C 9130 M2: DT1 0 MUL 1, TL 22, KS 0 AR 26, D1R 31, DT2 0 D2R 0, D1L 0 RR 3
+D 9136 6 fcb 6
+C 9136 C2 (캐리어): DT1 0 MUL 1, TL 16, KS 0 AR 27, D1R 31, DT2 0 D2R 0, D1L 0 RR 11
+L 913C music_voice_2F
+H 913C 음색 $2F, 쓰는 곡: $44
+D 913C 3 fcb 3
+C 913C 왼쪽+오른쪽, 피드백 7, 연결 0
+D 913F 6 fcb 6
+C 913F M1: DT1 3 MUL 1, TL 18, KS 3 AR 31, D1R 15, DT2 0 D2R 0, D1L 3 RR 3
+D 9145 6 fcb 6
+C 9145 C1: DT1 5 MUL 1, TL 24, KS 0 AR 31, D1R 31, DT2 0 D2R 0, D1L 0 RR 5
+D 914B 6 fcb 6
+C 914B M2: DT1 2 MUL 1, TL 22, KS 0 AR 31, D1R 31, DT2 0 D2R 0, D1L 0 RR 3
+D 9151 6 fcb 6
+C 9151 C2 (캐리어): DT1 7 MUL 1, TL 5, KS 0 AR 31, D1R 31, DT2 0 D2R 0, D1L 0 RR 11
+L 9157 music_voice_30
+H 9157 음색 $30, 쓰는 곡: $42 $45 $46 $48
+D 9157 3 fcb 3
+C 9157 왼쪽+오른쪽, 피드백 7, 연결 2
+D 915A 6 fcb 6
+C 915A M1: DT1 7 MUL 1, TL 20, KS 0 AR 31, D1R 14, DT2 0 D2R 0, D1L 4 RR 5
+D 9160 6 fcb 6
+C 9160 C1: DT1 4 MUL 1, TL 24, KS 0 AR 12, D1R 0, DT2 0 D2R 0, D1L 0 RR 5
+D 9166 6 fcb 6
+C 9166 M2: DT1 3 MUL 2, TL 24, KS 0 AR 12, D1R 14, DT2 0 D2R 0, D1L 5 RR 5
+D 916C 6 fcb 6
+C 916C C2 (캐리어): DT1 7 MUL 2, TL 16, KS 0 AR 16, D1R 2, DT2 0 D2R 1, D1L 3 RR 5
+L 9172 music_voice_31
+H 9172 음색 $31, 쓰는 곡: $40
+D 9172 3 fcb 3
+C 9172 왼쪽+오른쪽, 피드백 0, 연결 5
+D 9175 6 fcb 6
+C 9175 M1: DT1 4 MUL 0, TL 16, KS 1 AR 31, D1R 10, DT2 0 D2R 7, D1L 5 RR 0
+D 917B 6 fcb 6
+C 917B C1 (캐리어): DT1 1 MUL 2, TL 16, KS 1 AR 31, D1R 2, DT2 0 D2R 0, D1L 0 RR 9
+D 9181 6 fcb 6
+C 9181 M2 (캐리어): DT1 5 MUL 1, TL 16, KS 1 AR 31, D1R 31, DT2 0 D2R 7, D1L 0 RR 9
+D 9187 6 fcb 6
+C 9187 C2 (캐리어): DT1 7 MUL 1, TL 16, KS 1 AR 31, D1R 13, DT2 0 D2R 7, D1L 0 RR 9
+L 918D music_voice_32
+H 918D 음색 $32, 쓰는 곡: $40 $4B
+D 918D 3 fcb 3
+C 918D 왼쪽+오른쪽, 피드백 7, 연결 5
+D 9190 6 fcb 6
+C 9190 M1: DT1 2 MUL 1, TL 22, KS 1 AR 16, D1R 4, DT2 0 D2R 7, D1L 4 RR 8
+D 9196 6 fcb 6
+C 9196 C1 (캐리어): DT1 5 MUL 1, TL 16, KS 0 AR 21, D1R 9, DT2 0 D2R 0, D1L 0 RR 7
+D 919C 6 fcb 6
+C 919C M2 (캐리어): DT1 2 MUL 1, TL 16, KS 1 AR 16, D1R 17, DT2 0 D2R 4, D1L 0 RR 8
+D 91A2 6 fcb 6
+C 91A2 C2 (캐리어): DT1 7 MUL 2, TL 16, KS 1 AR 20, D1R 6, DT2 0 D2R 8, D1L 4 RR 8
+L 91A8 music_voice_33
+H 91A8 음색 $33, 쓰는 곡: $48 $4A
+D 91A8 3 fcb 3
+C 91A8 왼쪽+오른쪽, 피드백 7, 연결 0
+D 91AB 6 fcb 6
+C 91AB M1: DT1 3 MUL 1, TL 27, KS 0 AR 16, D1R 15, DT2 0 D2R 0, D1L 3 RR 3
+D 91B1 6 fcb 6
+C 91B1 C1: DT1 5 MUL 1, TL 28, KS 0 AR 19, D1R 31, DT2 0 D2R 0, D1L 0 RR 5
+D 91B7 6 fcb 6
+C 91B7 M2: DT1 2 MUL 1, TL 27, KS 0 AR 26, D1R 31, DT2 0 D2R 0, D1L 0 RR 3
+D 91BD 6 fcb 6
+C 91BD C2 (캐리어): DT1 7 MUL 1, TL 16, KS 0 AR 27, AM D1R 31, DT2 0 D2R 0, D1L 0 RR 8
+L 91C3 music_voice_34
+H 91C3 음색 $34, 쓰는 곡: $48
+D 91C3 3 fcb 3
+C 91C3 오른쪽, 피드백 7, 연결 0
+D 91C6 6 fcb 6
+C 91C6 M1: DT1 3 MUL 1, TL 27, KS 0 AR 16, D1R 15, DT2 0 D2R 0, D1L 3 RR 3
+D 91CC 6 fcb 6
+C 91CC C1: DT1 5 MUL 1, TL 28, KS 0 AR 19, D1R 31, DT2 0 D2R 0, D1L 0 RR 5
+D 91D2 6 fcb 6
+C 91D2 M2: DT1 2 MUL 1, TL 27, KS 0 AR 26, D1R 31, DT2 0 D2R 0, D1L 0 RR 3
+D 91D8 6 fcb 6
+C 91D8 C2 (캐리어): DT1 7 MUL 1, TL 16, KS 0 AR 27, AM D1R 31, DT2 0 D2R 0, D1L 0 RR 8
+L 91DE music_voice_35
+H 91DE 음색 $35, 쓰는 곡: $48
+D 91DE 3 fcb 3
+C 91DE 왼쪽, 피드백 7, 연결 0
+D 91E1 6 fcb 6
+C 91E1 M1: DT1 3 MUL 1, TL 27, KS 0 AR 16, D1R 15, DT2 0 D2R 0, D1L 3 RR 3
+D 91E7 6 fcb 6
+C 91E7 C1: DT1 5 MUL 1, TL 28, KS 0 AR 19, D1R 31, DT2 0 D2R 0, D1L 0 RR 5
+D 91ED 6 fcb 6
+C 91ED M2: DT1 2 MUL 1, TL 27, KS 0 AR 26, D1R 31, DT2 0 D2R 0, D1L 0 RR 3
+D 91F3 6 fcb 6
+C 91F3 C2 (캐리어): DT1 7 MUL 1, TL 16, KS 0 AR 27, AM D1R 31, DT2 0 D2R 0, D1L 0 RR 8
+L 91F9 music_voice_36
+H 91F9 음색 $36, 쓰이지 않음: 고르는 트랙 없음
+D 91F9 3 fcb 3
+C 91F9 왼쪽+오른쪽, 피드백 5, 연결 2
+D 91FC 6 fcb 6
+C 91FC M1: DT1 7 MUL 2, TL 8, KS 2 AR 29, D1R 13, DT2 0 D2R 9, D1L 1 RR 6
+D 9202 6 fcb 6
+C 9202 C1: DT1 3 MUL 1, TL 8, KS 1 AR 31, D1R 18, DT2 0 D2R 2, D1L 3 RR 4
+D 9208 6 fcb 6
+C 9208 M2: DT1 7 MUL 1, TL 15, KS 0 AR 31, D1R 5, DT2 0 D2R 7, D1L 12 RR 9
+D 920E 6 fcb 6
+C 920E C2 (캐리어): DT1 3 MUL 4, TL 16, KS 1 AR 31, AM D1R 0, DT2 0 D2R 10, D1L 11 RR 6
+L 9214 music_voice_37
+H 9214 음색 $37, 쓰는 곡: $47
+D 9214 3 fcb 3
+C 9214 오른쪽, 피드백 5, 연결 2
+D 9217 6 fcb 6
+C 9217 M1: DT1 7 MUL 2, TL 8, KS 2 AR 29, D1R 13, DT2 0 D2R 9, D1L 1 RR 6
+D 921D 6 fcb 6
+C 921D C1: DT1 3 MUL 1, TL 8, KS 1 AR 31, D1R 18, DT2 0 D2R 2, D1L 3 RR 4
+D 9223 6 fcb 6
+C 9223 M2: DT1 7 MUL 1, TL 15, KS 0 AR 31, D1R 5, DT2 0 D2R 7, D1L 12 RR 9
+D 9229 6 fcb 6
+C 9229 C2 (캐리어): DT1 3 MUL 4, TL 16, KS 1 AR 31, AM D1R 0, DT2 0 D2R 10, D1L 11 RR 6
+L 922F music_voice_38
+H 922F 음색 $38, 쓰는 곡: $47
+D 922F 3 fcb 3
+C 922F 왼쪽, 피드백 5, 연결 2
+D 9232 6 fcb 6
+C 9232 M1: DT1 7 MUL 2, TL 8, KS 2 AR 29, D1R 13, DT2 0 D2R 9, D1L 1 RR 6
+D 9238 6 fcb 6
+C 9238 C1: DT1 3 MUL 1, TL 8, KS 1 AR 31, D1R 18, DT2 0 D2R 2, D1L 3 RR 4
+D 923E 6 fcb 6
+C 923E M2: DT1 7 MUL 1, TL 15, KS 0 AR 31, D1R 5, DT2 0 D2R 7, D1L 12 RR 9
+D 9244 6 fcb 6
+C 9244 C2 (캐리어): DT1 3 MUL 4, TL 16, KS 1 AR 31, AM D1R 0, DT2 0 D2R 10, D1L 11 RR 6
+L 924A music_voice_39
+H 924A 음색 $39, 쓰는 곡: $42 $43 $44 $46 $47 $48 $49 $4A $4B
+D 924A 3 fcb 3
+C 924A 왼쪽+오른쪽, 피드백 3, 연결 0
+D 924D 6 fcb 6
+C 924D M1: DT1 0 MUL 6, TL 34, KS 3 AR 31, D1R 15, DT2 0 D2R 7, D1L 2 RR 3
+D 9253 6 fcb 6
+C 9253 C1: DT1 0 MUL 5, TL 42, KS 3 AR 31, D1R 13, DT2 0 D2R 6, D1L 2 RR 3
+D 9259 6 fcb 6
+C 9259 M2: DT1 0 MUL 0, TL 24, KS 2 AR 31, D1R 31, DT2 0 D2R 5, D1L 0 RR 3
+D 925F 6 fcb 6
+C 925F C2 (캐리어): DT1 0 MUL 1, TL 16, KS 2 AR 31, AM D1R 31, DT2 0 D2R 2, D1L 0 RR 6
+L 9265 music_voice_3A
+H 9265 음색 $3A, 쓰이지 않음: 고르는 트랙 없음
+D 9265 3 fcb 3
+C 9265 오른쪽, 피드백 3, 연결 0
+D 9268 6 fcb 6
+C 9268 M1: DT1 0 MUL 6, TL 34, KS 3 AR 31, D1R 15, DT2 0 D2R 7, D1L 2 RR 3
+D 926E 6 fcb 6
+C 926E C1: DT1 0 MUL 5, TL 42, KS 3 AR 31, D1R 13, DT2 0 D2R 6, D1L 2 RR 3
+D 9274 6 fcb 6
+C 9274 M2: DT1 0 MUL 0, TL 24, KS 2 AR 31, D1R 31, DT2 0 D2R 5, D1L 0 RR 3
+D 927A 6 fcb 6
+C 927A C2 (캐리어): DT1 0 MUL 1, TL 16, KS 2 AR 31, AM D1R 31, DT2 0 D2R 2, D1L 0 RR 6
+L 9280 music_voice_3B
+H 9280 음색 $3B, 쓰이지 않음: 고르는 트랙 없음
+D 9280 3 fcb 3
+C 9280 왼쪽, 피드백 3, 연결 0
+D 9283 6 fcb 6
+C 9283 M1: DT1 0 MUL 6, TL 34, KS 3 AR 31, D1R 15, DT2 0 D2R 7, D1L 2 RR 3
+D 9289 6 fcb 6
+C 9289 C1: DT1 0 MUL 5, TL 42, KS 3 AR 31, D1R 13, DT2 0 D2R 6, D1L 2 RR 3
+D 928F 6 fcb 6
+C 928F M2: DT1 0 MUL 0, TL 24, KS 2 AR 31, D1R 31, DT2 0 D2R 5, D1L 0 RR 3
+D 9295 6 fcb 6
+C 9295 C2 (캐리어): DT1 0 MUL 1, TL 16, KS 2 AR 31, AM D1R 31, DT2 0 D2R 2, D1L 0 RR 6
+L 929B music_voice_3C
+H 929B 음색 $3C, 쓰는 곡: $42 $46 $48 $4D
+D 929B 3 fcb 3
+C 929B 왼쪽+오른쪽, 피드백 7, 연결 4
+D 929E 6 fcb 6
+C 929E M1: DT1 3 MUL 1, TL 27, KS 0 AR 31, D1R 31, DT2 0 D2R 0, D1L 0 RR 2
+D 92A4 6 fcb 6
+C 92A4 C1 (캐리어): DT1 7 MUL 2, TL 16, KS 0 AR 20, AM D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+D 92AA 6 fcb 6
+C 92AA M2: DT1 7 MUL 0, TL 22, KS 0 AR 31, D1R 31, DT2 0 D2R 0, D1L 0 RR 2
+D 92B0 6 fcb 6
+C 92B0 C2 (캐리어): DT1 3 MUL 0, TL 16, KS 0 AR 20, AM D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+L 92B6 music_voice_3D
+H 92B6 음색 $3D, 쓰는 곡: $42 $48 $49
+D 92B6 3 fcb 3
+C 92B6 오른쪽, 피드백 7, 연결 4
+D 92B9 6 fcb 6
+C 92B9 M1: DT1 3 MUL 1, TL 27, KS 0 AR 31, D1R 31, DT2 0 D2R 0, D1L 0 RR 2
+D 92BF 6 fcb 6
+C 92BF C1 (캐리어): DT1 7 MUL 2, TL 16, KS 0 AR 20, AM D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+D 92C5 6 fcb 6
+C 92C5 M2: DT1 7 MUL 0, TL 22, KS 0 AR 31, D1R 31, DT2 0 D2R 0, D1L 0 RR 2
+D 92CB 6 fcb 6
+C 92CB C2 (캐리어): DT1 3 MUL 0, TL 16, KS 0 AR 20, AM D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+L 92D1 music_voice_3E
+H 92D1 음색 $3E, 쓰는 곡: $42 $48 $49
+D 92D1 3 fcb 3
+C 92D1 왼쪽, 피드백 7, 연결 4
+D 92D4 6 fcb 6
+C 92D4 M1: DT1 3 MUL 1, TL 27, KS 0 AR 31, D1R 31, DT2 0 D2R 0, D1L 0 RR 2
+D 92DA 6 fcb 6
+C 92DA C1 (캐리어): DT1 7 MUL 2, TL 16, KS 0 AR 20, AM D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+D 92E0 6 fcb 6
+C 92E0 M2: DT1 7 MUL 0, TL 22, KS 0 AR 31, D1R 31, DT2 0 D2R 0, D1L 0 RR 2
+D 92E6 6 fcb 6
+C 92E6 C2 (캐리어): DT1 3 MUL 0, TL 16, KS 0 AR 20, AM D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+L 92EC music_voice_3F
+H 92EC 음색 $3F, 쓰는 곡: $40 $4C
+D 92EC 3 fcb 3
+C 92EC 왼쪽+오른쪽, 피드백 7, 연결 4
+D 92EF 6 fcb 6
+C 92EF M1: DT1 3 MUL 2, TL 25, KS 2 AR 31, D1R 15, DT2 0 D2R 0, D1L 1 RR 2
+D 92F5 6 fcb 6
+C 92F5 C1 (캐리어): DT1 7 MUL 4, TL 17, KS 0 AR 31, AM D1R 0, DT2 0 D2R 0, D1L 0 RR 8
+D 92FB 6 fcb 6
+C 92FB M2: DT1 7 MUL 4, TL 25, KS 2 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 2
+D 9301 6 fcb 6
+C 9301 C2 (캐리어): DT1 3 MUL 2, TL 16, KS 0 AR 31, AM D1R 0, DT2 0 D2R 0, D1L 0 RR 7
+L 9307 music_voice_40
+H 9307 음색 $40, 쓰는 곡: $48
+D 9307 3 fcb 3
+C 9307 오른쪽, 피드백 7, 연결 4
+D 930A 6 fcb 6
+C 930A M1: DT1 3 MUL 2, TL 25, KS 2 AR 31, D1R 15, DT2 0 D2R 0, D1L 1 RR 2
+D 9310 6 fcb 6
+C 9310 C1 (캐리어): DT1 7 MUL 4, TL 17, KS 0 AR 31, AM D1R 0, DT2 0 D2R 0, D1L 0 RR 8
+D 9316 6 fcb 6
+C 9316 M2: DT1 7 MUL 4, TL 25, KS 2 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 2
+D 931C 6 fcb 6
+C 931C C2 (캐리어): DT1 3 MUL 2, TL 16, KS 0 AR 31, AM D1R 0, DT2 0 D2R 0, D1L 0 RR 7
+L 9322 music_voice_41
+H 9322 음색 $41, 쓰이지 않음: 고르는 트랙 없음
+D 9322 3 fcb 3
+C 9322 왼쪽, 피드백 7, 연결 4
+D 9325 6 fcb 6
+C 9325 M1: DT1 3 MUL 2, TL 25, KS 2 AR 31, D1R 15, DT2 0 D2R 0, D1L 1 RR 2
+D 932B 6 fcb 6
+C 932B C1 (캐리어): DT1 7 MUL 4, TL 17, KS 0 AR 31, AM D1R 0, DT2 0 D2R 0, D1L 0 RR 8
+D 9331 6 fcb 6
+C 9331 M2: DT1 7 MUL 4, TL 25, KS 2 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 2
+D 9337 6 fcb 6
+C 9337 C2 (캐리어): DT1 3 MUL 2, TL 16, KS 0 AR 31, AM D1R 0, DT2 0 D2R 0, D1L 0 RR 7
+L 933D music_voice_42
+H 933D 음색 $42, 쓰는 곡: $40
+D 933D 3 fcb 3
+C 933D 왼쪽+오른쪽, 피드백 0, 연결 0
+D 9340 6 fcb 6
+C 9340 M1: DT1 3 MUL 4, TL 35, KS 0 AR 20, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 9346 6 fcb 6
+C 9346 C1: DT1 7 MUL 6, TL 35, KS 0 AR 20, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 934C 6 fcb 6
+C 934C M2: DT1 7 MUL 3, TL 35, KS 0 AR 20, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 9352 6 fcb 6
+C 9352 C2 (캐리어): DT1 3 MUL 1, TL 16, KS 0 AR 20, AM D1R 0, DT2 0 D2R 0, D1L 0 RR 7
+L 9358 music_voice_43
+H 9358 음색 $43, 쓰이지 않음: 고르는 트랙 없음
+D 9358 3 fcb 3
+C 9358 오른쪽, 피드백 0, 연결 0
+D 935B 6 fcb 6
+C 935B M1: DT1 3 MUL 4, TL 35, KS 0 AR 20, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 9361 6 fcb 6
+C 9361 C1: DT1 7 MUL 6, TL 35, KS 0 AR 20, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 9367 6 fcb 6
+C 9367 M2: DT1 7 MUL 3, TL 35, KS 0 AR 20, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 936D 6 fcb 6
+C 936D C2 (캐리어): DT1 3 MUL 1, TL 16, KS 0 AR 20, AM D1R 0, DT2 0 D2R 0, D1L 0 RR 7
+L 9373 music_voice_44
+H 9373 음색 $44, 쓰이지 않음: 고르는 트랙 없음
+D 9373 3 fcb 3
+C 9373 왼쪽, 피드백 0, 연결 0
+D 9376 6 fcb 6
+C 9376 M1: DT1 3 MUL 4, TL 35, KS 0 AR 20, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 937C 6 fcb 6
+C 937C C1: DT1 7 MUL 6, TL 35, KS 0 AR 20, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 9382 6 fcb 6
+C 9382 M2: DT1 7 MUL 3, TL 35, KS 0 AR 20, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 9388 6 fcb 6
+C 9388 C2 (캐리어): DT1 3 MUL 1, TL 16, KS 0 AR 20, AM D1R 0, DT2 0 D2R 0, D1L 0 RR 7
+L 938E music_voice_45
+H 938E 음색 $45, 쓰이지 않음: 고르는 트랙 없음
+D 938E 3 fcb 3
+C 938E 왼쪽+오른쪽, 피드백 7, 연결 0
+D 9391 6 fcb 6
+C 9391 M1: DT1 3 MUL 1, TL 27, KS 0 AR 31, D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+D 9397 6 fcb 6
+C 9397 C1: DT1 5 MUL 1, TL 28, KS 0 AR 26, D1R 31, DT2 0 D2R 0, D1L 0 RR 7
+D 939D 6 fcb 6
+C 939D M2: DT1 2 MUL 1, TL 27, KS 0 AR 26, D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+D 93A3 6 fcb 6
+C 93A3 C2 (캐리어): DT1 7 MUL 2, TL 16, KS 0 AR 31, AM D1R 31, DT2 0 D2R 0, D1L 0 RR 7
+L 93A9 music_voice_46
+H 93A9 음색 $46, 쓰는 곡: $40 $47
+D 93A9 3 fcb 3
+C 93A9 왼쪽+오른쪽, 피드백 7, 연결 2
+D 93AC 6 fcb 6
+C 93AC M1: DT1 1 MUL 1, TL 27, KS 1 AR 25, D1R 10, DT2 0 D2R 0, D1L 1 RR 5
+D 93B2 6 fcb 6
+C 93B2 C1: DT1 1 MUL 5, TL 15, KS 1 AR 25, D1R 11, DT2 0 D2R 0, D1L 5 RR 8
+D 93B8 6 fcb 6
+C 93B8 M2: DT1 0 MUL 1, TL 47, KS 1 AR 28, D1R 13, DT2 0 D2R 0, D1L 2 RR 6
+D 93BE 6 fcb 6
+C 93BE C2 (캐리어): DT1 1 MUL 1, TL 16, KS 1 AR 14, AM D1R 4, DT2 0 D2R 0, D1L 0 RR 6
+L 93C4 music_voice_47
+H 93C4 음색 $47, 쓰이지 않음: 고르는 트랙 없음
+D 93C4 3 fcb 3
+C 93C4 오른쪽, 피드백 7, 연결 2
+D 93C7 6 fcb 6
+C 93C7 M1: DT1 1 MUL 1, TL 27, KS 1 AR 25, D1R 10, DT2 0 D2R 0, D1L 1 RR 5
+D 93CD 6 fcb 6
+C 93CD C1: DT1 1 MUL 5, TL 15, KS 1 AR 25, D1R 11, DT2 0 D2R 0, D1L 5 RR 8
+D 93D3 6 fcb 6
+C 93D3 M2: DT1 0 MUL 1, TL 47, KS 1 AR 28, D1R 13, DT2 0 D2R 0, D1L 2 RR 6
+D 93D9 6 fcb 6
+C 93D9 C2 (캐리어): DT1 1 MUL 1, TL 16, KS 1 AR 14, AM D1R 4, DT2 0 D2R 0, D1L 0 RR 6
+L 93DF music_voice_48
+H 93DF 음색 $48, 쓰이지 않음: 고르는 트랙 없음
+D 93DF 3 fcb 3
+C 93DF 왼쪽, 피드백 7, 연결 2
+D 93E2 6 fcb 6
+C 93E2 M1: DT1 1 MUL 1, TL 27, KS 1 AR 25, D1R 10, DT2 0 D2R 0, D1L 1 RR 5
+D 93E8 6 fcb 6
+C 93E8 C1: DT1 1 MUL 5, TL 15, KS 1 AR 25, D1R 11, DT2 0 D2R 0, D1L 5 RR 8
+D 93EE 6 fcb 6
+C 93EE M2: DT1 0 MUL 1, TL 47, KS 1 AR 28, D1R 13, DT2 0 D2R 0, D1L 2 RR 6
+D 93F4 6 fcb 6
+C 93F4 C2 (캐리어): DT1 1 MUL 1, TL 16, KS 1 AR 14, AM D1R 4, DT2 0 D2R 0, D1L 0 RR 6
+L 93FA music_voice_49
+H 93FA 음색 $49, 쓰는 곡: $48 $49
+D 93FA 3 fcb 3
+C 93FA 왼쪽+오른쪽, 피드백 7, 연결 2
+D 93FD 6 fcb 6
+C 93FD M1: DT1 3 MUL 2, TL 32, KS 1 AR 29, D1R 31, DT2 0 D2R 0, D1L 0 RR 2
+D 9403 6 fcb 6
+C 9403 C1: DT1 0 MUL 4, TL 29, KS 1 AR 29, D1R 31, DT2 0 D2R 0, D1L 0 RR 3
+D 9409 6 fcb 6
+C 9409 M2: DT1 7 MUL 6, TL 37, KS 1 AR 29, D1R 31, DT2 0 D2R 0, D1L 0 RR 3
+D 940F 6 fcb 6
+C 940F C2 (캐리어): DT1 0 MUL 4, TL 16, KS 1 AR 11, AM D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+L 9415 music_voice_4A
+H 9415 음색 $4A, 쓰는 곡: $49
+D 9415 3 fcb 3
+C 9415 오른쪽, 피드백 7, 연결 2
+D 9418 6 fcb 6
+C 9418 M1: DT1 3 MUL 2, TL 32, KS 1 AR 29, D1R 31, DT2 0 D2R 0, D1L 0 RR 2
+D 941E 6 fcb 6
+C 941E C1: DT1 0 MUL 4, TL 29, KS 1 AR 29, D1R 31, DT2 0 D2R 0, D1L 0 RR 3
+D 9424 6 fcb 6
+C 9424 M2: DT1 7 MUL 6, TL 37, KS 1 AR 29, D1R 31, DT2 0 D2R 0, D1L 0 RR 3
+D 942A 6 fcb 6
+C 942A C2 (캐리어): DT1 0 MUL 4, TL 16, KS 1 AR 11, AM D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+L 9430 music_voice_4B
+H 9430 음색 $4B, 쓰이지 않음: 고르는 트랙 없음
+D 9430 3 fcb 3
+C 9430 왼쪽, 피드백 7, 연결 2
+D 9433 6 fcb 6
+C 9433 M1: DT1 3 MUL 2, TL 32, KS 1 AR 29, D1R 31, DT2 0 D2R 0, D1L 0 RR 2
+D 9439 6 fcb 6
+C 9439 C1: DT1 0 MUL 4, TL 29, KS 1 AR 29, D1R 31, DT2 0 D2R 0, D1L 0 RR 3
+D 943F 6 fcb 6
+C 943F M2: DT1 7 MUL 6, TL 37, KS 1 AR 29, D1R 31, DT2 0 D2R 0, D1L 0 RR 3
+D 9445 6 fcb 6
+C 9445 C2 (캐리어): DT1 0 MUL 4, TL 16, KS 1 AR 11, AM D1R 31, DT2 0 D2R 0, D1L 0 RR 6
+L 944B music_voice_4C
+H 944B 음색 $4C, 쓰이지 않음: 고르는 트랙 없음
+D 944B 3 fcb 3
+C 944B 왼쪽+오른쪽, 피드백 0, 연결 2
+D 944E 6 fcb 6
+C 944E M1: DT1 0 MUL 13, TL 23, KS 0 AR 31, D1R 27, DT2 0 D2R 0, D1L 15 RR 5
+D 9454 6 fcb 6
+C 9454 C1: DT1 0 MUL 8, TL 32, KS 0 AR 31, D1R 13, DT2 0 D2R 0, D1L 15 RR 5
+D 945A 6 fcb 6
+C 945A M2: DT1 0 MUL 8, TL 32, KS 0 AR 31, D1R 18, DT2 0 D2R 0, D1L 15 RR 4
+D 9460 6 fcb 6
+C 9460 C2 (캐리어): DT1 0 MUL 1, TL 16, KS 0 AR 31, AM D1R 12, DT2 0 D2R 0, D1L 15 RR 6
+L 9466 music_voice_4D
+H 9466 음색 $4D, 쓰는 곡: $42 $44
+D 9466 3 fcb 3
+C 9466 오른쪽, 피드백 0, 연결 2
+D 9469 6 fcb 6
+C 9469 M1: DT1 0 MUL 13, TL 23, KS 0 AR 31, D1R 27, DT2 0 D2R 0, D1L 15 RR 5
+D 946F 6 fcb 6
+C 946F C1: DT1 0 MUL 8, TL 32, KS 0 AR 31, D1R 13, DT2 0 D2R 0, D1L 15 RR 5
+D 9475 6 fcb 6
+C 9475 M2: DT1 0 MUL 8, TL 32, KS 0 AR 31, D1R 18, DT2 0 D2R 0, D1L 15 RR 4
+D 947B 6 fcb 6
+C 947B C2 (캐리어): DT1 0 MUL 1, TL 16, KS 0 AR 31, AM D1R 12, DT2 0 D2R 0, D1L 15 RR 6
+L 9481 music_voice_4E
+H 9481 음색 $4E, 쓰는 곡: $44
+D 9481 3 fcb 3
+C 9481 왼쪽, 피드백 0, 연결 2
+D 9484 6 fcb 6
+C 9484 M1: DT1 0 MUL 13, TL 23, KS 0 AR 31, D1R 27, DT2 0 D2R 0, D1L 15 RR 5
+D 948A 6 fcb 6
+C 948A C1: DT1 0 MUL 8, TL 32, KS 0 AR 31, D1R 13, DT2 0 D2R 0, D1L 15 RR 5
+D 9490 6 fcb 6
+C 9490 M2: DT1 0 MUL 8, TL 32, KS 0 AR 31, D1R 18, DT2 0 D2R 0, D1L 15 RR 4
+D 9496 6 fcb 6
+C 9496 C2 (캐리어): DT1 0 MUL 1, TL 16, KS 0 AR 31, AM D1R 12, DT2 0 D2R 0, D1L 15 RR 6
+L 949C music_voice_4F
+H 949C 음색 $4F, 쓰는 곡: $44 $48
+D 949C 3 fcb 3
+C 949C 왼쪽+오른쪽, 피드백 7, 연결 0
+D 949F 6 fcb 6
+C 949F M1: DT1 3 MUL 3, TL 32, KS 3 AR 26, D1R 8, DT2 0 D2R 5, D1L 2 RR 2
+D 94A5 6 fcb 6
+C 94A5 C1: DT1 3 MUL 4, TL 32, KS 3 AR 29, D1R 5, DT2 0 D2R 4, D1L 1 RR 2
+D 94AB 6 fcb 6
+C 94AB M2: DT1 3 MUL 1, TL 31, KS 3 AR 28, D1R 4, DT2 0 D2R 2, D1L 3 RR 2
+D 94B1 6 fcb 6
+C 94B1 C2 (캐리어): DT1 3 MUL 1, TL 16, KS 3 AR 31, AM D1R 10, DT2 0 D2R 3, D1L 1 RR 1
+L 94B7 music_voice_50
+H 94B7 음색 $50, 쓰는 곡: $49
+D 94B7 3 fcb 3
+C 94B7 왼쪽+오른쪽, 피드백 7, 연결 1
+D 94BA 6 fcb 6
+C 94BA M1: DT1 0 MUL 3, TL 30, KS 0 AR 31, D1R 15, DT2 0 D2R 14, D1L 5 RR 10
+D 94C0 6 fcb 6
+C 94C0 C1: DT1 0 MUL 5, TL 34, KS 2 AR 24, D1R 14, DT2 0 D2R 5, D1L 4 RR 4
+D 94C6 6 fcb 6
+C 94C6 M2: DT1 0 MUL 1, TL 57, KS 0 AR 31, D1R 14, DT2 0 D2R 8, D1L 6 RR 6
+D 94CC 6 fcb 6
+C 94CC C2 (캐리어): DT1 0 MUL 1, TL 16, KS 1 AR 31, AM D1R 17, DT2 0 D2R 5, D1L 0 RR 5
+L 94D2 music_voice_51
+H 94D2 음색 $51, 쓰는 곡: $49
+D 94D2 3 fcb 3
+C 94D2 오른쪽, 피드백 7, 연결 1
+D 94D5 6 fcb 6
+C 94D5 M1: DT1 0 MUL 3, TL 30, KS 0 AR 31, D1R 15, DT2 0 D2R 14, D1L 5 RR 10
+D 94DB 6 fcb 6
+C 94DB C1: DT1 0 MUL 5, TL 34, KS 2 AR 24, D1R 14, DT2 0 D2R 5, D1L 4 RR 4
+D 94E1 6 fcb 6
+C 94E1 M2: DT1 0 MUL 1, TL 57, KS 0 AR 31, D1R 14, DT2 0 D2R 8, D1L 6 RR 6
+D 94E7 6 fcb 6
+C 94E7 C2 (캐리어): DT1 0 MUL 1, TL 16, KS 1 AR 31, AM D1R 17, DT2 0 D2R 5, D1L 0 RR 5
+L 94ED music_voice_52
+H 94ED 음색 $52, 쓰이지 않음: 고르는 트랙 없음
+D 94ED 3 fcb 3
+C 94ED 왼쪽, 피드백 7, 연결 1
+D 94F0 6 fcb 6
+C 94F0 M1: DT1 0 MUL 3, TL 30, KS 0 AR 31, D1R 15, DT2 0 D2R 14, D1L 5 RR 10
+D 94F6 6 fcb 6
+C 94F6 C1: DT1 0 MUL 5, TL 34, KS 2 AR 24, D1R 14, DT2 0 D2R 5, D1L 4 RR 4
+D 94FC 6 fcb 6
+C 94FC M2: DT1 0 MUL 1, TL 57, KS 0 AR 31, D1R 14, DT2 0 D2R 8, D1L 6 RR 6
+D 9502 6 fcb 6
+C 9502 C2 (캐리어): DT1 0 MUL 1, TL 16, KS 1 AR 31, AM D1R 17, DT2 0 D2R 5, D1L 0 RR 5
+L 9508 music_voice_53
+H 9508 음색 $53, 쓰이지 않음: 고르는 트랙 없음
+D 9508 3 fcb 3
+C 9508 왼쪽+오른쪽, 피드백 7, 연결 4
+D 950B 6 fcb 6
+C 950B M1: DT1 3 MUL 1, TL 29, KS 1 AR 8, D1R 3, DT2 0 D2R 1, D1L 2 RR 6
+D 9511 6 fcb 6
+C 9511 C1 (캐리어): DT1 7 MUL 1, TL 16, KS 2 AR 13, AM D1R 1, DT2 0 D2R 1, D1L 2 RR 4
+D 9517 6 fcb 6
+C 9517 M2: DT1 3 MUL 14, TL 42, KS 2 AR 22, D1R 12, DT2 0 D2R 8, D1L 4 RR 4
+D 951D 6 fcb 6
+C 951D C2 (캐리어): DT1 7 MUL 1, TL 16, KS 2 AR 22, AM D1R 4, DT2 0 D2R 1, D1L 2 RR 4
+L 9523 music_voice_54
+H 9523 음색 $54, 쓰는 곡: $46 $49 $4D
+D 9523 3 fcb 3
+C 9523 왼쪽+오른쪽, 피드백 6, 연결 4
+D 9526 6 fcb 6
+C 9526 M1: DT1 3 MUL 0, TL 19, KS 0 AR 12, D1R 7, DT2 0 D2R 3, D1L 0 RR 5
+D 952C 6 fcb 6
+C 952C C1 (캐리어): DT1 7 MUL 0, TL 24, KS 1 AR 23, AM D1R 13, DT2 0 D2R 0, D1L 0 RR 5
+D 9532 6 fcb 6
+C 9532 M2: DT1 3 MUL 0, TL 12, KS 0 AR 14, D1R 7, DT2 0 D2R 2, D1L 1 RR 6
+D 9538 6 fcb 6
+C 9538 C2 (캐리어): DT1 7 MUL 0, TL 24, KS 1 AR 22, AM D1R 13, DT2 0 D2R 0, D1L 0 RR 6
+L 953E music_voice_55
+H 953E 음색 $55, 쓰는 곡: $48 $4C
+D 953E 3 fcb 3
+C 953E 왼쪽+오른쪽, 피드백 7, 연결 2
+D 9541 6 fcb 6
+C 9541 M1: DT1 2 MUL 2, TL 35, KS 0 AR 31, D1R 7, DT2 0 D2R 0, D1L 0 RR 6
+D 9547 6 fcb 6
+C 9547 C1: DT1 0 MUL 3, TL 20, KS 0 AR 3, D1R 7, DT2 0 D2R 0, D1L 3 RR 15
+D 954D 6 fcb 6
+C 954D M2: DT1 7 MUL 3, TL 20, KS 0 AR 31, D1R 7, DT2 0 D2R 0, D1L 5 RR 3
+D 9553 6 fcb 6
+C 9553 C2 (캐리어): DT1 2 MUL 2, TL 16, KS 0 AR 31, AM D1R 15, DT2 0 D2R 0, D1L 0 RR 5
+L 9559 music_voice_56
+H 9559 음색 $56, 쓰는 곡: $4C
+D 9559 3 fcb 3
+C 9559 오른쪽, 피드백 7, 연결 2
+D 955C 6 fcb 6
+C 955C M1: DT1 2 MUL 2, TL 35, KS 0 AR 31, D1R 7, DT2 0 D2R 0, D1L 0 RR 6
+D 9562 6 fcb 6
+C 9562 C1: DT1 0 MUL 3, TL 20, KS 0 AR 3, D1R 7, DT2 0 D2R 0, D1L 3 RR 15
+D 9568 6 fcb 6
+C 9568 M2: DT1 7 MUL 3, TL 20, KS 0 AR 31, D1R 7, DT2 0 D2R 0, D1L 5 RR 3
+D 956E 6 fcb 6
+C 956E C2 (캐리어): DT1 2 MUL 2, TL 16, KS 0 AR 31, AM D1R 15, DT2 0 D2R 0, D1L 0 RR 5
+L 9574 music_voice_57
+H 9574 음색 $57, 쓰는 곡: $49 $4C
+D 9574 3 fcb 3
+C 9574 왼쪽, 피드백 7, 연결 2
+D 9577 6 fcb 6
+C 9577 M1: DT1 2 MUL 2, TL 35, KS 0 AR 31, D1R 7, DT2 0 D2R 0, D1L 0 RR 6
+D 957D 6 fcb 6
+C 957D C1: DT1 0 MUL 3, TL 20, KS 0 AR 3, D1R 7, DT2 0 D2R 0, D1L 3 RR 15
+D 9583 6 fcb 6
+C 9583 M2: DT1 7 MUL 3, TL 20, KS 0 AR 31, D1R 7, DT2 0 D2R 0, D1L 5 RR 3
+D 9589 6 fcb 6
+C 9589 C2 (캐리어): DT1 2 MUL 2, TL 16, KS 0 AR 31, AM D1R 15, DT2 0 D2R 0, D1L 0 RR 5
+L 958F music_voice_58
+H 958F 음색 $58, 쓰는 곡: $42
+D 958F 3 fcb 3
+C 958F 왼쪽+오른쪽, 피드백 7, 연결 2
+D 9592 6 fcb 6
+C 9592 M1: DT1 3 MUL 1, TL 24, KS 2 AR 31, D1R 10, DT2 0 D2R 1, D1L 1 RR 2
+D 9598 6 fcb 6
+C 9598 C1: DT1 2 MUL 3, TL 40, KS 1 AR 15, D1R 8, DT2 0 D2R 0, D1L 1 RR 8
+D 959E 6 fcb 6
+C 959E M2: DT1 3 MUL 14, TL 43, KS 2 AR 22, D1R 12, DT2 0 D2R 8, D1L 4 RR 4
+D 95A4 6 fcb 6
+C 95A4 C2 (캐리어): DT1 7 MUL 1, TL 24, KS 2 AR 22, AM D1R 4, DT2 0 D2R 1, D1L 2 RR 5
+L 95AA music_voice_59
+H 95AA 음색 $59, 쓰이지 않음: 고르는 트랙 없음
+D 95AA 3 fcb 3
+C 95AA 오른쪽, 피드백 7, 연결 2
+D 95AD 6 fcb 6
+C 95AD M1: DT1 3 MUL 1, TL 24, KS 2 AR 31, D1R 10, DT2 0 D2R 1, D1L 1 RR 2
+D 95B3 6 fcb 6
+C 95B3 C1: DT1 2 MUL 3, TL 40, KS 1 AR 15, D1R 8, DT2 0 D2R 0, D1L 1 RR 8
+D 95B9 6 fcb 6
+C 95B9 M2: DT1 3 MUL 14, TL 43, KS 2 AR 22, D1R 12, DT2 0 D2R 8, D1L 4 RR 4
+D 95BF 6 fcb 6
+C 95BF C2 (캐리어): DT1 7 MUL 1, TL 24, KS 2 AR 22, AM D1R 4, DT2 0 D2R 1, D1L 2 RR 5
+L 95C5 music_voice_5A
+H 95C5 음색 $5A, 쓰이지 않음: 고르는 트랙 없음
+D 95C5 3 fcb 3
+C 95C5 왼쪽, 피드백 7, 연결 2
+D 95C8 6 fcb 6
+C 95C8 M1: DT1 3 MUL 1, TL 24, KS 2 AR 31, D1R 10, DT2 0 D2R 1, D1L 1 RR 2
+D 95CE 6 fcb 6
+C 95CE C1: DT1 2 MUL 3, TL 40, KS 1 AR 15, D1R 8, DT2 0 D2R 0, D1L 1 RR 8
+D 95D4 6 fcb 6
+C 95D4 M2: DT1 3 MUL 14, TL 43, KS 2 AR 22, D1R 12, DT2 0 D2R 8, D1L 4 RR 4
+D 95DA 6 fcb 6
+C 95DA C2 (캐리어): DT1 7 MUL 1, TL 24, KS 2 AR 22, AM D1R 4, DT2 0 D2R 1, D1L 2 RR 5
+L 95E0 music_voice_5B
+H 95E0 음색 $5B, 쓰이지 않음: 고르는 트랙 없음
+D 95E0 3 fcb 3
+C 95E0 왼쪽+오른쪽, 피드백 0, 연결 1
+D 95E3 6 fcb 6
+C 95E3 M1: DT1 3 MUL 2, TL 26, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 95E9 6 fcb 6
+C 95E9 C1: DT1 7 MUL 3, TL 32, KS 0 AR 19, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 95EF 6 fcb 6
+C 95EF M2: DT1 7 MUL 2, TL 25, KS 0 AR 23, D1R 0, DT2 0 D2R 0, D1L 0 RR 3
+D 95F5 6 fcb 6
+C 95F5 C2 (캐리어): DT1 0 MUL 1, TL 16, KS 0 AR 31, D1R 0, DT2 0 D2R 1, D1L 0 RR 7
+L 95FB music_voice_5C
+H 95FB 음색 $5C, 쓰이지 않음: 고르는 트랙 없음
+D 95FB 3 fcb 3
+C 95FB 왼쪽+오른쪽, 피드백 7, 연결 2
+D 95FE 6 fcb 6
+C 95FE M1: DT1 7 MUL 1, TL 31, KS 0 AR 31, D1R 14, DT2 0 D2R 0, D1L 4 RR 5
+D 9604 6 fcb 6
+C 9604 C1: DT1 4 MUL 1, TL 24, KS 0 AR 31, D1R 0, DT2 0 D2R 0, D1L 0 RR 5
+D 960A 6 fcb 6
+C 960A M2: DT1 3 MUL 2, TL 24, KS 0 AR 31, D1R 14, DT2 0 D2R 0, D1L 5 RR 5
+D 9610 6 fcb 6
+C 9610 C2 (캐리어): DT1 7 MUL 2, TL 16, KS 0 AR 31, D1R 2, DT2 0 D2R 1, D1L 3 RR 6
+L 9616 music_voice_5D
+H 9616 음색 $5D, 쓰는 곡: $4B
+D 9616 3 fcb 3
+C 9616 오른쪽, 피드백 7, 연결 5
+D 9619 6 fcb 6
+C 9619 M1: DT1 2 MUL 1, TL 22, KS 1 AR 16, D1R 4, DT2 0 D2R 7, D1L 4 RR 8
+D 961F 6 fcb 6
+C 961F C1 (캐리어): DT1 5 MUL 1, TL 16, KS 0 AR 21, D1R 9, DT2 0 D2R 0, D1L 0 RR 7
+D 9625 6 fcb 6
+C 9625 M2 (캐리어): DT1 2 MUL 1, TL 16, KS 1 AR 16, D1R 17, DT2 0 D2R 4, D1L 0 RR 8
+D 962B 6 fcb 6
+C 962B C2 (캐리어): DT1 7 MUL 2, TL 16, KS 1 AR 20, D1R 6, DT2 0 D2R 8, D1L 4 RR 8
+L 9631 music_voice_5E
+H 9631 음색 $5E, 쓰는 곡: $4B
+D 9631 3 fcb 3
+C 9631 왼쪽, 피드백 7, 연결 5
+D 9634 6 fcb 6
+C 9634 M1: DT1 2 MUL 1, TL 22, KS 1 AR 16, D1R 4, DT2 0 D2R 7, D1L 4 RR 8
+D 963A 6 fcb 6
+C 963A C1 (캐리어): DT1 5 MUL 1, TL 16, KS 0 AR 21, D1R 9, DT2 0 D2R 0, D1L 0 RR 7
+D 9640 6 fcb 6
+C 9640 M2 (캐리어): DT1 2 MUL 1, TL 16, KS 1 AR 16, D1R 17, DT2 0 D2R 4, D1L 0 RR 8
+D 9646 6 fcb 6
+C 9646 C2 (캐리어): DT1 7 MUL 2, TL 16, KS 1 AR 20, D1R 6, DT2 0 D2R 8, D1L 4 RR 8
+L 964C music_voice_5F
+H 964C 음색 $5F, 쓰이지 않음: 고르는 트랙 없음
+D 964C 3 fcb 3
+C 964C 왼쪽+오른쪽, 피드백 7, 연결 4
+D 964F 6 fcb 6
+C 964F M1: DT1 5 MUL 10, TL 33, KS 0 AR 22, D1R 0, DT2 0 D2R 0, D1L 0 RR 7
+D 9655 6 fcb 6
+C 9655 C1 (캐리어): DT1 7 MUL 2, TL 24, KS 2 AR 15, AM D1R 0, DT2 0 D2R 0, D1L 0 RR 5
+D 965B 6 fcb 6
+C 965B M2: DT1 7 MUL 0, TL 8, KS 2 AR 24, D1R 0, DT2 0 D2R 0, D1L 0 RR 5
+D 9661 6 fcb 6
+C 9661 C2 (캐리어): DT1 3 MUL 0, TL 24, KS 2 AR 12, AM D1R 0, DT2 0 D2R 0, D1L 0 RR 5
+L 9667 music_tune_table
+D 9667 8C ptr 5
+H 9667 곡 0-13 의 트랙 5개(채널 3-7)의 첫 이벤트, C80B-C814 에서 읽음: 인덱스는 곡 * 10 바이트. 곡 = 사운드 명령 - $40
+L 96F3 music_extra_table
+D 96F3 0C ptr 3
+H 96F3 효과음 채널까지 쓰는 두 곡의 채널 0-2용 트랙: 여기가 곡 $49, +6이 곡 $4D ( C82C-C836 )
+C 9667 곡 $40, 채널 3
+C 9671 곡 $41, 채널 3
+C 967B 곡 $42, 채널 3
+C 9685 곡 $43, 채널 3
+C 968F 곡 $44, 채널 3
+C 9699 곡 $45, 채널 3
+C 96A3 곡 $46, 채널 3
+C 96AD 곡 $47, 채널 3
+C 96B7 곡 $48, 채널 3
+C 96C1 곡 $49, 채널 3
+C 96CB 곡 $4A, 채널 3
+C 96D5 곡 $4B, 채널 3
+C 96DF 곡 $4C, 채널 3
+C 96E9 곡 $4D, 채널 3
+C 96F3 곡 $49, 채널 0
+C 96F9 곡 $4D, 채널 0
+H 96FF 트랙 데이터. 이벤트 하나 = 1바이트, 상위 니블 = 길이 인덱스 1-15 (표 music_lengths : 3 6 12 24 48 .. 단위), 하위 니블 = 연주할 것:
+H 96FF  0 = 쉼표, 1-15 = 음 C, C#, D .. (13-15 = 다음 옥타브의 C, C#, D), 드럼 모드에서는 드럼 루틴 1-15 (music_drum_table).
+H 96FF 바이트 $01-$0F 는 명령: $01-$07 옥타브 0-6, $08 n 드럼 모드 켬/끔, $09 n 템포 = 단위당 n틱(틱 = 2.0025 ms),
+H 96FF  $0A s m 음량 = 스테레오/모노에서 캐리어의 TL, $0B n 게이트: 음표를 끝나기 전 길이의 n/256 만큼 일찍 놓음, $0C 4바이트 LFO,
+H 96FF  $0D 0 n addr = addr부터의 구간을 총 n번 연주(n = 0: 무한), $0D 1 addr = 호출, $0D 2 = 복귀, $0D 3 x = 아무 일 없음, $0E addr = 음색, $0F = 끝.
+H 96FF  $0C 와 $0D 1-3은 어느 곡도 쓰지 않는다.
+H 96FF 아래 주석: C4:6 = 옥타브 4의 음 C를 6단위 동안( A4 = 440 Hz), r:12 = 쉼표, d9:6 = 드럼 루틴 9, o4 = 옥타브, 음량 a/b = 스테레오/모노 음량(숫자 하나: 같음)
+L 96FF music_empty_track
+H 96FF 곡 $41 의 트랙 5개 모두: 곧바로 끝나므로 명령 $41 은 음악을 멈춘다
+L 9700 music_4D_ch3
+H 9700 곡 $4D, 채널 3: 6.1초 뒤 끝남
+L 9718 music_4D_ch4
+H 9718 곡 $4D, 채널 4: 6.1초 뒤 끝남
+L 9732 music_4D_ch5
+H 9732 곡 $4D, 채널 5: 6.1초 뒤 끝남
+L 974C music_4D_ch6
+H 974C 곡 $4D, 채널 6: 6.1초 뒤 끝남
+L 9769 music_4D_ch7
+H 9769 곡 $4D, 채널 7: 6.1초 뒤 끝남
+L 978C music_4D_ch0
+H 978C 곡 $4D, 채널 0: 6.1초 뒤 끝남
+L 97A3 music_4D_ch1
+H 97A3 곡 $4D, 채널 1: 6.1초 뒤 끝남
+L 97B9 music_4D_ch2
+H 97B9 곡 $4D, 채널 2: 6.1초 뒤 끝남
+L 97D0 music_4B_ch3
+H 97D0 곡 $4B, 채널 3: 4.8초 뒤 끝남
+L 97E9 music_4B_ch4
+H 97E9 곡 $4B, 채널 4: 3.9초 뒤 끝남
+L 980A music_4B_ch5
+H 980A 곡 $4B, 채널 5: 4.8초 뒤 끝남
+L 9832 music_4B_ch6
+H 9832 곡 $4B, 채널 6: 4.8초 뒤 끝남
+L 985A music_4B_ch7
+H 985A 곡 $4B, 채널 7: 4.8초 뒤 끝남
+L 987F music_40_ch3
+H 987F 곡 $40, 채널 3: 도입부 1.7초, 그 뒤 31968틱(64.0초) 무한 반복
+L 9A36 music_40_ch4
+H 9A36 곡 $40, 채널 4: 도입부 1.7초, 그 뒤 31968틱(64.0초) 무한 반복
+L 9C1F music_40_ch5
+H 9C1F 곡 $40, 채널 5: 도입부 1.7초, 그 뒤 31968틱(64.0초) 무한 반복
+L 9DEA music_40_ch6
+H 9DEA 곡 $40, 채널 6: 도입부 1.7초, 그 뒤 31968틱(64.0초) 무한 반복
+L A098 music_40_ch7
+H A098 곡 $40, 채널 7: 도입부 1.4초, 그 뒤 31968 틱(64.0초) 무한 반복. 다른 채널보다 9단위 먼저 반복이 시작된다: 매 반복 앞에 연주되는 여린내기 G A C를 포함
+L A309 music_42_ch3
+H A309 곡 $42, 채널 3: 도입부 11.0초, 그 뒤 18240틱(36.5초) 무한 반복
+L A47B music_42_ch4
+H A47B 곡 $42, 채널 4: 도입부 11.0초, 그 뒤 18240틱(36.5초) 무한 반복
+L A5D4 music_42_ch5
+H A5D4 곡 $42, 채널 5: 도입부 11.0초, 그 뒤 18240틱(36.5초) 무한 반복
+L A759 music_42_ch6
+H A759 곡 $42, 채널 6: 도입부 11.0초, 그 뒤 18240틱(36.5초) 무한 반복
+L A8B6 music_42_ch7
+H A8B6 곡 $42, 채널 7: 도입부 11.0초, 그 뒤 18240틱(36.5초) 무한 반복
+L A9D9 music_43_ch3
+H A9D9 곡 $43, 채널 3: 도입부 1.4초, 그 뒤 30960틱(62.0초) 무한 반복
+L AAC6 music_43_ch4
+H AAC6 곡 $43, 채널 4: 도입부 1.4초, 그 뒤 30960틱(62.0초) 무한 반복
+L ABD7 music_43_ch5
+H ABD7 곡 $43, 채널 5: 도입부 1.4초, 그 뒤 30960틱(62.0초) 무한 반복
+L AD1C music_43_ch6
+H AD1C 곡 $43, 채널 6: 도입부 1.4초, 그 뒤 30960틱(62.0초) 무한 반복
+L AEC0 music_43_ch7
+H AEC0 곡 $43, 채널 7: 도입부 1.4초, 그 뒤 30960틱(62.0초) 무한 반복
+L B030 music_44_ch3
+H B030 곡 $44, 채널 3: 도입부 13.1초, 그 뒤 22848틱(45.8초) 무한 반복
+L B102 music_44_ch4
+H B102 곡 $44, 채널 4: 도입부 13.1초, 그 뒤 22848틱(45.8초) 무한 반복
+L B214 music_44_ch7
+H B214 곡 $44, 채널 7: 도입부 13.1초, 그 뒤 22848틱(45.8초) 무한 반복
+L B316 music_44_ch5
+H B316 곡 $44, 채널 5: 22848틱(45.8초) 무한 반복
+L B3D2 music_44_ch6
+H B3D2 곡 $44, 채널 6: 22848틱(45.8초) 무한 반복
+L B4A0 music_45_ch3
+H B4A0 곡 $45, 채널 3: 도입부 21.9초, 그 뒤 3648틱(7.3초) 무한 반복
+L B4C9 music_45_ch4
+H B4C9 곡 $45, 채널 4: 912틱(1.8초) 무한 반복
+L B4E6 music_45_ch5
+H B4E6 곡 $45, 채널 5: 10944틱(21.9초) 무한 반복
+L B537 music_45_ch6
+H B537 곡 $45, 채널 6: 10944틱(21.9초) 무한 반복
+L B5A3 music_45_ch7
+H B5A3 곡 $45, 채널 7: 10944틱(21.9초) 무한 반복
+L B5F3 music_4A_ch3
+H B5F3 곡 $4A, 채널 3: 5.5초 뒤 끝남
+L B60B music_4A_ch4
+H B60B 곡 $4A, 채널 4: 5.5초 뒤 끝남
+L B62D music_4A_ch5
+H B62D 곡 $4A, 채널 5: 5.5초 뒤 끝남
+L B674 music_4A_ch6
+H B674 곡 $4A, 채널 6: 5.5초 뒤 끝남
+L B69E music_4A_ch7
+H B69E 곡 $4A, 채널 7: 5.5초 뒤 끝남
+L B6C8 music_46_ch3
+H B6C8 곡 $46, 채널 3: 도입부 3.7초, 그 뒤 18240틱(36.5초) 무한 반복
+L B740 music_46_ch4
+H B740 곡 $46, 채널 4: 도입부 3.7초, 그 뒤 18240틱(36.5초) 무한 반복
+L B7FB music_46_ch5
+H B7FB 곡 $46, 채널 5: 도입부 25.6초, 그 뒤 18240틱(36.5초) 무한 반복
+L B90B music_46_ch6
+H B90B 곡 $46, 채널 6: 도입부 3.7초, 그 뒤 18240틱(36.5초) 무한 반복
+L BA3E music_46_ch7
+H BA3E 곡 $46, 채널 7: 도입부 3.7초, 그 뒤 18240틱(36.5초) 무한 반복
+L BB4B music_47_ch3
+H BB4B 곡 $47, 채널 3: 18900틱(37.8초) 무한 반복
+L BB9A music_47_ch4
+H BB9A 곡 $47, 채널 4: 18900틱(37.8초) 무한 반복
+L BC42 music_47_ch5
+H BC42 곡 $47, 채널 5: 18900틱(37.8초) 무한 반복
+L BD0C music_47_ch6
+H BD0C 곡 $47, 채널 6: 18900틱(37.8초) 무한 반복
+L BDAA music_47_ch7
+H BDAA 곡 $47, 채널 7: 18900틱(37.8초) 무한 반복
+L BE46 music_48_ch3
+H BE46 곡 $48, 채널 3: 도입부 12.7초, 그 뒤 13068틱(26.2초) 무한 반복
+L BED9 music_48_ch4
+H BED9 곡 $48, 채널 4: 도입부 12.7초, 그 뒤 13068틱(26.2초) 무한 반복
+L BF4D music_48_ch5
+H BF4D 곡 $48, 채널 5: 도입부 12.7초, 그 뒤 13068틱(26.2초) 무한 반복
+L C05A music_48_ch6
+H C05A 곡 $48, 채널 6: 도입부 12.7초, 그 뒤 13068틱(26.2초) 무한 반복
+L C128 music_48_ch7
+H C128 곡 $48, 채널 7: 도입부 12.7초, 그 뒤 13068틱(26.2초) 무한 반복
+L C1EB music_49_ch3
+H C1EB 곡 $49, 채널 3: 44.7초 뒤 끝남
+L C235 music_49_ch4
+H C235 곡 $49, 채널 4: 44.7초 뒤 끝남
+L C27F music_49_ch5
+H C27F 곡 $49, 채널 5: 44.7초 뒤 끝남
+L C333 music_49_ch6
+H C333 곡 $49, 채널 6: 44.7초 뒤 끝남
+L C392 music_49_ch7
+H C392 곡 $49, 채널 7: 44.7초 뒤 끝남
+L C40E music_49_ch0
+H C40E 곡 $49, 채널 0: 44.7초 뒤 끝남
+L C4B4 music_49_ch1
+H C4B4 곡 $49, 채널 1: 43.8초 뒤 끝남
+L C504 music_49_ch2
+H C504 곡 $49, 채널 2: 43.8초 뒤 끝남
+L C515 music_4C_ch3
+H C515 곡 $4C, 채널 3: 8.7초 뒤 끝남
+L C534 music_4C_ch4
+H C534 곡 $4C, 채널 4: 6.2초 뒤 끝남
+L C554 music_4C_ch5
+H C554 곡 $4C, 채널 5: 8.7초 뒤 끝남
+L C566 music_4C_ch6
+H C566 곡 $4C, 채널 6: 8.7초 뒤 끝남
+L C581 music_4C_ch7
+H C581 곡 $4C, 채널 7: 8.7초 뒤 끝남
+L 988C music_40_ch3_l1
+L 9A47 music_40_ch4_l1
+L 9C3C music_40_ch5_l1
+L 9E06 music_40_ch6_l1
+L A0A6 music_40_ch7_l1
+L A36D music_42_ch3_l1
+L A4E7 music_42_ch4_l1
+L A634 music_42_ch5_l1
+L A7E9 music_42_ch6_l1
+L A8CC music_42_ch7_l1
+L A9E7 music_43_ch3_l1
+L A9FB music_43_ch3_l2
+L AA1E music_43_ch3_l3
+L AAD6 music_43_ch4_l1
+L AB05 music_43_ch4_l2
+L AB0E music_43_ch4_l3
+L AB2A music_43_ch4_l4
+L AB95 music_43_ch4_l5
+L ABDA music_43_ch5_l1
+L ABE2 music_43_ch5_l2
+L AC00 music_43_ch5_l3
+L AC39 music_43_ch5_l4
+L AD2D music_43_ch6_l1
+L AD35 music_43_ch6_l2
+L AD68 music_43_ch6_l3
+L AD71 music_43_ch6_l4
+L AD97 music_43_ch6_l5
+L AED0 music_43_ch7_l1
+L AED8 music_43_ch7_l2
+L AF0F music_43_ch7_l3
+L AF18 music_43_ch7_l4
+L AF36 music_43_ch7_l5
+L B034 music_44_ch3_l1
+L B043 music_44_ch3_l2
+L B059 music_44_ch3_l3
+L B071 music_44_ch3_l4
+L B082 music_44_ch3_l5
+L B0D5 music_44_ch3_l6
+L B0E6 music_44_ch3_l7
+L B104 music_44_ch4_l1
+L B118 music_44_ch4_l2
+L B12D music_44_ch4_l3
+L B1B8 music_44_ch4_l4
+L B1C1 music_44_ch4_l5
+L B1DB music_44_ch4_l6
+L B1E6 music_44_ch4_l7
+L B1F5 music_44_ch4_l8
+L B1FE music_44_ch4_l9
+L B216 music_44_ch7_l1
+L B22A music_44_ch7_l2
+L B23F music_44_ch7_l3
+L B2C1 music_44_ch7_l4
+L B2CA music_44_ch7_l5
+L B2DB music_44_ch7_l6
+L B2F7 music_44_ch7_l7
+L B300 music_44_ch7_l8
+L B320 music_44_ch5_l1
+L B339 music_44_ch5_l2
+L B35C music_44_ch5_l3
+L B37B music_44_ch5_l4
+L B394 music_44_ch5_l5
+L B3B7 music_44_ch5_l6
+L B3C0 music_44_ch5_l7
+L B3DC music_44_ch6_l1
+L B3F7 music_44_ch6_l2
+L B41F music_44_ch6_l3
+L B43E music_44_ch6_l4
+L B459 music_44_ch6_l5
+L B481 music_44_ch6_l6
+L B48C music_44_ch6_l7
+L B4B4 music_45_ch3_l1
+L B4D3 music_45_ch4_l1
+L B4F0 music_45_ch5_l1
+L B5A5 music_45_ch7_l1
+L B6DE music_46_ch3_l1
+L B76B music_46_ch4_l1
+L B76C music_46_ch4_l2
+L B77F music_46_ch4_l3
+L B792 music_46_ch4_l4
+L B82F music_46_ch5_l1
+L B83C music_46_ch5_l2
+L B84A music_46_ch5_l3
+L B85F music_46_ch5_l4
+L B8D3 music_46_ch5_l5
+L B8E0 music_46_ch5_l6
+L B8ED music_46_ch5_l7
+L B936 music_46_ch6_l1
+L B959 music_46_ch6_l2
+L B97C music_46_ch6_l3
+L BA69 music_46_ch7_l1
+L BA8C music_46_ch7_l2
+L BAAF music_46_ch7_l3
+L BAF8 music_46_ch7_l4
+L BB20 music_46_ch7_l5
+L BB4F music_47_ch3_l1
+L BB74 music_47_ch3_l2
+L BBA2 music_47_ch4_l1
+L BBA4 music_47_ch4_l2
+L BC17 music_47_ch4_l3
+L BC4C music_47_ch5_l1
+L BC70 music_47_ch5_l2
+L BD16 music_47_ch6_l1
+L BD53 music_47_ch6_l2
+L BDB4 music_47_ch7_l1
+L BDEF music_47_ch7_l2
+L BE75 music_48_ch3_l1
+L BE93 music_48_ch3_l2
+L BEE4 music_48_ch4_l1
+L BEEF music_48_ch4_l2
+L BEF0 music_48_ch4_l3
+L BF0B music_48_ch4_l4
+L BF1E music_48_ch4_l5
+L BF25 music_48_ch4_l6
+L BF2E music_48_ch4_l7
+L BF75 music_48_ch5_l1
+L BFAC music_48_ch5_l2
+L C081 music_48_ch6_l1
+L C0C8 music_48_ch6_l2
+L C0DB music_48_ch6_l3
+L C14F music_48_ch7_l1
+L C1BB music_48_ch7_l2
+L C1C4 music_48_ch7_l3
+L C1EF music_49_ch3_l1
+L C222 music_49_ch3_l2
+L C33E music_49_ch6_l1
+L C357 music_49_ch6_l2
+L C379 music_49_ch6_l3
+L C386 music_49_ch6_l4
+L C39D music_49_ch7_l1
+L C3BA music_49_ch7_l2
+L C3ED music_49_ch7_l3
+L C3FF music_49_ch7_l4
+L C4BF music_49_ch1_l1
+L C508 music_49_ch2_l1
+D 96FF 1 fcb 10
+C 96FF 끝
+D 9700 9 fcb 10
+C 9700 템포 26 드럼 r:12 d9:12 d9:12 d9:12 d9:12
+D 9709 3 fcb 10
+C 9709 선율 음색
+D 970C 2 ptr
+D 970E A fcb 10
+C 970E 음량 5 게이트 32 템포 31 o0 E0:48 끝
+D 9718 3 fcb 10
+C 9718 템포 26 음색
+D 971B 2 ptr
+D 971D 8 fcb 10
+C 971D 음량 18 게이트 64 o4 r:12 F4:48
+D 9725 1 fcb 10
+C 9725 음색
+D 9726 2 ptr
+D 9728 A fcb 10
+C 9728 음량 5 게이트 32 템포 31 o1 E1:48 끝
+D 9732 3 fcb 10
+C 9732 템포 26 음색
+D 9735 2 ptr
+D 9737 8 fcb 10
+C 9737 음량 18 게이트 64 o3 r:12 F3:48
+D 973F 1 fcb 10
+C 973F 음색
+D 9740 2 ptr
+D 9742 A fcb 10
+C 9742 음량 5 게이트 32 템포 31 o1 A1:48 끝
+D 974C 3 fcb 10
+C 974C 템포 26 음색
+D 974F 2 ptr
+D 9751 A fcb 10
+C 9751 음량 0 게이트 48 o3 r:12 F3:12 A3:12 G3:12
+D 975B 2 fcb 10
+C 975B E3:12 음색
+D 975D 2 ptr
+D 975F A fcb 10
+C 975F 음량 5 게이트 32 템포 31 o2 D2:48 끝
+D 9769 3 fcb 10
+C 9769 템포 26 음색
+D 976C 2 ptr
+D 976E A fcb 10
+C 976E 음량 0 게이트 48 o3 r:12 F3:12 A3:12 G3:12
+D 9778 4 fcb 10
+C 9778 E3:12 템포 31 음색
+D 977C 2 ptr
+D 977E 8 fcb 10
+C 977E 음량 20 게이트 64 o3 B3:18 o4
+D 9786 6 fcb 10
+C 9786 음량 24 D4:6 E4:24 끝
+D 978C 3 fcb 10
+C 978C 템포 26 음색
+D 978F 2 ptr
+D 9791 A fcb 10
+C 9791 음량 16 게이트 64 o5 r:24 E5:12 D5:12 o4
+D 979B 8 fcb 10
+C 979B B4:12 템포 31 음량 20 A4:48 끝
+D 97A3 3 fcb 10
+C 97A3 템포 26 음색
+D 97A6 2 ptr
+D 97A8 A fcb 10
+C 97A8 음량 16 게이트 64 o5 r:24 C6:12 B5:12 G5:12
+D 97B2 7 fcb 10
+C 97B2 템포 31 음량 20 E5:48 끝
+D 97B9 3 fcb 10
+C 97B9 템포 26 음색
+D 97BC 2 ptr
+D 97BE A fcb 10
+C 97BE 음량 16 게이트 64 o5 r:24 A5:12 G5:12 D5:12
+D 97C8 8 fcb 10
+C 97C8 템포 31 음량 20 o4 A4:48 끝
+D 97D0 A fcb 10
+C 97D0 템포 19 드럼 d13:3 d13:3 d13:3 d13:3 r:6 d13:3
+D 97DA 8 fcb 10
+C 97DA d13:3 d13:3 d13:3 d13:3 d13:3 d13:3 d13:3 r:3
+D 97E2 7 fcb 10
+C 97E2 d6:3 d6:3 d6:3 d6:72 선율 끝
+D 97E9 3 fcb 10
+C 97E9 템포 19 음색
+D 97EC 2 ptr
+D 97EE A fcb 10
+C 97EE 음량 10 게이트 96 o2 A2:3 A2:3 A2:3 A2:3
+D 97F8 8 fcb 10
+C 97F8 r:6 B2:3 B2:3 B2:3 B2:3 G2:3 G2:3 G2:3
+D 9800 9 fcb 10
+C 9800 G2:3 r:3 G2:3 A2:3 o3 C3:3 게이트 48 E3:48
+D 9809 1 fcb 10
+C 9809 끝
+D 980A 3 fcb 10
+C 980A 템포 19 음색
+D 980D 2 ptr
+D 980F A fcb 10
+C 980F 음량 14 게이트 80 o6 E6:3 E6:3 E6:3 E6:3
+D 9819 8 fcb 10
+C 9819 r:6 F#6:3 F#6:3 F#6:3 F#6:3 D6:3 D6:3 D6:3
+D 9821 3 fcb 10
+C 9821 D6:3 r:3 음색
+D 9824 2 ptr
+D 9826 A fcb 10
+C 9826 음량 18 게이트 80 o4 A4:3 B4:3 o5 D5:3
+D 9830 2 fcb 10
+C 9830 E5:72 끝
+D 9832 3 fcb 10
+C 9832 템포 19 음색
+D 9835 2 ptr
+D 9837 A fcb 10
+C 9837 음량 14/18 게이트 80 o6 C#6:3 C#6:3 C#6:3 C#6:3
+D 9841 8 fcb 10
+C 9841 r:6 D#6:3 D#6:3 D#6:3 D#6:3 o5 B5:3 B5:3
+D 9849 3 fcb 10
+C 9849 B5:3 B5:3 음색
+D 984C 2 ptr
+D 984E A fcb 10
+C 984E 음량 19/22 게이트 80 o4 r:3 E4:3 F4:3 A4:3
+D 9858 2 fcb 10
+C 9858 B4:72 끝
+D 985A 3 fcb 10
+C 985A 템포 19 음색
+D 985D 2 ptr
+D 985F A fcb 10
+C 985F 음량 14/18 게이트 80 o5 A5:3 A5:3 A5:3 A5:3
+D 9869 8 fcb 10
+C 9869 r:6 B5:3 B5:3 B5:3 B5:3 G5:3 G5:3 G5:3
+D 9871 3 fcb 10
+C 9871 G5:3 r:6 음색
+D 9874 2 ptr
+D 9876 9 fcb 10
+C 9876 음량 19/22 게이트 80 o4 r:6 E4:72 끝
+D 987F A fcb 10
+C 987F 템포 18 드럼 r:24 d14:3 d14:3 d14:3 r:3 d5:3
+D 9889 3 fcb 10
+C 9889 r:3 d5:3 d5:3
+D 988C 8 fcb 10
+C 988C d9:3 d9:3 d9:3 d9:3 d13:6 d9:3 d9:3 d9:6
+D 9894 8 fcb 10
+C 9894 d9:6 d13:12 d9:3 d9:3 d9:3 d9:3 d13:6 d9:3
+D 989C 8 fcb 10
+C 989C d9:3 d9:6 d9:6 d13:6 d9:3 d9:3 d9:3 d9:3
+D 98A4 8 fcb 10
+C 98A4 d9:3 d9:3 d13:6 d9:3 d9:3 d9:6 d9:6 d13:12
+D 98AC 8 fcb 10
+C 98AC d9:3 d9:3 d9:3 d9:3 d13:6 d9:3 d9:3 d9:6
+D 98B4 8 fcb 10
+C 98B4 d9:6 d13:6 d13:3 d13:3 d9:3 d9:3 d9:3 d9:3
+D 98BC 8 fcb 10
+C 98BC d13:6 d9:3 d9:3 d9:6 d9:6 d13:12 d9:3 d9:3
+D 98C4 8 fcb 10
+C 98C4 d9:3 d9:3 d13:6 d9:3 d9:3 d9:6 d9:6 d13:3
+D 98CC 8 fcb 10
+C 98CC d9:3 d9:6 d9:3 d9:3 d9:3 d9:3 d13:6 d9:3
+D 98D4 8 fcb 10
+C 98D4 d9:3 d9:6 d9:6 d13:12 d9:3 d9:3 d9:3 d9:3
+D 98DC 8 fcb 10
+C 98DC d13:6 d9:3 d9:3 d13:3 d13:3 d13:3 r:3 d13:3
+D 98E4 8 fcb 10
+C 98E4 r:3 d13:3 d13:3 d13:3 r:3 d13:6 r:3 d13:6
+D 98EC 8 fcb 10
+C 98EC r:3 d13:6 d13:6 r:12 d13:3 r:3 d13:6 r:3
+D 98F4 8 fcb 10
+C 98F4 d13:6 r:3 d13:6 d13:6 d13:6 d13:3 d13:3 d13:3
+D 98FC 8 fcb 10
+C 98FC r:3 d13:6 r:3 d13:6 r:3 d13:6 d13:6 r:12
+D 9904 8 fcb 10
+C 9904 d13:3 r:3 d13:6 r:3 d13:6 r:3 d13:6 d13:6
+D 990C 8 fcb 10
+C 990C d13:3 d13:3 d13:6 d6:3 d6:3 d6:3 d6:3 r:3
+D 9914 8 fcb 10
+C 9914 d6:3 d6:3 d6:3 d14:3 d14:3 d14:6 d5:6 d5:3
+D 991C 8 fcb 10
+C 991C d5:3 d9:3 d9:3 d9:3 d9:3 d13:6 d9:3 d9:3
+D 9924 8 fcb 10
+C 9924 d9:6 d9:6 d13:12 d9:3 d9:3 d9:3 d9:3 d13:6
+D 992C 8 fcb 10
+C 992C d9:3 d9:3 d9:6 d9:6 d13:12 d13:3 d13:3 d13:3
+D 9934 8 fcb 10
+C 9934 d13:3 r:6 d13:3 d13:3 d13:3 d13:3 r:6 d13:3
+D 993C 8 fcb 10
+C 993C d13:6 d13:3 d9:3 d9:3 d9:3 d9:3 d13:6 d9:3
+D 9944 8 fcb 10
+C 9944 d9:3 d9:6 d9:6 d13:12 d13:3 d13:3 d13:3 d13:3
+D 994C 8 fcb 10
+C 994C r:6 d13:3 d13:3 d13:3 d13:3 r:6 r:12 d13:3
+D 9954 8 fcb 10
+C 9954 d13:3 d13:3 d13:3 r:6 d13:3 d13:3 d14:3 d14:3
+D 995C 8 fcb 10
+C 995C d5:3 d5:3 d6:3 d6:3 d6:3 d6:3 d9:3 d9:3
+D 9964 8 fcb 10
+C 9964 d9:3 d9:3 d13:6 d9:3 d9:3 d9:6 d9:6 d13:12
+D 996C 8 fcb 10
+C 996C d9:3 d9:3 d9:3 d9:3 d13:6 d9:3 d9:3 d9:6
+D 9974 8 fcb 10
+C 9974 d9:6 d13:6 d13:3 d13:3 d9:3 d9:3 d9:3 d9:3
+D 997C 8 fcb 10
+C 997C d13:6 d9:3 d9:3 d9:6 d9:6 d13:12 d9:3 d9:3
+D 9984 8 fcb 10
+C 9984 d9:3 d9:3 d13:6 d9:3 d9:3 d14:3 d14:3 d14:3
+D 998C 8 fcb 10
+C 998C r:3 d5:3 d5:3 d5:3 r:3 d9:3 d9:3 d9:3
+D 9994 8 fcb 10
+C 9994 d9:3 d13:6 d9:3 d9:3 d9:6 d9:6 d13:12 d9:3
+D 999C 8 fcb 10
+C 999C d9:3 d9:3 d9:3 d13:6 d9:3 d9:3 d9:6 d9:6
+D 99A4 8 fcb 10
+C 99A4 d13:6 d13:3 d13:3 d9:3 d9:3 d9:3 d9:3 d13:6
+D 99AC 8 fcb 10
+C 99AC d9:3 d9:3 d9:6 d9:6 d13:12 d13:3 d13:3 d13:3
+D 99B4 8 fcb 10
+C 99B4 r:3 d13:3 d13:6 d13:3 d14:6 d14:6 d5:3 d5:3
+D 99BC 8 fcb 10
+C 99BC d5:3 r:3 d14:3 d14:3 d5:3 d5:3 d13:6 d14:3
+D 99C4 8 fcb 10
+C 99C4 d14:3 d5:3 d5:3 d13:6 d14:3 d13:3 d14:3 d14:3
+D 99CC 8 fcb 10
+C 99CC d14:3 d14:3 d5:3 d5:3 d13:6 d14:3 d14:3 d5:3
+D 99D4 8 fcb 10
+C 99D4 d5:3 d13:6 d13:6 d13:3 d13:3 d14:3 d14:3 d5:3
+D 99DC 8 fcb 10
+C 99DC d5:3 d13:6 d14:3 d14:3 d5:3 d5:3 d13:6 d13:3
+D 99E4 8 fcb 10
+C 99E4 d13:3 d13:6 d14:3 d14:3 d5:3 d5:3 d13:6 d13:3
+D 99EC 8 fcb 10
+C 99EC d13:3 d13:3 d13:3 d13:3 d13:3 r:3 d13:6 r:3
+D 99F4 8 fcb 10
+C 99F4 d14:3 d14:3 d5:3 d5:3 d13:6 d14:3 d14:3 d5:3
+D 99FC 8 fcb 10
+C 99FC d5:3 d13:6 d14:3 d13:3 d14:3 d14:3 d14:3 d14:3
+D 9A04 8 fcb 10
+C 9A04 d5:3 d5:3 d13:6 d14:3 d14:3 d5:3 d5:3 d13:6
+D 9A0C 8 fcb 10
+C 9A0C d13:6 d13:3 d13:3 d14:3 d14:3 d5:3 d5:3 d13:6
+D 9A14 8 fcb 10
+C 9A14 d14:3 d14:3 d5:3 d5:3 d13:6 d13:3 d13:3 d13:6
+D 9A1C 8 fcb 10
+C 9A1C d13:3 d13:3 d13:3 d13:3 r:6 d13:3 d13:3 d13:3
+D 9A24 8 fcb 10
+C 9A24 d13:3 r:6 r:12 d6:48 d6:24 d13:3 d13:3 d13:3
+D 9A2C 8 fcb 10
+C 9A2C r:3 d13:3 d13:3 d13:3 r:3 무한 반복, 시작점:
+D 9A34 2 ptr
+D 9A36 3 fcb 10
+C 9A36 템포 18 음색
+D 9A39 2 ptr
+D 9A3B A fcb 10
+C 9A3B 음량 8 게이트 64 o2 r:24 r:12 r:3 D2:3
+D 9A45 2 fcb 10
+C 9A45 F2:3 G2:3
+D 9A47 8 fcb 10
+C 9A47 A2:3 G2:3 A2:3 D2:6 D2:3 F2:3 G2:3 A2:3
+D 9A4F 8 fcb 10
+C 9A4F G2:3 A2:3 C3:6 C3:3 B2:3 C3:3 A2:3 G2:3
+D 9A57 8 fcb 10
+C 9A57 A2:3 D2:6 D2:3 F2:3 G2:3 A2:6 C3:3 A2:3
+D 9A5F 8 fcb 10
+C 9A5F C3:3 B2:6 G2:3 A2:3 G2:3 A2:3 D2:6 D2:3
+D 9A67 8 fcb 10
+C 9A67 F2:3 G2:3 A2:3 G2:3 A2:3 C3:6 C3:3 B2:3
+D 9A6F 8 fcb 10
+C 9A6F C3:3 A2:3 G2:3 A2:3 D2:6 D2:3 F2:3 G2:3
+D 9A77 8 fcb 10
+C 9A77 A2:6 C3:3 A2:3 G2:3 A2:6 C3:3 A2:3 G2:3
+D 9A7F 8 fcb 10
+C 9A7F A2:3 D2:6 D2:3 F2:3 G2:3 A2:3 G2:3 A2:3
+D 9A87 8 fcb 10
+C 9A87 C3:6 C3:3 B2:3 C3:3 A2:3 G2:3 A2:3 D2:6
+D 9A8F 8 fcb 10
+C 9A8F D2:3 F2:3 G2:3 A2:6 C3:3 A2:3 C3:3 B2:6
+D 9A97 8 fcb 10
+C 9A97 G2:3 A2:3 G2:3 A2:3 D2:6 D2:3 F2:3 G2:3
+D 9A9F 8 fcb 10
+C 9A9F A2:3 G2:3 A2:3 C3:6 C3:3 B2:3 C3:3 A2:3
+D 9AA7 8 fcb 10
+C 9AA7 G2:3 A2:3 D2:6 D2:3 F2:3 G2:3 A2:3 G2:3
+D 9AAF 8 fcb 10
+C 9AAF A2:3 C3:6 C3:3 o3 D3:3 E3:3 o2 A2:3
+D 9AB7 8 fcb 10
+C 9AB7 r:3 A2:9 B2:9 C3:3 r:3 A2:3 o3 D3:6
+D 9ABF 8 fcb 10
+C 9ABF E3:3 G3:3 A3:3 o2 B2:3 r:3 B2:9 C3:9
+D 9AC7 8 fcb 10
+C 9AC7 o3 D3:3 r:3 D3:3 r:3 C3:3 D3:9 o2
+D 9ACF 8 fcb 10
+C 9ACF A2:3 r:3 A2:9 B2:9 C3:3 r:3 A2:3 o3
+D 9AD7 8 fcb 10
+C 9AD7 E3:6 F3:3 G3:3 A3:3 o2 B2:3 r:3 B2:9
+D 9ADF 8 fcb 10
+C 9ADF C3:9 o3 D3:12 G3:12 o2 E2:3 E2:3 E2:3
+D 9AE7 8 fcb 10
+C 9AE7 E2:3 r:3 E2:3 E2:3 E2:3 E2:3 r:3 r:6
+D 9AEF 8 fcb 10
+C 9AEF r:12 A2:3 r:3 A2:3 r:3 A2:3 B2:6 C3:3
+D 9AF7 8 fcb 10
+C 9AF7 G2:3 r:3 G2:3 r:3 G2:3 A2:6 B2:3 F2:3
+D 9AFF 8 fcb 10
+C 9AFF r:3 F2:3 r:3 G2:3 A2:6 A2:3 G2:3 r:3
+D 9B07 8 fcb 10
+C 9B07 G2:3 r:3 A2:3 B2:6 B2:3 E2:3 E2:3 E2:3
+D 9B0F 8 fcb 10
+C 9B0F E2:3 r:6 E2:3 E2:3 E2:3 E2:3 r:6 E2:3
+D 9B17 8 fcb 10
+C 9B17 F2:6 G2:3 A2:3 r:3 A2:3 r:3 A2:3 B2:6
+D 9B1F 8 fcb 10
+C 9B1F C3:3 G2:3 r:3 G2:3 r:3 G2:3 A2:6 B2:3
+D 9B27 8 fcb 10
+C 9B27 B2:3 B2:3 B2:3 B2:3 r:6 B2:3 B2:3 B2:3
+D 9B2F 8 fcb 10
+C 9B2F B2:3 r:6 B2:3 C3:6 o3 D3:3 o2 E2:3
+D 9B37 8 fcb 10
+C 9B37 E2:3 E2:3 E2:3 r:6 E2:3 E2:3 E2:3 E2:3
+D 9B3F 8 fcb 10
+C 9B3F r:6 r:3 E2:3 F2:3 G2:3 A2:6 A2:3 A2:3
+D 9B47 8 fcb 10
+C 9B47 A2:6 A2:3 A2:3 A2:6 A2:3 A2:3 A2:6 A2:3
+D 9B4F 8 fcb 10
+C 9B4F A2:3 C3:6 C3:3 C3:3 C3:6 C3:3 C3:3 C3:6
+D 9B57 8 fcb 10
+C 9B57 C3:3 C3:3 C3:6 C3:3 C3:3 o3 D3:6 D3:3
+D 9B5F 8 fcb 10
+C 9B5F D3:3 D3:6 D3:3 D3:3 o2 G2:6 G2:3 G2:3
+D 9B67 8 fcb 10
+C 9B67 G2:6 G2:3 G2:3 C3:6 C3:3 C3:3 C3:6 C3:3
+D 9B6F 8 fcb 10
+C 9B6F C3:3 E2:6 E2:3 E2:3 D2:3 E2:3 F2:3 G2:3
+D 9B77 8 fcb 10
+C 9B77 A2:6 A2:3 A2:3 A2:6 A2:3 A2:3 A2:6 A2:3
+D 9B7F 8 fcb 10
+C 9B7F A2:3 A2:6 A2:3 A2:3 C3:6 C3:3 C3:3 C3:6
+D 9B87 8 fcb 10
+C 9B87 C3:3 C3:3 C3:6 C3:3 C3:3 C3:6 C3:3 C3:3
+D 9B8F 8 fcb 10
+C 9B8F o3 D3:6 D3:3 D3:3 D3:6 D3:3 D3:3 o2
+D 9B97 8 fcb 10
+C 9B97 G2:6 G2:3 G2:3 G2:6 G2:3 G2:3 A2:3 A2:3
+D 9B9F 8 fcb 10
+C 9B9F A2:3 r:3 A2:3 A2:6 A2:3 E2:12 D2:12 E2:3
+D 9BA7 8 fcb 10
+C 9BA7 E2:3 E2:3 E2:3 r:6 E2:3 E2:3 E2:3 E2:3
+D 9BAF 8 fcb 10
+C 9BAF r:3 E2:3 r:3 D2:9 C2:3 C2:3 C2:3 C2:3
+D 9BB7 8 fcb 10
+C 9BB7 r:6 C2:3 C2:3 C2:3 C2:3 r:3 C2:3 r:3
+D 9BBF 8 fcb 10
+C 9BBF D2:9 E2:3 E2:3 E2:3 E2:3 r:6 E2:3 E2:3
+D 9BC7 8 fcb 10
+C 9BC7 E2:3 E2:3 r:3 E2:3 r:3 D2:9 C2:3 C2:3
+D 9BCF 8 fcb 10
+C 9BCF C2:3 C2:3 r:6 C2:3 D2:3 E2:3 F#2:3 G2:3
+D 9BD7 8 fcb 10
+C 9BD7 F#2:3 r:3 D2:9 E2:3 E2:3 E2:3 E2:3 r:6
+D 9BDF 8 fcb 10
+C 9BDF E2:3 E2:3 E2:3 E2:3 r:3 E2:6 D2:3 E2:3
+D 9BE7 8 fcb 10
+C 9BE7 F#2:3 C2:3 C2:3 C2:3 C2:3 r:6 C2:3 C2:3
+D 9BEF 8 fcb 10
+C 9BEF C2:3 C2:3 r:3 C2:6 C2:3 C2:3 D2:3 E2:3
+D 9BF7 8 fcb 10
+C 9BF7 E2:3 E2:3 E2:3 r:6 E2:3 E2:3 E2:3 E2:3
+D 9BFF 8 fcb 10
+C 9BFF r:3 E2:6 C2:3 D2:3 E2:3 D2:3 D2:3 D2:3
+D 9C07 8 fcb 10
+C 9C07 D2:3 r:6 D2:3 D2:3 D2:3 D2:3 r:6 r:3
+D 9C0F 8 fcb 10
+C 9C0F D2:3 F2:3 G2:3 A2:48 A2:24 r:3 E2:3 r:3
+D 9C17 6 fcb 10
+C 9C17 F2:3 r:3 G2:9 무한 반복, 시작점:
+D 9C1D 2 ptr
+D 9C1F 3 fcb 10
+C 9C1F 템포 18 음색
+D 9C22 2 ptr
+D 9C24 A fcb 10
+C 9C24 음량 11 게이트 80 o5 D5:3 C5:3 o4 A4:3
+D 9C2E 8 fcb 10
+C 9C2E G4:3 A4:3 G4:3 F4:3 E4:3 F4:3 E4:3 D4:3
+D 9C36 6 fcb 10
+C 9C36 C4:3 D4:3 o3 G3:3 A3:3 C4:3
+D 9C3C 1 fcb 10
+C 9C3C 음색
+D 9C3D 2 ptr
+D 9C3F 9 fcb 10
+C 9C3F 음량 11 게이트 80 o4 게이트 0 D4:24
+D 9C48 9 fcb 10
+C 9C48 게이트 80 D4:6 A4:3 r:3 G4:3 A4:6 B4:3 C5:48
+D 9C51 A fcb 10
+C 9C51 게이트 0 D4:24 게이트 80 D4:6 A4:3 r:3 G4:3 A4:6
+D 9C5B A fcb 10
+C 9C5B B4:3 F4:48 게이트 0 D4:24 게이트 80 D4:6 A4:3 r:3
+D 9C65 A fcb 10
+C 9C65 G4:3 A4:6 B4:3 C5:48 게이트 0 D4:24 게이트 80 D4:6
+D 9C6F 7 fcb 10
+C 9C6F A4:3 r:3 G4:3 A4:6 B4:3 F4:48 음색
+D 9C76 2 ptr
+D 9C78 A fcb 10
+C 9C78 음량 13 게이트 80 o4 A4:3 r:3 A4:9 B4:9
+D 9C82 8 fcb 10
+C 9C82 C5:3 r:3 C5:3 r:3 r:12 B4:3 r:3 B4:9
+D 9C8A 8 fcb 10
+C 9C8A o5 C5:9 D5:3 r:3 D5:3 r:3 C5:3 D5:9
+D 9C92 8 fcb 10
+C 9C92 o4 A4:3 r:3 A4:9 B4:9 C5:3 r:3 C5:3
+D 9C9A 8 fcb 10
+C 9C9A r:3 r:12 o4 B4:3 r:3 B4:9 o5 C5:9
+D 9CA2 4 fcb 10
+C 9CA2 D5:12 G5:12 E5:48 음색
+D 9CA6 2 ptr
+D 9CA8 A fcb 10
+C 9CA8 음량 22 게이트 80 o4 A4:12 A4:3 B4:6 C5:3
+D 9CB2 8 fcb 10
+C 9CB2 o5 E5:6 D5:6 o4 C5:3 B4:6 G4:3 F4:48
+D 9CBA 1 fcb 10
+C 9CBA 음색
+D 9CBB 2 ptr
+D 9CBD A fcb 10
+C 9CBD 음량 26 게이트 64 o5 E5:3 E5:3 E5:3 E5:3
+D 9CC7 8 fcb 10
+C 9CC7 r:6 E5:3 E5:3 E5:3 E5:3 r:6 E5:3 F5:6
+D 9CCF 2 fcb 10
+C 9CCF G5:3 음색
+D 9CD1 2 ptr
+D 9CD3 A fcb 10
+C 9CD3 음량 22 게이트 80 o4 A4:12 A4:3 B4:6 C5:3
+D 9CDD 8 fcb 10
+C 9CDD o5 E5:6 D5:6 G5:3 F5:6 E5:3 D5:48 음색
+D 9CE5 2 ptr
+D 9CE7 A fcb 10
+C 9CE7 음량 20 게이트 80 o4 E4:3 E4:3 E4:3 E4:3
+D 9CF1 8 fcb 10
+C 9CF1 r:6 E4:3 E4:3 E4:3 E4:3 r:6 r:3 음색
+D 9CF9 2 ptr
+D 9CFB A fcb 10
+C 9CFB 음량 7 게이트 48 o4 A4:3 C5:3 o5 D5:3
+D 9D05 8 fcb 10
+C 9D05 E5:3 D5:3 E5:3 o4 G4:6 G4:3 C5:3 o5
+D 9D0D 8 fcb 10
+C 9D0D D5:3 E5:6 G5:3 E5:3 G5:3 F#5:6 D5:3 E5:48
+D 9D15 8 fcb 10
+C 9D15 o4 F#4:12 G4:3 A4:9 B4:12 C5:3 o5 D5:9
+D 9D1D 8 fcb 10
+C 9D1D E5:12 F#5:3 G5:6 A5:3 B5:12 A5:3 o4 A4:3
+D 9D25 8 fcb 10
+C 9D25 C5:3 o5 D5:3 E5:3 D5:3 E5:3 o4 G4:6
+D 9D2D 8 fcb 10
+C 9D2D G4:3 C5:3 o5 D5:3 E5:6 G5:3 E5:3 G5:3
+D 9D35 8 fcb 10
+C 9D35 F#5:6 D5:3 E5:48 o4 F#4:12 G4:3 A4:9 B4:12
+D 9D3D 8 fcb 10
+C 9D3D C5:3 o5 D5:9 E5:3 E5:3 E5:3 r:3 E5:3
+D 9D45 5 fcb 10
+C 9D45 F#5:6 A5:3 B5:12 A5:12 음색
+D 9D4A 2 ptr
+D 9D4C A fcb 10
+C 9D4C 음량 12 게이트 96 o4 G4:3 G4:3 G4:3 G4:3
+D 9D56 8 fcb 10
+C 9D56 r:6 G4:3 G4:3 G4:3 G4:3 r:3 G4:3 r:3
+D 9D5E 8 fcb 10
+C 9D5E F#4:9 E4:3 E4:3 E4:3 E4:3 r:6 E4:3 E4:3
+D 9D66 8 fcb 10
+C 9D66 E4:3 E4:3 r:3 E4:3 r:3 F#4:9 G4:3 G4:3
+D 9D6E 8 fcb 10
+C 9D6E G4:3 G4:3 r:6 G4:3 G4:3 G4:3 G4:3 r:3
+D 9D76 8 fcb 10
+C 9D76 G4:3 r:3 F#4:9 E4:3 E4:3 E4:3 E4:3 r:6
+D 9D7E 8 fcb 10
+C 9D7E E4:3 F#4:3 G4:3 A4:3 B4:3 A4:3 r:3 F#4:9
+D 9D86 8 fcb 10
+C 9D86 B4:3 B4:3 B4:3 B4:3 r:6 B4:3 B4:3 B4:3
+D 9D8E 8 fcb 10
+C 9D8E B4:3 r:3 B4:3 r:3 A4:9 G4:3 G4:3 G4:3
+D 9D96 8 fcb 10
+C 9D96 G4:3 r:6 G4:3 G4:3 G4:3 G4:3 r:3 G4:3
+D 9D9E 8 fcb 10
+C 9D9E r:3 A4:9 B4:3 B4:3 B4:3 B4:3 r:6 B4:3
+D 9DA6 8 fcb 10
+C 9DA6 B4:3 B4:3 B4:3 r:3 B4:3 r:3 C5:9 o5
+D 9DAE 8 fcb 10
+C 9DAE D5:3 D5:3 D5:3 D5:3 r:6 D5:3 D5:3 D5:3
+D 9DB6 4 fcb 10
+C 9DB6 D5:3 r:6 r:3 음색
+D 9DBA 2 ptr
+D 9DBC A fcb 10
+C 9DBC 음량 18 게이트 80 o4 A4:3 C5:3 o5 D5:3
+D 9DC6 8 fcb 10
+C 9DC6 E5:3 D5:3 E5:3 o4 A4:6 A4:3 C5:3 o5
+D 9DCE 8 fcb 10
+C 9DCE D5:3 E5:3 D5:3 E5:3 G5:6 G5:3 F#5:3 G5:3
+D 9DD6 8 fcb 10
+C 9DD6 E5:3 D5:3 E5:3 o4 A4:6 A4:3 C5:3 o5
+D 9DDE 7 fcb 10
+C 9DDE D5:3 r:3 E5:3 r:3 F5:3 r:3 G5:9
+D 9DE5 3 fcb 10
+C 9DE5 무한 반복, 시작점:
+D 9DE8 2 ptr
+D 9DEA 3 fcb 10
+C 9DEA 템포 18 음색
+D 9DED 2 ptr
+D 9DEF A fcb 10
+C 9DEF 음량 14 게이트 80 o4 A4:3 G4:3 E4:3 D4:3
+D 9DF9 8 fcb 10
+C 9DF9 E4:3 D4:3 C4:3 o3 B3:3 C4:3 B3:3 A3:3
+D 9E01 5 fcb 10
+C 9E01 G3:3 A3:3 D3:3 E3:3 G3:3
+D 9E06 1 fcb 10
+C 9E06 음색
+D 9E07 2 ptr
+D 9E09 9 fcb 10
+C 9E09 음량 14 게이트 80 o3 게이트 0 A3:24
+D 9E12 9 fcb 10
+C 9E12 게이트 80 A3:6 o4 E4:3 r:3 D4:3 E4:6 F4:3
+D 9E1B 1 fcb 10
+C 9E1B 음색
+D 9E1C 2 ptr
+D 9E1E A fcb 10
+C 9E1E 음량 16 게이트 48 o4 F4:3 B4:3 F4:3 C5:3
+D 9E28 8 fcb 10
+C 9E28 F4:3 o5 E5:3 o4 F4:3 o5 F5:3 o4
+D 9E30 8 fcb 10
+C 9E30 F4:3 C5:3 o5 F5:3 C5:3 E5:3 D5:3 o4
+D 9E38 3 fcb 10
+C 9E38 B4:3 G4:3 음색
+D 9E3B 2 ptr
+D 9E3D 9 fcb 10
+C 9E3D 음량 14 게이트 80 o3 게이트 0 A3:24
+D 9E46 9 fcb 10
+C 9E46 게이트 80 A3:6 o4 E4:3 r:3 D4:3 E4:6 F4:3
+D 9E4F 1 fcb 10
+C 9E4F 음색
+D 9E50 2 ptr
+D 9E52 A fcb 10
+C 9E52 음량 16 게이트 48 o4 F4:3 B4:3 F4:3 C5:3
+D 9E5C 8 fcb 10
+C 9E5C F4:3 o5 E5:3 o4 F4:3 o5 F5:3 o4
+D 9E64 8 fcb 10
+C 9E64 F4:3 B4:3 C5:3 o5 E5:3 F5:3 D5:3 E5:3
+D 9E6C 2 fcb 10
+C 9E6C G5:3 음색
+D 9E6E 2 ptr
+D 9E70 9 fcb 10
+C 9E70 음량 14 게이트 80 o3 게이트 0 A3:24
+D 9E79 9 fcb 10
+C 9E79 게이트 80 A3:6 o4 E4:3 r:3 D4:3 E4:6 F4:3
+D 9E82 1 fcb 10
+C 9E82 음색
+D 9E83 2 ptr
+D 9E85 A fcb 10
+C 9E85 음량 16 게이트 48 o4 F4:3 B4:3 F4:3 C5:3
+D 9E8F 8 fcb 10
+C 9E8F F4:3 o5 E5:3 o4 F4:3 o5 F5:3 o4
+D 9E97 8 fcb 10
+C 9E97 F4:3 B4:3 C5:3 o5 D5:3 E5:3 D5:3 G5:3
+D 9E9F 2 fcb 10
+C 9E9F F5:3 음색
+D 9EA1 2 ptr
+D 9EA3 9 fcb 10
+C 9EA3 음량 14 게이트 80 o3 게이트 0 A3:24
+D 9EAC 9 fcb 10
+C 9EAC 게이트 80 A3:6 o4 E4:3 r:3 D4:3 E4:6 F4:3
+D 9EB5 1 fcb 10
+C 9EB5 음색
+D 9EB6 2 ptr
+D 9EB8 A fcb 10
+C 9EB8 음량 16 게이트 48 o4 F4:3 B4:3 F4:3 C5:3
+D 9EC2 8 fcb 10
+C 9EC2 F4:3 o5 E5:3 o4 F4:3 o5 F5:3 o4
+D 9ECA 8 fcb 10
+C 9ECA F4:3 B4:3 C5:3 o5 D5:3 E5:3 D5:3 G5:6
+D 9ED2 1 fcb 10
+C 9ED2 음색
+D 9ED3 2 ptr
+D 9ED5 A fcb 10
+C 9ED5 음량 16 게이트 80 o4 E4:3 r:3 E4:9 F4:9
+D 9EDF 8 fcb 10
+C 9EDF G4:3 r:3 G4:3 r:3 r:12 F4:3 r:3 F4:9
+D 9EE7 8 fcb 10
+C 9EE7 G4:9 A4:3 r:3 A4:3 r:3 G4:3 A4:9 E4:3
+D 9EEF 8 fcb 10
+C 9EEF r:3 E4:9 F4:9 G4:3 r:3 G4:3 r:3 r:12
+D 9EF7 8 fcb 10
+C 9EF7 F4:3 r:3 F4:9 G4:9 A4:12 o5 D5:12 o4
+D 9EFF 2 fcb 10
+C 9EFF B4:48 음색
+D 9F01 2 ptr
+D 9F03 A fcb 10
+C 9F03 음량 22 게이트 80 o4 E4:12 E4:3 F4:6 G4:3
+D 9F0D 6 fcb 10
+C 9F0D B4:6 A4:6 G4:3 F4:6 D4:3 음색
+D 9F13 2 ptr
+D 9F15 A fcb 10
+C 9F15 음량 20 게이트 64 o4 A4:12 A4:3 B4:6 C5:3
+D 9F1F 8 fcb 10
+C 9F1F o5 D5:12 E5:3 F5:9 o4 B4:3 B4:3 B4:3
+D 9F27 8 fcb 10
+C 9F27 B4:3 r:6 B4:3 B4:3 B4:3 B4:3 r:6 B4:3
+D 9F2F 4 fcb 10
+C 9F2F C5:6 o5 D5:3 음색
+D 9F33 2 ptr
+D 9F35 A fcb 10
+C 9F35 음량 18 게이트 80 o4 E4:12 E4:3 F4:6 G4:3
+D 9F3F 8 fcb 10
+C 9F3F B4:6 A4:6 o5 D5:3 C5:6 o4 B4:3 음색
+D 9F47 2 ptr
+D 9F49 A fcb 10
+C 9F49 음량 20 게이트 64 o4 B4:3 B4:3 B4:3 B4:3
+D 9F53 8 fcb 10
+C 9F53 r:6 B4:3 B4:3 B4:3 B4:3 r:6 B4:3 C5:6
+D 9F5B 8 fcb 10
+C 9F5B o5 D5:3 o3 B3:3 B3:3 B3:3 B3:3 r:6
+D 9F63 7 fcb 10
+C 9F63 B3:3 B3:3 B3:3 B3:3 r:6 r:3 음색
+D 9F6A 2 ptr
+D 9F6C A fcb 10
+C 9F6C 음량 12 게이트 48 o4 E4:3 G4:3 A4:3 B4:3
+D 9F76 8 fcb 10
+C 9F76 A4:3 B4:3 E4:6 E4:3 G4:3 A4:3 B4:6 o5
+D 9F7E 8 fcb 10
+C 9F7E D5:3 o4 B4:3 o5 D5:3 D5:6 o4 A4:3
+D 9F86 1 fcb 10
+C 9F86 음색
+D 9F87 2 ptr
+D 9F89 A fcb 10
+C 9F89 음량 20 게이트 64 o4 G4:3 F#4:3 G4:3 E4:6
+D 9F93 8 fcb 10
+C 9F93 F#4:6 G4:3 B4:6 o5 D5:3 o4 B4:3 o5
+D 9F9B 3 fcb 10
+C 9F9B D5:3 E5:9 음색
+D 9F9E 2 ptr
+D 9FA0 A fcb 10
+C 9FA0 음량 12 게이트 48 o4 D4:12 E4:3 F#4:9 G4:12
+D 9FAA 8 fcb 10
+C 9FAA A4:3 B4:9 o5 C5:12 D5:3 E5:6 F#5:3 G5:12
+D 9FB2 9 fcb 10
+C 9FB2 F#5:3 게이트 128 o4 E4:3 G4:3 A4:3 B4:3 A4:3
+D 9FBB 8 fcb 10
+C 9FBB B4:3 E4:6 E4:3 G4:3 A4:3 B4:6 o5 D5:3
+D 9FC3 8 fcb 10
+C 9FC3 o4 B4:3 o5 D5:3 D5:6 o4 A4:3 음색
+D 9FCB 2 ptr
+D 9FCD A fcb 10
+C 9FCD 음량 20 게이트 64 o4 G4:3 F#4:3 G4:3 E4:6
+D 9FD7 8 fcb 10
+C 9FD7 F#4:6 G4:3 B4:6 o5 D5:3 o4 B4:3 o4
+D 9FDF 3 fcb 10
+C 9FDF D4:3 E4:9 음색
+D 9FE2 2 ptr
+D 9FE4 A fcb 10
+C 9FE4 음량 12 게이트 48 o4 D4:12 E4:3 F#4:9 G4:12
+D 9FEE 8 fcb 10
+C 9FEE A4:3 B4:9 o5 C5:3 C5:3 C5:3 r:3 C5:3
+D 9FF6 5 fcb 10
+C 9FF6 D5:6 E5:3 G5:12 F#5:12 음색
+D 9FFB 2 ptr
+D 9FFD A fcb 10
+C 9FFD 음량 16 게이트 96 o4 E4:3 E4:3 E4:3 E4:3
+D A007 8 fcb 10
+C A007 r:6 E4:3 E4:3 E4:3 E4:3 r:3 E4:3 r:3
+D A00F 8 fcb 10
+C A00F D4:9 C4:3 C4:3 C4:3 C4:3 r:6 C4:3 C4:3
+D A017 8 fcb 10
+C A017 C4:3 C4:3 r:3 C4:3 r:3 D4:9 E4:3 E4:3
+D A01F 8 fcb 10
+C A01F E4:3 E4:3 r:6 E4:3 E4:3 E4:3 E4:3 r:3
+D A027 8 fcb 10
+C A027 E4:3 r:3 D4:9 C4:3 C4:3 C4:3 C4:3 r:6
+D A02F 8 fcb 10
+C A02F C4:3 D4:3 E4:3 F#4:3 G4:3 F#4:3 r:3 D4:9
+D A037 8 fcb 10
+C A037 G4:3 G4:3 G4:3 G4:3 r:6 G4:3 G4:3 G4:3
+D A03F 8 fcb 10
+C A03F G4:3 r:3 G4:3 r:3 F#4:9 E4:3 E4:3 E4:3
+D A047 8 fcb 10
+C A047 E4:3 r:6 E4:3 E4:3 E4:3 E4:3 r:3 E4:3
+D A04F 8 fcb 10
+C A04F r:3 F#4:9 G4:3 G4:3 G4:3 G4:3 r:6 G4:3
+D A057 8 fcb 10
+C A057 G4:3 G4:3 G4:3 r:3 F#4:3 r:3 A4:9 A4:3
+D A05F 8 fcb 10
+C A05F A4:3 A4:3 A4:3 r:6 A4:3 A4:3 A4:3 A4:3
+D A067 3 fcb 10
+C A067 r:6 r:3 음색
+D A06A 2 ptr
+D A06C A fcb 10
+C A06C 음량 18 게이트 80 o4 E4:3 G4:3 A4:3 B4:3
+D A076 8 fcb 10
+C A076 A4:3 B4:3 E4:6 E4:3 G4:3 A4:3 B4:3 A4:3
+D A07E 8 fcb 10
+C A07E B4:3 o5 D5:6 D5:3 D5:3 D5:3 o4 B4:3
+D A086 8 fcb 10
+C A086 A4:3 B4:3 E4:6 E4:3 G4:3 A4:3 r:3 B4:3
+D A08E 8 fcb 10
+C A08E r:3 C5:3 r:3 o5 D5:9 무한 반복, 시작점:
+D A096 2 ptr
+D A098 3 fcb 10
+C A098 템포 18 음색
+D A09B 2 ptr
+D A09D 9 fcb 10
+C A09D 음량 14 게이트 48 o4 r:24 r:12 r:3
+D A0A6 1 fcb 10
+C A0A6 음색
+D A0A7 2 ptr
+D A0A9 A fcb 10
+C A0A9 음량 14 게이트 48 o3 G3:3 A3:3 C4:3 o3
+D A0B3 8 fcb 10
+C A0B3 D3:3 G3:3 D3:3 A3:3 D3:3 C4:3 D3:3 o4
+D A0BB 8 fcb 10
+C A0BB D4:3 o3 D3:3 G3:3 D3:3 A3:3 D3:3 C4:3
+D A0C3 8 fcb 10
+C A0C3 D3:3 o4 D4:3 o3 D3:3 G3:3 D3:3 A3:3
+D A0CB 8 fcb 10
+C A0CB D3:3 C4:3 D3:3 o4 D4:3 o3 D3:3 A3:3
+D A0D3 8 fcb 10
+C A0D3 o4 D4:3 o3 A3:3 C4:3 B3:3 G3:3 E3:3
+D A0DB 8 fcb 10
+C A0DB D3:3 G3:3 D3:3 A3:3 D3:3 C4:3 D3:3 o4
+D A0E3 8 fcb 10
+C A0E3 D4:3 o3 D3:3 G3:3 D3:3 A3:3 D3:3 C4:3
+D A0EB 8 fcb 10
+C A0EB D3:3 o4 D4:3 o3 D3:3 G3:3 D3:3 A3:3
+D A0F3 8 fcb 10
+C A0F3 D3:3 C4:3 D3:3 o4 D4:3 o3 D3:3 G3:3
+D A0FB 8 fcb 10
+C A0FB A3:3 C4:3 o4 D4:3 o3 B3:3 C4:3 o4
+D A103 8 fcb 10
+C A103 E4:3 o3 D3:3 G3:3 D3:3 A3:3 D3:3 C4:3
+D A10B 8 fcb 10
+C A10B D3:3 o4 D4:3 o3 D3:3 G3:3 D3:3 A3:3
+D A113 8 fcb 10
+C A113 D3:3 C4:3 D3:3 o4 D4:3 o3 D3:3 G3:3
+D A11B 8 fcb 10
+C A11B D3:3 A3:3 D3:3 C4:3 D3:3 o4 D4:3 o3
+D A123 8 fcb 10
+C A123 D3:3 G3:3 A3:3 B3:3 C4:3 B3:3 o4 E4:3
+D A12B 8 fcb 10
+C A12B D4:3 o3 D3:3 G3:3 D3:3 A3:3 D3:3 C4:3
+D A133 8 fcb 10
+C A133 D3:3 o4 D4:3 o3 D3:3 G3:3 D3:3 A3:3
+D A13B 8 fcb 10
+C A13B D3:3 C4:3 D3:3 o4 D4:3 o3 D3:3 G3:3
+D A143 8 fcb 10
+C A143 D3:3 A3:3 D3:3 C4:3 D3:3 o4 D4:3 o3
+D A14B 8 fcb 10
+C A14B D3:3 G3:3 A3:3 B3:3 C4:3 B3:3 o4 E4:6
+D A153 1 fcb 10
+C A153 음색
+D A154 2 ptr
+D A156 A fcb 10
+C A156 음량 18 게이트 160 o3 A3:3 C4:3 o4 E4:3
+D A160 8 fcb 10
+C A160 o3 A3:3 C4:3 o4 D4:3 F4:3 o3 B3:3
+D A168 8 fcb 10
+C A168 C4:3 o4 E4:3 G4:3 C5:3 o5 E5:3 D5:3
+D A170 8 fcb 10
+C A170 C5:3 D5:3 o3 B3:3 o4 D4:3 F4:3 o3
+D A178 8 fcb 10
+C A178 B3:3 o4 D4:3 E4:3 G4:3 C4:3 F4:3 r:3
+D A180 8 fcb 10
+C A180 F4:3 r:3 E4:3 F4:9 o3 A3:3 C4:3 o4
+D A188 8 fcb 10
+C A188 E4:3 o3 A3:3 C4:3 o4 D4:3 F4:3 o3
+D A190 8 fcb 10
+C A190 B3:3 C4:3 o4 E4:3 G4:3 C5:3 o5 E5:3
+D A198 8 fcb 10
+C A198 D5:3 C5:3 D5:3 o3 B3:3 o4 D4:3 F4:3
+D A1A0 8 fcb 10
+C A1A0 o3 B3:3 o4 D4:3 E4:3 G4:3 C4:3 A4:12
+D A1A8 8 fcb 10
+C A1A8 o5 D5:12 E5:3 D5:3 o5 B5:3 A5:3 G5:3
+D A1B0 8 fcb 10
+C A1B0 F#5:3 E5:3 D5:3 E5:3 D5:3 o4 B4:3 A4:3
+D A1B8 6 fcb 10
+C A1B8 B4:3 A4:3 G4:3 F#4:3 r:48 음색
+D A1BE 2 ptr
+D A1C0 A fcb 10
+C A1C0 음량 22 게이트 64 o4 F4:12 F4:3 G4:6 A4:3
+D A1CA 8 fcb 10
+C A1CA B4:12 o5 C5:3 D5:9 o4 G4:3 G4:3 G4:3
+D A1D2 8 fcb 10
+C A1D2 G4:3 r:6 G4:3 G4:3 G4:3 G4:3 r:6 G4:3
+D A1DA 3 fcb 10
+C A1DA A4:6 B4:3 음색
+D A1DD 2 ptr
+D A1DF A fcb 10
+C A1DF 음량 17 게이트 144 o4 C4:12 C4:3 D4:6 E4:3
+D A1E9 7 fcb 10
+C A1E9 G4:6 F4:6 B4:3 A4:6 G4:3 F4:48 음색
+D A1F0 2 ptr
+D A1F2 A fcb 10
+C A1F2 음량 22 게이트 64 o4 G4:3 G4:3 G4:3 G4:3
+D A1FC 8 fcb 10
+C A1FC r:6 G4:3 G4:3 G4:3 G4:3 r:6 r:12 r:48
+D A204 4 fcb 10
+C A204 음량 27 음색
+D A208 2 ptr
+D A20A A fcb 10
+C A20A 음량 26 게이트 64 o4 E4:3 D4:3 E4:3 C4:6
+D A214 8 fcb 10
+C A214 D4:6 E4:3 G4:6 B4:3 G4:3 B4:3 o5 C#5:9
+D A21C A fcb 10
+C A21C o4 음량 18/20 D4:3 E4:3 F#4:3 D4:3 E4:3 F#4:3
+D A226 8 fcb 10
+C A226 G4:3 E4:3 F#4:3 G4:3 A4:3 F#4:3 G4:3 A4:3
+D A22E 8 fcb 10
+C A22E B4:3 G4:3 A4:3 B4:3 C5:3 A4:3 B4:3 C5:3
+D A236 A fcb 10
+C A236 o5 D5:3 E5:3 게이트 48 G5:12 F#5:12 게이트 64 r:48
+D A240 A fcb 10
+C A240 o4 음량 23/26 E4:3 D4:3 E4:3 C4:6 D4:6 E4:3
+D A24A A fcb 10
+C A24A G4:6 B4:3 G4:3 B4:3 o5 C#5:9 o4 음량 18/20
+D A254 8 fcb 10
+C A254 D4:3 E4:3 F#4:3 D4:3 E4:3 F#4:3 G4:3 E4:3
+D A25C 8 fcb 10
+C A25C F#4:3 G4:3 A4:3 F#4:3 G4:3 A4:3 B4:3 G4:3
+D A264 8 fcb 10
+C A264 A4:3 A4:3 A4:3 r:3 A4:3 B4:6 C5:3 o5
+D A26C 5 fcb 10
+C A26C 게이트 48 E5:12 D5:12 음색
+D A271 2 ptr
+D A273 A fcb 10
+C A273 음량 20 게이트 128 o4 E4:3 F#4:3 G4:3 E4:3
+D A27D 8 fcb 10
+C A27D B4:3 A4:3 G4:3 A4:3 B4:3 G4:3 o5 D5:3
+D A285 8 fcb 10
+C A285 C5:3 o4 B4:3 A4:3 G4:3 F#4:3 C4:3 D4:3
+D A28D 8 fcb 10
+C A28D E4:3 C4:3 G4:3 E4:3 B4:3 G4:3 A4:3 B4:3
+D A295 8 fcb 10
+C A295 C5:3 B4:3 o5 G5:3 F#5:3 E5:3 D5:3 o4
+D A29D 8 fcb 10
+C A29D E4:3 F#4:3 G4:3 E4:3 B4:3 A4:3 G4:3 A4:3
+D A2A5 8 fcb 10
+C A2A5 B4:3 G4:3 o5 D5:3 C5:3 o4 B4:3 A4:3
+D A2AD 8 fcb 10
+C A2AD G4:3 A4:3 B4:3 o5 D5:3 E5:3 D5:3 G5:3
+D A2B5 8 fcb 10
+C A2B5 C5:3 D5:3 E5:3 F#5:3 G5:3 F#5:3 D5:3 E5:3
+D A2BD 8 fcb 10
+C A2BD D5:3 E5:3 F#5:3 o4 E4:3 F#4:3 G4:3 E4:3
+D A2C5 8 fcb 10
+C A2C5 G4:3 F#4:3 E4:3 F#4:3 G4:3 E4:3 B4:3 A4:3
+D A2CD 8 fcb 10
+C A2CD G4:3 F#4:3 E4:3 F#4:3 C4:3 D4:3 E4:3 C4:3
+D A2D5 8 fcb 10
+C A2D5 F#4:3 D4:3 E4:3 F#4:3 E4:3 F#4:3 G4:3 A4:3
+D A2DD 8 fcb 10
+C A2DD B4:3 A4:3 G4:3 F#4:3 G4:3 A4:3 B4:3 G4:3
+D A2E5 8 fcb 10
+C A2E5 o5 D5:3 C5:3 o4 B4:3 C5:3 o5 E5:3
+D A2ED 8 fcb 10
+C A2ED C5:3 E5:3 F#5:3 G5:3 F#5:3 E5:3 F#5:3 o4
+D A2F5 8 fcb 10
+C A2F5 F#4:3 F#4:3 F#4:3 F#4:3 r:6 F#4:3 F#4:3 F#4:3
+D A2FD 7 fcb 10
+C A2FD F#4:3 r:6 r:12 r:48 r:24 r:12 r:3
+D A304 3 fcb 10
+C A304 무한 반복, 시작점:
+D A307 2 ptr
+D A309 A fcb 10
+C A309 템포 19 드럼 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3
+D A313 8 fcb 10
+C A313 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3
+D A31B 8 fcb 10
+C A31B d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3
+D A323 8 fcb 10
+C A323 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3
+D A32B 8 fcb 10
+C A32B d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3
+D A333 8 fcb 10
+C A333 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3
+D A33B 8 fcb 10
+C A33B d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3
+D A343 8 fcb 10
+C A343 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3
+D A34B 8 fcb 10
+C A34B d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3
+D A353 8 fcb 10
+C A353 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3 d9:3
+D A35B 8 fcb 10
+C A35B d9:3 d9:3 d13:3 d13:3 d13:3 d13:3 d13:3 d13:3
+D A363 8 fcb 10
+C A363 d13:3 d13:3 d13:3 d13:3 d13:3 d13:3 d13:3 d6:3
+D A36B 2 fcb 10
+C A36B d6:3 d6:3
+D A36D 8 fcb 10
+C A36D d9:6 d9:3 d9:3 d13:3 d9:3 r:3 d9:3 d9:6
+D A375 8 fcb 10
+C A375 d9:3 d9:3 d13:3 d9:3 r:3 d9:3 d9:6 d9:3
+D A37D 8 fcb 10
+C A37D d9:3 d13:3 d9:3 r:3 d9:3 d9:6 d9:3 d9:3
+D A385 8 fcb 10
+C A385 d13:3 d9:3 r:3 d9:3 d9:6 d9:3 d9:3 d13:3
+D A38D 8 fcb 10
+C A38D d9:3 r:3 d9:3 d9:6 d9:3 d9:3 d13:3 d9:3
+D A395 8 fcb 10
+C A395 r:3 d9:3 d9:6 d9:3 d9:3 d13:3 d9:3 r:3
+D A39D 8 fcb 10
+C A39D d9:3 d9:6 d9:3 d9:3 d13:3 d9:3 r:3 d9:3
+D A3A5 8 fcb 10
+C A3A5 d9:6 d9:3 d9:3 d13:3 d9:3 r:3 d9:3 d9:6
+D A3AD 8 fcb 10
+C A3AD d9:3 d9:3 d13:3 d9:3 r:3 d9:3 d9:6 d9:3
+D A3B5 8 fcb 10
+C A3B5 d9:3 d13:3 d9:3 r:3 d9:3 d9:6 d9:3 d9:3
+D A3BD 8 fcb 10
+C A3BD d13:3 d9:3 r:3 d9:3 d9:6 d9:3 d9:3 d13:3
+D A3C5 8 fcb 10
+C A3C5 d9:3 r:3 d9:3 d9:6 d9:3 d9:3 d13:3 d9:3
+D A3CD 8 fcb 10
+C A3CD r:3 d9:3 d9:6 d9:3 d9:3 d13:3 d9:3 r:3
+D A3D5 8 fcb 10
+C A3D5 d9:3 d9:6 d9:3 d9:3 d13:3 d9:3 r:3 d9:3
+D A3DD 8 fcb 10
+C A3DD d9:6 d9:3 d9:3 d13:3 d9:3 r:3 d9:3 d9:6
+D A3E5 8 fcb 10
+C A3E5 d9:3 d9:3 d13:3 d9:3 r:3 d9:3 d9:6 d9:3
+D A3ED 8 fcb 10
+C A3ED d9:3 d13:3 d9:3 r:3 d9:3 d9:6 d9:3 d9:3
+D A3F5 8 fcb 10
+C A3F5 d13:3 d9:3 r:3 d9:3 d9:6 d9:3 d9:3 d13:3
+D A3FD 8 fcb 10
+C A3FD d9:3 r:3 d9:3 d9:6 d9:3 d9:3 d13:3 d9:3
+D A405 8 fcb 10
+C A405 r:3 d9:3 d9:6 d9:3 d9:3 d13:3 d9:3 r:3
+D A40D 8 fcb 10
+C A40D d9:3 d9:6 d9:3 d9:3 d13:3 d9:3 r:3 d9:3
+D A415 8 fcb 10
+C A415 d9:6 d9:3 d9:3 d13:3 d9:3 r:3 d9:3 d9:6
+D A41D 8 fcb 10
+C A41D d9:3 d9:3 d13:3 d9:3 r:3 d9:3 d9:6 d9:3
+D A425 8 fcb 10
+C A425 d9:3 d13:3 d9:3 r:3 d9:3 d9:6 d9:3 d9:3
+D A42D 8 fcb 10
+C A42D d13:3 d9:3 r:3 d9:3 d14:3 d14:3 d5:3 d5:3
+D A435 8 fcb 10
+C A435 d14:3 d14:3 d5:3 d5:3 d6:3 d6:3 d6:3 d6:3
+D A43D 8 fcb 10
+C A43D r:12 d13:3 d13:9 d6:12 d13:3 d13:3 d13:3 r:3
+D A445 8 fcb 10
+C A445 d6:3 r:3 d6:3 r:3 d9:6 d9:6 d10:3 d10:3
+D A44D 8 fcb 10
+C A44D d11:6 d10:3 d10:3 d11:6 d10:3 d11:9 d9:6 d9:6
+D A455 8 fcb 10
+C A455 d10:3 d10:3 d11:6 d10:3 d10:3 d11:6 d6:6 d6:6
+D A45D 8 fcb 10
+C A45D d9:6 d9:6 d10:3 d10:3 d11:6 d10:3 d10:3 d11:6
+D A465 8 fcb 10
+C A465 d10:3 d11:9 d9:3 d9:3 d9:3 d9:3 d13:3 d13:3
+D A46D 8 fcb 10
+C A46D d13:3 d13:3 d13:3 d13:3 d13:3 d13:3 d13:3 d13:3
+D A475 4 fcb 10
+C A475 d13:6 무한 반복, 시작점:
+D A479 2 ptr
+D A47B 3 fcb 10
+C A47B 템포 19 음색
+D A47E 2 ptr
+D A480 A fcb 10
+C A480 음량 8 게이트 64 o2 A2:3 A2:3 A2:3 A2:3
+D A48A 8 fcb 10
+C A48A A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3
+D A492 8 fcb 10
+C A492 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3
+D A49A 8 fcb 10
+C A49A A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3
+D A4A2 8 fcb 10
+C A4A2 A2:3 A2:3 A2:3 A2:3 o2 A2:3 A2:3 A2:3
+D A4AA 8 fcb 10
+C A4AA A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3
+D A4B2 8 fcb 10
+C A4B2 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3
+D A4BA 8 fcb 10
+C A4BA A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3
+D A4C2 8 fcb 10
+C A4C2 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3
+D A4CA 8 fcb 10
+C A4CA A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3
+D A4D2 8 fcb 10
+C A4D2 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3
+D A4DA 8 fcb 10
+C A4DA A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3 A2:3
+D A4E2 5 fcb 10
+C A4E2 A2:3 A2:3 A2:3 A2:3 A2:3
+D A4E7 8 fcb 10
+C A4E7 A2:6 C3:3 A2:3 o3 D3:3 D3:3 o2 A2:6
+D A4EF 8 fcb 10
+C A4EF C3:3 C3:3 A2:9 G2:6 G#2:3 A2:6 C3:3 A2:3
+D A4F7 8 fcb 10
+C A4F7 o3 D3:3 D3:3 o2 A2:6 C3:3 C3:3 A2:9
+D A4FF 8 fcb 10
+C A4FF G2:6 G#2:3 A2:6 C3:3 A2:3 o3 D3:3 D3:3
+D A507 8 fcb 10
+C A507 o2 A2:6 C3:3 C3:3 A2:9 G2:6 G#2:3 A2:6
+D A50F 8 fcb 10
+C A50F C3:3 A2:3 o3 D3:3 D3:3 o2 A2:6 C3:3
+D A517 8 fcb 10
+C A517 C3:3 A2:9 G2:6 G#2:3 A2:6 C3:3 A2:3 o3
+D A51F 8 fcb 10
+C A51F D3:3 D3:3 o2 A2:6 C3:3 C3:3 A2:9 G2:6
+D A527 8 fcb 10
+C A527 G#2:3 A2:6 C3:3 A2:3 o3 D3:3 D3:3 o2
+D A52F 8 fcb 10
+C A52F A2:6 C3:3 C3:3 A2:9 G2:6 G#2:3 A2:6 C3:3
+D A537 8 fcb 10
+C A537 A2:3 o3 D3:3 D3:3 o2 A2:6 C3:3 C3:3
+D A53F 8 fcb 10
+C A53F A2:9 G2:6 G#2:3 A2:6 C3:3 A2:3 o3 D3:3
+D A547 8 fcb 10
+C A547 D3:3 o2 A2:6 C3:3 C3:3 A2:9 G2:6 G#2:3
+D A54F 8 fcb 10
+C A54F A2:6 C3:3 A2:3 o3 D3:3 D3:3 o2 A2:6
+D A557 8 fcb 10
+C A557 C3:3 C3:3 A2:9 G2:6 G#2:3 A2:6 C3:3 A2:3
+D A55F 8 fcb 10
+C A55F o3 D3:3 D3:3 o2 A2:6 C3:3 C3:3 A2:9
+D A567 8 fcb 10
+C A567 G2:6 G#2:3 A2:6 C3:3 A2:3 o3 D3:3 D3:3
+D A56F 8 fcb 10
+C A56F o2 A2:6 C3:3 C3:3 A2:9 G2:6 G#2:3 A2:6
+D A577 8 fcb 10
+C A577 C3:3 A2:3 o3 D3:3 D3:3 o2 A2:6 C3:3
+D A57F 8 fcb 10
+C A57F C3:3 A2:9 G2:6 G#2:3 A2:6 C3:3 A2:3 o3
+D A587 8 fcb 10
+C A587 D3:3 D3:3 o2 A2:6 C3:3 C3:3 A2:9 G2:6
+D A58F 8 fcb 10
+C A58F G#2:3 A2:6 C3:3 A2:3 o3 D3:3 D3:3 o2
+D A597 8 fcb 10
+C A597 A2:6 C3:3 C3:3 A2:9 G2:6 G#2:3 o3 A3:3
+D A59F 8 fcb 10
+C A59F G3:3 E3:3 D3:3 E3:3 D3:3 C3:3 o2 A2:3
+D A5A7 8 fcb 10
+C A5A7 C3:3 A2:3 G2:3 A2:3 r:12 r:24 A2:3 A2:3
+D A5AF 8 fcb 10
+C A5AF A2:3 r:3 A#2:3 r:3 A#2:3 r:3 A2:6 A2:6
+D A5B7 8 fcb 10
+C A5B7 r:12 r:24 A2:6 A2:6 r:12 r:12 G2:6 G2:6
+D A5BF 8 fcb 10
+C A5BF A2:6 A2:6 r:12 r:24 A2:3 A2:3 A2:3 A2:3
+D A5C7 8 fcb 10
+C A5C7 r:9 C2:6 D2:3 E2:3 D2:3 D2:3 E2:3 F#2:6
+D A5CF 3 fcb 10
+C A5CF 무한 반복, 시작점:
+D A5D2 2 ptr
+D A5D4 3 fcb 10
+C A5D4 템포 19 음색
+D A5D7 2 ptr
+D A5D9 A fcb 10
+C A5D9 음량 16/18 게이트 96 o5 G5:3 E5:3 F#5:3 G5:6
+D A5E3 8 fcb 10
+C A5E3 G5:3 E5:3 F#5:3 G5:3 E5:3 F#5:3 G5:6 G5:3
+D A5EB 8 fcb 10
+C A5EB E5:3 F#5:3 G5:3 E5:3 F#5:3 G5:6 G5:3 E5:3
+D A5F3 8 fcb 10
+C A5F3 F#5:3 G5:3 E5:3 F#5:3 G5:6 G5:3 E5:3 F#5:3
+D A5FB 8 fcb 10
+C A5FB o5 G5:3 E5:3 F#5:3 G5:6 G5:3 E5:3 F#5:3
+D A603 8 fcb 10
+C A603 G5:3 E5:3 F#5:3 G5:6 G5:3 E5:3 F#5:3 G5:3
+D A60B 8 fcb 10
+C A60B E5:3 F#5:3 G5:6 G5:3 E5:3 F#5:3 G5:3 E5:3
+D A613 8 fcb 10
+C A613 F#5:3 G5:6 G5:3 E5:3 F#5:3 G5:3 E5:3 F#5:3
+D A61B 8 fcb 10
+C A61B G5:6 G5:3 E5:3 F#5:3 G5:3 E5:3 F#5:3 G5:6
+D A623 8 fcb 10
+C A623 G5:3 E5:3 F#5:3 G5:3 E5:3 F#5:3 G5:6 G5:3
+D A62B 8 fcb 10
+C A62B E5:3 F#5:3 G5:3 E5:3 F#5:3 G5:6 G5:3 E5:3
+D A633 1 fcb 10
+C A633 F#5:3
+D A634 1 fcb 10
+C A634 음색
+D A635 2 ptr
+D A637 A fcb 10
+C A637 음량 16 게이트 48 o4 A4:6 B4:3 C5:3 r:3
+D A641 8 fcb 10
+C A641 o5 D5:9 o4 B4:6 G4:3 E4:3 r:3 A4:3
+D A649 9 fcb 10
+C A649 o5 G5:3 F#5:18 o4 A4:3 o5 F#5:3 게이트 0
+D A652 9 fcb 10
+C A652 E5:3 게이트 48 E5:24 o4 A4:6 B4:3 C5:3 r:3
+D A65B 8 fcb 10
+C A65B o5 D5:9 o4 B4:6 G4:3 E4:3 r:3 A4:3
+D A663 9 fcb 10
+C A663 o5 G5:3 F#5:18 o4 A4:3 o5 F#5:3 게이트 0
+D A66C A fcb 10
+C A66C E5:3 게이트 48 E5:24 음량 12 F5:6 D5:3 F5:3
+D A676 8 fcb 10
+C A676 G5:6 F5:3 G5:3 A5:6 G5:3 A5:3 B5:12 G5:6
+D A67E 8 fcb 10
+C A67E E5:3 G5:3 A5:6 G5:3 A5:3 B5:6 A5:3 B5:3
+D A686 A fcb 10
+C A686 C6:12 음량 10 o4 G4:6 o5 A5:3 o4 A4:3
+D A690 8 fcb 10
+C A690 A4:3 o5 G5:3 o4 A4:3 A4:3 o5 F#5:3
+D A698 8 fcb 10
+C A698 o4 A4:3 A4:3 o5 E5:3 o4 A4:3 A4:3
+D A6A0 8 fcb 10
+C A6A0 o5 G5:6 o4 G4:6 o5 A5:3 o4 A4:3
+D A6A8 8 fcb 10
+C A6A8 A4:3 o5 G5:3 o4 A4:3 A4:3 o5 F#5:3
+D A6B0 8 fcb 10
+C A6B0 o4 A4:3 A4:3 o5 E5:3 o4 A4:3 A4:3
+D A6B8 3 fcb 10
+C A6B8 o5 G5:6 음색
+D A6BB 2 ptr
+D A6BD A fcb 10
+C A6BD 음량 16 게이트 48 o4 A4:6 B4:3 C5:3 r:3
+D A6C7 8 fcb 10
+C A6C7 o5 D5:9 o4 B4:6 G4:3 E4:3 r:3 A4:3
+D A6CF 9 fcb 10
+C A6CF o5 G5:3 F#5:18 o4 A4:3 o5 F#5:3 게이트 0
+D A6D8 9 fcb 10
+C A6D8 E5:3 게이트 48 E5:24 o4 A4:6 B4:3 C5:3 r:3
+D A6E1 8 fcb 10
+C A6E1 o5 D5:9 o4 B4:6 G4:3 E4:3 r:3 A4:3
+D A6E9 9 fcb 10
+C A6E9 o5 G5:3 F#5:18 o4 A4:3 o5 F#5:3 게이트 0
+D A6F2 9 fcb 10
+C A6F2 E5:3 게이트 48 E5:24 F5:6 D5:3 F5:3 G5:6 F5:3
+D A6FB 8 fcb 10
+C A6FB G5:3 A5:6 G5:3 A5:3 B5:12 G5:6 E5:3 G5:3
+D A703 8 fcb 10
+C A703 A5:6 G5:3 A5:3 B5:6 A5:3 B5:3 C6:12 A5:3
+D A70B 8 fcb 10
+C A70B G5:3 E5:3 D5:3 E5:3 D5:3 C5:3 o4 A4:3
+D A713 8 fcb 10
+C A713 C5:3 A4:3 G4:3 A4:3 r:12 r:24 A4:3 A4:3
+D A71B 7 fcb 10
+C A71B A4:3 r:3 A#4:3 r:3 A#4:3 r:3 음색
+D A722 2 ptr
+D A724 A fcb 10
+C A724 음량 14 게이트 48 o5 E5:6 E5:3 E5:3 E5:3
+D A72E 8 fcb 10
+C A72E E5:3 F#5:3 G5:9 F#5:6 G5:6 A5:6 E5:6 E5:3
+D A736 8 fcb 10
+C A736 E5:3 E5:3 E5:3 F#5:3 G5:9 F#5:6 E5:3 D5:9
+D A73E 8 fcb 10
+C A73E E5:6 E5:3 E5:3 E5:3 E5:3 F#5:3 G5:9 F#5:6
+D A746 8 fcb 10
+C A746 G5:6 A5:6 E5:3 F#5:3 G5:3 F#5:6 G5:3 A5:3
+D A74E 6 fcb 10
+C A74E G5:6 A5:3 B5:3 A5:6 B5:3 C6:6
+D A754 3 fcb 10
+C A754 무한 반복, 시작점:
+D A757 2 ptr
+D A759 3 fcb 10
+C A759 템포 19 음색
+D A75C 2 ptr
+D A75E A fcb 10
+C A75E 음량 18 게이트 128 o4 D4:3 o3 B3:3 o4
+D A768 8 fcb 10
+C A768 C#4:3 D4:6 D4:3 o3 B3:3 o4 C#4:3 D4:3
+D A770 8 fcb 10
+C A770 o3 B3:3 o4 C#4:3 D4:6 D4:3 o3 B3:3
+D A778 8 fcb 10
+C A778 o4 C#4:3 D4:3 o3 B3:3 o4 C#4:3 D4:6
+D A780 8 fcb 10
+C A780 D4:3 o3 B3:3 o4 C#4:3 D4:3 o3 B3:3
+D A788 8 fcb 10
+C A788 o4 C#4:3 D4:6 D4:3 o3 B3:3 o4 C#4:3
+D A790 8 fcb 10
+C A790 o4 D4:3 o3 B3:3 o4 C#4:3 D4:6 D4:3
+D A798 8 fcb 10
+C A798 o3 B3:3 o4 C#4:3 D4:3 o3 B3:3 o4
+D A7A0 8 fcb 10
+C A7A0 C#4:3 D4:6 D4:3 o3 B3:3 o4 C#4:3 D4:3
+D A7A8 8 fcb 10
+C A7A8 o3 B3:3 o4 C#4:3 D4:6 D4:3 o3 B3:3
+D A7B0 8 fcb 10
+C A7B0 o4 C#4:3 D4:3 o3 B3:3 o4 C#4:3 D4:6
+D A7B8 8 fcb 10
+C A7B8 D4:3 o3 B3:3 o4 C#4:3 D4:3 o3 B3:3
+D A7C0 8 fcb 10
+C A7C0 o4 C#4:3 D4:6 D4:3 o3 B3:3 o4 C#4:3
+D A7C8 8 fcb 10
+C A7C8 D4:3 o3 B3:3 o4 C#4:3 D4:6 D4:3 o3
+D A7D0 8 fcb 10
+C A7D0 B3:3 o4 C#4:3 D4:3 o3 B3:3 o4 C#4:3
+D A7D8 8 fcb 10
+C A7D8 D4:6 D4:3 o3 B3:3 o4 C#4:3 D4:3 o3
+D A7E0 8 fcb 10
+C A7E0 B3:3 o4 C#4:3 D4:6 D4:3 o3 B3:3 o4
+D A7E8 1 fcb 10
+C A7E8 C#4:3
+D A7E9 1 fcb 10
+C A7E9 음색
+D A7EA 2 ptr
+D A7EC A fcb 10
+C A7EC 음량 16 게이트 96 o4 E4:6 F4:3 G4:3 r:3
+D A7F6 8 fcb 10
+C A7F6 A4:9 F4:6 D4:3 o3 B3:3 r:12 r:48 o4
+D A7FE 8 fcb 10
+C A7FE E4:6 F4:3 G4:3 r:3 A4:9 F4:6 D4:3 o3
+D A806 4 fcb 10
+C A806 B3:3 r:12 r:48 음색
+D A80A 2 ptr
+D A80C 8 fcb 10
+C A80C 음량 16/18 게이트 48 o4 A4:48 B4:48
+D A814 1 fcb 10
+C A814 음색
+D A815 2 ptr
+D A817 A fcb 10
+C A817 음량 20 게이트 224 o4 r:6 F#4:3 r:6 E4:3
+D A821 8 fcb 10
+C A821 r:6 D4:3 r:6 C4:3 r:6 E4:6 r:6 F#4:3
+D A829 8 fcb 10
+C A829 r:6 E4:3 r:6 D4:3 r:6 C4:3 r:6 E4:6
+D A831 1 fcb 10
+C A831 음색
+D A832 2 ptr
+D A834 A fcb 10
+C A834 음량 16 게이트 96 o4 E4:6 F4:3 G4:3 r:3
+D A83E 8 fcb 10
+C A83E A4:9 F4:6 D4:3 o3 B3:3 r:12 r:48 o4
+D A846 8 fcb 10
+C A846 E4:6 F4:3 G4:3 r:3 A4:9 F4:6 D4:3 o3
+D A84E 4 fcb 10
+C A84E B3:3 r:12 r:48 음색
+D A852 2 ptr
+D A854 8 fcb 10
+C A854 음량 16/18 게이트 48 o4 A4:48 B4:48
+D A85C 1 fcb 10
+C A85C 음색
+D A85D 2 ptr
+D A85F A fcb 10
+C A85F 음량 16 게이트 64 o4 A4:3 G4:3 E4:3 D4:3
+D A869 8 fcb 10
+C A869 E4:3 D4:3 C4:3 o3 A3:3 C4:3 A3:3 G3:3
+D A871 8 fcb 10
+C A871 A3:3 r:12 r:24 A3:3 A3:3 A3:3 r:3 G#3:3
+D A879 4 fcb 10
+C A879 r:3 G#3:3 r:3 음색
+D A87D 2 ptr
+D A87F A fcb 10
+C A87F 음량 13 게이트 80 o4 C4:6 C4:3 C4:3 C4:3
+D A889 8 fcb 10
+C A889 C4:3 D4:3 E4:9 D4:6 E4:6 F#4:6 C4:6 C4:3
+D A891 8 fcb 10
+C A891 C4:3 C4:3 C4:3 D4:3 E4:9 D4:6 C4:3 o3
+D A899 8 fcb 10
+C A899 B3:9 o4 C4:6 C4:3 C4:3 C4:3 C4:3 D4:3
+D A8A1 8 fcb 10
+C A8A1 E4:9 D4:6 E4:6 F#4:6 C4:3 D4:3 E4:3 D4:6
+D A8A9 8 fcb 10
+C A8A9 E4:3 F#4:3 E4:6 F#4:3 G4:3 F#4:6 G4:3 A4:6
+D A8B1 3 fcb 10
+C A8B1 무한 반복, 시작점:
+D A8B4 2 ptr
+D A8B6 3 fcb 10
+C A8B6 템포 19 음색
+D A8B9 2 ptr
+D A8BB A fcb 10
+C A8BB 음량 15 게이트 32 o4 A4:48 o5 D5:48 E5:48
+D A8C5 7 fcb 10
+C A8C5 G5:48 게이트 0 B5:48 게이트 32 B5:48
+D A8CC 1 fcb 10
+C A8CC 음색
+D A8CD 2 ptr
+D A8CF A fcb 10
+C A8CF 음량 10 게이트 64 o4 A4:6 A4:3 A4:3 o5
+D A8D9 8 fcb 10
+C A8D9 G5:3 o4 A4:6 A4:3 A4:6 A4:3 A4:3 o5
+D A8E1 8 fcb 10
+C A8E1 A5:3 G5:3 E5:3 o4 G4:3 A4:6 A4:3 A4:3
+D A8E9 8 fcb 10
+C A8E9 o5 G5:3 o4 A4:6 A4:3 A4:6 A4:3 A4:3
+D A8F1 8 fcb 10
+C A8F1 o5 A5:3 G5:3 E5:3 o4 G4:3 A4:6 A4:3
+D A8F9 8 fcb 10
+C A8F9 A4:3 o5 G5:3 o4 A4:6 A4:3 A4:6 A4:3
+D A901 8 fcb 10
+C A901 A4:3 o5 A5:3 G5:3 E5:3 o4 G4:3 A4:6
+D A909 8 fcb 10
+C A909 A4:3 A4:3 o5 G5:3 o4 A4:6 A4:3 A4:6
+D A911 8 fcb 10
+C A911 A4:3 A4:3 o5 A5:3 G5:3 E5:3 o4 G4:3
+D A919 1 fcb 10
+C A919 음색
+D A91A 2 ptr
+D A91C 8 fcb 10
+C A91C 음량 16/18 게이트 48 o5 F5:48 G5:48
+D A924 1 fcb 10
+C A924 음색
+D A925 2 ptr
+D A927 A fcb 10
+C A927 음량 12 게이트 64 o4 A4:6 A4:3 A4:3 o5
+D A931 8 fcb 10
+C A931 G5:3 o4 A4:6 A4:3 A4:6 A4:3 A4:3 o5
+D A939 8 fcb 10
+C A939 A5:3 G5:3 E5:3 o4 G4:3 A4:6 A4:3 A4:3
+D A941 8 fcb 10
+C A941 o5 G5:3 o4 A4:6 A4:3 A4:6 A4:3 A4:3
+D A949 8 fcb 10
+C A949 o5 A5:3 G5:3 E5:3 o4 G4:3 A4:6 A4:3
+D A951 8 fcb 10
+C A951 A4:3 o5 G5:3 o4 A4:6 A4:3 A4:6 A4:3
+D A959 8 fcb 10
+C A959 A4:3 o5 A5:3 G5:3 E5:3 o4 G4:3 A4:6
+D A961 8 fcb 10
+C A961 A4:3 A4:3 o5 G5:3 o4 A4:6 A4:3 A4:6
+D A969 8 fcb 10
+C A969 A4:3 A4:3 o5 A5:3 G5:3 E5:3 o4 G4:3
+D A971 8 fcb 10
+C A971 A4:6 A4:3 A4:3 o5 G5:3 o4 A4:6 A4:3
+D A979 8 fcb 10
+C A979 A4:6 A4:3 A4:3 o5 A5:3 G5:3 E5:3 o4
+D A981 8 fcb 10
+C A981 G4:3 A4:6 A4:3 A4:3 o5 G5:3 o4 A4:6
+D A989 8 fcb 10
+C A989 A4:3 A4:6 A4:3 A4:3 o5 A5:3 G5:3 E5:3
+D A991 3 fcb 10
+C A991 o4 G4:3 음색
+D A994 2 ptr
+D A996 A fcb 10
+C A996 음량 16/18 게이트 48 o5 F5:48 G5:48 r:48 r:48
+D A9A0 1 fcb 10
+C A9A0 음색
+D A9A1 2 ptr
+D A9A3 A fcb 10
+C A9A3 음량 13 게이트 80 o4 A4:6 A4:3 A4:3 A4:3
+D A9AD 8 fcb 10
+C A9AD A4:3 B4:3 C5:9 B4:6 C5:6 D5:6 A4:6 A4:3
+D A9B5 8 fcb 10
+C A9B5 A4:3 A4:3 A4:3 B4:3 C5:9 B4:6 A4:3 G4:9
+D A9BD 8 fcb 10
+C A9BD A4:6 A4:3 A4:3 A4:3 A4:3 B4:3 C5:9 B4:6
+D A9C5 8 fcb 10
+C A9C5 C5:6 D5:6 o3 E3:3 F#3:3 G3:3 F#3:6 G3:3
+D A9CD 7 fcb 10
+C A9CD A3:3 G3:6 A3:3 B3:3 A3:6 B3:3 C4:6
+D A9D4 3 fcb 10
+C A9D4 무한 반복, 시작점:
+D A9D7 2 ptr
+D A9D9 A fcb 10
+C A9D9 템포 15 드럼 d13:4 d13:4 d13:4 d13:12 d14:4 d14:4
+D A9E3 4 fcb 10
+C A9E3 d14:4 d5:4 d5:4 d5:4
+D A9E7 8 fcb 10
+C A9E7 d9:12 d13:12 d9:8 d9:4 d13:12 총 7회 연주, 시작점:
+D A9EF 2 ptr
+D A9F1 8 fcb 10
+C A9F1 d14:4 d14:4 d14:4 d14:12 d5:4 d5:4 d5:4 d5:4
+D A9F9 2 fcb 10
+C A9F9 d5:4 d5:4
+D A9FB 8 fcb 10
+C A9FB d9:8 d9:4 d13:12 d9:12 d13:12 d9:8 d9:4 d13:12
+D AA03 8 fcb 10
+C AA03 d9:12 d13:12 d9:8 d9:4 d13:12 d9:12 d13:12 d9:12
+D AA0B 6 fcb 10
+C AA0B d13:12 d9:8 d9:4 d13:4 d13:4 d13:4
+D AA11 3 fcb 10
+C AA11 총 2회 연주, 시작점:
+D AA14 2 ptr
+D AA16 8 fcb 10
+C AA16 d13:48 d13:24 d14:4 d14:4 d14:4 d5:4 d5:4 d5:4
+D AA1E 8 fcb 10
+C AA1E d9:12 d13:12 d9:8 d9:4 d13:12 총 7회 연주, 시작점:
+D AA26 2 ptr
+D AA28 8 fcb 10
+C AA28 d14:4 d14:4 d14:4 d14:12 d5:4 d5:4 d5:4 d5:4
+D AA30 8 fcb 10
+C AA30 d5:4 d5:4 d9:8 d9:4 d9:8 d9:4 d9:8 d9:4
+D AA38 8 fcb 10
+C AA38 d13:12 d9:8 d9:4 d9:8 d9:4 d9:8 d9:4 d13:8
+D AA40 8 fcb 10
+C AA40 d13:4 d9:8 d9:4 d9:8 d9:4 d9:8 d9:4 d13:12
+D AA48 8 fcb 10
+C AA48 d9:8 d9:4 d13:12 d13:4 d13:4 d13:4 d13:4 d13:4
+D AA50 8 fcb 10
+C AA50 d13:4 d9:8 d9:4 d9:8 d9:4 d9:8 d9:4 d13:12
+D AA58 8 fcb 10
+C AA58 d9:8 d9:4 d9:8 d9:4 d9:8 d9:4 d13:8 d13:4
+D AA60 8 fcb 10
+C AA60 d9:8 d9:4 d9:8 d9:4 d9:8 d9:4 d13:12 d9:12
+D AA68 8 fcb 10
+C AA68 r:12 r:4 d13:4 d13:4 d13:4 d13:4 d13:4 d9:4
+D AA70 8 fcb 10
+C AA70 d9:4 d9:4 d13:12 d9:4 d9:4 d9:4 d13:8 d13:4
+D AA78 8 fcb 10
+C AA78 d9:4 d9:4 d9:4 d13:12 d9:4 d9:4 d9:4 d13:12
+D AA80 8 fcb 10
+C AA80 d9:4 d9:4 d9:4 d13:12 d9:4 d9:4 d9:4 d13:8
+D AA88 8 fcb 10
+C AA88 d13:4 d9:4 d9:4 d9:4 d13:12 d9:4 d9:4 d9:4
+D AA90 8 fcb 10
+C AA90 d13:4 d13:4 d13:4 d9:4 d9:4 d9:4 d13:12 d9:4
+D AA98 8 fcb 10
+C AA98 d9:4 d9:4 d13:8 d13:4 d9:4 d9:4 d9:4 d13:12
+D AAA0 8 fcb 10
+C AAA0 d9:4 d9:4 d9:4 d13:12 d14:4 d14:4 d14:4 d5:4
+D AAA8 8 fcb 10
+C AAA8 d5:4 d5:4 d5:12 d14:4 d14:4 d14:4 d5:4 d5:4
+D AAB0 8 fcb 10
+C AAB0 d5:4 d5:12 d13:8 d13:4 r:12 d13:4 d13:4 d13:4
+D AAB8 8 fcb 10
+C AAB8 d13:4 d13:4 d13:4 d14:4 d14:4 d14:4 d5:4 d5:4
+D AAC0 4 fcb 10
+C AAC0 d5:4 무한 반복, 시작점:
+D AAC4 2 ptr
+D AAC6 3 fcb 10
+C AAC6 템포 15 음색
+D AAC9 2 ptr
+D AACB A fcb 10
+C AACB 음량 8 게이트 96 o2 r:24 r:12 E2:4 F2:4
+D AAD5 1 fcb 10
+C AAD5 G2:4
+D AAD6 8 fcb 10
+C AAD6 A2:8 A2:4 A2:8 A2:4 A2:8 A2:4 A2:8 A2:4
+D AADE 8 fcb 10
+C AADE A2:8 A2:4 A2:8 A2:4 A2:8 A2:4 A2:8 A2:4
+D AAE6 8 fcb 10
+C AAE6 A2:8 A2:4 A2:8 A2:4 A2:8 A2:4 A2:8 A2:4
+D AAEE 8 fcb 10
+C AAEE A2:8 A2:4 A2:8 A2:4 A2:8 A2:4 E2:4 F2:4
+D AAF6 4 fcb 10
+C AAF6 G2:4 총 2회 연주, 시작점:
+D AAFA 2 ptr
+D AAFC 1 fcb 10
+C AAFC 음색
+D AAFD 2 ptr
+D AAFF 6 fcb 10
+C AAFF 음량 8 게이트 64 o2
+D AB05 7 fcb 10
+C AB05 A2:12 G2:12 A#2:12 E2:12 총 4회 연주, 시작점:
+D AB0C 2 ptr
+D AB0E 6 fcb 10
+C AB0E o3 E3:12 D3:12 F3:12 o2 B2:12
+D AB14 3 fcb 10
+C AB14 총 3회 연주, 시작점:
+D AB17 2 ptr
+D AB19 8 fcb 10
+C AB19 o3 E3:12 D3:12 F3:12 G3:12 o2 A2:48 G2:48
+D AB21 1 fcb 10
+C AB21 음색
+D AB22 2 ptr
+D AB24 6 fcb 10
+C AB24 음량 8 게이트 96 o2
+D AB2A 8 fcb 10
+C AB2A A2:8 A2:4 A2:8 A2:4 A2:8 A2:4 A2:8 A2:4
+D AB32 8 fcb 10
+C AB32 A2:8 A2:4 A2:8 A2:4 A2:8 A2:4 A2:8 A2:4
+D AB3A 8 fcb 10
+C AB3A A2:8 A2:4 A2:8 A2:4 A2:8 A2:4 A2:8 A2:4
+D AB42 8 fcb 10
+C AB42 A2:8 A2:4 A2:8 A2:4 A2:8 A2:4 E2:4 F2:4
+D AB4A 4 fcb 10
+C AB4A G2:4 총 2회 연주, 시작점:
+D AB4E 2 ptr
+D AB50 8 fcb 10
+C AB50 F2:8 F2:4 F2:8 F2:4 F2:8 F2:4 F2:4 G2:4
+D AB58 8 fcb 10
+C AB58 G#2:4 A2:8 A2:4 A2:8 A2:4 A2:8 A2:4 A2:4
+D AB60 8 fcb 10
+C AB60 B2:4 C3:4 F2:8 F2:4 F2:8 F2:4 F2:8 F2:4
+D AB68 8 fcb 10
+C AB68 F2:4 G2:4 G#2:4 A2:8 A2:4 A2:8 A2:4 A2:4
+D AB70 8 fcb 10
+C AB70 A2:4 A2:4 C3:4 C3:4 C3:4 F2:8 F2:4 F2:8
+D AB78 8 fcb 10
+C AB78 F2:4 F2:8 F2:4 F2:4 G2:4 G#2:4 A2:8 A2:4
+D AB80 8 fcb 10
+C AB80 A2:8 A2:4 A2:8 A2:4 A2:4 B2:4 C3:4 o3
+D AB88 8 fcb 10
+C AB88 D3:8 D3:4 C3:8 C3:4 o2 B2:8 B2:4 A2:8
+D AB90 5 fcb 10
+C AB90 A2:4 E2:8 E2:4 r:12 r:24
+D AB95 8 fcb 10
+C AB95 G2:8 G2:4 o3 D3:4 F3:4 G3:4 o2 G2:8
+D AB9D 8 fcb 10
+C AB9D G2:4 o3 D3:4 F3:4 G3:4 o2 F2:8 F2:4
+D ABA5 8 fcb 10
+C ABA5 o3 C3:4 D#3:4 F3:4 o2 F2:8 F2:4 o3
+D ABAD 7 fcb 10
+C ABAD C3:4 D#3:4 F3:4 o2 총 3회 연주, 시작점:
+D ABB4 2 ptr
+D ABB6 8 fcb 10
+C ABB6 A2:4 o3 C3:4 D3:4 E3:4 D#3:4 D3:4 C3:4
+D ABBE 8 fcb 10
+C ABBE r:4 r:4 D3:4 E3:4 F3:4 B3:4 A#3:4 A3:4
+D ABC6 8 fcb 10
+C ABC6 G3:4 r:4 r:4 E3:8 E3:4 r:12 r:24 r:12
+D ABCE 7 fcb 10
+C ABCE o2 E2:4 F2:4 G2:4 무한 반복, 시작점:
+D ABD5 2 ptr
+D ABD7 3 fcb 10
+C ABD7 템포 15 r:48
+D ABDA 1 fcb 10
+C ABDA 음색
+D ABDB 2 ptr
+D ABDD 5 fcb 10
+C ABDD 음량 25 게이트 128
+D ABE2 8 fcb 10
+C ABE2 o4 A4:4 C5:4 B4:4 o5 C5:4 F5:4 E5:4
+D ABEA 8 fcb 10
+C ABEA o4 A4:4 C5:4 B4:4 o5 C5:4 F5:4 E5:4
+D ABF2 3 fcb 10
+C ABF2 총 8회 연주, 시작점:
+D ABF5 2 ptr
+D ABF7 1 fcb 10
+C ABF7 음색
+D ABF8 2 ptr
+D ABFA 6 fcb 10
+C ABFA 음량 18/22 게이트 128 o5
+D AC00 7 fcb 10
+C AC00 E5:8 E5:4 r:12 r:24 총 7회 연주, 시작점:
+D AC07 2 ptr
+D AC09 8 fcb 10
+C AC09 o4 E4:8 E4:4 r:12 F4:4 F4:4 F4:4 G4:4
+D AC11 3 fcb 10
+C AC11 G4:4 G4:4 음색
+D AC14 2 ptr
+D AC16 A fcb 10
+C AC16 음량 22 게이트 128 o6 A6:4 E6:4 C6:4 E6:4
+D AC20 8 fcb 10
+C AC20 C6:4 o5 A5:4 C6:4 A5:4 E5:4 A5:4 E5:4
+D AC28 8 fcb 10
+C AC28 C5:4 A5:4 E5:4 C5:4 E5:4 C5:4 o4 A4:4
+D AC30 9 fcb 10
+C AC30 C5:4 A4:4 E4:4 A4:4 E4:4 C4:4 음량 26
+D AC39 8 fcb 10
+C AC39 o4 A4:4 C5:4 B4:4 o5 C5:4 F5:4 E5:4
+D AC41 8 fcb 10
+C AC41 o4 A4:4 C5:4 B4:4 o5 C5:4 F5:4 E5:4
+D AC49 3 fcb 10
+C AC49 총 8회 연주, 시작점:
+D AC4C 2 ptr
+D AC4E 1 fcb 10
+C AC4E 음색
+D AC4F 2 ptr
+D AC51 A fcb 10
+C AC51 음량 21 게이트 32 o5 F5:4 A5:4 C6:4 A5:4
+D AC5B 8 fcb 10
+C AC5B C6:4 o6 F6:4 C6:4 F6:4 A6:4 F6:4 A6:4
+D AC63 8 fcb 10
+C AC63 C7:4 o5 A5:4 o6 C6:4 E6:4 C6:4 E6:4
+D AC6B 8 fcb 10
+C AC6B A6:4 E6:4 A6:4 C7:4 C7:4 B6:4 A6:4 o5
+D AC73 8 fcb 10
+C AC73 F5:4 A5:4 C6:4 A5:4 C6:4 o6 F6:4 C6:4
+D AC7B 8 fcb 10
+C AC7B F6:4 A6:4 F6:4 A6:4 C7:4 E6:4 F6:4 G6:4
+D AC83 8 fcb 10
+C AC83 G6:4 F6:4 E6:4 F6:4 E6:4 D6:4 C6:4 D6:4
+D AC8B 8 fcb 10
+C AC8B E6:4 o5 F5:4 A5:4 C6:4 A5:4 C6:4 o6
+D AC93 8 fcb 10
+C AC93 F6:4 C6:4 F6:4 A6:4 F6:4 A6:4 C7:4 o5
+D AC9B 8 fcb 10
+C AC9B A5:4 o6 C6:4 E6:4 C6:4 E6:4 A6:4 E6:4
+D ACA3 A fcb 10
+C ACA3 A6:4 C7:4 C7:4 B6:4 A6:4 게이트 0 F6:12 게이트 96
+D ACAD A fcb 10
+C ACAD F6:4 F6:4 E6:4 게이트 0 F6:12 게이트 96 F6:4 E6:4
+D ACB7 8 fcb 10
+C ACB7 F6:4 G6:4 A6:4 B6:4 B6:4 o6 C6:4 D6:4
+D ACBF 3 fcb 10
+C ACBF E6:12 D6:12 음색
+D ACC2 2 ptr
+D ACC4 A fcb 10
+C ACC4 음량 17 게이트 64 r:48 o4 D4:4 D4:4 r:4
+D ACCE 8 fcb 10
+C ACCE E4:4 E4:4 r:4 r:4 C4:4 C4:4 E4:4 E4:4
+D ACD6 8 fcb 10
+C ACD6 D4:4 r:48 o3 A3:4 B3:4 o4 C4:4 D4:4
+D ACDE 8 fcb 10
+C ACDE C4:4 o3 B3:4 A3:4 o4 C#4:4 D4:4 E4:4
+D ACE6 8 fcb 10
+C ACE6 D4:4 C#4:4 r:48 o4 D4:4 D4:4 r:4 E4:4
+D ACEE 8 fcb 10
+C ACEE E4:4 r:4 r:4 C4:4 C4:4 E4:4 E4:4 D4:4
+D ACF6 8 fcb 10
+C ACF6 o3 A3:4 o4 C4:4 D4:4 E4:4 D#4:4 D4:4
+D ACFE 8 fcb 10
+C ACFE C4:4 r:4 r:4 D4:4 E4:4 F4:4 B4:4 A#4:4
+D AD06 5 fcb 10
+C AD06 A4:4 G4:4 r:4 r:4 음색
+D AD0B 2 ptr
+D AD0D A fcb 10
+C AD0D 음량 21 게이트 64 o4 D4:8 D4:4 r:12 r:48
+D AD17 3 fcb 10
+C AD17 무한 반복, 시작점:
+D AD1A 2 ptr
+D AD1C 3 fcb 10
+C AD1C 템포 15 음색
+D AD1F 2 ptr
+D AD21 A fcb 10
+C AD21 음량 21 게이트 64 o2 r:24 r:12 B2:4 o3
+D AD2B 2 fcb 10
+C AD2B C3:4 D3:4
+D AD2D 1 fcb 10
+C AD2D 음색
+D AD2E 2 ptr
+D AD30 5 fcb 10
+C AD30 음량 21 게이트 64
+D AD35 9 fcb 10
+C AD35 o3 E3:36 E3:4 F3:4 G3:4 B3:8 게이트 0 A3:4
+D AD3E A fcb 10
+C AD3E 게이트 96 A3:24 A3:4 G3:4 F3:4 G3:8 게이트 0 F3:4
+D AD48 A fcb 10
+C AD48 게이트 96 F3:36 G3:8 게이트 0 F3:4 게이트 96 F3:12
+D AD52 8 fcb 10
+C AD52 D3:8 o2 게이트 0 B2:4 게이트 96 B2:12
+D AD5A 3 fcb 10
+C AD5A 총 2회 연주, 시작점:
+D AD5D 2 ptr
+D AD5F 1 fcb 10
+C AD5F 음색
+D AD60 2 ptr
+D AD62 6 fcb 10
+C AD62 음량 18/22 게이트 128 o4
+D AD68 7 fcb 10
+C AD68 A4:8 A4:4 r:12 r:24 총 4회 연주, 시작점:
+D AD6F 2 ptr
+D AD71 7 fcb 10
+C AD71 B4:8 B4:4 r:12 r:24 총 3회 연주, 시작점:
+D AD78 2 ptr
+D AD7A 8 fcb 10
+C AD7A B4:8 B4:4 r:12 o5 C5:4 C5:4 C5:4 D5:4
+D AD82 3 fcb 10
+C AD82 D5:4 D5:4 음색
+D AD85 2 ptr
+D AD87 8 fcb 10
+C AD87 음량 15 게이트 64 o4 E4:48 D4:48
+D AD8F 1 fcb 10
+C AD8F 음색
+D AD90 2 ptr
+D AD92 5 fcb 10
+C AD92 음량 21 게이트 64
+D AD97 9 fcb 10
+C AD97 o3 E3:36 E3:4 F3:4 G3:4 B3:8 게이트 0 A3:4
+D ADA0 A fcb 10
+C ADA0 게이트 96 A3:24 A3:4 G3:4 F3:4 G3:8 게이트 0 F3:4
+D ADAA A fcb 10
+C ADAA 게이트 96 F3:36 G3:8 게이트 0 F3:4 게이트 96 F3:12
+D ADB4 8 fcb 10
+C ADB4 D3:8 o2 게이트 0 B2:4 게이트 96 B2:12
+D ADBC 3 fcb 10
+C ADBC 총 2회 연주, 시작점:
+D ADBF 2 ptr
+D ADC1 1 fcb 10
+C ADC1 음색
+D ADC2 2 ptr
+D ADC4 A fcb 10
+C ADC4 음량 20 게이트 64 o3 C3:36 C3:4 D3:4 E3:4
+D ADCE A fcb 10
+C ADCE F3:8 게이트 0 E3:4 게이트 96 E3:12 E3:4 F3:4 G3:4
+D ADD8 8 fcb 10
+C ADD8 G3:4 F3:4 E3:4 C3:36 C3:4 D3:4 E3:4 G3:4
+D ADE0 8 fcb 10
+C ADE0 A3:4 B3:4 B3:4 A3:4 G3:4 A3:4 G3:4 F3:4
+D ADE8 8 fcb 10
+C ADE8 G3:4 F3:4 E3:4 o3 C3:36 C3:4 D3:4 E3:4
+D ADF0 A fcb 10
+C ADF0 F3:8 게이트 0 E3:4 게이트 96 E3:12 G3:4 A3:4 B3:4
+D ADFA A fcb 10
+C ADFA o4 D4:4 C4:4 o3 B3:4 게이트 0 A3:12 게이트 96
+D AE04 A fcb 10
+C AE04 A3:4 A3:4 G3:4 게이트 0 A3:12 게이트 96 A3:4 G3:4
+D AE0E 8 fcb 10
+C AE0E A3:4 B3:4 o4 C4:4 D4:4 D4:4 E4:4 F4:4
+D AE16 7 fcb 10
+C AE16 게이트 24 G4:12 G4:12 게이트 64 음색
+D AE1D 2 ptr
+D AE1F A fcb 10
+C AE1F 음량 21 게이트 64 o3 G3:4 G3:4 D3:4 D3:8
+D AE29 7 fcb 10
+C AE29 게이트 0 D3:4 게이트 96 D3:24 음색
+D AE30 2 ptr
+D AE32 A fcb 10
+C AE32 음량 17 게이트 64 o3 A3:4 A3:4 r:4 B3:4
+D AE3C 8 fcb 10
+C AE3C B3:4 r:4 r:4 G3:4 G3:4 B3:4 B3:4 A3:4
+D AE44 1 fcb 10
+C AE44 음색
+D AE45 2 ptr
+D AE47 A fcb 10
+C AE47 음량 21 게이트 64 o3 D3:4 D3:4 r:4 F3:8
+D AE51 7 fcb 10
+C AE51 게이트 0 D3:4 게이트 96 D3:24 음색
+D AE58 2 ptr
+D AE5A A fcb 10
+C AE5A 음량 17 게이트 64 o4 C4:4 D4:4 E4:4 F4:4
+D AE64 8 fcb 10
+C AE64 E4:4 D4:4 C4:4 E4:4 F4:4 G4:4 F4:4 E4:4
+D AE6C 1 fcb 10
+C AE6C 음색
+D AE6D 2 ptr
+D AE6F A fcb 10
+C AE6F 음량 21 게이트 64 o3 G3:4 G3:4 D3:4 D3:8
+D AE79 7 fcb 10
+C AE79 게이트 0 D3:4 게이트 96 D3:24 음색
+D AE80 2 ptr
+D AE82 A fcb 10
+C AE82 음량 17 게이트 64 o3 A3:4 A3:4 r:4 B3:4
+D AE8C 8 fcb 10
+C AE8C B3:4 r:4 r:4 G3:4 G3:4 B3:4 B3:4 A3:4
+D AE94 8 fcb 10
+C AE94 C3:4 E3:4 F3:4 G3:4 A3:4 F3:4 E3:4 r:4
+D AE9C 8 fcb 10
+C AE9C r:4 F3:4 G3:4 A3:4 o5 D5:4 C#5:4 C5:4
+D AEA4 5 fcb 10
+C AEA4 o4 B4:4 r:4 r:4 음색
+D AEA9 2 ptr
+D AEAB A fcb 10
+C AEAB 음량 21 게이트 64 o4 E4:8 E4:4 r:12 o2
+D AEB5 6 fcb 10
+C AEB5 r:24 r:12 B2:4 o3 C3:4 D3:4
+D AEBB 3 fcb 10
+C AEBB 무한 반복, 시작점:
+D AEBE 2 ptr
+D AEC0 3 fcb 10
+C AEC0 템포 15 음색
+D AEC3 2 ptr
+D AEC5 A fcb 10
+C AEC5 음량 19 게이트 64 o3 r:24 r:12 E3:4 F3:4
+D AECF 1 fcb 10
+C AECF G3:4
+D AED0 1 fcb 10
+C AED0 음색
+D AED1 2 ptr
+D AED3 5 fcb 10
+C AED3 음량 19 게이트 64
+D AED8 9 fcb 10
+C AED8 o3 A3:36 A3:4 B3:4 C4:4 o4 E4:8 게이트 0
+D AEE1 9 fcb 10
+C AEE1 D4:4 게이트 96 D4:24 D4:4 C4:4 o3 B3:4 C4:8
+D AEEA A fcb 10
+C AEEA 게이트 0 B3:4 게이트 96 B3:36 C4:8 게이트 0 B3:4
+D AEF4 A fcb 10
+C AEF4 게이트 96 B3:12 G3:8 게이트 0 E3:4 게이트 96 E3:12
+D AEFE 3 fcb 10
+C AEFE 총 2회 연주, 시작점:
+D AF01 2 ptr
+D AF03 1 fcb 10
+C AF03 음색
+D AF04 2 ptr
+D AF06 9 fcb 10
+C AF06 음량 15 게이트 32 o3 음량 13
+D AF0F 7 fcb 10
+C AF0F A3:12 G3:12 A#3:12 E3:12 총 4회 연주, 시작점:
+D AF16 2 ptr
+D AF18 6 fcb 10
+C AF18 o3 E3:12 D3:12 F3:12 o2 B2:12
+D AF1E 3 fcb 10
+C AF1E 총 3회 연주, 시작점:
+D AF21 2 ptr
+D AF23 A fcb 10
+C AF23 o3 E3:12 D3:12 F3:12 G3:12 음량 14 o4 A4:48
+D AF2D 2 fcb 10
+C AF2D G4:48 음색
+D AF2F 2 ptr
+D AF31 5 fcb 10
+C AF31 음량 17 게이트 64
+D AF36 9 fcb 10
+C AF36 o3 A3:36 A3:4 B3:4 C4:4 o4 E4:8 게이트 0
+D AF3F 9 fcb 10
+C AF3F D4:4 게이트 96 D4:24 D4:4 C4:4 o3 B3:4 C4:8
+D AF48 A fcb 10
+C AF48 게이트 0 B3:4 게이트 96 B3:36 C4:8 게이트 0 B3:4
+D AF52 A fcb 10
+C AF52 게이트 96 B3:12 G3:8 게이트 0 E3:4 게이트 96 E3:12
+D AF5C 3 fcb 10
+C AF5C 총 2회 연주, 시작점:
+D AF5F 2 ptr
+D AF61 1 fcb 10
+C AF61 음색
+D AF62 2 ptr
+D AF64 A fcb 10
+C AF64 음량 17 게이트 64 o3 F3:36 F3:4 G3:4 A3:4
+D AF6E A fcb 10
+C AF6E B3:8 게이트 0 A3:4 게이트 96 A3:12 A3:4 B3:4 C4:4
+D AF78 8 fcb 10
+C AF78 C4:4 B3:4 A3:4 F3:36 F3:4 G3:4 A3:4 o4
+D AF80 8 fcb 10
+C AF80 C4:4 D4:4 E4:4 E4:4 D4:4 C4:4 D4:4 C4:4
+D AF88 8 fcb 10
+C AF88 o3 B3:4 C4:4 B3:4 A3:4 F3:36 F3:4 G3:4
+D AF90 A fcb 10
+C AF90 A3:4 B3:8 게이트 0 A3:4 게이트 96 A3:12 o4 C4:4
+D AF9A A fcb 10
+C AF9A D4:4 E4:4 G4:4 F4:4 E4:4 게이트 0 D4:12 게이트 96
+D AFA4 A fcb 10
+C AFA4 D4:4 D4:4 C4:4 게이트 0 D4:12 게이트 96 D4:4 C4:4
+D AFAE 9 fcb 10
+C AFAE D4:4 E4:4 F4:4 G4:4 G4:4 A4:4 B4:4 게이트 24
+D AFB7 5 fcb 10
+C AFB7 C5:12 B4:12 게이트 64 음색
+D AFBC 2 ptr
+D AFBE A fcb 10
+C AFBE 음량 17 게이트 64 o3 C4:4 B3:4 G3:4 G3:8
+D AFC8 A fcb 10
+C AFC8 게이트 0 F3:4 게이트 96 F3:24 o4 D4:4 D4:4 r:4
+D AFD2 8 fcb 10
+C AFD2 E4:4 E4:4 r:4 r:4 C4:4 C4:4 E4:4 E4:4
+D AFDA 9 fcb 10
+C AFDA D4:4 o3 F3:4 F3:4 r:4 A3:8 게이트 0 G3:4
+D AFE3 9 fcb 10
+C AFE3 게이트 96 G3:24 o4 A4:4 B4:4 o5 C5:4 D5:4
+D AFEC 8 fcb 10
+C AFEC C5:4 o4 B4:4 A4:4 o5 C#5:4 D5:4 E5:4
+D AFF4 9 fcb 10
+C AFF4 D5:4 C#5:4 o3 C4:4 B3:4 G3:4 G3:8 게이트 0
+D AFFD 9 fcb 10
+C AFFD F3:4 게이트 96 F3:24 o4 D4:4 D4:4 r:4 E4:4
+D B006 8 fcb 10
+C B006 E4:4 r:4 r:4 C4:4 C4:4 E4:4 E4:4 D4:4
+D B00E 8 fcb 10
+C B00E o3 A3:4 o4 C4:4 D4:4 E4:4 D#4:4 D4:4
+D B016 8 fcb 10
+C B016 C4:4 r:4 r:4 D4:4 E4:4 F4:4 B4:4 A#4:4
+D B01E 8 fcb 10
+C B01E A4:4 G4:4 r:4 r:4 B4:8 B4:4 r:12 o3
+D B026 8 fcb 10
+C B026 r:24 r:12 E3:4 F3:4 G3:4 무한 반복, 시작점:
+D B02E 2 ptr
+D B030 4 fcb 10
+C B030 템포 17 드럼
+D B034 7 fcb 10
+C B034 d9:6 d9:6 r:12 r:24 총 3회 연주, 시작점:
+D B03B 2 ptr
+D B03D 6 fcb 10
+C B03D d9:6 d9:6 r:24 d13:3 d13:3 d13:6
+D B043 8 fcb 10
+C B043 d9:6 d9:6 d13:6 d9:6 d9:6 d9:6 d13:6 d9:6
+D B04B 3 fcb 10
+C B04B 총 3회 연주, 시작점:
+D B04E 2 ptr
+D B050 8 fcb 10
+C B050 d9:6 d9:6 d13:6 d9:6 d9:6 d9:6 d13:6 d13:3
+D B058 1 fcb 10
+C B058 d13:3
+D B059 8 fcb 10
+C B059 d13:3 d13:3 r:3 d13:9 d9:6 d9:6 d9:6 d13:12
+D B061 3 fcb 10
+C B061 총 3회 연주, 시작점:
+D B064 2 ptr
+D B066 8 fcb 10
+C B066 d13:3 d13:3 r:3 d13:9 d9:6 d13:3 d13:3 r:6
+D B06E 3 fcb 10
+C B06E d13:3 d13:3 r:6
+D B071 8 fcb 10
+C B071 d9:12 d13:12 d9:6 d9:6 d13:12 총 3회 연주, 시작점:
+D B079 2 ptr
+D B07B 7 fcb 10
+C B07B d9:12 d13:12 d9:6 d9:6 d13:6 d13:3 d13:3
+D B082 8 fcb 10
+C B082 d9:6 d9:6 d13:6 d9:6 d9:6 d9:6 d13:6 d9:6
+D B08A 3 fcb 10
+C B08A 총 3회 연주, 시작점:
+D B08D 2 ptr
+D B08F 8 fcb 10
+C B08F d9:6 d9:6 d13:6 d9:6 d13:3 d13:3 d13:6 d13:6
+D B097 8 fcb 10
+C B097 d13:3 d13:3 d9:6 d9:6 d13:12 d9:6 d9:6 d13:12
+D B09F 8 fcb 10
+C B09F d9:12 d13:12 d9:6 d9:6 d13:12 d9:6 d9:6 d13:12
+D B0A7 8 fcb 10
+C B0A7 d9:6 d9:6 d13:12 d9:12 d13:12 d9:6 d9:6 d13:3
+D B0AF 8 fcb 10
+C B0AF d13:3 d13:3 d13:3 d9:6 d9:6 d13:6 d9:6 d9:6
+D B0B7 8 fcb 10
+C B0B7 d9:6 d13:6 d9:6 d9:6 d9:6 d13:6 d9:6 d9:6
+D B0BF 8 fcb 10
+C B0BF d9:6 d13:6 d13:6 d9:6 d9:6 d13:6 d9:6 d9:6
+D B0C7 8 fcb 10
+C B0C7 d9:6 d13:6 d9:6 d9:6 d9:6 d13:6 d9:6 d13:3
+D B0CF 6 fcb 10
+C B0CF d13:3 d13:6 d13:3 d13:3 d13:3 d13:3
+D B0D5 8 fcb 10
+C B0D5 d9:12 d13:12 d9:6 d9:6 d13:12 총 3회 연주, 시작점:
+D B0DD 2 ptr
+D B0DF 7 fcb 10
+C B0DF d9:12 d13:12 d9:6 d9:6 d13:6 d13:3 d13:3
+D B0E6 8 fcb 10
+C B0E6 d9:6 d9:6 d13:6 d9:6 d9:6 d9:6 d13:6 d9:6
+D B0EE 3 fcb 10
+C B0EE 총 3회 연주, 시작점:
+D B0F1 2 ptr
+D B0F3 8 fcb 10
+C B0F3 d9:6 d9:6 d13:6 d9:6 d13:3 d13:3 d13:6 d13:6
+D B0FB 5 fcb 10
+C B0FB d13:3 d13:3 무한 반복, 시작점:
+D B100 2 ptr
+D B102 2 fcb 10
+C B102 템포 17
+D B104 1 fcb 10
+C B104 음색
+D B105 2 ptr
+D B107 A fcb 10
+C B107 음량 10 게이트 96 o2 A2:3 r:3 A2:3 r:3
+D B111 5 fcb 10
+C B111 r:12 r:24 총 4회 연주, 시작점:
+D B116 2 ptr
+D B118 8 fcb 10
+C B118 B2:3 r:3 B2:3 r:3 B2:3 r:3 B2:3 r:3
+D B120 8 fcb 10
+C B120 B2:3 r:3 B2:3 r:3 B2:3 r:3 B2:3 r:3
+D B128 3 fcb 10
+C B128 총 4회 연주, 시작점:
+D B12B 2 ptr
+D B12D 1 fcb 10
+C B12D 음색
+D B12E 2 ptr
+D B130 9 fcb 10
+C B130 음량 10 게이트 96 o2 F2:3 F2:3 r:3
+D B139 7 fcb 10
+C B139 게이트 0 E2:12 게이트 96 E2:3 음색
+D B140 2 ptr
+D B142 9 fcb 10
+C B142 음량 5 게이트 64 o4 D4:6 D4:6 E4:12
+D B14B 1 fcb 10
+C B14B 음색
+D B14C 2 ptr
+D B14E 9 fcb 10
+C B14E 음량 10 게이트 96 o2 D2:3 D2:3 r:3
+D B157 7 fcb 10
+C B157 게이트 0 E2:12 게이트 96 E2:3 음색
+D B15E 2 ptr
+D B160 9 fcb 10
+C B160 음량 5 게이트 64 o4 F4:6 F4:6 G4:12
+D B169 1 fcb 10
+C B169 음색
+D B16A 2 ptr
+D B16C 9 fcb 10
+C B16C 음량 10 게이트 96 o2 F2:3 F2:3 r:3
+D B175 7 fcb 10
+C B175 게이트 0 E2:12 게이트 96 E2:3 음색
+D B17C 2 ptr
+D B17E 9 fcb 10
+C B17E 음량 5 게이트 64 o4 A4:6 A4:6 B4:12
+D B187 1 fcb 10
+C B187 음색
+D B188 2 ptr
+D B18A 9 fcb 10
+C B18A 음량 10 게이트 96 o2 D2:3 D2:3 r:3
+D B193 7 fcb 10
+C B193 게이트 0 E2:12 게이트 96 E2:3 음색
+D B19A 2 ptr
+D B19C 8 fcb 10
+C B19C 음량 5 게이트 64 o5 D5:3 D5:9
+D B1A4 1 fcb 10
+C B1A4 음색
+D B1A5 2 ptr
+D B1A7 8 fcb 10
+C B1A7 음량 5 게이트 64 o5 E5:3 E5:9
+D B1AF 1 fcb 10
+C B1AF 음색
+D B1B0 2 ptr
+D B1B2 6 fcb 10
+C B1B2 음량 10 게이트 96 o2
+D B1B8 7 fcb 10
+C B1B8 A2:12 A2:12 A2:12 A2:12 총 4회 연주, 시작점:
+D B1BF 2 ptr
+D B1C1 8 fcb 10
+C B1C1 B2:6 B2:3 r:3 B2:6 B2:3 r:3 B2:6 B2:3
+D B1C9 7 fcb 10
+C B1C9 r:3 B2:6 B2:3 r:3 총 4회 연주, 시작점:
+D B1D0 2 ptr
+D B1D2 1 fcb 10
+C B1D2 음색
+D B1D3 2 ptr
+D B1D5 6 fcb 10
+C B1D5 음량 8 게이트 96 o2
+D B1DB 6 fcb 10
+C B1DB C2:12 A2:12 o3 C#3:12 o2 A2:12
+D B1E1 3 fcb 10
+C B1E1 총 4회 연주, 시작점:
+D B1E4 2 ptr
+D B1E6 8 fcb 10
+C B1E6 C2:6 C2:6 A2:6 A2:6 o3 C#3:6 C#3:6 o2
+D B1EE 5 fcb 10
+C B1EE A2:6 A2:6 총 4회 연주, 시작점:
+D B1F3 2 ptr
+D B1F5 7 fcb 10
+C B1F5 A2:12 A2:12 A2:12 A2:12 총 4회 연주, 시작점:
+D B1FC 2 ptr
+D B1FE 8 fcb 10
+C B1FE B2:6 B2:3 r:3 B2:6 B2:3 r:3 B2:6 B2:3
+D B206 7 fcb 10
+C B206 r:3 B2:6 B2:3 r:3 총 4회 연주, 시작점:
+D B20D 2 ptr
+D B20F 3 fcb 10
+C B20F 무한 반복, 시작점:
+D B212 2 ptr
+D B214 2 fcb 10
+C B214 템포 17
+D B216 1 fcb 10
+C B216 음색
+D B217 2 ptr
+D B219 A fcb 10
+C B219 음량 12 게이트 96 o2 A2:3 r:3 A2:3 r:3
+D B223 5 fcb 10
+C B223 r:12 r:24 총 4회 연주, 시작점:
+D B228 2 ptr
+D B22A 8 fcb 10
+C B22A B2:3 r:3 B2:3 r:3 B2:3 r:3 B2:3 r:3
+D B232 8 fcb 10
+C B232 B2:3 r:3 B2:3 r:3 B2:3 r:3 B2:3 r:3
+D B23A 3 fcb 10
+C B23A 총 4회 연주, 시작점:
+D B23D 2 ptr
+D B23F 1 fcb 10
+C B23F 음색
+D B240 2 ptr
+D B242 9 fcb 10
+C B242 음량 12 게이트 96 o2 F2:3 F2:3 r:3
+D B24B 7 fcb 10
+C B24B 게이트 0 E2:12 게이트 96 E2:3 음색
+D B252 2 ptr
+D B254 9 fcb 10
+C B254 음량 5 게이트 64 o3 A3:6 A3:6 B3:12
+D B25D 1 fcb 10
+C B25D 음색
+D B25E 2 ptr
+D B260 9 fcb 10
+C B260 음량 12 게이트 96 o2 D2:3 D2:3 r:3
+D B269 7 fcb 10
+C B269 게이트 0 E2:12 게이트 96 E2:3 음색
+D B270 2 ptr
+D B272 9 fcb 10
+C B272 음량 5 게이트 64 o4 C4:6 C4:6 D4:12
+D B27B 1 fcb 10
+C B27B 음색
+D B27C 2 ptr
+D B27E 9 fcb 10
+C B27E 음량 12 게이트 96 o2 F2:3 F2:3 r:3
+D B287 7 fcb 10
+C B287 게이트 0 E2:12 게이트 96 E2:3 음색
+D B28E 2 ptr
+D B290 9 fcb 10
+C B290 음량 5 게이트 64 o4 E4:6 E4:6 F4:12
+D B299 1 fcb 10
+C B299 음색
+D B29A 2 ptr
+D B29C 9 fcb 10
+C B29C 음량 12 게이트 96 o2 D2:3 D2:3 r:3
+D B2A5 7 fcb 10
+C B2A5 게이트 0 E2:12 게이트 96 E2:3 음색
+D B2AC 2 ptr
+D B2AE A fcb 10
+C B2AE 음량 5 게이트 64 o4 A4:3 A4:9 B4:3 B4:9
+D B2B8 1 fcb 10
+C B2B8 음색
+D B2B9 2 ptr
+D B2BB 6 fcb 10
+C B2BB 음량 12 게이트 96 o2
+D B2C1 7 fcb 10
+C B2C1 A2:12 A2:12 A2:12 A2:12 총 4회 연주, 시작점:
+D B2C8 2 ptr
+D B2CA 8 fcb 10
+C B2CA B2:6 B2:3 r:3 B2:6 B2:3 r:3 B2:6 B2:3
+D B2D2 7 fcb 10
+C B2D2 r:3 B2:6 B2:3 r:3 총 4회 연주, 시작점:
+D B2D9 2 ptr
+D B2DB 1 fcb 10
+C B2DB 음색
+D B2DC 2 ptr
+D B2DE A fcb 10
+C B2DE 음량 10 게이트 48 o5 r:6 A5:12 G#5:12 A5:12
+D B2E8 4 fcb 10
+C B2E8 A#5:6 총 8회 연주, 시작점:
+D B2EC 2 ptr
+D B2EE 1 fcb 10
+C B2EE 음색
+D B2EF 2 ptr
+D B2F1 6 fcb 10
+C B2F1 음량 12 게이트 96 o2
+D B2F7 7 fcb 10
+C B2F7 A2:12 A2:12 A2:12 A2:12 총 4회 연주, 시작점:
+D B2FE 2 ptr
+D B300 8 fcb 10
+C B300 B2:6 B2:3 r:3 B2:6 B2:3 r:3 B2:6 B2:3
+D B308 7 fcb 10
+C B308 r:3 B2:6 B2:3 r:3 총 4회 연주, 시작점:
+D B30F 2 ptr
+D B311 3 fcb 10
+C B311 무한 반복, 시작점:
+D B314 2 ptr
+D B316 3 fcb 10
+C B316 템포 17 음색
+D B319 2 ptr
+D B31B 5 fcb 10
+C B31B 음량 15 게이트 64
+D B320 8 fcb 10
+C B320 o4 E4:3 r:3 E4:3 r:3 G4:6 E4:6 A#4:9
+D B328 5 fcb 10
+C B328 A4:9 G4:6 총 3회 연주, 시작점:
+D B32D 2 ptr
+D B32F 8 fcb 10
+C B32F o4 E4:3 r:3 E4:3 r:3 G4:6 E4:6 A4:9
+D B337 2 fcb 10
+C B337 A#4:9 B4:6
+D B339 8 fcb 10
+C B339 o4 F4:3 r:3 F4:3 r:3 A4:6 F4:6 C5:9
+D B341 5 fcb 10
+C B341 B4:9 A4:6 총 3회 연주, 시작점:
+D B346 2 ptr
+D B348 8 fcb 10
+C B348 o4 F4:3 r:3 F4:3 r:3 A4:6 F4:6 B4:9
+D B350 4 fcb 10
+C B350 C5:9 o5 C#5:6 음색
+D B354 2 ptr
+D B356 6 fcb 10
+C B356 음량 15 게이트 64 o4
+D B35C A fcb 10
+C B35C C5:3 C5:3 r:3 게이트 0 B4:3 게이트 64 B4:36 A4:3
+D B366 8 fcb 10
+C B366 A4:3 r:3 게이트 0 B4:3 게이트 64 B4:36
+D B36E 3 fcb 10
+C B36E 총 2회 연주, 시작점:
+D B371 2 ptr
+D B373 1 fcb 10
+C B373 음색
+D B374 2 ptr
+D B376 5 fcb 10
+C B376 음량 22 게이트 64
+D B37B 8 fcb 10
+C B37B o4 E4:3 r:3 E4:3 r:3 G4:6 E4:6 A#4:9
+D B383 5 fcb 10
+C B383 A4:9 G4:6 총 3회 연주, 시작점:
+D B388 2 ptr
+D B38A 8 fcb 10
+C B38A o4 E4:3 r:3 E4:3 r:3 G4:6 E4:6 A4:9
+D B392 2 fcb 10
+C B392 A#4:9 B4:6
+D B394 8 fcb 10
+C B394 o4 F4:3 r:3 F4:3 r:3 A4:6 F4:6 C5:9
+D B39C 5 fcb 10
+C B39C B4:9 A4:6 총 3회 연주, 시작점:
+D B3A1 2 ptr
+D B3A3 8 fcb 10
+C B3A3 o4 F4:3 r:3 F4:3 r:3 A4:6 F4:6 B4:9
+D B3AB 4 fcb 10
+C B3AB C5:9 o5 C#5:6 음색
+D B3AF 2 ptr
+D B3B1 6 fcb 10
+C B3B1 음량 20 게이트 64 o4
+D B3B7 7 fcb 10
+C B3B7 G4:12 E4:12 G#4:12 E4:12 총 4회 연주, 시작점:
+D B3BE 2 ptr
+D B3C0 8 fcb 10
+C B3C0 G4:6 G4:6 E4:6 E4:6 G#4:6 G#4:6 E4:6 E4:6
+D B3C8 3 fcb 10
+C B3C8 총 4회 연주, 시작점:
+D B3CB 2 ptr
+D B3CD 3 fcb 10
+C B3CD 무한 반복, 시작점:
+D B3D0 2 ptr
+D B3D2 3 fcb 10
+C B3D2 템포 17 음색
+D B3D5 2 ptr
+D B3D7 5 fcb 10
+C B3D7 음량 15 게이트 64
+D B3DC 8 fcb 10
+C B3DC o4 A4:3 r:3 A4:3 r:3 C5:6 A4:6 o5
+D B3E4 6 fcb 10
+C B3E4 D#5:9 D5:9 C5:6 총 3회 연주, 시작점:
+D B3EA 2 ptr
+D B3EC 8 fcb 10
+C B3EC o4 A4:3 r:3 A4:3 r:3 C5:6 A4:6 o5
+D B3F4 3 fcb 10
+C B3F4 D5:9 D#5:9 E5:6
+D B3F7 8 fcb 10
+C B3F7 o4 B4:3 r:3 B4:3 r:3 o5 D5:6 o4
+D B3FF 8 fcb 10
+C B3FF B4:6 o5 F5:9 E5:9 D5:6 총 3회 연주, 시작점:
+D B407 2 ptr
+D B409 8 fcb 10
+C B409 o4 B4:3 r:3 B4:3 r:3 o5 D5:6 o4
+D B411 6 fcb 10
+C B411 B4:6 o5 E5:9 F5:9 F#5:6 음색
+D B417 2 ptr
+D B419 6 fcb 10
+C B419 음량 15 게이트 64 o5
+D B41F A fcb 10
+C B41F F5:3 F5:3 r:3 게이트 0 E5:3 게이트 64 E5:36 D5:3
+D B429 8 fcb 10
+C B429 D5:3 r:3 게이트 0 E5:3 게이트 64 E5:36
+D B431 3 fcb 10
+C B431 총 2회 연주, 시작점:
+D B434 2 ptr
+D B436 1 fcb 10
+C B436 음색
+D B437 2 ptr
+D B439 5 fcb 10
+C B439 음량 22 게이트 64
+D B43E 8 fcb 10
+C B43E o4 A4:3 r:3 A4:3 r:3 C5:6 A4:6 o5
+D B446 6 fcb 10
+C B446 D#5:9 D5:9 C5:6 총 3회 연주, 시작점:
+D B44C 2 ptr
+D B44E 8 fcb 10
+C B44E o4 A4:3 r:3 A4:3 r:3 C5:6 A4:6 o5
+D B456 3 fcb 10
+C B456 D5:9 D#5:9 E5:6
+D B459 8 fcb 10
+C B459 o4 B4:3 r:3 B4:3 r:3 o5 D5:6 o4
+D B461 8 fcb 10
+C B461 B4:6 o5 F5:9 E5:9 D5:6 총 3회 연주, 시작점:
+D B469 2 ptr
+D B46B 8 fcb 10
+C B46B o4 B4:3 r:3 B4:3 r:3 o5 D5:6 o4
+D B473 6 fcb 10
+C B473 B4:6 o5 E5:9 F5:9 F#5:6 음색
+D B479 2 ptr
+D B47B 6 fcb 10
+C B47B 음량 20 게이트 64 o4
+D B481 6 fcb 10
+C B481 C5:12 A4:12 o5 C#5:12 o4 A4:12
+D B487 3 fcb 10
+C B487 총 4회 연주, 시작점:
+D B48A 2 ptr
+D B48C 8 fcb 10
+C B48C C5:6 C5:6 A4:6 A4:6 o5 C#5:6 C#5:6 o4
+D B494 5 fcb 10
+C B494 A4:6 A4:6 총 4회 연주, 시작점:
+D B499 2 ptr
+D B49B 3 fcb 10
+C B49B 무한 반복, 시작점:
+D B49E 2 ptr
+D B4A0 A fcb 10
+C B4A0 템포 19 드럼 r:48 r:48 r:48 r:48 r:48 r:48
+D B4AA 8 fcb 10
+C B4AA r:48 r:48 r:48 r:48 r:48 r:24 r:6 d13:6
+D B4B2 2 fcb 10
+C B4B2 d13:6 d13:6
+D B4B4 8 fcb 10
+C B4B4 d9:12 d13:12 d9:6 d9:6 d13:12 총 3회 연주, 시작점:
+D B4BC 2 ptr
+D B4BE 6 fcb 10
+C B4BE d9:12 d13:12 d9:6 d13:6 d13:6 d13:6
+D B4C4 3 fcb 10
+C B4C4 무한 반복, 시작점:
+D B4C7 2 ptr
+D B4C9 3 fcb 10
+C B4C9 템포 19 음색
+D B4CC 2 ptr
+D B4CE 5 fcb 10
+C B4CE 음량 13 게이트 48
+D B4D3 8 fcb 10
+C B4D3 o2 G2:6 G2:3 G2:3 G2:6 G2:3 G2:3 o3
+D B4DB 6 fcb 10
+C B4DB C3:6 C3:3 C3:3 D3:6 D3:3 D3:3
+D B4E1 3 fcb 10
+C B4E1 무한 반복, 시작점:
+D B4E4 2 ptr
+D B4E6 3 fcb 10
+C B4E6 템포 19 음색
+D B4E9 2 ptr
+D B4EB 5 fcb 10
+C B4EB 음량 13 게이트 64
+D B4F0 8 fcb 10
+C B4F0 o4 G4:6 o5 D5:6 G5:6 E5:6 C5:12 D5:12
+D B4F8 8 fcb 10
+C B4F8 r:6 o5 D5:6 G5:6 E5:6 C5:24 r:6 o5
+D B500 8 fcb 10
+C B500 D5:6 G5:6 E5:6 C5:12 D5:12 r:6 o5 D5:6
+D B508 8 fcb 10
+C B508 G5:6 E5:6 C5:24 r:6 o4 A4:6 A4:6 G4:6
+D B510 A fcb 10
+C B510 o5 C5:12 게이트 0 D5:12 D5:24 게이트 64 D5:18 r:6
+D B51A 8 fcb 10
+C B51A r:6 o4 A4:6 A4:6 G4:6 o5 C5:12 D5:12
+D B522 8 fcb 10
+C B522 G5:6 E5:6 C5:12 D5:6 o4 B4:6 C5:6 A4:6
+D B52A 8 fcb 10
+C B52A 게이트 0 G4:48 게이트 64 G4:48 r:48 r:48
+D B532 3 fcb 10
+C B532 무한 반복, 시작점:
+D B535 2 ptr
+D B537 3 fcb 10
+C B537 템포 19 음색
+D B53A 2 ptr
+D B53C A fcb 10
+C B53C 음량 17 게이트 64 o4 D4:6 A4:6 o5 D5:6
+D B546 8 fcb 10
+C B546 o4 B4:6 G4:12 A4:12 r:6 A4:6 o5 D5:6
+D B54E 8 fcb 10
+C B54E o4 B4:6 G4:24 r:6 A4:6 o5 D5:6 o4
+D B556 8 fcb 10
+C B556 B4:6 G4:12 A4:12 r:6 A4:6 o5 D5:6 o4
+D B55E 9 fcb 10
+C B55E B4:6 G4:24 r:6 E4:6 E4:6 D4:6 G4:12 게이트 0
+D B567 9 fcb 10
+C B567 A4:12 A4:24 게이트 64 A4:18 r:6 r:6 E4:6 E4:6
+D B570 8 fcb 10
+C B570 D4:6 G4:12 A4:12 o5 D5:6 o4 B4:6 G4:12
+D B578 A fcb 10
+C B578 A4:6 F#4:6 G4:6 E4:6 게이트 0 D4:48 게이트 64 D4:48
+D B582 1 fcb 10
+C B582 음색
+D B583 2 ptr
+D B585 A fcb 10
+C B585 음량 11/14 게이트 48 o5 B5:6 C6:6 A5:6 B5:3
+D B58F 8 fcb 10
+C B58F G5:6 G5:3 A5:6 E5:6 F#5:6 D5:6 E5:6 C5:6
+D B597 7 fcb 10
+C B597 D5:3 o4 B4:6 B4:3 C5:6 A4:6 B4:6
+D B59E 3 fcb 10
+C B59E 무한 반복, 시작점:
+D B5A1 2 ptr
+D B5A3 2 fcb 10
+C B5A3 템포 19
+D B5A5 1 fcb 10
+C B5A5 음색
+D B5A6 2 ptr
+D B5A8 A fcb 10
+C B5A8 음량 14 게이트 48 o4 G4:6 o5 G5:6 C5:6
+D B5B2 7 fcb 10
+C B5B2 D5:3 o4 B4:6 B4:3 C5:6 A4:6 B4:6
+D B5B9 3 fcb 10
+C B5B9 총 8회 연주, 시작점:
+D B5BC 2 ptr
+D B5BE 8 fcb 10
+C B5BE B4:6 o5 B5:6 G5:6 A5:3 E5:6 E5:3 G5:6
+D B5C6 8 fcb 10
+C B5C6 D5:6 E5:6 o4 B4:6 o5 B5:6 G5:6 A5:3
+D B5CE 6 fcb 10
+C B5CE E5:6 E5:3 G5:6 D5:6 E5:6 음색
+D B5D4 2 ptr
+D B5D6 A fcb 10
+C B5D6 음량 11/14 게이트 48 G5:6 A5:6 F#5:6 G5:3 E5:6
+D B5E0 8 fcb 10
+C B5E0 E5:3 F#5:6 C5:6 D5:6 o4 B4:6 C5:6 A4:6
+D B5E8 6 fcb 10
+C B5E8 B4:3 G4:6 G4:3 A4:6 F#4:6 G4:6
+D B5EE 3 fcb 10
+C B5EE 무한 반복, 시작점:
+D B5F1 2 ptr
+D B5F3 A fcb 10
+C B5F3 템포 19 드럼 d13:6 d13:6 r:12 d13:3 d13:3 r:3
+D B5FD 8 fcb 10
+C B5FD d13:3 r:6 d13:6 r:24 d14:3 d14:3 d5:6 r:3
+D B605 6 fcb 10
+C B605 d5:6 r:3 d5:48 선율 끝
+D B60B 3 fcb 10
+C B60B 템포 19 음색
+D B60E 2 ptr
+D B610 A fcb 10
+C B610 음량 8 게이트 96 o2 A2:6 A2:3 r:3 r:3
+D B61A 8 fcb 10
+C B61A o3 G3:3 A3:3 B3:3 o2 A2:3 A2:3 r:3
+D B622 8 fcb 10
+C B622 G2:3 r:6 F2:12 r:24 o2 G2:3 r:6 G#2:3
+D B62A 3 fcb 10
+C B62A r:6 A2:48 끝
+D B62D 3 fcb 10
+C B62D 템포 19 음색
+D B630 2 ptr
+D B632 A fcb 10
+C B632 음량 12 게이트 64 o3 C3:6 C3:3 r:3 r:12
+D B63C 1 fcb 10
+C B63C 음색
+D B63D 2 ptr
+D B63F A fcb 10
+C B63F 음량 6 게이트 64 o4 A4:3 A4:3 r:3 G4:3
+D B649 3 fcb 10
+C B649 r:6 F4:12 음색
+D B64C 2 ptr
+D B64E 9 fcb 10
+C B64E 음량 16 게이트 96 o6 C6:3 D6:3 E6:18
+D B657 1 fcb 10
+C B657 음색
+D B658 2 ptr
+D B65A A fcb 10
+C B65A 음량 12 게이트 64 o2 B2:3 r:6 C3:3 r:6
+D B664 1 fcb 10
+C B664 음색
+D B665 2 ptr
+D B667 A fcb 10
+C B667 음량 16 게이트 96 o6 A6:6 E6:6 C#6:6 o5
+D B671 3 fcb 10
+C B671 A#5:6 A5:24 끝
+D B674 3 fcb 10
+C B674 템포 19 음색
+D B677 2 ptr
+D B679 8 fcb 10
+C B679 음량 9/12 게이트 64 o3 A3:6 A3:3
+D B681 A fcb 10
+C B681 음량 19 r:3 r:12 o4 G4:3 F4:3 E4:3 C4:3
+D B68B A fcb 10
+C B68B o3 A3:3 B3:3 게이트 0 C4:6 게이트 96 F3:24 r:6
+D B695 9 fcb 10
+C B695 음량 16 G3:3 r:6 G#3:3 r:6 A3:48 끝
+D B69E 3 fcb 10
+C B69E 템포 19 음색
+D B6A1 2 ptr
+D B6A3 8 fcb 10
+C B6A3 음량 9/12 게이트 64 o3 E3:6 E3:3
+D B6AB A fcb 10
+C B6AB 음량 19 r:3 r:12 o4 D4:3 C4:3 o3 B3:3
+D B6B5 A fcb 10
+C B6B5 G3:3 F3:3 G3:3 게이트 0 A3:6 게이트 96 C3:24 r:6
+D B6BF 9 fcb 10
+C B6BF 음량 16 D3:3 r:6 D#3:3 r:6 E3:48 끝
+D B6C8 A fcb 10
+C B6C8 템포 19 드럼 d9:6 d9:6 d9:6 d9:6 d9:6 d9:6
+D B6D2 8 fcb 10
+C B6D2 d9:6 d9:6 d9:6 d9:6 d9:6 d9:6 d13:3 d13:3
+D B6DA 4 fcb 10
+C B6DA d13:6 d13:3 d13:3 d13:6
+D B6DE 8 fcb 10
+C B6DE d9:6 d9:6 d9:6 d9:6 d9:6 d9:6 d9:6 d9:6
+D B6E6 3 fcb 10
+C B6E6 총 11회 연주, 시작점:
+D B6E9 2 ptr
+D B6EB 8 fcb 10
+C B6EB d9:6 d9:6 d9:6 d9:6 d13:3 d13:3 d13:6 d13:3
+D B6F3 8 fcb 10
+C B6F3 d13:3 d13:6 d9:6 d9:6 d13:6 d9:6 d9:6 d9:6
+D B6FB 8 fcb 10
+C B6FB d13:6 d9:6 d9:6 d9:6 d13:6 d9:6 d9:6 d9:6
+D B703 8 fcb 10
+C B703 d13:6 d9:6 d9:3 d14:3 d14:6 d5:3 d5:6 d9:3
+D B70B 8 fcb 10
+C B70B d14:6 d5:3 d5:12 r:3 d9:6 d14:6 d5:3 d5:6
+D B713 8 fcb 10
+C B713 r:3 d14:6 d14:6 d5:3 d5:9 d9:6 d9:6 d13:6
+D B71B 8 fcb 10
+C B71B d9:6 d9:6 d9:6 d13:6 d9:6 d9:6 d9:6 d13:6
+D B723 8 fcb 10
+C B723 d9:6 d9:6 d9:6 d13:6 d9:6 d9:3 d14:3 d14:6
+D B72B 8 fcb 10
+C B72B d5:3 d5:6 d9:3 d14:6 d5:3 d5:12 r:3 d9:6
+D B733 8 fcb 10
+C B733 d14:6 d5:3 d5:9 d13:6 d13:6 d13:3 d13:3 d13:6
+D B73B 3 fcb 10
+C B73B 무한 반복, 시작점:
+D B73E 2 ptr
+D B740 3 fcb 10
+C B740 템포 19 음색
+D B743 2 ptr
+D B745 A fcb 10
+C B745 음량 8 게이트 96 o2 E2:3 r:3 E2:3 r:3
+D B74F 8 fcb 10
+C B74F E2:3 r:3 E2:3 r:3 E2:3 r:3 E2:3 r:3
+D B757 8 fcb 10
+C B757 E2:3 r:3 E2:3 r:3 E2:3 r:3 E2:3 r:3
+D B75F 8 fcb 10
+C B75F E2:3 r:3 E2:3 r:3 E2:3 r:3 E2:3 r:3
+D B767 4 fcb 10
+C B767 E2:3 r:3 E2:3 r:3
+D B76B 1 fcb 10
+C B76B o2
+D B76C 8 fcb 10
+C B76C F2:3 E2:9 E2:3 r:3 E2:3 r:3 E2:3 r:3
+D B774 6 fcb 10
+C B774 E2:3 r:3 E2:3 r:3 E2:3 r:3
+D B77A 3 fcb 10
+C B77A 총 4회 연주, 시작점:
+D B77D 2 ptr
+D B77F 8 fcb 10
+C B77F G#2:3 G2:9 G2:3 r:3 G2:3 r:3 G2:3 r:3
+D B787 6 fcb 10
+C B787 G2:3 r:3 G2:3 r:3 G2:3 r:3
+D B78D 3 fcb 10
+C B78D 총 4회 연주, 시작점:
+D B790 2 ptr
+D B792 8 fcb 10
+C B792 o2 B2:3 A#2:9 A#2:3 r:3 A#2:3 r:3 A#2:3
+D B79A 8 fcb 10
+C B79A r:3 A#2:3 r:3 A#2:3 r:3 A#2:3 r:3 o3
+D B7A2 8 fcb 10
+C B7A2 C#3:3 C3:9 C3:3 r:3 C3:3 r:3 C3:3 r:3
+D B7AA 6 fcb 10
+C B7AA C3:3 r:3 C3:3 r:3 C3:3 r:3
+D B7B0 3 fcb 10
+C B7B0 총 2회 연주, 시작점:
+D B7B3 2 ptr
+D B7B5 8 fcb 10
+C B7B5 o2 D2:6 D2:6 D2:6 D2:6 D2:6 D2:6 D2:6
+D B7BD 8 fcb 10
+C B7BD D2:6 D2:6 D2:6 D2:6 D2:6 D2:6 D2:6 D2:6
+D B7C5 8 fcb 10
+C B7C5 D2:6 D2:6 A2:6 D2:6 A2:6 D2:6 A2:6 D2:6
+D B7CD 8 fcb 10
+C B7CD A2:6 D2:6 A2:6 D2:6 A2:6 D2:6 A2:6 D2:6
+D B7D5 8 fcb 10
+C B7D5 A2:6 D2:6 D2:6 D2:6 D2:6 D2:6 D2:6 D2:6
+D B7DD 8 fcb 10
+C B7DD D2:6 D2:6 D2:6 D2:6 D2:6 D2:6 D2:6 D2:6
+D B7E5 8 fcb 10
+C B7E5 D2:6 D2:6 A2:6 D2:6 A2:6 D2:6 A2:6 D2:6
+D B7ED 8 fcb 10
+C B7ED A2:6 D2:6 A2:6 D2:6 A2:6 D2:6 A2:6 D2:6
+D B7F5 4 fcb 10
+C B7F5 A2:6 무한 반복, 시작점:
+D B7F9 2 ptr
+D B7FB 3 fcb 10
+C B7FB 템포 19 음색
+D B7FE 2 ptr
+D B800 A fcb 10
+C B800 음량 14 게이트 224 o2 E2:3 r:3 E2:3 r:3
+D B80A 8 fcb 10
+C B80A E2:3 r:3 E2:3 r:3 E2:3 r:3 E2:3 r:3
+D B812 8 fcb 10
+C B812 E2:3 r:3 E2:3 r:3 E2:3 r:3 E2:3 r:3
+D B81A 8 fcb 10
+C B81A E2:3 r:3 E2:3 r:3 E2:3 r:3 E2:3 r:3
+D B822 5 fcb 10
+C B822 E2:3 r:3 E2:3 r:3 음색
+D B827 2 ptr
+D B829 6 fcb 10
+C B829 음량 14 게이트 224 o3
+D B82F 8 fcb 10
+C B82F E3:6 E3:6 E3:6 E3:6 E3:6 E3:6 E3:6 E3:6
+D B837 3 fcb 10
+C B837 총 4회 연주, 시작점:
+D B83A 2 ptr
+D B83C 8 fcb 10
+C B83C G3:6 G3:6 G3:6 G3:6 G3:6 G3:6 G3:6 G3:6
+D B844 3 fcb 10
+C B844 총 4회 연주, 시작점:
+D B847 2 ptr
+D B849 1 fcb 10
+C B849 o2
+D B84A 8 fcb 10
+C B84A A#2:6 A#2:6 A#2:6 A#2:6 A#2:6 A#2:6 A#2:6 A#2:6
+D B852 8 fcb 10
+C B852 C3:6 C3:6 C3:6 C3:6 C3:6 C3:6 C3:6 C3:6
+D B85A 3 fcb 10
+C B85A 총 2회 연주, 시작점:
+D B85D 2 ptr
+D B85F 1 fcb 10
+C B85F 음색
+D B860 2 ptr
+D B862 A fcb 10
+C B862 음량 16 게이트 64 o5 D5:6 A5:6 A#5:6 A5:3
+D B86C 8 fcb 10
+C B86C G5:6 F5:3 G5:6 C5:6 D5:6 D5:6 A5:6 A#5:6
+D B874 A fcb 10
+C B874 A5:3 C6:6 A#5:3 C6:6 C5:6 o4 음량 19 A4:6
+D B87E 9 fcb 10
+C B87E 드럼 r:3 d9:3 d9:6 d9:3 d9:6 r:3 d9:6
+D B887 8 fcb 10
+C B887 d9:3 d9:12 r:3 r:6 d9:6 d9:3 d9:6 r:3
+D B88F 7 fcb 10
+C B88F d9:6 d9:6 d9:3 d9:9 선율 음색
+D B896 2 ptr
+D B898 A fcb 10
+C B898 음량 16 게이트 64 o5 D5:6 A5:6 A#5:6 A5:3
+D B8A2 8 fcb 10
+C B8A2 G5:6 F5:3 G5:6 C5:6 D5:6 D5:6 A5:6 A#5:6
+D B8AA 9 fcb 10
+C B8AA A5:3 C6:6 A#5:3 C6:6 C6:6 음량 19 G5:6
+D B8B3 9 fcb 10
+C B8B3 드럼 r:3 d9:3 d9:6 d9:3 d9:6 r:3 d9:6
+D B8BC 8 fcb 10
+C B8BC d9:3 d9:12 r:3 r:6 d9:6 d9:3 d9:9 d9:6
+D B8C4 7 fcb 10
+C B8C4 d9:6 d9:3 d9:3 d9:6 선율 음색
+D B8CB 2 ptr
+D B8CD 6 fcb 10
+C B8CD 음량 22 게이트 64 o4
+D B8D3 8 fcb 10
+C B8D3 E4:6 B4:6 E4:6 C5:6 B4:6 E4:6 G#4:6 B4:6
+D B8DB 3 fcb 10
+C B8DB 총 4회 연주, 시작점:
+D B8DE 2 ptr
+D B8E0 8 fcb 10
+C B8E0 G4:6 B4:6 G4:6 C5:6 B4:6 G4:6 B4:6 C5:6
+D B8E8 3 fcb 10
+C B8E8 총 4회 연주, 시작점:
+D B8EB 2 ptr
+D B8ED 8 fcb 10
+C B8ED o3 A#3:6 o4 F4:6 A#4:6 F4:6 o3 A#3:6
+D B8F5 8 fcb 10
+C B8F5 o4 F4:6 A#4:6 F4:6 C4:6 G4:6 C5:6 G4:6
+D B8FD 7 fcb 10
+C B8FD C4:6 G4:6 C5:6 G4:6 총 2회 연주, 시작점:
+D B904 2 ptr
+D B906 3 fcb 10
+C B906 무한 반복, 시작점:
+D B909 2 ptr
+D B90B 3 fcb 10
+C B90B 템포 19 음색
+D B90E 2 ptr
+D B910 A fcb 10
+C B910 음량 22 게이트 64 o2 E2:3 r:3 E2:3 r:3
+D B91A 8 fcb 10
+C B91A E2:3 r:3 E2:3 r:3 E2:3 r:3 E2:3 r:3
+D B922 8 fcb 10
+C B922 E2:3 r:3 E2:3 r:3 E2:3 r:3 E2:3 r:3
+D B92A 8 fcb 10
+C B92A E2:3 r:3 E2:3 r:3 E2:3 r:3 E2:3 r:3
+D B932 4 fcb 10
+C B932 E2:3 r:3 E2:3 r:3
+D B936 1 fcb 10
+C B936 음색
+D B937 2 ptr
+D B939 A fcb 10
+C B939 음량 12 게이트 80 o4 A4:3 게이트 0 G#4:12
+D B943 5 fcb 10
+C B943 G#4:6 게이트 80 G#4:3 음색
+D B948 2 ptr
+D B94A A fcb 10
+C B94A 음량 17 게이트 224 o4 B4:6 A4:6 B4:6 C5:6
+D B954 3 fcb 10
+C B954 총 4회 연주, 시작점:
+D B957 2 ptr
+D B959 1 fcb 10
+C B959 음색
+D B95A 2 ptr
+D B95C A fcb 10
+C B95C 음량 12 게이트 80 o4 C5:3 게이트 0 B4:12
+D B966 5 fcb 10
+C B966 B4:6 게이트 80 B4:3 음색
+D B96B 2 ptr
+D B96D A fcb 10
+C B96D 음량 17 게이트 224 o5 D5:6 C5:6 D5:6 D#5:6
+D B977 3 fcb 10
+C B977 총 4회 연주, 시작점:
+D B97A 2 ptr
+D B97C 1 fcb 10
+C B97C 음색
+D B97D 2 ptr
+D B97F A fcb 10
+C B97F 음량 12 게이트 80 o5 D#5:3 게이트 0 D5:12
+D B989 5 fcb 10
+C B989 D5:6 게이트 80 D5:3 음색
+D B98E 2 ptr
+D B990 A fcb 10
+C B990 음량 13/17 게이트 224 o4 A#4:6 A4:6 A#4:6 C5:6
+D B99A 1 fcb 10
+C B99A 음색
+D B99B 2 ptr
+D B99D A fcb 10
+C B99D 음량 12 게이트 80 o5 F5:3 게이트 0 E5:12
+D B9A7 5 fcb 10
+C B9A7 E5:6 게이트 80 E5:3 음색
+D B9AC 2 ptr
+D B9AE A fcb 10
+C B9AE 음량 13/17 게이트 224 o4 A#4:6 A4:6 A#4:6 C5:6
+D B9B8 3 fcb 10
+C B9B8 총 2회 연주, 시작점:
+D B9BB 2 ptr
+D B9BD 1 fcb 10
+C B9BD 음색
+D B9BE 2 ptr
+D B9C0 A fcb 10
+C B9C0 음량 19 게이트 64 o4 A4:6 o5 D5:6 D#5:6
+D B9CA 8 fcb 10
+C B9CA D5:3 C5:6 o4 A#4:3 o5 C5:6 o4 G4:6
+D B9D2 8 fcb 10
+C B9D2 A4:6 A4:6 o5 D5:6 D#5:6 D5:3 F5:6 D#5:3
+D B9DA A fcb 10
+C B9DA F5:6 o4 G4:6 o5 음량 16 게이트 0 D5:6
+D B9E4 7 fcb 10
+C B9E4 o5 D5:36 게이트 48 D5:9 r:3 음색
+D B9EB 2 ptr
+D B9ED A fcb 10
+C B9ED 음량 20 게이트 64 o5 F5:6 F5:6 A5:6 C6:6
+D B9F7 6 fcb 10
+C B9F7 o5 F5:6 F5:6 A5:6 C6:6 음색
+D B9FD 2 ptr
+D B9FF A fcb 10
+C B9FF 음량 19 게이트 64 o4 A4:6 o5 D5:6 D#5:6
+D BA09 8 fcb 10
+C BA09 D5:3 C5:6 o4 A#4:3 o5 C5:6 o4 G4:6
+D BA11 8 fcb 10
+C BA11 A4:6 A4:6 o5 D5:6 D#5:6 D5:3 F5:6 D#5:3
+D BA19 A fcb 10
+C BA19 F5:6 F5:6 o6 음량 16 게이트 0 D6:6 D6:36
+D BA23 5 fcb 10
+C BA23 게이트 48 D6:9 r:3 음색
+D BA28 2 ptr
+D BA2A A fcb 10
+C BA2A 음량 20 게이트 64 o5 F5:6 F5:6 A5:6 C6:6
+D BA34 8 fcb 10
+C BA34 o5 F5:6 F5:6 o6 F6:12 무한 반복, 시작점:
+D BA3C 2 ptr
+D BA3E 3 fcb 10
+C BA3E 템포 19 음색
+D BA41 2 ptr
+D BA43 A fcb 10
+C BA43 음량 22 게이트 64 o2 E2:3 r:3 E2:3 r:3
+D BA4D 8 fcb 10
+C BA4D E2:3 r:3 E2:3 r:3 E2:3 r:3 E2:3 r:3
+D BA55 8 fcb 10
+C BA55 E2:3 r:3 E2:3 r:3 E2:3 r:3 E2:3 r:3
+D BA5D 8 fcb 10
+C BA5D E2:3 r:3 E2:3 r:3 E2:3 r:3 E2:3 r:3
+D BA65 4 fcb 10
+C BA65 E2:3 r:3 E2:3 r:3
+D BA69 1 fcb 10
+C BA69 음색
+D BA6A 2 ptr
+D BA6C A fcb 10
+C BA6C 음량 12 게이트 80 o4 F4:3 게이트 0 E4:12
+D BA76 5 fcb 10
+C BA76 E4:6 게이트 80 E4:3 음색
+D BA7B 2 ptr
+D BA7D A fcb 10
+C BA7D 음량 17 게이트 224 o4 G#4:6 E4:6 G#4:6 A4:6
+D BA87 3 fcb 10
+C BA87 총 4회 연주, 시작점:
+D BA8A 2 ptr
+D BA8C 1 fcb 10
+C BA8C 음색
+D BA8D 2 ptr
+D BA8F A fcb 10
+C BA8F 음량 12 게이트 80 o4 G#4:3 게이트 0 G4:12
+D BA99 5 fcb 10
+C BA99 G4:6 게이트 80 G4:3 음색
+D BA9E 2 ptr
+D BAA0 A fcb 10
+C BAA0 음량 17 게이트 224 o4 B4:6 G4:6 B4:6 C5:6
+D BAAA 3 fcb 10
+C BAAA 총 4회 연주, 시작점:
+D BAAD 2 ptr
+D BAAF 1 fcb 10
+C BAAF 음색
+D BAB0 2 ptr
+D BAB2 A fcb 10
+C BAB2 음량 12 게이트 80 o3 B3:3 게이트 0 A#3:12
+D BABC 5 fcb 10
+C BABC A#3:6 게이트 80 A#3:3 음색
+D BAC1 2 ptr
+D BAC3 A fcb 10
+C BAC3 음량 13/17 게이트 224 o4 D4:6 D4:6 D4:6 D4:6
+D BACD 1 fcb 10
+C BACD 음색
+D BACE 2 ptr
+D BAD0 A fcb 10
+C BAD0 음량 13 게이트 80 o4 C#4:3 게이트 0 C4:12
+D BADA 5 fcb 10
+C BADA C4:6 게이트 80 C4:3 음색
+D BADF 2 ptr
+D BAE1 A fcb 10
+C BAE1 음량 13/17 게이트 224 o4 E4:6 E4:6 E4:6 E4:6
+D BAEB 3 fcb 10
+C BAEB 총 2회 연주, 시작점:
+D BAEE 2 ptr
+D BAF0 1 fcb 10
+C BAF0 음색
+D BAF1 2 ptr
+D BAF3 5 fcb 10
+C BAF3 음량 18 게이트 64
+D BAF8 7 fcb 10
+C BAF8 o5 D5:6 A5:6 o6 D6:6 o5 A5:6
+D BAFF 3 fcb 10
+C BAFF 총 4회 연주, 시작점:
+D BB02 2 ptr
+D BB04 8 fcb 10
+C BB04 o5 D5:6 A5:6 o6 D6:6 o5 A5:6 o5
+D BB0C 8 fcb 10
+C BB0C D5:6 A5:6 o6 D6:6 o5 A5:6 o5 D5:6
+D BB14 8 fcb 10
+C BB14 A5:6 o6 D6:6 o5 A5:6 o5 D5:6 A5:6
+D BB1C 4 fcb 10
+C BB1C o6 D6:6 o5 A5:6
+D BB20 7 fcb 10
+C BB20 o5 D5:6 A5:6 o6 D6:6 o5 A5:6
+D BB27 3 fcb 10
+C BB27 총 4회 연주, 시작점:
+D BB2A 2 ptr
+D BB2C 8 fcb 10
+C BB2C o5 D5:6 A5:6 o6 D6:6 o5 A5:6 o5
+D BB34 8 fcb 10
+C BB34 D5:6 A5:6 o6 D6:6 o5 A5:6 o5 D5:6
+D BB3C 8 fcb 10
+C BB3C A5:6 o6 D6:6 o5 A5:6 o5 D5:6 A5:6
+D BB44 5 fcb 10
+C BB44 o6 D6:12 무한 반복, 시작점:
+D BB49 2 ptr
+D BB4B 4 fcb 10
+C BB4B 템포 21 드럼
+D BB4F 8 fcb 10
+C BB4F d9:3 d9:3 d9:3 d9:3 d9:6 d13:6 d9:12 d9:3
+D BB57 8 fcb 10
+C BB57 d9:3 d9:3 d9:3 d9:6 d13:6 d13:6 d13:3 d13:3
+D BB5F 8 fcb 10
+C BB5F d9:3 d9:3 d9:3 d9:3 d9:6 d13:6 d9:12 d9:3
+D BB67 8 fcb 10
+C BB67 d9:3 d9:3 d9:3 d9:6 d13:6 d13:3 d13:3 d13:6
+D BB6F 3 fcb 10
+C BB6F 총 4회 연주, 시작점:
+D BB72 2 ptr
+D BB74 8 fcb 10
+C BB74 d13:3 d13:6 d13:3 d13:6 d14:3 d14:3 d14:3 d14:3
+D BB7C 8 fcb 10
+C BB7C d14:6 d5:3 d5:3 d5:3 d5:3 d5:6 d6:3 d6:3
+D BB84 6 fcb 10
+C BB84 d6:3 d6:3 d6:6 총 4회 연주, 시작점:
+D BB8A 2 ptr
+D BB8C 8 fcb 10
+C BB8C d14:3 d14:3 d14:3 d5:3 d5:6 d13:6 d13:6 d13:3
+D BB94 4 fcb 10
+C BB94 d13:3 무한 반복, 시작점:
+D BB98 2 ptr
+D BB9A 3 fcb 10
+C BB9A 템포 21 음색
+D BB9D 2 ptr
+D BB9F 3 fcb 10
+C BB9F 음량 8
+D BBA2 2 fcb 10
+C BBA2 게이트 96
+D BBA4 8 fcb 10
+C BBA4 o2 A2:3 B2:3 A2:3 C3:3 A2:3 B2:3 A2:3
+D BBAC 8 fcb 10
+C BBAC B2:3 A2:3 o3 D3:3 o2 A2:3 B2:3 A2:3
+D BBB4 8 fcb 10
+C BBB4 B2:3 A2:3 C3:3 A2:3 B2:3 A2:3 B2:3 A2:3
+D BBBC 8 fcb 10
+C BBBC o3 D3:3 o2 A2:3 B2:3 B2:3 C3:3 B2:3
+D BBC4 8 fcb 10
+C BBC4 o3 D3:3 o2 B2:3 C3:3 B2:3 C3:3 B2:3
+D BBCC 8 fcb 10
+C BBCC o3 E3:3 o2 B2:3 C3:3 B2:3 C3:3 B2:3
+D BBD4 8 fcb 10
+C BBD4 o3 D3:3 o2 B2:3 C3:3 B2:3 C3:3 B2:3
+D BBDC 8 fcb 10
+C BBDC o3 E3:3 o2 B2:3 C3:3 o3 C3:3 D3:3
+D BBE4 8 fcb 10
+C BBE4 C3:3 E3:3 C3:3 D3:3 C3:3 D3:3 C3:3 E3:3
+D BBEC 8 fcb 10
+C BBEC C3:3 D3:3 C3:3 D3:3 C3:3 E3:3 C3:3 D3:3
+D BBF4 8 fcb 10
+C BBF4 C3:3 D3:3 C3:3 E3:3 C3:3 D3:3 D3:3 E3:3
+D BBFC 8 fcb 10
+C BBFC D3:3 F3:3 D3:3 E3:3 D3:3 E3:3 D3:3 F3:3
+D BC04 8 fcb 10
+C BC04 D3:3 E3:3 D3:3 E3:3 D3:3 F3:3 D3:3 E3:3
+D BC0C 6 fcb 10
+C BC0C D3:3 E3:3 D3:3 F3:3 D3:3 E3:3
+D BC12 3 fcb 10
+C BC12 총 2회 연주, 시작점:
+D BC15 2 ptr
+D BC17 9 fcb 10
+C BC17 게이트 64 o2 A2:3 A2:6 G2:3 G2:6 F2:12 F2:3
+D BC20 8 fcb 10
+C BC20 E2:3 F2:12 F2:3 E2:3 E2:18 F2:3 F2:6 A#2:3
+D BC28 8 fcb 10
+C BC28 A#2:6 A2:12 A2:3 G2:3 A2:12 A2:3 G2:3 A2:18
+D BC30 3 fcb 10
+C BC30 총 2회 연주, 시작점:
+D BC33 2 ptr
+D BC35 8 fcb 10
+C BC35 게이트 96 A2:3 A2:3 A2:3 A2:3 A2:6 r:18
+D BC3D 3 fcb 10
+C BC3D 무한 반복, 시작점:
+D BC40 2 ptr
+D BC42 3 fcb 10
+C BC42 템포 21 음색
+D BC45 2 ptr
+D BC47 5 fcb 10
+C BC47 음량 10 게이트 64
+D BC4C 8 fcb 10
+C BC4C o4 A4:6 A4:3 G4:3 A4:6 A4:6 A4:3 G4:3
+D BC54 8 fcb 10
+C BC54 A4:6 A4:6 A4:3 G4:3 A4:6 C5:6 B4:6 G4:6
+D BC5C 3 fcb 10
+C BC5C 총 3회 연주, 시작점:
+D BC5F 2 ptr
+D BC61 8 fcb 10
+C BC61 A4:6 A4:3 G4:3 A4:6 A4:6 A4:3 G4:3 A4:6
+D BC69 7 fcb 10
+C BC69 E4:6 E4:3 D4:3 E4:6 C5:6 B4:6 G4:6
+D BC70 8 fcb 10
+C BC70 o4 A4:6 A4:3 G4:3 A4:6 A4:6 A4:3 G4:3
+D BC78 8 fcb 10
+C BC78 A4:6 A4:6 A4:3 G4:3 A4:6 C5:6 B4:6 G4:6
+D BC80 3 fcb 10
+C BC80 총 3회 연주, 시작점:
+D BC83 2 ptr
+D BC85 8 fcb 10
+C BC85 A4:6 A4:3 G4:3 A4:6 A4:6 A4:3 G4:3 A4:6
+D BC8D 8 fcb 10
+C BC8D E4:6 E4:3 D4:3 E4:6 E4:6 G4:6 G#4:6 음색
+D BC95 2 ptr
+D BC97 A fcb 10
+C BC97 음량 25 게이트 96 o5 r:18 A5:3 A5:3 A5:3
+D BCA1 8 fcb 10
+C BCA1 A5:3 A5:3 A5:3 B5:3 B5:3 B5:3 B5:3 B5:3
+D BCA9 8 fcb 10
+C BCA9 B5:3 C6:3 C6:3 C6:3 C6:3 C6:3 C6:3 o6
+D BCB1 8 fcb 10
+C BCB1 D6:3 D6:3 D6:3 D6:3 D6:3 D6:3 o5 A5:3
+D BCB9 8 fcb 10
+C BCB9 A5:3 A5:3 A5:3 A5:3 A5:3 B5:3 B5:3 B5:3
+D BCC1 8 fcb 10
+C BCC1 B5:3 B5:3 B5:3 C6:3 C6:3 C6:3 C6:3 C6:3
+D BCC9 8 fcb 10
+C BCC9 C6:3 o6 E6:3 E6:3 E6:3 E6:3 E6:3 E6:3
+D BCD1 8 fcb 10
+C BCD1 o5 A5:3 A5:3 A5:3 A5:3 A5:3 A5:3 B5:3
+D BCD9 8 fcb 10
+C BCD9 B5:3 B5:3 B5:3 B5:3 B5:3 C6:3 C6:3 C6:3
+D BCE1 8 fcb 10
+C BCE1 C6:3 C6:3 C6:3 o6 D6:3 D6:3 D6:3 D6:3
+D BCE9 8 fcb 10
+C BCE9 D6:3 D6:3 o5 A5:3 A5:3 A5:3 A5:3 A5:3
+D BCF1 8 fcb 10
+C BCF1 A5:3 B5:3 B5:3 B5:3 B5:3 B5:3 B5:3 C6:3
+D BCF9 A fcb 10
+C BCF9 C6:3 C6:3 C6:3 C6:6 음량 22 o6 A6:3 A6:3
+D BD03 7 fcb 10
+C BD03 A6:3 A6:3 A6:6 r:18 무한 반복, 시작점:
+D BD0A 2 ptr
+D BD0C 3 fcb 10
+C BD0C 템포 21 음색
+D BD0F 2 ptr
+D BD11 5 fcb 10
+C BD11 음량 8 게이트 64
+D BD16 8 fcb 10
+C BD16 o3 A3:3 A3:6 A3:3 C4:3 B3:3 A3:18 A3:3
+D BD1E 8 fcb 10
+C BD1E A3:6 A3:3 C4:3 B3:3 A3:18 B3:3 B3:6 B3:3
+D BD26 8 fcb 10
+C BD26 o4 D4:3 C4:3 o3 B3:18 B3:3 B3:6 B3:3
+D BD2E 8 fcb 10
+C BD2E o4 D4:3 C4:3 o3 B3:18 o4 C4:3 C4:6
+D BD36 8 fcb 10
+C BD36 C4:3 E4:3 D4:3 C4:18 C4:3 C4:6 C4:3 E4:3
+D BD3E 8 fcb 10
+C BD3E D4:3 C4:18 D4:3 D4:6 D4:3 F4:3 E4:3 D4:18
+D BD46 8 fcb 10
+C BD46 E4:3 E4:6 E4:3 G4:3 F4:3 E4:6 G4:6 G#4:6
+D BD4E 3 fcb 10
+C BD4E 총 2회 연주, 시작점:
+D BD51 2 ptr
+D BD53 1 fcb 10
+C BD53 음색
+D BD54 2 ptr
+D BD56 A fcb 10
+C BD56 음량 16 게이트 48 o5 A5:3 A5:6 G5:3 G5:6
+D BD60 2 fcb 10
+C BD60 F5:12 음색
+D BD62 2 ptr
+D BD64 A fcb 10
+C BD64 음량 12/16 게이트 48 o4 F4:3 E4:3 F4:9 r:3
+D BD6E 5 fcb 10
+C BD6E F4:3 E4:3 F4:12 r:6 음색
+D BD73 2 ptr
+D BD75 A fcb 10
+C BD75 음량 16 게이트 48 o5 F5:3 F5:6 A#5:3 A#5:6
+D BD7F 2 fcb 10
+C BD7F A5:12 음색
+D BD81 2 ptr
+D BD83 A fcb 10
+C BD83 음량 12/16 게이트 48 o4 A4:3 G4:3 A4:9 r:3
+D BD8D 7 fcb 10
+C BD8D A4:3 G4:3 A4:12 r:6 총 2회 연주, 시작점:
+D BD94 2 ptr
+D BD96 1 fcb 10
+C BD96 음색
+D BD97 2 ptr
+D BD99 A fcb 10
+C BD99 음량 21/24 게이트 48 o6 E6:3 E6:3 E6:3 E6:3
+D BDA3 5 fcb 10
+C BDA3 E6:6 r:18 무한 반복, 시작점:
+D BDA8 2 ptr
+D BDAA 3 fcb 10
+C BDAA 템포 21 음색
+D BDAD 2 ptr
+D BDAF 5 fcb 10
+C BDAF 음량 8 게이트 64
+D BDB4 8 fcb 10
+C BDB4 o3 E3:3 E3:6 E3:3 G3:3 F3:3 E3:18 E3:3
+D BDBC 8 fcb 10
+C BDBC E3:6 E3:3 G3:3 F3:3 E3:18 F3:3 F3:6 F3:3
+D BDC4 8 fcb 10
+C BDC4 A3:3 G3:3 F3:18 F3:3 F3:6 F3:3 A3:3 G3:3
+D BDCC 8 fcb 10
+C BDCC F3:18 G3:3 G3:6 G3:3 B3:3 A3:3 G3:18 G3:3
+D BDD4 8 fcb 10
+C BDD4 G3:6 G3:3 B3:3 A3:3 G3:18 A3:3 A3:6 A3:3
+D BDDC 8 fcb 10
+C BDDC C4:3 B3:3 A3:18 B3:3 B3:6 B3:3 o4 D4:3
+D BDE4 6 fcb 10
+C BDE4 C4:3 o3 B3:6 o4 D4:6 D#4:6
+D BDEA 3 fcb 10
+C BDEA 총 2회 연주, 시작점:
+D BDED 2 ptr
+D BDEF 1 fcb 10
+C BDEF 음색
+D BDF0 2 ptr
+D BDF2 A fcb 10
+C BDF2 음량 16 게이트 48 o5 E5:3 E5:6 D5:3 D5:6
+D BDFC 2 fcb 10
+C BDFC C5:12 음색
+D BDFE 2 ptr
+D BE00 A fcb 10
+C BE00 음량 12/16 게이트 48 o4 C4:3 C4:3 C4:9 r:3
+D BE0A 5 fcb 10
+C BE0A C4:3 C4:3 C4:12 r:6 음색
+D BE0F 2 ptr
+D BE11 A fcb 10
+C BE11 음량 16 게이트 48 o5 C5:3 C5:6 F5:3 F5:6
+D BE1B 2 fcb 10
+C BE1B E5:12 음색
+D BE1D 2 ptr
+D BE1F A fcb 10
+C BE1F 음량 12/16 게이트 48 o4 E4:3 E4:3 E4:9 r:3
+D BE29 7 fcb 10
+C BE29 E4:3 E4:3 E4:12 r:6 총 2회 연주, 시작점:
+D BE30 2 ptr
+D BE32 1 fcb 10
+C BE32 음색
+D BE33 2 ptr
+D BE35 A fcb 10
+C BE35 음량 21/24 게이트 48 o5 A5:3 A5:3 A5:3 A5:3
+D BE3F 5 fcb 10
+C BE3F A5:6 r:18 무한 반복, 시작점:
+D BE44 2 ptr
+D BE46 A fcb 10
+C BE46 템포 11 드럼 d9:24 d9:24 d9:24 d9:24 d14:6 d14:6
+D BE50 8 fcb 10
+C BE50 d14:6 d14:6 d5:6 d5:6 d5:12 d9:24 d9:24 d9:24
+D BE58 8 fcb 10
+C BE58 d9:24 d14:6 d14:6 d14:12 d5:6 d5:6 d5:12 d9:24
+D BE60 8 fcb 10
+C BE60 d9:24 d9:24 d9:24 d14:6 d14:6 d14:6 d14:6 d5:6
+D BE68 8 fcb 10
+C BE68 d5:6 d5:12 d9:24 d9:24 d9:24 d9:24 d6:6 d6:6
+D BE70 5 fcb 10
+C BE70 d6:12 d13:6 d13:6 d13:6 d13:6
+D BE75 8 fcb 10
+C BE75 d9:18 d9:18 d13:12 d9:12 d9:12 d13:12 d9:12 d14:6
+D BE7D 8 fcb 10
+C BE7D d14:6 d14:6 d5:6 d5:6 d5:6 총 2회 연주, 시작점:
+D BE85 2 ptr
+D BE87 8 fcb 10
+C BE87 d9:18 d9:18 d13:12 d11:12 d9:18 d9:18 d13:12 d11:12
+D BE8F 4 fcb 10
+C BE8F d9:18 d9:18 d13:12 d11:12
+D BE93 7 fcb 10
+C BE93 d9:6 d9:6 d9:6 d9:6 d9:12 d13:12 d9:24
+D BE9A 3 fcb 10
+C BE9A 총 3회 연주, 시작점:
+D BE9D 2 ptr
+D BE9F 8 fcb 10
+C BE9F d11:18 d11:18 d11:18 d11:18 d9:6 d9:6 d9:6 d9:6
+D BEA7 8 fcb 10
+C BEA7 d9:12 d13:12 d9:24 d9:6 d9:6 d9:6 d9:6 d9:12
+D BEAF 8 fcb 10
+C BEAF d14:6 d14:6 d14:6 d5:6 d5:6 d5:6 d9:6 d9:6
+D BEB7 8 fcb 10
+C BEB7 d9:6 d13:18 d9:12 d9:6 d13:18 d9:6 d9:6 d9:6
+D BEBF 8 fcb 10
+C BEBF d13:18 d9:12 d9:6 d13:6 d13:6 d13:6 d13:18 d13:18
+D BEC7 8 fcb 10
+C BEC7 d13:12 d13:12 d14:6 d14:6 d5:6 d5:6 d13:18 d13:18
+D BECF 8 fcb 10
+C BECF d13:12 d13:12 d14:6 d14:6 d5:12 무한 반복, 시작점:
+D BED7 2 ptr
+D BED9 3 fcb 10
+C BED9 템포 11 음색
+D BEDC 2 ptr
+D BEDE 6 fcb 10
+C BEDE 음량 9 게이트 96 o2
+D BEE4 6 fcb 10
+C BEE4 A#2:24 B2:24 A#2:24 B2:24 A#2:24 B2:24
+D BEEA 3 fcb 10
+C BEEA 총 4회 연주, 시작점:
+D BEED 2 ptr
+D BEEF 1 fcb 10
+C BEEF o3
+D BEF0 5 fcb 10
+C BEF0 C3:6 C4:6 총 22회 연주, 시작점:
+D BEF5 2 ptr
+D BEF7 8 fcb 10
+C BEF7 C#3:18 C3:18 o2 A#2:6 r:6 G#2:6 r:6 A#2:18
+D BEFF 8 fcb 10
+C BEFF G#2:18 F#2:6 r:6 F2:6 r:6 F#2:18 F2:18 D#2:6
+D BF07 4 fcb 10
+C BF07 r:6 C#2:6 r:6 o3
+D BF0B 5 fcb 10
+C BF0B C3:6 C4:6 총 18회 연주, 시작점:
+D BF10 2 ptr
+D BF12 8 fcb 10
+C BF12 C3:6 C3:6 C3:6 C3:6 C3:6 C3:6 C3:6 C3:6
+D BF1A 4 fcb 10
+C BF1A C3:6 C3:6 C3:6 C3:6
+D BF1E 5 fcb 10
+C BF1E C3:6 C4:6 총 12회 연주, 시작점:
+D BF23 2 ptr
+D BF25 7 fcb 10
+C BF25 o2 C#2:6 o3 C#3:6 총 6회 연주, 시작점:
+D BF2C 2 ptr
+D BF2E 7 fcb 10
+C BF2E o3 C#3:6 o4 C#4:6 총 6회 연주, 시작점:
+D BF35 2 ptr
+D BF37 8 fcb 10
+C BF37 o3 D#3:18 D#3:18 D3:12 D3:12 C#3:6 C#3:6 C#3:6
+D BF3F 8 fcb 10
+C BF3F C#3:6 D#3:18 D#3:18 F3:12 F3:12 F#3:6 G#3:6 G#3:6
+D BF47 4 fcb 10
+C BF47 G#3:6 무한 반복, 시작점:
+D BF4B 2 ptr
+D BF4D 3 fcb 10
+C BF4D 템포 11 음색
+D BF50 2 ptr
+D BF52 A fcb 10
+C BF52 음량 12 게이트 48 o4 게이트 0 F#4:48 F#4:48
+D BF5C A fcb 10
+C BF5C 게이트 48 F#4:48 게이트 0 C5:48 C5:48 게이트 48 C5:48
+D BF66 A fcb 10
+C BF66 게이트 0 G#4:48 G#4:48 게이트 48 G#4:48 o5 게이트 0
+D BF70 5 fcb 10
+C BF70 D5:48 D5:48 게이트 48 D5:48
+D BF75 1 fcb 10
+C BF75 음색
+D BF76 2 ptr
+D BF78 A fcb 10
+C BF78 음량 7 게이트 128 o3 A#3:6 r:12 o4 D#4:6
+D BF82 8 fcb 10
+C BF82 r:12 A#4:6 r:6 o5 D#5:6 r:6 o4 C4:6
+D BF8A 5 fcb 10
+C BF8A r:6 o5 F5:6 r:18 음색
+D BF8F 2 ptr
+D BF91 A fcb 10
+C BF91 음량 12 게이트 64 o4 C4:6 F4:6 F4:6 C5:6
+D BF9B 6 fcb 10
+C BF9B o5 C6:6 C5:6 총 2회 연주, 시작점:
+D BFA1 2 ptr
+D BFA3 1 fcb 10
+C BFA3 음색
+D BFA4 2 ptr
+D BFA6 6 fcb 10
+C BFA6 음량 5 게이트 48 o4
+D BFAC 8 fcb 10
+C BFAC A#4:6 o5 A#5:6 G#5:6 F#5:6 F5:6 D#5:6 C#5:6
+D BFB4 7 fcb 10
+C BFB4 C5:6 o4 A#4:6 G#4:6 총 3회 연주, 시작점:
+D BFBB 2 ptr
+D BFBD 1 fcb 10
+C BFBD 음색
+D BFBE 2 ptr
+D BFC0 9 fcb 10
+C BFC0 음량 13 게이트 48 o3 G3:72 F#3:72 F3:72
+D BFC9 1 fcb 10
+C BFC9 음색
+D BFCA 2 ptr
+D BFCC A fcb 10
+C BFCC 음량 9/12 게이트 64 o4 D#4:6 o3 A#3:6 G3:6
+D BFD6 1 fcb 10
+C BFD6 음색
+D BFD7 2 ptr
+D BFD9 9 fcb 10
+C BFD9 음량 9/12 게이트 64 o3 D4:6 A3:6 F#3:6
+D BFE2 1 fcb 10
+C BFE2 음색
+D BFE3 2 ptr
+D BFE5 9 fcb 10
+C BFE5 음량 9/12 게이트 64 o3 C#4:6 G#3:6 F#3:6
+D BFEE 1 fcb 10
+C BFEE 음색
+D BFEF 2 ptr
+D BFF1 9 fcb 10
+C BFF1 음량 9/12 게이트 64 o3 C4:6 G3:6 D#3:6
+D BFFA 1 fcb 10
+C BFFA 음색
+D BFFB 2 ptr
+D BFFD 8 fcb 10
+C BFFD 음량 16 게이트 48 o4 G4:72 F#4:72
+D C005 1 fcb 10
+C C005 음색
+D C006 2 ptr
+D C008 A fcb 10
+C C008 음량 8 게이트 64 o3 C#3:6 C#3:6 C#3:6 C#3:6
+D C012 6 fcb 10
+C C012 C#3:6 C#3:6 C#3:12 C#3:6 D#3:18 음색
+D C018 2 ptr
+D C01A A fcb 10
+C C01A 음량 6/8 게이트 64 o3 C#4:6 C#4:6 C#4:6 C#4:6
+D C024 6 fcb 10
+C C024 C#4:6 C#4:6 C#4:12 o4 D#4:12 음색
+D C02A 2 ptr
+D C02C A fcb 10
+C C02C 음량 13/16 게이트 64 o4 G4:6 A#4:6 o5 D#5:6
+D C036 8 fcb 10
+C C036 D#5:6 D#5:6 o4 A#4:6 A#4:6 A#4:6 o5 D5:6
+D C03E 8 fcb 10
+C C03E D5:6 o4 A#4:6 A#4:6 C#5:6 C#5:6 G#4:6 G#4:6
+D C046 8 fcb 10
+C C046 o5 D#5:6 D#5:6 D#5:6 o4 A#4:6 A#4:6 A#4:6
+D C04E 7 fcb 10
+C C04E o5 F5:6 F5:6 C5:6 C5:6 F#5:6 G#5:18
+D C055 3 fcb 10
+C C055 무한 반복, 시작점:
+D C058 2 ptr
+D C05A 3 fcb 10
+C C05A 템포 11 음색
+D C05D 2 ptr
+D C05F A fcb 10
+C C05F 음량 16 게이트 48 o3 게이트 0 F#3:48 F#3:48
+D C069 A fcb 10
+C C069 게이트 48 F#3:48 게이트 0 G3:48 G3:48 게이트 48 G3:48
+D C073 A fcb 10
+C C073 게이트 0 G#3:48 G#3:48 게이트 48 G#3:48 게이트 0 A3:48
+D C07D 4 fcb 10
+C C07D A3:48 게이트 48 A3:48
+D C081 1 fcb 10
+C C081 음색
+D C082 2 ptr
+D C084 A fcb 10
+C C084 음량 12 게이트 64 o4 D#4:6 r:12 F#4:6 r:12
+D C08E 8 fcb 10
+C C08E o5 D#5:6 r:6 F#5:6 r:6 o4 F4:6 r:6
+D C096 4 fcb 10
+C C096 o5 A5:6 r:18 음색
+D C09A 2 ptr
+D C09C A fcb 10
+C C09C 음량 15 게이트 64 o3 C#3:6 C3:6 D#3:6 C3:6
+D C0A6 5 fcb 10
+C C0A6 F3:6 C3:6 총 2회 연주, 시작점:
+D C0AB 2 ptr
+D C0AD 1 fcb 10
+C C0AD 음색
+D C0AE 2 ptr
+D C0B0 A fcb 10
+C C0B0 음량 16/17 게이트 48 o5 C#5:36 C#5:12 C#5:12 C#5:36
+D C0BA 6 fcb 10
+C C0BA C#5:12 C#5:12 C5:36 C#5:12 C5:12 음색
+D C0C0 2 ptr
+D C0C2 6 fcb 10
+C C0C2 음량 15 게이트 64 o2
+D C0C8 5 fcb 10
+C C0C8 C2:6 C3:6 총 18회 연주, 시작점:
+D C0CD 2 ptr
+D C0CF 8 fcb 10
+C C0CF C3:6 C3:6 C3:6 B2:6 B2:6 B2:6 A#2:6 A#2:6
+D C0D7 4 fcb 10
+C C0D7 A#2:6 A2:6 A2:6 A2:6
+D C0DB 5 fcb 10
+C C0DB C2:6 C3:6 총 12회 연주, 시작점:
+D C0E0 2 ptr
+D C0E2 1 fcb 10
+C C0E2 음색
+D C0E3 2 ptr
+D C0E5 A fcb 10
+C C0E5 음량 12 게이트 64 o3 G#3:6 G#3:6 G#3:6 G#3:6
+D C0EF 6 fcb 10
+C C0EF G#3:6 G#3:6 G#3:12 G#3:6 A#3:18 음색
+D C0F5 2 ptr
+D C0F7 A fcb 10
+C C0F7 음량 6/8 게이트 64 o3 o4 G#4:6 G#4:6 G#4:6
+D C101 8 fcb 10
+C C101 G#4:6 G#4:6 G#4:6 G#4:12 A#4:12 o5 D#5:6 G5:6
+D C109 8 fcb 10
+C C109 F#5:6 F#5:6 F#5:6 D#5:6 D#5:6 D#5:6 F#5:6 F#5:6
+D C111 8 fcb 10
+C C111 D5:6 D5:6 F5:6 F5:6 C#5:6 C#5:6 F#5:6 F#5:6
+D C119 8 fcb 10
+C C119 F#5:6 D#5:6 D#5:6 D#5:6 G#5:6 G#5:6 F5:6 F5:6
+D C121 5 fcb 10
+C C121 A#5:6 C6:18 무한 반복, 시작점:
+D C126 2 ptr
+D C128 3 fcb 10
+C C128 템포 11 음색
+D C12B 2 ptr
+D C12D A fcb 10
+C C12D 음량 16 게이트 48 o3 게이트 0 C#3:48 C#3:48
+D C137 A fcb 10
+C C137 게이트 48 C#3:48 게이트 0 D3:48 D3:48 게이트 48 D3:48
+D C141 A fcb 10
+C C141 게이트 0 D#3:48 D#3:48 게이트 48 D#3:48 게이트 0 E3:48
+D C14B 4 fcb 10
+C C14B E3:48 게이트 48 E3:48
+D C14F 1 fcb 10
+C C14F 음색
+D C150 2 ptr
+D C152 9 fcb 10
+C C152 음량 14 게이트 48 o4 게이트 0 D#4:36
+D C15B 9 fcb 10
+C C15B 게이트 48 D#4:24 게이트 0 C4:36 게이트 48 C4:36
+D C164 9 fcb 10
+C C164 게이트 0 F#4:36 게이트 48 F#4:24 게이트 0 A4:36
+D C16D 4 fcb 10
+C C16D 게이트 48 F4:36 음색
+D C171 2 ptr
+D C173 A fcb 10
+C C173 음량 16 게이트 48 o5 F5:36 F5:12 F5:12 F#5:36
+D C17D 6 fcb 10
+C C17D F#5:12 F#5:12 F#5:36 G#5:12 G#5:12 음색
+D C183 2 ptr
+D C185 A fcb 10
+C C185 음량 16 게이트 32 o5 G5:36 o4 A#4:36 o5
+D C18F 8 fcb 10
+C C18F F#5:36 o4 A4:36 o5 F5:36 o4 G#4:36 음색
+D C197 2 ptr
+D C199 A fcb 10
+C C199 음량 0 게이트 128 o3 C4:18 B3:18 A#3:18 A3:18
+D C1A3 1 fcb 10
+C C1A3 음색
+D C1A4 2 ptr
+D C1A6 A fcb 10
+C C1A6 음량 16 게이트 32 o5 G5:36 o4 A#4:36 o5
+D C1B0 4 fcb 10
+C C1B0 F#5:36 o4 A4:36 음색
+D C1B4 2 ptr
+D C1B6 5 fcb 10
+C C1B6 음량 15 게이트 64
+D C1BB 7 fcb 10
+C C1BB o2 C#2:6 o3 C#3:6 총 6회 연주, 시작점:
+D C1C2 2 ptr
+D C1C4 7 fcb 10
+C C1C4 o3 C#3:6 o4 C#4:6 총 6회 연주, 시작점:
+D C1CB 2 ptr
+D C1CD 1 fcb 10
+C C1CD 음색
+D C1CE 2 ptr
+D C1D0 A fcb 10
+C C1D0 음량 22 게이트 64 o5 D#5:18 D#5:18 D5:12 D5:12
+D C1DA 8 fcb 10
+C C1DA C#5:6 C#5:6 C#5:6 C#5:6 D#5:18 D#5:18 F5:12 F5:12
+D C1E2 7 fcb 10
+C C1E2 F#5:6 G#5:6 G#5:6 G#5:6 무한 반복, 시작점:
+D C1E9 2 ptr
+D C1EB 4 fcb 10
+C C1EB 템포 19 드럼
+D C1EF 8 fcb 10
+C C1EF d10:6 d10:6 d13:6 d10:6 d10:6 d10:6 d13:6 d10:6
+D C1F7 3 fcb 10
+C C1F7 총 16회 연주, 시작점:
+D C1FA 2 ptr
+D C1FC 5 fcb 10
+C C1FC d11:24 r:6 선율 음색
+D C201 2 ptr
+D C203 A fcb 10
+C C203 음량 11 게이트 64 o4 A4:6 G4:6 A4:6 A4:6
+D C20D 8 fcb 10
+C C20D A4:6 G4:6 A4:6 r:6 A4:6 G4:6 A4:6 A4:6
+D C215 8 fcb 10
+C C215 A4:6 G4:6 A4:6 r:6 A4:6 G4:6 A4:6 o5
+D C21D 5 fcb 10
+C C21D E5:12 D5:12 C5:12 o4 B4:12
+D C222 8 fcb 10
+C C222 o5 D5:6 D5:6 C5:6 D5:6 r:6 D5:6 C5:6
+D C22A 4 fcb 10
+C C22A D5:6 총 3회 연주, 시작점:
+D C22E 2 ptr
+D C230 5 fcb 10
+C C230 o4 B4:24 o5 D5:48 끝
+D C235 3 fcb 10
+C C235 템포 19 음색
+D C238 2 ptr
+D C23A A fcb 10
+C C23A 음량 12 게이트 32 o3 G3:48 C4:48 B3:48 C4:48
+D C244 8 fcb 10
+C C244 o4 D4:48 C4:48 o3 B3:48 G3:48 G3:48 C4:48
+D C24C 8 fcb 10
+C C24C B3:48 C4:48 o4 D4:48 C4:48 o3 B3:48 음색
+D C254 2 ptr
+D C256 A fcb 10
+C C256 음량 12/14 게이트 48 o5 B5:3 o6 C6:3 D6:6
+D C260 8 fcb 10
+C C260 C6:3 D6:3 E6:6 D6:3 E6:3 F6:6 E6:3 F6:3
+D C268 2 fcb 10
+C C268 G6:6 음색
+D C26A 2 ptr
+D C26C A fcb 10
+C C26C 음량 12 게이트 32 o3 C4:48 B3:48 A#3:48 A3:48
+D C276 8 fcb 10
+C C276 o4 F4:48 E4:48 D4:48 o3 B3:24 o4 D4:48
+D C27E 1 fcb 10
+C C27E 끝
+D C27F 3 fcb 10
+C C27F 템포 19 음색
+D C282 2 ptr
+D C284 A fcb 10
+C C284 음량 16 게이트 48 o5 G5:24 G5:9 o6 D6:9
+D C28E A fcb 10
+C C28E 게이트 0 C6:6 게이트 48 C6:24 C6:9 F6:9 게이트 0
+D C298 9 fcb 10
+C C298 E6:6 게이트 48 E6:24 A6:9 B6:9 C7:6 G6:24 E6:24
+D C2A1 8 fcb 10
+C C2A1 A6:24 A6:9 G6:9 F6:6 E6:24 E6:9 D6:9 C6:6
+D C2A9 3 fcb 10
+C C2A9 o5 G5:48 음색
+D C2AC 2 ptr
+D C2AE 8 fcb 10
+C C2AE 음량 18 게이트 48 o5 A5:24 G5:24
+D C2B6 1 fcb 10
+C C2B6 음색
+D C2B7 2 ptr
+D C2B9 A fcb 10
+C C2B9 음량 16 게이트 48 o5 G5:24 G5:9 o6 D6:9
+D C2C3 A fcb 10
+C C2C3 게이트 0 C6:6 게이트 48 C6:24 C6:9 F6:9 게이트 0
+D C2CD 9 fcb 10
+C C2CD E6:6 게이트 48 E6:24 A6:9 B6:9 C7:6 G6:24 E6:24
+D C2D6 8 fcb 10
+C C2D6 F6:24 F6:9 E6:9 D6:6 E6:24 E6:9 D6:9 C6:6
+D C2DE 6 fcb 10
+C C2DE o5 G5:18 G5:3 A5:3 G5:24 음색
+D C2E4 2 ptr
+D C2E6 A fcb 10
+C C2E6 음량 12/14 게이트 48 o5 G5:3 A5:3 B5:3 r:3
+D C2F0 8 fcb 10
+C C2F0 A5:3 B5:3 C6:3 r:3 B5:3 o6 C6:3 D6:3
+D C2F8 5 fcb 10
+C C2F8 r:3 C6:3 D6:3 E6:6 음색
+D C2FD 2 ptr
+D C2FF 9 fcb 10
+C C2FF 음량 10 게이트 48 o6 게이트 0 G6:6
+D C308 A fcb 10
+C C308 게이트 48 G6:24 F6:12 E6:6 게이트 0 F6:6 게이트 48
+D C312 8 fcb 10
+C C312 F6:24 E6:12 D6:6 C6:24 C6:9 D6:9 E6:6 o5
+D C31A A fcb 10
+C C31A A5:48 o6 게이트 0 G6:3 A6:3 A6:6 게이트 48 A6:36
+D C324 8 fcb 10
+C C324 G6:24 G6:9 F6:9 E6:6 F6:24 F6:9 G6:9 A6:6
+D C32C 7 fcb 10
+C C32C 게이트 0 G6:24 게이트 48 B6:48 끝
+D C333 3 fcb 10
+C C333 템포 19 음색
+D C336 2 ptr
+D C338 6 fcb 10
+C C338 음량 18 게이트 64 o4
+D C33E 7 fcb 10
+C C33E E4:24 E4:9 F4:9 G4:6 총 4회 연주, 시작점:
+D C345 2 ptr
+D C347 8 fcb 10
+C C347 F4:24 F4:9 G4:9 A4:6 E4:24 E4:9 F4:9 G4:6
+D C34F 8 fcb 10
+C C34F D4:24 D4:9 E4:9 F4:6 D4:24 E4:9 F4:9 G4:6
+D C357 7 fcb 10
+C C357 E4:24 E4:9 F4:9 G4:6 총 4회 연주, 시작점:
+D C35E 2 ptr
+D C360 8 fcb 10
+C C360 A4:24 A4:9 G4:9 A4:6 G4:24 G4:9 F4:9 G4:6
+D C368 8 fcb 10
+C C368 D4:24 D4:9 E4:9 F4:6 D4:24 E4:9 F4:9 G4:6
+D C370 1 fcb 10
+C C370 음색
+D C371 2 ptr
+D C373 6 fcb 10
+C C373 음량 20/22 게이트 64 o4
+D C379 7 fcb 10
+C C379 E4:24 E4:9 F4:9 G4:6 총 3회 연주, 시작점:
+D C380 2 ptr
+D C382 4 fcb 10
+C C382 A4:12 G4:12 F4:12 E4:12
+D C386 7 fcb 10
+C C386 F4:24 F4:9 G4:9 A4:6 총 3회 연주, 시작점:
+D C38D 2 ptr
+D C38F 3 fcb 10
+C C38F D4:24 F4:48 끝
+D C392 3 fcb 10
+C C392 템포 19 음색
+D C395 2 ptr
+D C397 6 fcb 10
+C C397 음량 18 게이트 64 o4
+D C39D 7 fcb 10
+C C39D C4:24 C4:9 C4:9 D4:6 총 4회 연주, 시작점:
+D C3A4 2 ptr
+D C3A6 8 fcb 10
+C C3A6 C4:24 C4:9 D4:9 E4:6 C4:24 C4:9 C4:9 D4:6
+D C3AE 8 fcb 10
+C C3AE o3 B3:24 B3:9 o4 C4:9 D4:6 o3 B3:24
+D C3B6 4 fcb 10
+C C3B6 B3:9 o4 C4:9 D4:6
+D C3BA 7 fcb 10
+C C3BA C4:24 C4:9 C4:9 D4:6 총 4회 연주, 시작점:
+D C3C1 2 ptr
+D C3C3 8 fcb 10
+C C3C3 C4:24 C4:9 D4:9 E4:6 C4:24 C4:9 C4:9 D4:6
+D C3CB 8 fcb 10
+C C3CB o3 B3:24 B3:9 o4 C4:9 D4:6 o3 B3:24
+D C3D3 1 fcb 10
+C C3D3 음색
+D C3D4 2 ptr
+D C3D6 A fcb 10
+C C3D6 음량 10 게이트 48 o6 게이트 0 G6:2 G#6:2
+D C3E0 5 fcb 10
+C C3E0 A6:2 게이트 48 A6:18 음색
+D C3E5 2 ptr
+D C3E7 6 fcb 10
+C C3E7 음량 7/10 게이트 64 o4
+D C3ED 8 fcb 10
+C C3ED C5:6 C5:6 B4:6 C5:6 r:6 C5:6 B4:6 C5:6
+D C3F5 3 fcb 10
+C C3F5 총 3회 연주, 시작점:
+D C3F8 2 ptr
+D C3FA 5 fcb 10
+C C3FA o5 A5:12 G5:12 F5:12 E5:12
+D C3FF 8 fcb 10
+C C3FF F5:6 F5:6 E5:6 F5:6 r:6 F5:6 E5:6 F5:6
+D C407 3 fcb 10
+C C407 총 3회 연주, 시작점:
+D C40A 2 ptr
+D C40C 2 fcb 10
+C C40C D5:72 끝
+D C40E 3 fcb 10
+C C40E 템포 19 음색
+D C411 2 ptr
+D C413 9 fcb 10
+C C413 음량 18 게이트 48 o5 E5:24 E5:9 A5:9
+D C41C 9 fcb 10
+C C41C 게이트 0 G5:6 게이트 48 G5:24 G5:9 o6 D6:9
+D C425 A fcb 10
+C C425 게이트 0 C6:6 게이트 48 C6:24 F6:9 G6:9 A6:6 E6:24
+D C42F 8 fcb 10
+C C42F C6:24 F6:24 F6:9 E6:9 D6:6 o5 C6:24 C6:9
+D C437 4 fcb 10
+C C437 B5:9 A5:6 D5:48 음색
+D C43B 2 ptr
+D C43D 8 fcb 10
+C C43D 음량 20 게이트 48 o5 E5:24 D5:24
+D C445 1 fcb 10
+C C445 음색
+D C446 2 ptr
+D C448 9 fcb 10
+C C448 음량 18 게이트 48 o5 E5:24 E5:9 A5:9
+D C451 9 fcb 10
+C C451 게이트 0 G5:6 게이트 48 G5:24 G5:9 o6 D6:9
+D C45A A fcb 10
+C C45A 게이트 0 C6:6 게이트 48 C6:24 F6:9 G6:9 A6:6 E6:24
+D C464 8 fcb 10
+C C464 C6:24 D6:24 D6:9 C6:9 o5 B5:6 C6:24 C6:9
+D C46C 8 fcb 10
+C C46C B5:9 A5:6 o5 D5:18 D5:3 E5:3 D5:24 음색
+D C474 2 ptr
+D C476 A fcb 10
+C C476 음량 12 게이트 48 o6 r:24 게이트 0 E6:2
+D C480 A fcb 10
+C C480 F6:2 F6:2 게이트 48 F6:18 게이트 0 E6:6 게이트 48
+D C48A A fcb 10
+C C48A E6:24 D6:12 C6:6 게이트 0 D6:6 게이트 48 D6:24 C6:12
+D C494 8 fcb 10
+C C494 o5 B5:6 A5:24 A5:9 B5:9 C6:6 o5 E5:48
+D C49C A fcb 10
+C C49C o6 게이트 0 E6:3 F6:3 F6:6 게이트 48 F6:36 E6:24
+D C4A6 9 fcb 10
+C C4A6 E6:9 D6:9 C6:6 D6:24 D6:9 E6:9 F6:6 게이트 0
+D C4AF 5 fcb 10
+C C4AF E6:24 게이트 48 F6:48 끝
+D C4B4 3 fcb 10
+C C4B4 템포 19 음색
+D C4B7 2 ptr
+D C4B9 6 fcb 10
+C C4B9 음량 12 게이트 96 o2
+D C4BF 8 fcb 10
+C C4BF C2:24 C2:6 C2:6 r:12 C2:24 C2:6 C2:6 r:12
+D C4C7 8 fcb 10
+C C4C7 C2:24 C2:6 C2:6 r:12 C2:24 C2:6 C2:6 r:12
+D C4CF 8 fcb 10
+C C4CF F2:24 F2:6 F2:6 r:12 E2:24 E2:6 E2:6 r:12
+D C4D7 8 fcb 10
+C C4D7 G2:24 G2:6 G2:6 r:12 G2:24 G2:6 G2:6 r:12
+D C4DF 3 fcb 10
+C C4DF 총 2회 연주, 시작점:
+D C4E2 2 ptr
+D C4E4 8 fcb 10
+C C4E4 C3:24 C3:6 C3:6 r:12 B2:24 B2:6 B2:6 r:12
+D C4EC 8 fcb 10
+C C4EC A#2:24 A#2:6 A#2:6 r:12 A2:24 A2:6 A2:6 r:12
+D C4F4 8 fcb 10
+C C4F4 o3 D3:24 D3:6 D3:6 r:12 C#3:24 C#3:6 C#3:6
+D C4FC 8 fcb 10
+C C4FC r:12 D3:24 D3:6 D3:6 r:12 o2 B2:48 끝
+D C504 4 fcb 10
+C C504 템포 19 드럼
+D C508 7 fcb 10
+C C508 d9:24 d9:6 d9:6 r:12 총 23 회 연주, 시작점:
+D C50F 2 ptr
+D C511 4 fcb 10
+C C511 d11:48 선율 끝
+D C515 3 fcb 10
+C C515 템포 20 음색
+D C518 2 ptr
+D C51A A fcb 10
+C C51A 음량 14/16 게이트 48 o4 A4:24 o5 G5:24 F5:24
+D C524 2 fcb 10
+C C524 D5:24 음색
+D C526 2 ptr
+D C528 A fcb 10
+C C528 음량 0 게이트 224 o4 A4:12 E4:12 A4:12 E4:12
+D C532 2 fcb 10
+C C532 A4:72 끝
+D C534 3 fcb 10
+C C534 템포 20 음색
+D C537 2 ptr
+D C539 A fcb 10
+C C539 음량 14/16 게이트 48 o4 E4:24 o5 D5:24 C5:24
+D C543 3 fcb 10
+C C543 o4 A4:24 음색
+D C546 2 ptr
+D C548 A fcb 10
+C C548 음량 0 게이트 224 o3 A3:12 E3:12 A3:12 E3:12
+D C552 2 fcb 10
+C C552 A3:12 끝
+D C554 3 fcb 10
+C C554 템포 20 음색
+D C557 2 ptr
+D C559 A fcb 10
+C C559 음량 13 게이트 48 o1 A1:24 C2:24 B1:24 A#1:24
+D C563 3 fcb 10
+C C563 A1:48 A1:72 끝
+D C566 3 fcb 10
+C C566 템포 20 음색
+D C569 2 ptr
+D C56B A fcb 10
+C C56B 음량 10 게이트 48 o3 C3:24 B3:24 A3:24 F3:24
+D C575 2 fcb 10
+C C575 E3:48 음색
+D C577 2 ptr
+D C579 8 fcb 10
+C C579 음량 16 게이트 48 o4 C#4:72 끝
+D C581 3 fcb 10
+C C581 템포 20 음색
+D C584 2 ptr
+D C586 A fcb 10
+C C586 음량 16 게이트 48 o2 A2:24 o3 G3:24 F3:24
+D C590 4 fcb 10
+C C590 D3:24 A3:48 A3:72 끝

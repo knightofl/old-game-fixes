@@ -1,0 +1,77 @@
+# Fixes of original bugs as source edits, applied by tools/fix.py to a copy of src/. The originals (src/, build/, roms/) are not changed.
+# == ID cpu  title       then edits:  ADDRESS = line | line ...   replace the instruction at that address ("" = delete);   ADDRESS + line | ...   insert in front of it
+# A line that starts with a name and ":" defines a label. Evidence: analysis/bugs/*.md
+== 8675 main  extra life again after a continue ("one extra life only")
+8675 = CLR <<5,U
+== 79A2 main  a protected player who touches the big soldier: nothing happens (was: reset)
+b0:797D + LDA <<5,X | BMI b0_loc_79A4
+== 7C04 main  8th place pushed out of the ranking
+b0:7C04 = CMPA #$08
+== 8F56 main  stepping back onto a ledge does not freeze the game
+8F56 = CLR <<9,X
+901E + CMPD <<-$0C,X | LBEQ floor_solid
+== EF9E main  distance sum above 255 is far away
+EF9E = ADDA <tmpa0 | BCS eshoot_create
+== E674 main  music fade requested once
+E672 = BCS loc_E67D | BHI fix_e679 | INC pair_dead
+E679 = fix_e679: | LDY #death_boss
+== 6414 main  a diver cannot be touched while he swims
+b6:6414 + LDA <<-$0F,X | CMPA #$04 | BEQ b6_loc_641A
+== D51C main  weapon box can be hit only inside the picture
+D51C =
+D531 + LDA <<-$10,X | ORA #$40 | STA <<-$10,X
+== B190 main  a walker without a free shot tries again after 16 frames
+B190 = BCC loc_B201
+== BC6F main  spawn points of the left border at height $32
+BC6F = LDD #$F432
+== A5D6 main  soldier type 1 measures the distance to his own target
+A5D6 = LDU <<9,X | LDA <<-$0C,U
+== AC7E main  a dying shield gunner is not hit again
+AC81 = LSLB | BMI fix_ac84
+AC84 = BRA foeC_hit_test | fix_ac84: | JMP [B,U]
+== A859 main  the barrier protects against the frogman
+A859 + LDA <<5,U | BMI loc_A844
+== A7A7 main  the rifleman tries again in the next frame
+A7A7 = BCC loc_A7DF
+== 69B9 main  the damaged big soldier throws faster
+b6:69B9 = BHI fix_69bd
+b6:69BD = fix_69bd: | STA <$1A,X
+== 6A7D main  three balls every 4th time
+b6:6A7D = LDB <$2B,X | ANDB #$03
+== 6B8B main  throw in the air: no free record
+b6:6B8E + BCC b6_loc_6B80
+== 6C8B main  middle explosion in the middle
+b6:6C98 + LEAS <<2,S
+== C979 main  electric fence every 16 frames
+C979 = BEQ loc_C97C
+== 6C37 main  service mode shows 5 lives
+b2:6C36 = FCB $07,$05,$03,$02
+== A2E8 main  pieces of the rocket know the target
+A28D + LDD <<6,X | STD <<6,U
+== DDD2 main  armour plate: first delay 192 frames
+DDD2 + LDA #$C0 | STA <$15,X
+== 8FB1 main  landing height while scrolling sideways
+8FB1 = SUBA <scroll_dx
+== AB11 main  soldier type $12 throws at his target
+AB0D = LDU <<9,X | LDA <<-$0F,X
+AB13 =
+== BB9A main  a foe from the left shoots when his target is at his own height
+BB9A = LDA #$80
+BB9C = STA <<-3,U
+== 805D sound  no commands lost
+805F =
+8062 =
+== 82FA sound  fade starts from 0 after a fade that was cut off
+82FA = CLR >fade_active | CLR >fade_steps
+== D0FA sound  coin sound fades
+D0FD = ADDA #$01 | STA fx3b_atten
+== 89C4 sound  drum 11 uses its own timer
+89C4 = STA >drum11_timer
+== 8A06 sound  drum 12 uses its own timer
+8A06 = STA >drum12_timer
+== 82F1 sound  a new tune stops the extra tracks
+82F1 = TST >extra_tracks | BEQ fix_82f1 | PSHS A | JSR sound_silence | PULS A | fix_82f1: | CLR >extra_tracks
+== 8080 sound  first fade after power on
+804E + LDA #$3C | STA >fade_timer
+== 80C3 sound  command in the tick in which a waiting tune starts
+80C9 =

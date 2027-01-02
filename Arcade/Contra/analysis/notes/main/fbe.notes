@@ -1,0 +1,686 @@
+# main CPU, fixed ROM BE50-C9AB: difficulty level, stage setup, scrolling, maze rooms, map drawing, map tests. Static reading only.
+# "x" and "y" here are the coordinates of the video chip (the monitor is mounted rotated)
+S BE50 stage_flow
+S C329 map_draw
+R 10A1 script_event 적의 애니메이션과 스크립트 진행 루틴이 알리는 플래그, 0 = 아무 일 없음, b7 = 끝; 다른 곳에서는 임시 변수
+R 10B2 map_next_row 맵 A의 다음 줄을 그리는 거리
+R 10B6 map_next_col 맵 A의 다음 열을 그리는 거리
+R 10B8 scroll_dx 이번 프레임의 x 스크롤 변화, 부호 있는 픽셀
+R 10B9 scroll_dy 이번 프레임의 y 스크롤 변화, 부호 있는 픽셀
+R 10BA scroll_x_next 맵을 그릴 때 기준이 된 x 스크롤; 한 프레임 뒤에 표시
+R 10BC scroll_y_next 맵을 그릴 때 기준이 된 y 스크롤; 한 프레임 뒤에 표시
+R 10C2 scroll_x_prev 지난 프레임의 x 스크롤
+R 10C4 scroll_y_prev 지난 프레임의 y 스크롤
+R 10C8 strip_no 스테이지 맵에서 읽은 워드
+R 10CA block_no 32x32 픽셀 블록의 번호
+R 10CC strip_sub 32 픽셀 띠에서 그리는 8픽셀 줄의 번호, 0-3
+R 10CD map_a_bank 맵 A의 ROM 뱅크
+R 10CE stage_length 스테이지 스크롤이 멈추는 거리
+R 10D0 scroll_x_want 게임이 요구한 x 스크롤, 8.8 고정소수점
+R 10D2 scroll_y_want 게임이 요구한 y 스크롤, 8.8 고정소수점
+R 10D5 strip_ptr 그리는 띠의 블록 목록
+R 10D7 strip_dest 줄 또는 열의 첫 타일 RAM 주소
+R 10D9 stage_clear 0이 아님 = 스테이지 완료, game_step 5로
+R 10DC repl_rows 블록 교체의 높이, 블록 단위
+R 10DD repl_cols 블록 교체의 폭, 블록 단위
+R 10DE map_a_ptr 맵 A(띠 목록, 8x8 블록 또는 미로 칸); 미로에서는 현재 칸
+R 10E0 maze_walk 플레이어들이 앞쪽으로 방을 나가면 켜진다
+R 10E1 maze_dir 미로에서 보는 방향, 0-3: x-1, x+1, y+1, y-1
+R 10E4 stage_variant 스테이지 종류의 0 = 첫째, 1 = 둘째 판
+R 10E5 auto_scroll 요구한 스크롤에 더하는 프레임당 픽셀, 부호 있음, 0 = 꺼짐
+R 10E6 scroll_done stage_length 에 도달하면 켜진다
+R 10E8 block_no_lo
+R 10EB strip_bank 블록 목록의 뱅크
+R 10EC map_src_bank 8x8 블록 맵의 뱅크
+R 10ED bg_repeats 0이 아님 = 맵 B가 $300 픽셀 뒤 처음부터 다시 시작
+R 3B0C player_died 목숨을 잃은 플레이어 번호 + 1, 9488 에서 설정
+R 3B17 maze_room_new 다른 방이 표시되는 프레임에 켜진다
+R 3B18 maze_boss_new 핵이 있는 방에 들어가면 켜진다(칸 바이트 b7). CDEC 에 적을 배치하라고 알린다
+R 3B19 still_stage_new 스크롤 없는 스테이지가 시작되면 켜진다
+R 3B1A maze_view 표시된 방 그림의 번호, 0-22
+R 3B20 core_active 핵 방의 전기 울타리가 켜져 있음
+R 3B21 core_state 표 F2E9 의 인덱스
+R 3B22 core_unused 한 번 쓰고, 읽는 곳 없음
+R 3B23 core_anim_time
+R 3B24 core_anim_ptr
+R 3B2C kill_all_enemies boss_dead 와 함께 켜지고 적 코드가 검사한다
+R 3B2D boss_dead 스테이지 끝의 적이 파괴되면 켜진다
+R 3B30 bg_scroll_y_dist 맵 B가 y로 스크롤된 거리
+R 3B32 bg_scroll_x_dist 맵 B가 x로 스크롤된 거리
+R 3B34 bg_next_row
+R 3B36 bg_next_col
+R 3B38 bg_scroll_dx
+R 3B39 bg_scroll_dy
+R 3B3A bg_scroll_x_next
+R 3B3C bg_scroll_y_next
+R 3B42 bg_scroll_x_want 8.8 고정소수점
+R 3B44 bg_scroll_y_want 8.8 고정소수점
+R 3B46 map_b_ptr
+R 3B5A repl_layer_end 바꾸는 타일 RAM의 끝
+R 3B5C repl_index FB36 의 항목; b7 = 칩 2의 레이어
+R 3B60 two_players 1 = 두 플레이어 모두 게임 중
+R 3B61 weapon_bits 살아 있는 플레이어들의 무기 번호를 OR한 값, b0 은 0
+R 3FC0 diff_level 진행 난이도, 0-15
+R 3FC2 diff_floor diff_level 의 하한, 더 느리게 오른다
+R 3FC3 dip_difficulty 0 쉬움 .. 3 가장 어려움
+R 3FC4 diff_timer diff_level 이 오를 때까지의 프레임
+R 3FC6 diff_floor_timer diff_floor 가 오를 때까지의 프레임
+R 3FC8 dip_difficulty_x2
+R 341F spawn_row_new 맵 A의 열을 그렸음, BC40 에서 검사
+
+# --- running difficulty
+L BE50 difficulty_init
+H BE50 게임 시작: DIP 스위치에서 진행 난이도를 정한다. diff_level = diff_floor = 2 * 설정.
+H BE50 긴 스테이지(스테이지 6)의 일회성 플래그 3FC9-3FCD 와 3FE0 (엔딩의 상태)도 지운다.
+C BE51 CA92 가 쓰는 팔레트 / 음악 변경 플래그
+C BE60 마지막 장면의 상태, 표 F344
+C BE63 b5-6 난이도, 이미 반전됨: 0 쉬움, 3 가장 어려움
+C BE65 캐리를 거쳐 네 번 회전: b5 -> b0, b6 -> b1
+C BE69 0-3
+C BE6E 설정의 두 배가 시작 단계값이다
+C BE75 두 상승 사이의 초 * 60, 설정마다 워드 하나
+C BE7F 3000 / 2700 / 2400 / 2100 프레임
+C BE84 하한도 같음
+C BE8A 6000 / 5400 / 4800 / 4200 프레임
+L BE90 difficulty_update
+H BE90 플레이의 매 프레임: 시간에 따라 diff_level 을 올리고(최대 15), 하한은 절반 속도로 올리며, 플레이어를 잃으면 내린다.
+H BE90 two_players 와 weapon_bits 도 설정한다.
+C BE95 두 플레이어 비트
+C BE9B 플레이어 두 명
+C BE9F 상태 바이트 b7: 플레이어 1이 살아서 플레이 중
+C BEA4 플레이어 1의 무기(기록 +5)
+C BEA7 플레이어 2도 같음
+C BEAF 무기 번호만, b0 은 다른 용도
+C BEB4 다음 상승까지의 시간
+C BEBE 이미 최대
+C BEC2 한 단계 어렵게
+C BEC5 DIP 설정의 간격을 다시 읽는다
+C BED1 하한에는 더 긴 자체 타이머가 있다
+C BEDB 최대 15
+C BEE2 다시 읽기
+C BEEE 이 프레임에 목숨을 잃은 플레이어가 있나?
+C BEF6 2인: 1단계 내림, 1인: 2단계
+C BF01 빌림: 0 미만
+C BF04 하한보다 낮지 않게
+C BF0C 새 단계값
+
+# --- stage setup
+L BF10 stage_init_vars
+H BF10 스테이지의 상수(스테이지 종류, 맵, 뱅크)를 읽고 거리, 플래그, stage_step 을 지운다.
+C BF13 표 인덱스: 스테이지 0-7
+C BF17 스크롤 방향과 핸들러를 고른다
+C BF1E 스테이지 4-6은 1
+C BF25 스테이지 0과 3: 맵 B가 반복된다
+C BF2A 워드 표
+C BF2B 맵 A: 바닥과 벽이 있는 레이어
+C BF34 맵 B: 다른 레이어
+C BF3E 바이트 인덱스로 되돌린다
+C BF41 뱅크 5, 미로 스테이지 1과 4는 9
+C BF43 모든 카운터용으로 D = 0
+C BF61 boss_dead, kill_all_enemies
+C BF67 핸들러는 초기화 단계부터 시작
+C BF69 적 목록의 다음 항목
+L BF73 stage_start
+H BF73 화면이 꺼진 동안 스테이지를 준비한다: 변수, 스크롤 0, 스크롤하는 종류는 맵의 첫 화면.
+C BF78 종류 0: 정지 화면 하나, 핸들러가 그린다
+C BF7C 종류 5: 미로, 방은 핸들러가 그린다
+C BF80 종류 1-4: 맵 256 픽셀을 그린다
+L BF83 stage_draw_first
+H BF83 8픽셀 스크롤을 32 번 흉내 내며 매번 스테이지 핸들러를 실행해 화면을 채운다.
+H BF83 기록(F280, 스테이지 종류 - 1 별): scroll_dx 의 부호, scroll_dy 의 부호, 거리 A, 거리 B, 스크롤 A, 스크롤 B의 포인터, 스크롤 양(+8 또는 -8).
+H BF83 이후 거리를 지우지 않으므로 플레이는 거리 256 지점에서 시작한다.
+C BF88 종류 1이 첫 기록
+C BF8C 스크롤 부호, 방향만 의미가 있다
+C BF90 두 층이 같은 쪽으로 움직인다
+C BF98 8픽셀짜리 줄 32 개
+C BF9E stage_step 0: 처리기의 초기화 부분만 실행된다
+C BFA1 차례가 된 행이나 열을 그린다
+C BFA6 맵 A의 거리 + 8
+C BFAF 맵 B의 거리 + 8
+C BFB8 맵 A의 스크롤 레지스터 값, +8 또는 -8
+C BFC0 맵 B의 값도
+L BFCD stage_frame
+H BFCD 스테이지 플레이 한 프레임: 스크롤과 맵, 난이도, 적 배치와 모든 적(CD01).
+C BFCD 스크롤한 뒤 새로 보이게 된 줄을 그린다
+C BFD2 스테이지의 적
+L BFD5 stage_scroll
+H BFD5 스크롤 값을 원하는 값 -> 다음 값 -> 칩 레지스터 순서로 한 단계씩 옮겨, 맵이 보이기 한 프레임 전에 그려지게 하고,
+H BFD5 움직인 양을 거리에 더한다. 스테이지 종류별 처리기로 이어진다.
+C BFD5 정해진 거리에서 팔레트와 음악 변경
+C BFD8 팔레트 애니메이션
+C BFDB 다른 것이 발견되지 않는 한 움직임 없음
+C BFE5 스테이지 끝에 도달: 스크롤은 멈추고 처리기만 실행
+C BFE9 x: 지금까지 표시된 값
+C BFED 지난 프레임에 그린 것을 이제 보인다
+C BFF1 y도 같음
+C BFF9 원하는 위치의 정수 픽셀
+C C001 이번 프레임의 움직임 = 새 값 - 표시된 값
+C C007 거리는 어느 방향이든 늘어난다
+C C00A 여기서 B는 0-127 이므로 A = 0과 같다
+C C00F y도 같음
+C C01D 맵 B도 같은 순서(둘째 칩)
+C C035 맵 B의 x 움직임
+C C048 y로도 따라간다
+L C05B stage_type_run
+H C05B 스테이지 종류별 처리기를 부른다. 입력: 없음. 처리기는 B = stage_step 을 받으며 플래그는 아직 설정되지 않았다.
+C C05F 워드 인덱스
+C C063 표 F2B4: 정지, x, x, y, y, 미로
+
+# --- stage type handlers
+L C065 stage_run_still
+H C065 스테이지 종류 0(스테이지 2와 5): 스크롤 없는 한 화면.
+C C066 단계 1: 진행 중
+C C068 스테이지의 팔레트 애니메이션
+C C06D CD42 쪽에 적을 배치하라고 알린다
+C C070 맵 B를 칩 1로
+C C073 맵 A를 블록 종류와 함께 칩 2로
+C C076 적이나 플레이어 코드가 설정
+C C07B 단계 5: 다음 스테이지
+L C082 stage_run_scroll_x
+H C082 스테이지 종류 1(스테이지 3, x 스크롤 감소)과 2(스테이지 7, x 스크롤 증가).
+C C088 스테이지마다 4바이트: 쓰이지 않는 워드, 길이
+C C091 스테이지가 끝나는 거리
+C C095 단계 1: 스크롤 중
+C C098 단계 2: 끝에 도달
+C C0A0 맵의 끝
+C C0A2 움직임 없음, 새로 그릴 것 없음
+C C0A6 부호가 방향을 나타낸다
+C C0A8 다음 열의 거리
+C C0AD 아직 도달하지 않음
+C C0AF 열의 폭은 8픽셀
+C C0B4 D = 맵 위치
+C C0B6 띠를 찾는다
+C C0B9 타일 RAM의 열을 찾는다
+C C0BC 그린다
+C C0BF BC40 의 검사용
+C C0C4 이제 둘째 칩의 맵 B
+C C0D2 차례 아님
+C C0D7 이 맵은 반복되는가?
+C C0DB 32 픽셀짜리 띠 24 개 = $300
+C C0E1 맵 B의 처음으로
+C C0EA 다음 열과 거리를 함께
+C C0F8 맵 B의 띠, 뱅크 9
+C C0FE 이 층에는 블록 종류가 없다
+L C102 stage_scroll_end
+H C102 스크롤 구간의 끝: 자동 스크롤을 멈추고 위치를 고정, 단계 2.
+C C104 이제부터 stage_scroll 은 아무것도 하지 않는다
+L C108 stage_wait_clear
+H C108 단계 2: 스테이지가 끝나기를 기다린다.
+C C10D 단계 5: 다음 스테이지
+L C114 stage_skip_unused
+H C114 쓰이지 않음: 호출한 쪽을 찾지 못함. 화면을 지우지 않고 다음 스테이지 번호로 간다.
+L C11C stage_run_scroll_y
+H C11C 스테이지 종류 3(스테이지 0과 6, y 스크롤 감소)과 4(스테이지 표에서 쓰이지 않음, y 스크롤 증가).
+C C122 표 F240, 둘째 워드 = 길이
+C C12F 단계 1: 스크롤 중
+C C132 단계 2는 x 종류와 코드를 함께 쓴다
+C C13A 맵의 끝
+C C13C 움직임 없음
+C C140 방향
+C C142 다음 행
+C C147 아직 도달하지 않음
+C C149 행의 높이는 8픽셀
+C C150 맵 A의 띠
+C C153 타일 RAM의 행
+C C156 타일과 블록 종류를 그린다
+C C159 이제 맵 B
+C C167 차례 아님
+C C170 $300 픽셀마다 반복
+C C193 맵 B의 종류는 6800-6BFF, 즉 ROM으로 가게 된다: 효과 없음
+
+L C197 stage_run_maze
+H C197 스테이지 종류 5(스테이지 1과 4): 뒤에서 본 방들이 11 x 16 칸의 미로로 이어진다. 이 종류에서는
+H C197 scroll_x_dist 와 scroll_y_dist 의 상위 바이트가 칸의 열(0-10)과 행(0-15)을 담는다.
+C C197 한 프레임짜리 펄스
+C C19D 표 F2C0: 초기화, 첫 방, 플레이, 끝
+L C1A2 maze_step_init
+H C1A2 단계 0: 시작 칸, 시작 방향, 벽 그림.
+C C1AA 스크롤 0
+C C1AD 변형별 시작 칸: 행, 열
+C C1B5 행(상위 바이트만)
+C C1B7 열
+C C1B9 시작 방향, 두 변형 모두 0 또는 2
+C C1C2 방의 벽은 칩 1에
+L C1C8 maze_step_first
+H C1C8 단계 1: 시작 칸의 주소, 첫 방, 미로 평면도와 시계.
+C C1C8 A = 0, B = 행
+C C1CF 열마다 16 행
+C C1D2 칸 번호 = 열 * 16 + 행
+C C1D6 칸마다 4바이트
+C C1DC 이제부터 현재 칸
+C C1E7 이 방향으로 보이는 모습
+C C1E9 방 그림, b7 = 핵이 있는 방
+C C1EE 미로 평면도는 칩 2에
+C C1F1 제한 시간 표시
+L C1F7 maze_dir_blocked
+H C1F7 입력: A = 방향 0-3. 출력: 캐리 설정 = 현재 칸에서 그 방향으로 길이 없음(방 번호가 3 미만).
+C C200 현재 칸
+C C204 0 = 방 없음, 1 = 출구가 오른쪽인 모퉁이, 2 = 출구가 왼쪽인 모퉁이
+L C207 maze_step_play
+H C207 단계 2: 시계와 보스 애니메이션. 플레이어들이 방을 나가면 다음 칸으로 가서 그것을 보인다.
+C C207 시계
+C C20A 핵이 있는 방의 전기 울타리
+C C20D 보스 파괴: 미로의 끝
+C C212 b6:6129 와 9CA8 이 설정
+C C219 이전 방의 적은 제거된다(D785)
+C C229 떠나는 방
+C C22B 값 4는 어느 미로에도 없어 여기서 스테이지가 끝나는 일은 없다: 실행되지 않는 분기, analysis/bugs/maps.md
+L C22F maze_go_forward
+H C22F 입력: A = 방향, U = 현재 칸. 칸, 평면도 위치, 방 그림을 바꾼다. 방향은 이동 전에 이미 바뀌어 있으므로 모퉁이에서 그림 0C / 0D (출구 쪽을 본 모습)는 절대 표시되지 않는다.
+C C234 행(A)과 열(B)의 이동량
+C C23E 칸 배열에서 -64, +64, +4, -4 바이트
+C C246 B는 부호 있음
+C C253 새 칸에서 같은 방향으로 보이는 것
+C C258 평면도의 표지를 옮긴다
+C C25B 단계 3
+L C25E maze_step_end
+H C25E 단계 3: 보스 파괴. 플레이어들이 방 4개를 더 걸어간다(9CA8). 평면도의 표지만 움직이고 그림은 그대로다(C2A3). 그다음 stage_clear 를 기다린다.
+C C268 여기서는 벽 검사 없음
+C C26D 단계 5: 다음 스테이지
+
+L C274 scroll_distance_reset
+H C274 두 칩의 모든 스크롤 위치와 움직임을 0으로.
+C C276 칩 1, x: 원하는 값, 다음, 표시된 값, 이전
+C C27E 칩 1, y
+C C28A 칩 2, x
+C C293 칩 2, y
+
+L C2A3 maze_draw_room
+H C2A3 입력: B = 방 그림 b0-5, b7 = 핵이 있는 방(마지막 방만이 아님). 방의 20 x 24 타일을 칩 2의 행 4, 열 10 위치에 그린다.
+H C2A3 방 = b9:6280 의 24 바이트, 각각 줄 번호. 줄 = b7:6000 의 타일 코드 20 개와 b7:72D4 의 색 바이트 하나.
+C C2A3 보스 파괴: 그림 유지
+C C2AD 적 코드가 방 번호를 요구한다
+P C2B0 b9
+C C2B0 방 표, 방 35 개
+C C2B4 24줄
+C C2BB 행 4, 열 10
+C C2BE 줄의 시작
+C C2C9 줄 번호
+P C2D4 b7
+C C2D4 각 줄의 색 바이트
+C C2DC 타일 20개
+P C2E0 b7
+C C2E3 줄 번호 * 20
+C C2E6 B = 색
+C C2F1 색 RAM은 타일 RAM보다 $400 아래
+C C2FF 다음 타일 줄
+C C306 b7: 핵이 있는 방
+C C30A 아님: 전기 울타리의 스프라이트 여섯 개를 없앤다
+C C31D 핵이 있는 방: 핵이 파괴될 때까지 앞길이 없다(97AC)
+C C31F 전기 울타리를 켠다
+C C322 CDEC 에 적을 배치하라고 알린다
+
+# --- map drawing
+L C329 map_b_find_strip
+H C329 입력: D = 거리, 맵 B. map_a_find_strip 과 같지만 맵이 뱅크 9에 있다.
+C C32B 모든 스크롤 스테이지의 맵 B
+L C336 map_a_find_strip
+H C336 입력: D = 거리, script_event = 움직임(부호). 출력: Y = strip_ptr = 띠의 블록 번호 8개, 뱅크 선택됨(strip_bank),
+H C336 strip_sub = 32 픽셀 띠 안의 8픽셀 줄.
+H C336 맵 = 거리 32 픽셀마다 워드 하나: 띠 번호. 띠 = b1:6000 의 16 바이트: 화면을 가로지르는 블록 번호(워드) 8개.
+L C344 map_find_strip
+C C346 32 의 배수
+C C348 / 16 = 거리 / 32 의 워드 인덱스
+C C350 띠 번호
+C C354 하위 바이트: 띠 안의 위치
+C C356 스크롤 값이 줄어드는가?
+C C35A 그러면 블록에 반대쪽 끝부터 들어간다
+C C35D / 8: 타일 줄 0-3
+C C362 A = 띠 번호의 상위 바이트
+P C366 b1
+C C366 띠 000-1FF
+P C370 b2
+C C370 띠 200 이상은 뱅크 2가 된다. 맵은 00-FF 만 쓴다
+C C37D 띠 번호 * 16
+C C389 블록 종류에 다시 쓴다
+
+L C38D map_draw_col_chip2
+H C38D 맵 B의 열. 입력: Y = 띠, strip_dest = 타일 RAM 주소.
+C C38D 칩 2 타일 RAM의 끝
+L C392 map_draw_col_chip1
+H C392 열 하나(타일 32 개)를 색과 함께 그린 뒤, 그 열의 블록 종류를 4800-4BFF 에 쓴다. 입력: X = strip_dest, Y = 띠.
+H C392 블록 n: b3/b4/b5:6000 + n * 16 에 타일 코드 16 개(4개씩 4줄), 뱅크마다 블록 512 개. b5:64F0 + n 에 색 바이트.
+H C392 종류: b8/b9:6000 + n * 8 에 4니블씩 4줄.
+C C392 칩 1 타일 RAM의 끝
+C C397 띠 하나에 블록 8개
+C C3A4 블록 번호
+P C3B1 b5
+C C3B1 블록마다 색 바이트 하나
+C C3B8 상위 바이트가 뱅크를 고른다
+P C3BC b3
+C C3BC 블록 000-1FF
+P C3C5 b4
+C C3C5 블록 200-3FF
+P C3CE b5
+C C3CE 블록 400-44E
+C C3D6 뱅크 안의 블록 번호
+C C3D8 * 16
+C C3E2 블록의 첫 타일
+C C3E4 블록의 열 0-3
+C C3E8 아래로 타일 4개
+C C3EA 블록 전체의 색
+C C3F4 블록의 다음 줄
+C C3F9 층의 끝을 넘음
+C C3FD 맨 위로
+C C408 둘째 단계: 바닥과 벽 검사용 종류
+C C40C 같은 블록 8개
+N C411
+C C411 +2400: 타일 RAM 2400 -> 종류 맵 4800. 칩 2는 6800, 즉 ROM이 되어 아무것도 저장되지 않는다
+P C422 b8
+C C422 블록 000-3FF
+P C42B b9
+C C42B 블록 400 이상
+C C437 * 8
+C C440 열 0-3
+C C442 한 바이트에 종류 둘: 홀수 열 = 하위 니블
+C C44C 줄마다 2바이트
+C C452 짝수 열: 상위 니블
+C C456 종류 0-15, 실제로는 0-3과 5-7이 나온다
+
+L C465 map_draw_row
+H C465 행 하나(타일 32 개)를 색과 함께 그린 뒤 그 블록 종류를 쓴다. 입력: X = strip_dest, Y = 띠. 데이터 형식은 map_draw_col_chip1 참조.
+C C465 가로로 블록 8개
+C C472 블록 번호
+P C47F b5
+C C47F 블록의 색
+P C48A b3
+C C48F 블록 000-1FF
+P C493 b4
+C C493 블록 200-3FF
+P C49C b5
+C C49C 블록 400 이상
+C C4A6 * 16
+C C4B2 블록의 줄 0-3
+C C4B4 한 줄에 타일 4개
+C C4CB 둘째 단계: 종류
+N C4D4
+C C4D4 +2400: 종류 맵 4800 (칩 2: 6800 = ROM, 효과 없음)
+P C4E5 b8
+C C4E5 블록 000-3FF
+P C4EE b9
+C C4EE 블록 400 이상
+C C4FA * 8
+C C502 블록의 줄, 각 2바이트
+C C507 2바이트 = 종류 4개
+C C50B 상위 니블 먼저
+C C513 하위 니블
+
+L C51F map_a_dest_col
+H C51F 출력: strip_dest = 보이게 될 열의 맨 위 타일, 칩 1.
+C C51F 스크롤 감소: 화면 앞의 한 열
+C C526 스크롤 증가: 마지막 열 뒤
+C C52B 타일 단위로 올림
+C C532 첫 줄의 끝을 넘음: 맵은 고리 모양이다
+L C53D map_b_dest_col
+H C53D 칩 2의 맵 B도 같다.
+C C552 32 열의 고리
+L C55D map_a_dest_row
+H C55D 출력: strip_dest = 보이게 될 행의 첫 타일, 칩 1.
+C C55D 스크롤 감소: 줄 1(칩의 줄 0-15 는 보이지 않는다)
+C C564 스크롤 증가: 줄 30
+C C569 타일 단위로 올림
+C C56C 타일 줄 * 8
+C C56E * 한 줄의 타일 32 개
+C C574 32 줄의 고리
+L C580 map_b_dest_row
+H C580 칩 2의 맵 B도 같다.
+C C599 32 줄의 고리
+
+# --- map tests
+L C5A5 map_type_at
+H C5A5 한 점의 맵 종류를 읽는다. 입력: A = y, B = x (칩 좌표, 스프라이트 시스템의 오프셋 +$10 과 +$20 은 호출한 쪽이 더해 둔다).
+H C5A5 출력: A = 종류, 플래그 설정됨, U = 종류 맵 4800 안의 주소. 0 = 빈 곳, 1과 6 = A1DB, A8EB, BB0B 의 물체에게 바닥, 3은 D6AA, ECD3 에서 통과할 수 있다.
+H C5A5 B, U, Y가 바뀐다.
+C C5A5 바닥이 있는 층의 종류 맵
+L C5A8 map_cell_at
+H C5A8 임의의 층에 대해 같은 일을 한다. 입력: U = 32 x 32 맵(타일 또는 종류)의 시작. 출력: U = 칸의 주소, A = 그 값.
+C C5B1 표 F2DD, 스테이지 종류별
+L C5B3 map_cell_still
+H C5B3 종류 0: 스크롤 없음.
+C C5B6 타일 줄 * 8
+C C5B8 * 4 = 줄 * 32
+C C5C0 / 8 = 열
+C C5C5 값과 플래그
+L C5C8 map_cell_scroll_x
+H C5C8 종류 1과 2: x 스크롤을 더하고 256 에서 되돌아간다.
+C C5CD 줄 * 32
+C C5D3 32 열 고리 안의 위치
+L C5DF map_cell_scroll_y
+H C5DF 종류 3과 4: y 스크롤을 더한다.
+C C5E0 32 줄 고리 안의 위치
+C C5E6 줄 * 32
+C C5EA $400 안에서 되돌아간다
+L C5F8 map_cell_none
+H C5F8 종류 5(미로): 검사 없음. A는 여전히 y 좌표이므로 결과는 종류가 아니다.
+
+# --- whole screens of 8 x 8 blocks
+L C5F9 maze_draw_walls
+H C5F9 미로 스테이지: 방을 둘러싼 벽, b9:65C8 의 8 x 8 블록을 칩 1로. 보스 물체 뒤에 벽을 되살리는 데도 쓴다.
+P C5FD b9
+L C606 block_screen_unused
+H C606 쓰이지 않음: 호출한 쪽을 찾지 못함. 뱅크 9의 맵 표(스테이지마다 워드 하나)에서 칩 2에 화면을 그렸을 것이다. Y = 표, 여기서 설정하지 않는다.
+L C61B still_draw_map_b
+H C61B 정지 스테이지: 맵 B(8 x 8 블록, 뱅크 5)를 칩 1로, 색과 타일.
+L C628 still_draw_map_a
+H C628 정지 스테이지: 맵 A를 칩 2로, 그 종류를 4800 으로.
+C C628 타일과 색
+C C62A 종류
+L C62D still_draw_map_a_tiles
+L C634 block_screen_chip2
+L C637 block_screen_draw
+H C637 입력: Y = 블록 번호 64 개, map_src_bank = 그 뱅크, X = 타일 RAM. 워드는 블록 8개짜리 열을 따라 내려간 뒤 다음 열로 간다.
+C C637 8열
+C C63B 아래로 블록 8개
+L C63F block_column_draw
+H C63F 블록을 아래쪽으로 그린다. 입력: Y = map_src_bank 의 블록 번호, X = 타일 RAM, 10A3 = 블록 수, 10A4 = 열 수. 형식은 map_draw_col_chip1 참조.
+C C648 블록 번호
+P C655 b5
+C C655 블록의 색 바이트
+P C660 b3
+C C660 블록 000-1FF
+P C669 b4
+C C669 블록 200-3FF
+P C672 b5
+C C672 블록 400 이상
+C C67C * 16
+C C688 4줄
+C C68C 타일 16 개 모두의 색
+C C692 색 RAM
+C C6AE 다음 타일 줄
+C C6B9 위로 32 줄, 오른쪽으로 타일 4개
+L C6C4 still_draw_types
+H C6C4 맵 A(8 x 8 블록)의 종류를 종류 맵 4800 에 쓴다.
+C C6CA 블록 8개짜리 열 8개
+P C6DF b8
+C C6DF 블록 000-3FF
+P C6E8 b9
+C C6E8 블록 400 이상
+C C6F2 * 8
+C C6FC 4줄, 각 2바이트
+C C6FE 상위 니블 = 왼쪽 타일
+C C708 하위 니블
+C C724 다음 블록 열
+
+# --- replacing blocks
+L C72D map_replace_blocks
+H C72D 적 위치의 맵을 바꾼다(파괴된 포, 열린 벽 ...): 한 층의 타일과 색, 그리고 블록 종류. 입력: X = 적 기록.
+H C72D FB36 (적 종류 -$0F 순서): b7 = 칩 2, b0-6 = FC94 의 기록: y 오프셋, x 오프셋, 세로 블록 수, 가로 블록 수, 블록 번호의 포인터
+H C72D (뱅크 5 또는 고정 ROM), 열 단위로 저장됨. X는 유지, A, B, Y, U는 변경.
+C C732 어느 교체인지
+C C73C 기록마다 6바이트
+C C741 블록 단위의 높이와 폭
+C C745 적 중심에서의 오프셋
+C C747 y
+C C749 x
+C C74B 블록 번호
+C C751 층
+C C75C 층의 끝
+C C763 처음부터 다시
+C C767 U = 왼쪽 위 모서리의 타일
+C C76A 적 포인터 보존
+C C76E 둘째 단계의 시작 위치
+C C777 블록 열의 맨 위
+P C788 b5
+C C788 색 바이트
+C C78D 뱅크 5가 아직 선택되어 있다
+C C798 블록 번호
+P C79C b3
+C C79C 블록 000-1FF
+P C7A5 b4
+C C7A5 블록 200-3FF
+P C7AE b5
+C C7AE 블록 400 이상
+C C7B8 * 16
+C C7C4 4줄
+C C7C8 타일 4개
+C C7CE 색 RAM
+C C7D8 맵의 오른쪽 가장자리?
+C C7DE 같은 줄의 왼쪽 가장자리에서 계속
+C C7EA 아래쪽 가장자리
+C C7EF 맨 위에서 계속
+C C7F7 아래의 다음 블록
+C C7FD 다음 블록 열
+C C803 열 번호가 한 바퀴 돌았는가?
+C C810 둘째 단계: 종류
+N C815
+C C815 타일 RAM + 2400 = 종류 맵
+N C81E
+C C81E 칩 2: 추가로 - 2000, 두 층이 같은 종류 맵을 바꾼다
+P C839 b8
+C C839 블록 000-3FF
+P C842 b9
+C C842 블록 400 이상
+C C84E * 8
+C C856 4줄
+C C85C 상위 니블
+C C866 오른쪽 가장자리
+C C86D 하위 니블
+C C875 오른쪽 가장자리
+C C87C 둘째 바이트: 타일 3과 4
+C C893 다음 줄
+C C898 종류 맵의 아래쪽 가장자리
+C C8AB 다음 블록 열
+C C8BE 적 기록
+
+# --- electric fence of the core rooms in the bases
+L C8C1 core_update
+H C8C1 핵이 있는 방: core_active 가 설정된 동안 전기 울타리를 돌린다. 상태(F2E9): 시작, 진행, 핵 파괴, 끝. 관찰: 양옆 벽의 상자 사이로 바닥을 가로지르는 노란 섬광 두 줄.
+L C8D0 core_state_start
+H C8D0 상태 0: 첫 그림, 팔레트 순환 다섯 개, 3부분짜리 스프라이트 묶음 둘.
+P C8D0 b9
+C C8D0 블록 5개짜리 그림 7개
+C C8DE 상태 1
+C C8E1 읽는 곳을 찾지 못함
+P C8E6 bB
+C C8E6 팔레트 순환 5개의 목록
+C C8EE 첫째 묶음: 기록 1920, 1938, 1950
+C C8F1 사용 중, 적 목록에는 속하지 않음
+C C8FA 둘째 묶음: 기록 1968, 1980, 1998
+C C903 y = $A8, x = $84
+C C90A 둘째 묶음은 y = $38
+P C912 bA
+P C91B bA
+L C921 core_state_run
+H C921 상태 1: 애니메이션. 핵이 파괴되면 D1B0 에서 상태 2가 된다.
+L C924 core_state_stop
+H C924 상태 2: 팔레트 순환 다섯 개의 타이머를 지워 멈추고(각 순환의 첫 바이트 = 색 번호, 3B80 에 색마다 3바이트)
+H C924 보통 벽을 다시 그린다.
+C C92D 순환 1의 색 번호
+C C936 타이머 0 = 꺼짐
+C C938 순환 2
+C C943 순환 3
+C C94E 순환 4
+C C959 순환 5
+C C964 상태 3
+L C96A core_state_end
+H C96A 상태 3: 울타리가 꺼지고 앞길이 다시 열린다.
+L C976 core_anim_step
+H C976 섬광 그림 7개(바닥을 가로지르는 블록 5개) 중 다음 것을 칩 1의 줄 6, 열 22 위치에 그린다.
+H C976 버그: C979 의 분기가 거꾸로다. 타이머가 0이 되는 한 프레임(첫 호출뿐)에만 복귀하고 나머지에서는 모두 그린다. 그림마다
+H C976 타이머를 16 으로 맞추므로 그림은 매 프레임 바뀌고(측정함, analysis/bugs/maps.md) 16 프레임 지연은 효과가 없다.
+C C979 0 아님: 그린다
+C C984 줄 6, 열 22
+C C987 블록 5개짜리 한 열
+C C996 5워드
+P C998 b9 =6648
+C C998 그림 7개의 끝
+P C99E b9
+C C99E 다시 첫 그림
+C C9A6 16 프레임(위 참조)
+# --- second pass: more line comments
+C BF4B 맵 A의 열 카운터
+C BF50 맵 B의 값도
+C BF59 stage_clear
+C BF5F 보스 없음
+C BF9C 루프에 쓸 기록을 보존
+C BFCF 난이도의 타이머
+C BFF5 지난 프레임에 그린 y
+C C005 부호 있는 x 움직임
+C C00B 거리는 모든 움직임을 센다
+C C015 이미 양수
+C C029 맵 B가 원하는 정수 픽셀
+C C042 맵 B의 x 거리
+C C055 맵 B의 y 거리
+C C07F 첫 하위 단계
+C C083 단계 0: 초기화
+C C0CB 차례가 된 맵 B의 열
+C C0E4 띠 24 개만큼 뒤로
+C C0FB 칩 2 타일 RAM의 열
+C C11D 단계 0: 초기화
+C C160 차례가 된 맵 B의 행
+C C17C 거리도 같은 양만큼 뒤로
+C C187 되돌림 없음: 다음 행을 저장
+C C190 칩 2 타일 RAM의 행
+C C1A8 방을 바꾸라는 요청 없음
+C C21E 칸 배열의 뱅크
+C C24C 칸 배열의 뱅크, A는 saved_a 에 보존
+C C2C2 방 표는 뱅크 9에 있다
+C C2CD 줄 데이터는 뱅크 7에 있다
+C C33A 맵 A의 뱅크
+C C383 D를 왼쪽으로 네 번 시프트
+C C39D 띠가 있는 뱅크, 1
+C C3DE D를 왼쪽으로 네 번 시프트
+C C417 다시 띠
+C C45A 종류 맵의 다음 줄
+C C46B 띠가 있는 뱅크, 1
+C C478 색 바이트는 뱅크 5에 있다
+C C4AC D를 왼쪽으로 네 번 시프트
+C C4BA 색 RAM은 $400 아래
+C C4C0 타일 코드
+C C4DA 다시 띠
+C C50F 왼쪽 타일
+C C515 오른쪽 타일
+C C540 움직임의 방향
+C C54D 픽셀을 타일로
+C C583 움직임의 방향
+C C593 타일 줄 * 32
+C C597 기준 주소에 더한다
+C C60C 표의 뱅크
+C C64E 색 바이트는 뱅크 5에 있다
+C C682 D를 왼쪽으로 네 번 시프트
+C C69E 줄의 셋째 타일
+C C6A8 줄의 넷째 타일
+C C6D4 다시 맵 A
+C C70C 둘째 바이트: 타일 3과 4
+C C716 하위 니블
+C C71D 블록의 다음 줄
+C C77F 속성 표는 뱅크 5에 있다
+C C7BE D를 왼쪽으로 네 번 시프트
+C C7D6 다음 타일, 아직 되돌림 없음
+C C82E 블록 목록은 뱅크 5 또는 고정 영역에 있다
+C C862 왼쪽 타일
+C C884 오른쪽 가장자리
+C C88F 넷째 타일, X는 아래에서 다시 읽는다
+C C926 팔레트 순환은 뱅크 B에 있다
+C C97C 블록 번호는 뱅크 9에 있다
+H C2A3 두 미로에서 b7이 켜진 칸 9개는 각 모퉁이 다음의 첫 방이다. 배치의 종류는 모두 10 이고 마지막 방(8B)만 11 이다. 두 미로의 경로: docs/mazes.md
+H C5F8 실행된 적 없음: 기지에서는 아무것도 맵을 검사하지 않는다.
+H C72D 실행된 적 없음: 블록 400 이상(목록에 하나도 없음)과 고리 가장자리의 되돌림(그곳에 놓인 교체 그림이 없었음).
+H C55D 실행된 적 없음: C564 와 C588 (스크롤 증가): 종류 4인 스테이지가 없다.
+C BF03 가장 쉬운 설정에서 게임 초반에 목숨을 잃을 때만
+P C92D bB
+P C938 bB
+P C943 bB
+P C94E bB
+P C959 bB
+N C81E

@@ -1,0 +1,14 @@
+driver|사운드 드라이버: 메인 CPU의 명령 수신, 채널과 음량 관리, YM2151 쓰기.
+command_tables|사운드 명령 번호에 대한 시작 루틴 표.
+fx_01_to_3b_a|효과음 프로그램 $01-$3B, 앞부분.
+fx_01_to_3b_b|효과음 프로그램 $01-$3B, 뒷부분.
+fx_07_to_0c|효과음 프로그램 $07-$0C.
+fx_triples_center|가운데에서 울리는 효과음 묶음.
+fx_triples_left|왼쪽에서 울리는 효과음 묶음.
+fx_triples_right|오른쪽에서 울리는 효과음 묶음.
+music_player|음악 재생기: 트랙 해석, 음표, 음량 곡선.
+music_drums|드럼 소리 루틴.
+music_tunes_1|곡 데이터 1.
+music_tunes_2|곡 데이터 2.
+music_tunes_3|곡 데이터 3.
+music_voices|음색(YM2151 레지스터 값) 표.

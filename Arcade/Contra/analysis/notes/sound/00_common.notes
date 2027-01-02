@@ -1,0 +1,6 @@
+# shared names, sound CPU
+L 8000 ym_write
+R 601B cur_channel 처리 중인 음색의 YM2151 채널 번호
+R 601C cmd_number 메인 CPU에서 받은 명령
+R 6028 cmd_pending 인터럽트가 설정한다
+R 6035 stereo_mode 0이 아니면 스테레오(명령 $70), 0 = 모노($71): 효과음 번호를 표 $F34F 로 변환한다

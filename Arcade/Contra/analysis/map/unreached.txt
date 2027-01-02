@@ -1,0 +1,134 @@
+# code that never ran in any run (tools/coverage.py). cpu first-last class reason. Classes: N no reference, T table entry or data that the game never selects, I condition that cannot come true, H only with defective hardware, F record list full / overflow, R possible in play but not met
+# tools/unreached.py checks this list against the coverage and writes docs/unreached-code.md
+main 8027-802B H 17A의 체크섬이 틀릴 때의 표시
+main 804C-8050 H 18A의 체크섬이 틀릴 때의 표시
+main 8075-8077 H 자가 검사 화면의 "BAD"
+main 8151-8151 N 명령 표 뒤의 명령, 8157에서 덮어쓴다
+main 85F9-8606 N 객체 전체 지우기. 부르는 곳이 없다 (8692의 시작과 같음)
+main 87E1-87E4 I 데모 입력 스크립트의 끝. 플레이어 1이 그전에 죽는다
+main 8BF0-8BF0 I 물은 스테이지 0에만 있고 거기는 항상 가로 스크롤이다
+main 8C82-8C89 N 8C43-8C4A의 사본, 닿는 길이 없다
+main 8CA5-8CA5 I 8BF0과 같음
+main 8FF9-8FF9 T 상태 2에서 물에 닿는 경우. 물 위에 엎드릴 수 없다
+main 9032-906F T 바닥 코드 5. 어느 맵에도 없다
+main 9082-9084 R 움직이는 발판을 탄 채 왼쪽 경계에 닿을 때
+main 90AA-90AA I 무기 바이트의 b6(높이뛰기)을 세우는 곳이 없다
+main 91DE-91EA R 위만 누른 채 무기를 집을 때
+main 91FE-920B R 옆으로 달리며 무기를 집을 때 다리 그림
+main 9587-9587 R 왼쪽 경계에 누워 죽어 있을 때
+main 979B-97A3 I 방 시간이 흐르면 9626이 먼저 나간다
+main 98D5-98D5 R 통로에서 왼쪽을 본 채 위와 점프를 같이 누를 때
+main 99A2-99A2 R 통로에서 플레이어 2가 화염 무기를 쏠 때
+main 9CED-9CED N JMP 뒤의 RTS
+main A1CE-A1CE T 적 탄 종류 1의 상태 0. 이 종류는 항상 상태 4로 만들어진다
+main A426-A430 I 경계 표에 b7이 선 종류가 없다
+main A643-A643 R 병사 1이 왼쪽을 보고 쏘는 경우의 한 갈래
+main A6A7-A6A7 R 병사 2가 왼쪽을 볼 때
+main A705-A707 R 병사 2가 공중에서 물에 빠질 때
+main A936-A936 T 종류 5. 만드는 코드가 없다
+main AA81-AA81 T 종류 9. 만드는 코드가 없다
+main AB48-AB4E R 투척병의 표적이 왼쪽에 있을 때
+main AB5E-AB60 R 위와 같음
+main AB9E-ABB9 N 부르는 곳이 없다
+main ABBA-AC1F N 부르는 곳이 없다
+main AD89-AD89 T 종류 6. 만드는 코드가 없다
+main AD8A-AD98 N 부르는 곳이 없다
+main AD99-AD99 T 처리 루틴이 없는 종류들의 빈 루틴
+main B030-B032 R 탑승병보다 운반체가 먼저 파괴될 때
+main B091-B091 R 통로 탄이 $C0 줄을 겨눌 때
+main B23A-B23C I +2의 b0을 세우는 곳이 없다
+main B24F-B24F R 통로 탄의 큰 그림
+main B801-B809 R 가로 출현 목록에서 왼쪽을 보는 갈래
+main BAB8-BAB8 F 병사 기록 10개가 모두 찼을 때
+main BBF2-BBF2 I 큰 적이 있으면 부르는 쪽이 이미 돌아갔다
+main BD0E-BD16 R 세로 출현 목록에서 왼쪽을 보는 갈래
+main BD37-BD37 F 병사 기록이 모두 찼을 때
+main BD7C-BD95 R 세로 스테이지의 마지막 전투 중 출현 간격
+main C114-C11F N 부르는 곳이 없다. 다음 스테이지로 건너뛰기
+main C370-C376 I 스트립 번호 200 이상. 맵은 그 아래만 쓴다
+main C49C-C49F I 블록 번호 400 이상. 맵은 그 아래만 쓴다
+main C4EE-C4F3 I 블록 번호 400 이상
+main C564-C564 I 위로 되돌아가는 스크롤. 종류 4 스테이지가 없다
+main C588-C588 I 위와 같음
+main C5F8-C5F8 T 미로에서는 바닥을 조사하지 않는다
+main C606-C62F N 부르는 곳이 없다
+main C672-C675 I 블록 번호 400 이상
+main C6E8-C6ED I 블록 번호 400 이상
+main C7AE-C7B1 I 블록 번호 400 이상
+main C7DE-C7DE R 바뀌는 배경이 타일 줄의 끝에 걸칠 때
+main C807-C807 R 위와 같음
+main C842-C847 I 블록 번호 400 이상
+main C86A-C86A R 바뀌는 배경이 타일 줄의 끝에 걸칠 때
+main C879-C879 R 위와 같음
+main C88A-C88A R 위와 같음
+main C8B5-C8B5 R 위와 같음
+main CA3A-CA3C I 팔레트 순환 데이터의 표시가 모두 0이다
+main CCB2-CCB2 T 엔딩 단계 0. 시작할 때 이미 1이다
+main CD66-CD66 F 적 기록이 모자랄 때
+main CDA5-CDA5 F 적 기록이 모자랄 때
+main CE19-CE19 F 적 기록이 모자랄 때
+main D079-D07D N 부르는 곳이 없다
+main D0CC-D0CF N 닿는 길이 없다. 한 번에 16점짜리 타격
+main D1D4-D1E2 N 부르는 곳이 없다
+main D206-D209 N 닿는 길이 없다
+main E39E-E3E8 T 적 종류 1B. 어느 목록에도 없다
+main E507-E50B I 이 상태에서는 항상 창 안이다
+main EC4D-EC4D I 플레이어가 없는 플레이는 없다
+main F0F8-F0F8 N JMP 뒤의 RTS
+main b0:6235-6239 H 팔레트 RAM 불량
+main b0:628C-6290 H 칩 1의 비디오 RAM 불량
+main b0:62E4-62EA H 칩 2의 비디오 RAM 불량
+main b0:6637-6650 T 느린 글자 출력. 요청하는 곳이 없다
+main b0:6904-6904 I 어트랙트 모드에서는 이 명령을 요청하지 않는다
+main b0:691E-6921 T 최고 점수 지우기. 요청하는 곳이 없다
+main b0:6923-6927 T 모든 점수 지우기. 요청하는 곳이 없다
+main b0:6A51-6A6E T 글자 지우기 갈래. 부르는 쪽이 b7을 세우지 않는다
+main b0:6B8B-6BBD I 순위표의 점수는 항상 앞자리가 크다
+main b0:6CAC-6CAC T 명령 0F. 요청하는 곳이 없다
+main b0:706B-706F I 참가 중인 플레이어는 이미 표시되어 있다
+main b0:70AB-70AF I 위와 같음
+main b0:7126-7135 N 부르는 곳이 없다
+main b0:725D-725D I 난이도 값은 그 한계에 닿지 않는다
+main b0:7310-7310 I 화면 지우기는 그 전에 끝난다
+main b0:74F1-74F1 I 데모의 두 글자열은 타일 RAM 안에 있다
+main b0:7A73-7A81 R 공중의 물체를 떨어지기 전에 5번 맞힐 때
+main b0:7A92-7AA5 R 위와 같음
+main b0:7C08-7C0B I 순위 7에서는 9가 나올 수 없다
+main b0:7CD6-7CD8 R 이름 입력이 끝나는 순간의 한 갈래
+main b0:7D5B-7D5B R 소리 대기열이 이 루틴에서 되감길 때
+main b2:646F-648F T 글자 지우기 갈래
+main b2:6492-64A3 T 느린 글자 출력
+main b2:68E6-68E8 I 두 길이 같은 명령으로 가는 검사
+main b6:60B3-60B3 F 크레디트가 255를 넘을 때
+main b6:698B-698C F 적 탄 8개가 모두 찼을 때
+main b6:6D77-6D79 I 1번 부분이 그 코드를 갖는 애니메이션이 없다
+main b6:6EEC-6EED F 병사 기록이 모두 찼을 때
+main b6:6F7F-6F8A N 부르는 곳이 없다
+main bA:73F6-73F6 R 큰 병사의 아래 절반이 다른 스크립트로 바뀔 때
+main bA:740E-740E T 아래 절반의 종류 1. 만드는 코드가 없다
+main bA:751D-751D T 위와 같음
+main bA:7534-7539 R 누운 큰 병사가 화면 끝에 걸칠 때
+main bB:713F-7141 T 이동 스크립트의 정지 표시 b4. 데이터에 없다
+main bB:7147-7149 T 이동 스크립트의 정지 표시 b5. 데이터에 없다
+sound 80B9-80BC R $49나 $4D가 페이드로 끝날 때. 플레이에서는 $00이 먼저 온다
+sound 8388-838B I 유일한 호출자가 먼저 extra_tracks를 검사한다
+sound 839D-83A6 T 드럼 4와 7만 쓴다. 두 드럼을 쓰는 곡이 없다
+sound 83E1-83E6 N 부르는 곳이 없다
+sound 846C-846C I 드럼의 음량 합이 한계를 넘지 않는다
+sound 84E8-84EF T 곡 데이터가 LFO 재시작을 쓰지 않는다
+sound 8524-8526 I 96반음을 넘는 음이 없다
+sound 861E-8643 N 부르는 곳이 없다
+sound 8653-86DF T 어느 곡도 쓰지 않는 드럼 (3, 1)
+sound 86E0-87E0 T 어느 곡도 쓰지 않는 드럼 (2, 예비 둘)
+sound 8801-88F9 T 어느 곡도 쓰지 않는 드럼 (4, 7, 8)
+sound 89F8-8A20 T 어느 곡도 쓰지 않는 드럼 (12)
+sound 8AF9-8AFF R 드럼 14가 끝까지 울릴 때. 곡에서는 다음 음이 먼저 끊는다
+sound 8B1D-8B61 T 어느 곡도 쓰지 않는 드럼 (15)
+sound C5D2-C5D2 I 음량 합이 한계를 넘지 않는다
+sound C70A-C70A I 음량 합이 한계를 넘지 않는다
+sound C73F-C745 T 곡 명령 $0D 3. 어느 곡도 쓰지 않는다
+sound C753-C75A T 곡 명령 $0D 1과 2. 어느 곡도 쓰지 않는다
+sound C782-C790 T 곡 명령 $0D 1. 어느 곡도 쓰지 않는다
+sound C793-C7C6 T 곡 명령 $0C. 어느 곡도 쓰지 않는다
+sound CCCD-CD30 N 효과음 $10의 사본. 표에도 없고 부르는 곳도 없다
+sound D091-D091 I 음높이가 0 아래로 내려가지 않는다

@@ -1,0 +1,86 @@
+# shared names, main CPU. Static reading of the listing.
+R 1001 main_mode $81F0 의 인덱스: 0 전원 투입 초기화, 1 어트랙트, 2 게임, 3 서비스 모드
+R 1003 attract_step $8241의 인덱스
+R 1004 step_timer
+R 1005 game_step $8491 (게임) 또는 $82FC 등(어트랙트)의 인덱스
+R 1007 sub_step
+R 1009 sub_step2
+R 100C cmd_q_write 명령 큐 $1170-$11AF 의 다음 빈 워드
+R 100E cmd_q_read
+R 1010 snd_q_write 사운드 큐 $11B0-$11EF 의 다음 빈 바이트
+R 1012 snd_q_read
+R 1015 players_active b0 플레이어 1, b1 플레이어 2
+R 1017 game_running 0 = 어트랙트 모드, 0이 아니면 크레디트를 넣은 게임
+R 1018 frame_count 인터럽트마다 센다
+R 102C dsw2_inv DSW2 반전값
+R 102D dsw3_inv DSW3 반전값
+R 1038 cur_input 처리 중인 플레이어의 입력 비트
+R 1054 tmp54
+R 1055 tmp55
+R 1056 tmp56
+R 1057 tmp57
+R 1058 tmp58
+R 106E clear_busy 명령 0(화면 지우기)과 함께 설정, 끝나면 지워진다
+R 10B0 scroll_y_dist y로 스크롤한 거리, 픽셀
+R 10B4 scroll_x_dist x로 스크롤한 거리, 픽셀
+R 10BE k1_scroll_x 인터럽트가 K1_CTRL0 에 쓴다
+R 10C0 k1_scroll_y 인터럽트가 K1_CTRL2 에 쓴다
+R 10C6 stage 스테이지 번호, 0-6; 7 = 엔딩 뒤의 배경 그림, 플레이하지 않음
+R 10C7 stage_step 스테이지 안의 진행도, $F2B4 의 처리 루틴들이 사용
+R 10D4 stage_type 0-5, 표 $F220 에서 가져옴
+R 10E7 saved_a 뱅크 전환 동안 보존하는 레지스터 A
+R 10F0 shadow_ctrl7 K1_CTRL7 의 사본
+R 10F1 shadow_ctrl3 K1_CTRL3 / K2_CTRL3 의 사본
+R 10F3 shadow_coin IO_COIN_COUNTER 의 사본
+R 1170 cmd_queue
+R 11B0 snd_queue
+R 1200 p1_obj 플레이어 1의 기록, X = $1210
+R 12C0 p2_obj 플레이어 2의 기록, X = $12D0
+R 3B3E k2_scroll_x 인터럽트가 K2_CTRL0 에 쓴다
+R 3B40 k2_scroll_y 인터럽트가 K2_CTRL2 에 쓴다
+L 812F cmd_table
+L 84A1 cmd_add
+L 84B4 cmd_add_list
+L 89A3 sound_request
+L 89B1 sound_enqueue
+L 89C1 sound_send_next
+L 8186 irq_handler
+L 81F0 main_mode_table
+L 8241 attract_step_table
+L 8491 game_step_table
+L 815B palette_load
+L BE39 obj_animate
+L CE22 enemy_spawn
+L FA6D enemy_handler_table
+R 3B62 spawning_off 0이 아니면 새 보병 없음(B9D4, BA3B, BACC, BD39 에서 검사; D19D, DA2B, E629 에서 설정, 종류 $41 이 전환)
+# positions: h = monitor horizontal (chip y, grows to the left), v = monitor vertical (chip x, grows down); comments of the enemy code call them x and y
+R 1204 p1_pos_h 플레이어 1: 모니터의 가로 위치(칩 y), 기록 -$0C
+R 1206 p1_pos_v 플레이어 1: 모니터의 세로 위치(칩 x), 기록 -$0A
+R 12C4 p2_pos_h 플레이어 2: 가로 위치
+R 12C6 p2_pos_v 플레이어 2: 세로 위치
+R 19C0 enemies $18 바이트짜리 적 기록 38 개(가운데); 처음 12 개는 칩 2가 그린다
+R 1AE0 enemies_chip1 적 기록 12-37, 칩 1이 그린다
+R 10AE tmp_ae
+R 10A7 tmp_a7
+R 104F bonus_interval_mid bonus_interval 의 가운데 바이트
+R 10B1 scroll_y_dist_lo
+R 10B5 scroll_x_dist_lo
+R 10E2 maze_byte_e2 미로 스테이지 시작 때 지워진다; 이 주소로 읽는 곳은 찾지 못함
+R 1245 p1_blink 플레이어 1 기록 +$35, 0이 아니면 시작 직후의 깜박임
+R 1305 p2_blink 플레이어 2 기록 +$35
+R 1308 continue_dot11 카운트다운 숫자의 점 11 의 기록(플레이어 2의 메모리를 사용)
+R 1384 p1_shot1_pos_h 첫 번째 탄의 가로 위치
+R 1570 enemy_shot2 적탄 기록 2
+R 1738 soldier3 보병 기록 3
+R 1920 group1_part0 기록 X = $1930 의 상태 바이트: 상태 바이트 여섯 개는 $1920-$1998
+R 1930 group1_rec 기록 여섯 개 중 첫 번째, 가운데
+R 1938 group1_part1
+R 1950 group1_part2
+R 1968 group2_part0
+R 1980 group2_part1
+R 1998 group2_part2
+R 19F0 enemy_slot2
+R 1A20 enemy_slot4
+R 4C00 k2_ram_4C00 종류 맵 뒤의 작업 RAM; 855A 에서 지워진다
+R 4C02 k2_ram_4C02
+L b2:6000 unused_6000

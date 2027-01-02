@@ -1,0 +1,53 @@
+# 파일 머리말: 파일 이름 | 설명 한 줄 (같은 이름을 여러 번 쓰면 여러 줄이 된다)
+boot_and_flow|전원 켜기, 수직 귀선 인터럽트(게임 전체가 이 안에서 돈다), 그리기 명령 대기열, 어트랙트 모드와 게임 단계의 큰 흐름.
+play_frame|플레이 중 한 프레임의 순서와 입력, 화면 지우기 명령, 플레이어 참가, 소환 지점 초기화, 사운드 대기열.
+player_control|플레이어의 상태 기계: 달리기, 점프, 엎드리기, 조준 방향, 떨어지기, 죽기.
+player_corridor|기지(통로) 스테이지에서 뒷모습으로 움직이는 플레이어.
+player_shots|플레이어 탄: 일반, 기관총, 레이저, 화염, 스프레드의 발사와 이동.
+player_stage_end|스테이지를 깬 뒤 자동으로 걸어 나가는 동작과 다음 방으로의 이동.
+foot_enemies|보병(적 병사) 공통 처리: 상태, 이동, 발밑 검사.
+foot_enemies2|보병의 종류별 행동과 사격.
+foes_corridor|기지 스테이지의 보병.
+enemy_shots|적 탄: 포물선, 직선, 유도, 큰 탄.
+spawn|스크롤 위치와 시간에 따른 적의 등장.
+stage_flow|스테이지 시작, 스크롤, 스테이지 끝의 처리.
+map_draw|스크롤로 드러난 맵의 행과 열을 타일 RAM에 그리고 바닥 판정용 유형 맵을 만든다. 부서진 벽 등의 블록 교체도 여기 있다.
+color_anim|팔레트 애니메이션과 스테이지 진행에 따른 색 변화.
+enemy_common|배치형 적(포대, 벽, 보스)의 공통 루틴: 생성, 이동, 피격, 폭발.
+enemy_types_1|배치형 적 종류별 처리 1: 비행 상자, 포대, 다리, 기지의 표적.
+enemy_types_2|배치형 적 종류별 처리 2: 벽 보스와 승강기 등.
+enemy_types_3|배치형 적 종류별 처리 3: 장갑차, 압착기, 함정.
+enemy_types_4|배치형 적 종류별 처리 4: 외계 생물과 마지막 보스, 엔딩 진행.
+obj_script|물체 스크립트의 공통 진행기.
+data_types_and_lists|적 종류의 기본값과 스테이지별 등장 목록.
+data_stage|스테이지 설정 표: 유형, 길이, 맵, 음악.
+data_enemies_1|배치형 적의 데이터 1.
+data_enemies_2|배치형 적의 데이터 2.
+bank0|하드웨어 나눗셈기를 쓰는 루틴과 스프라이트 목록 순서표.
+bank0_power_on|전원 켜기: RAM 검사, 색 시험 화면, DIP 스위치 읽기.
+bank0_text_commands|글자, 숫자, 점수, 순위표를 그리는 명령 처리기.
+bank0_game_steps|뱅크 0에 있는 게임 단계 처리: 스테이지 소개, 컨티뉴, 게임 오버.
+bank0_start_and_lives|시작 버튼, 크레디트, 남은 목숨 표시.
+bank0_hiscore_entry|이름 입력 화면.
+bank0_aim_collision|조준 각도와 속도 계산, 물체 사이의 충돌 판정.
+bank1|맵 띠: 스크롤 스테이지 맵의 재료(띠 하나 = 32픽셀 폭, 블록 8개).
+bank2|서비스 모드(시험 화면) 프로그램.
+bank2_service_texts|서비스 모드의 글자.
+bank3|블록 000-1FF의 타일 코드.
+bank4|블록 200-3FF의 타일 코드.
+bank5|블록 400 이상의 타일 코드, 블록의 색, 정지 화면 스테이지의 맵.
+bank6_input_player|조이스틱과 동전 입력, 플레이어 몸 애니메이션 선택.
+bank6_boss_dropper|스테이지 6의 큰 적 가운데 물체를 떨어뜨리는 변형.
+bank6_boss_jumper|스테이지 6의 큰 적 가운데 뛰며 던지는 변형.
+bank6_title_demo|타이틀 그림의 타일과 데모의 입력 기록.
+bank7|기지 스테이지의 방 그림.
+bank8|블록 000-3FF의 바닥 유형.
+bank9|블록 400 이상의 유형, 맵 A와 B, 팔레트, 벽 그림.
+bankA_foe_sprites|보병의 스프라이트 스크립트.
+bankA_player1_sprites|플레이어 1의 스프라이트 스크립트.
+bankA_player2_sprites|플레이어 2의 스프라이트 스크립트.
+bankA_sprite_engine|여러 스프라이트로 된 물체의 애니메이션과 배치, 하드웨어 스프라이트 목록 만들기.
+bankB_colors_and_shots|팔레트 애니메이션 스크립트와 탄의 모양 데이터.
+bankB_enemy_anims|배치형 적의 애니메이션 스크립트 1.
+bankB_enemy_anims2|배치형 적의 애니메이션 스크립트 2.
+bankB_enemy_helpers|배치형 적의 보조 루틴: 회전, 범위 검사, 조준.

@@ -1,0 +1,987 @@
+# main CPU, fixed ROM AED9-BE4F: carrier objects, corridor foes, spawning, script helpers
+S AED9 foes_corridor
+S B73F spawn
+S BDDD obj_script
+R 3320 spawn_list_ptr 스테이지 출현 목록의 다음 항목
+R 3322 spawn_list_page 다음 항목이 속하는 스크롤 위치의 상위 바이트
+R 3350 spawn_entry_pos 검사 중인 항목의 스크롤 위치
+R 3369 target_toggle b0 = 다음 보병의 표적이 될 플레이어(2인 게임)
+R 336F corridor_type5_done 1 = 하나뿐인 종류 5 보병을 이미 내보냄
+R 33A0 spawn_points $18 바이트 기록 12 개의 가운데(X): 0-5 왼쪽; -$0C x, -$0A y, -3 방향, +4 유형, +5 타이머. 통로에서는 바이트 0이 카운터
+R 33A5 spawn_point0_timer
+R 33BD spawn_point1_timer
+R 3430 spawn_points_right spawn_points 의 기록 6-11, 오른쪽
+R 341F spawn_row_new 세로 스테이지가 8픽셀 스크롤되면 켜진다
+R 34B8 big_obj_index big_obj_list 의 다음 항목
+R 34C8 spawn_type_count
+L AED9 foes_kill_all
+H AED9 스테이지나 보스의 끝: 출현 지점을 초기화하고 보병 10 개를 모두 상태 -1(죽는 중)로 만든다
+C AEDB 출현 지점의 초깃값
+C AEE3 보병 기록 10 개
+C AEE7 상태
+C AEE9 음수: 이미 죽는 중
+C AEEB 상태 -1, 하위 상태 0
+C AEF0 다음 보병
+L AEF8 foe10_edge_stopper
+H AEF8 종류 $10: 종류 0처럼 달린다. 막 턱을 넘어섰으면 거기 멈춰 종류 3이 된다. 게임에서는 만들어지지 않는다: 어느 출현 목록에도 없고 만드는 코드도 없다(강제로 만들면 동작함)
+C AEF8 달리기
+C AEFE 아직 바닥 위
+C AF02 몸의 가운데
+C AF08 화면 안쪽만: x = $36-$E7
+C AF0E x를 보관
+C AF10 4픽셀 뒤의 점을 검사
+C AF14 왼쪽으로 달림: 뒤쪽은 x가 큰 쪽
+C AF1B 그 점의 맵 코드
+C AF20 x 복원
+C AF22 1 또는 6 = 단단한 바닥: 턱이 바로 여기다
+C AF2A 유형 3, 상태 0
+C AF2F 하위 상태 0
+L AF32 foe14_carrier
+H AF32 종류 $14 와 $15: 승객을 태운 바퀴 달린 수레($14 에는 종류 $13, $15 에는 종류 $12). 플레이어가 올라설 수 있고 함께 실려 간다. 7번 맞으면 파괴. 관찰: 스테이지 6
+C AF35 상태 * 2
+C AF38 상태 -2
+C AF3A 상태 -1
+L AF3C foe14_states
+H AF3C 0 시작, 1 주행
+L AF40 foe14_start
+C AF40 공통 시작: 상태 바이트, 속도, 상태 1
+C AF49 오른쪽으로 속도 0.75 픽셀
+C AF4E 내구력 7
+C AF53 +$16 = 0: 흔들림 단계, +$17 = 32 프레임
+C AF59 승객용 기록을 얻는다, U
+C AF5C 빈 기록 없음: 승객 없이 달린다
+C AF5E 양쪽으로 연결
+C AF64 BB5E 가 읽은 자리보다 8픽셀 오른쪽
+C AF6A 같은 높이
+C AF6E 승객 종류 $13
+C AF76 승객 종류 $12
+C AF7A 내구력 1
+L AF80 foe14_drive
+C AF83 이전 x, 움직인 거리를 알기 위해
+C AF8A 흔들림; tmp56 = 움직인 픽셀
+L AF8E foe14_bob
+H AF8E tmp56 = 이번 프레임의 x 이동; 흔들림: 3프레임 동안 1픽셀 위, 다시 16 프레임 동안 아래
+C AF90 새 x - 이전 x
+C AF94 단계
+C AF99 단계 0: 남은 프레임
+C AF9E 1픽셀 위로
+C AFA0 3 프레임 동안
+C AFA9 국면 1
+C AFAE 1픽셀 아래로
+C AFB0 16 프레임 동안
+C AFB9 두 플레이어 모두
+L AFC1 foe14_carry_player
+H AFC1 플레이어 U를 발판 X 위에 서게 한다. 플레이어의 +$1F = 실려 가는 동안 1, +$4E = 발판. tmp56 = x 이동
+C AFC1 플레이어가 게임 중인가?
+C AFC5 y 속도의 상위 바이트
+C AFC7 상승 중: 점프
+C AFC9 이미 발판 위인가?
+C AFCE 발판의 가운데
+C AFD4 플레이어의 가운데
+C AFDA 28 픽셀 이내
+C AFE0 윗면의 높이
+C AFE6 플레이어의 발
+C AFEC -3 ~ +4 픽셀
+C AFF2 발판을 기억
+C AFF5 플레이어를 함께 옮긴다
+C AFFB 발을 윗면에 정확히 맞춘다
+C B001 실려 가는 중
+C B007 그 위에 없음
+C B00C 이 발판 위인가? 아니면 건드리지 않는다
+L B013 foe15_carrier
+L B016 foe13_passenger
+H B016 종류 $13: 수레 위의 소총수. 종류 3처럼 행동하며(조준탄) 자신을 태운 수레를 따라간다
+L B019 foe_follow_carrier
+C B019 상태
+C B01B 죽는 중: 따라가지 않는다
+C B01D 태운 수레
+C B020 8픽셀 오른쪽
+C B026 24 픽셀 위
+C B02C 태운 수레가 파괴됨
+C B030 그러면 승객도 죽는다
+L B035 foe12_passenger
+H B035 종류 $12: 수레 위의 수류탄병(종류 $0B 의 상태들), 태운 수레를 따라간다
+C B03D 상태 -2
+C B03F 상태 -1
+L B041 foe12_states
+H B041 0 시작, 1 던지기
+L B045 foe12_throw
+L B048 cshots_update
+H B048 통로 스테이지: 적 탄 기록 12 개를 실행한다
+C B04B 기록 12개
+C B04F 상태 바이트
+C B051 비어 있음
+C B053 A = 종류, B = 상태
+C B05B 다음 기록
+L B062 cshot_none
+H B062 쓰이지 않음: 종류 표의 항목 -1
+L B065 cshot_types
+H B065 통로 스테이지의 탄 종류: 0 플레이어에게 직선, 1 포물선
+L B069 cshot0_straight
+H B069 탄 종류 0. +2: b0 표적 높이(실제로는 항상 0), b7 플레이어가 쏠 수 있는 통. 경로의 끝 근처에서만 맞힐 수 있다
+C B06F 상태 -2: 폭발
+C B071 상태 -1: 폭발 진행 중
+L B073 cshot0_states
+H B073 0 대기, 1 비행, 2 마지막 프레임들
+L B079 cshot0_wait
+C B07C 날아가기 전의 프레임
+L B083 cshot0_fly
+C B086 일정한 속도
+N B089
+N B091
+N B098
+C B089 $E0 을 겨눔: y = $DE 에서 끝, $DA 부터 위험
+C B08C b0: 더 작은 y를 겨눈다
+C B091 $C0 을 겨눔: $C0 에서 끝, $BA 부터 위험
+C B094 b7: 다른 유형의 탄
+C B098 $DE 에서 끝, $D6 부터 위험
+C B09B tmp55 = 끝, tmp56 = 위험해지는 첫 y
+C B0A3 2프레임 더
+C B0AA 아직 플레이어 근처가 아님
+C B0AE 상태 바이트 $C1: 이제부터 맞힐 수 있다
+L B0B3 cshot0_end
+C B0B7 비어 있음
+L B0BA cshot_explode
+H B0BA 다음 상태로 가고 폭발 스크립트를 시작
+P B0BC bA
+C B0BA -2에서 -1로, 포물선 탄이면 2에서 3으로
+L B0C2 cshot1_lob
+H B0C2 탄 종류 1: 곡선으로 나는 수류탄. 장갑판이 막고 있을 때(종류 0)와 미로의 마지막 구간(종류 3, 6)에서 던진다
+L B0C8 cshot1_states
+H B0C8 0 시작, 1 상승, 2 낙하, 3 폭발
+L B0D0 cshot1_start
+C B0D0 오르는 동안은 맞힐 수 없다
+P B0D4 bA
+C B0DA y 속도 -1.75 픽셀: 위로
+C B0DF 프레임당 1/16 픽셀씩 흐른다
+C B0E2 화면 오른쪽 절반: 오른쪽으로
+C B0E6 왼쪽 절반: 왼쪽으로
+C B0ED 상승
+L B0F0 cshot1_rise
+C B0F3 약한 중력 8/256
+C B0F8 아직 올라가는 중
+C B0FA 꼭대기 도달: 이제부터 맞힐 수 있다
+L B101 cshot1_fall
+C B104 중력 $28/256
+C B109 폭발 길이, 32 프레임
+C B10F 바닥
+L B114 cfoes_update
+H B114 통로 스테이지: 앞의 보병 기록 8개를 실행한다
+C B117 기록 8개
+C B11B 상태 바이트
+C B11F 지난 프레임의 y를 보관
+C B126 A = 종류, B = 상태
+C B12B 통로를 벗어났나?
+C B12D 다음 보병
+L B135 cfoe_remove_at_side
+H B135 보병이 통로 안쪽 끝을 벗어나면(x $3C-$A4) 비운다
+C B139 오른쪽 문 너머
+C B140 왼쪽 문 너머
+L B147 cfoe_types
+H B147 통로 스테이지의 보병 종류, 모두 1과 4에서 관찰: 0 걷고 쏨, 1 점프하고 쏨, 2 다섯 명 무리, 3과 6 걷고 쏨, 4와 7 달리며 통을 굴림, 5 점프, 주황색; 나머지는 보라색
+L B157 cfoe0_walker
+C B15D 상태 -2
+C B15F 상태 -1
+L B161 cfoe0_states
+H B161 0 시작, 1 걸으며 사격
+L B165 cfoe_start_walk
+C B165 왼쪽으로 속도 1.5픽셀
+L B168 cfoe_start_speed
+H B168 입력: D = 왼쪽 속도. 방향 -3 이 오른쪽이면 뒤집는다
+C B16C D의 부호 반전
+C B173 y 속도 없음
+P B178 bA
+C B17E 16 프레임 뒤 첫 발
+C B182 상태 1
+L B185 cfoe0_walk
+C B185 걷기; 캐리 = 타이머가 다 됨
+C B18A 0 = 옆으로 너무 치우침
+C B18D 새 탄, Y
+C B190 없음: 타이머가 한 바퀴 돌아 다음 시도는 256 프레임 뒤. 보병은 그 전에 사라진다(강제로 확인; 플레이에서는 항상 빈 기록이 있었음)
+C B192 앞에 무언가 있나?
+C B195 막힘: 탄을 포물선으로 던진다
+C B197 플레이어를 직접 겨눔, 표적 높이 $E0
+L B19A cfoe_fire_16
+H B19A 탄 Y를 겨누고, 다음 발까지 16 프레임, 탄을 출발시킨다
+C B19C 16 프레임; 상태 바이트 $81: 날지만 아직 맞힐 수 없다
+L B19F cfoe_fire_start
+H B19F 입력: A = 다음 발까지의 프레임, B = 탄 Y의 상태 바이트
+C B1A1 탄이 활성이 된다
+L B1A3 eshot_take_aim_speed
+H B1A3 마지막 조준 계산의 속도를 탄 Y에 복사하고 랭크 배율을 적용한다
+C B1A3 계산의 y 워드가 여기서는 x
+C B1AF 랭크가 높을수록 빠르다
+L B1B3 aimshot_speed_x1
+C B1B4 보병 위치에 탄 종류 1
+C B1B7 보통의 오프셋이 없는 높이
+L B1BC aimshot_scale_speed
+H B1BC 랭크별 조준탄 속도 배율: 0-3 1, 4-7 1.25, 8-11 1.5, 12-15 2; 통로 스테이지에서는 쓰지 않음
+C B1BE 통로: 일정한 속도
+C B1C7 랭크 / 4 를 워드 인덱스로
+L B1CC aimshot_scale_table
+H B1CC 인덱스 랭크 / 4
+L B1D4 aimshot_speed_x5_4
+C B1D4 x 속도 / 4
+C B1DA 속도 자체를 더한다
+C B1DE y도 같음
+L B1E9 aimshot_speed_x3_2
+C B1E9 x 속도 / 2 + x 속도
+C B1F1 y도 같음
+L B1F5 aimshot_speed_x2
+C B1F5 x 속도 * 2
+C B1FB y 속도 * 2
+C B201 16 프레임 뒤 다시 시도
+L B206 cshot_aim
+H B206 탄 Y를 보병 X의 총구에 놓고 겨눈다. 탄의 +2, b0-6: 0 또는 1 = 표적 플레이어, 2 이상 = 맞은편에 있는 앞 가장자리의 점; b0 은 표적 높이 $E0 / $C0 선택; b7 = 느린 탄의 스크립트
+C B206 총구: x + 8, y + 16
+C B212 조준 유형
+C B21A 이 표적을 가진 플레이어
+C B21E 플레이어의 가운데
+C B222 안쪽 벽의 왼쪽 끝 $47 에서의 거리
+C B226 * 160
+C B22B / 82: 안쪽 벽에서 앞 가장자리로
+C B22E divide_word
+C B233 앞 가장자리는 $30 에서 시작
+C B235 b0: 어느 높이인지
+C B23A 실행되지 않음: +2의 b0 을 켜는 곳이 없다
+C B240 속도와 방향
+C B243 탄의 스크립트
+P B247 bA
+P B24F bA
+C B252 b7: 느린 탄
+P B258 bA
+L B261 cfoe_walk_and_time
+H B261 이동, 애니메이션, 타이머 +5 세기. 출력: 캐리 0 = 타이머 진행 중; 캐리 1, A = 0 옆으로 너무 치우침, A = 1 쏘아도 됨
+C B267 아직 아님
+L B26B cfoe_in_front
+H B26B 출력: 캐리 1; x가 $4B 와 $95 사이면 A = 1
+C B26D 너무 오른쪽
+C B271 너무 왼쪽
+C B275 COMB 앞의 LDA: A는 1로 남는다
+C B27D 캐리 0: 대기
+L B27F cfoe1_jumper
+C B285 상태 -2
+C B287 상태 -1
+L B289 cfoe1_states
+H B289 0 시작, 1 점프, 2 발사 후 서 있기
+L B28F cfoe1_start
+C B28F 프레임당 1픽셀
+C B294 왼쪽으로 간다
+C B296 오른쪽으로: 부호 반전
+C B29D 점프
+P B29F bA
+L B2A8 cfoe_jump_speed
+C B2A8 y 속도 -2 픽셀
+L B2AE cfoe1_jump
+C B2B1 중력
+C B2B4 아직 올라가는 중
+C B2B8 바닥 위, y = $82-$8A 인가?
+C B2BE 아니오
+P B2C0 bA
+C B2C6 바닥선 y = $84, 4프레임 서 있음
+C B2CD 두 문 사이인가?
+C B2D0 아니오: 계속 점프
+C B2D2 앞에 아무것도 없으면 새 탄
+C B2D7 플레이어를 직접 겨눈다
+C B2DC 서 있기
+C B2DE 24 프레임 서 있음
+L B2E4 cfoe1_stand
+C B2E8 상태 1 로 복귀
+C B2EA 다음 점프
+P B2EC bA
+L B2F3 cfoe2_group
+H B2F3 종류 2: 한 번의 출현이 다섯 명이 되어 한 줄로 달려와 멈추고, 쏘고, 자리를 바꾸고, 쏘고, 떠난다
+C B2F9 상태 -2
+C B2FB 상태 -1
+L B2FD cfoe2_states
+H B2FD 0 시작, 1 첫째 자리로, 2 대기 후 사격, 3 둘째 자리로, 4 대기 후 사격, 5 떠남
+L B309 cfoe2_start
+L B30F cfoe2_make_five
+H B30F 이 기록을 비우고 보병 기록 3-7을 설정한다
+C B30F 256 프레임 동안 두 문에서 다른 보병이 나오지 않는다
+C B317 왼쪽에서 온 보병
+C B31A 오른쪽으로 1.125 픽셀
+C B321 오른쪽에서 온 보병
+C B324 왼쪽으로 1.125 픽셀
+C B327 출현한 기록 자체는 쓰지 않는다
+C B329 속도
+C B32B 기록 3
+C B32E 다섯 명
+C B332 상태 바이트 $C1, 종류 2
+C B337 상태 1, 하위 상태 0
+C B33C y 속도 없음
+C B33F 표적 플레이어를 고른다
+C B346 바닥선
+C B348 시작 x
+C B34E 첫째와 둘째 자리
+P B355 bA
+C B35D 다음 사람
+L B365 cfoe2_place_ptrs
+H B365 쓰이지 않음: 아래 두 표의 포인터
+D B365 4 ptr 2
+L B369 cfoe2_places_from_left
+H B369 다섯 명: 시작 x, 첫째 자리, 둘째 자리
+D B369 F fcb 3
+L B378 cfoe2_places_from_right
+H B378 오른쪽에서 오는 보병도 같은 형식
+D B378 F fcb 3
+L B387 cfoe2_to_place1
+C B38D 첫째 자리까지의 거리
+C B392 2 픽셀 이내
+C B398 정확히 그 자리
+C B39D 18 프레임 대기
+L B3A4 cfoe2_shoot1
+C B3A8 앞에 아무것도 없으면 새 탄
+C B3AD 앞 가장자리의 맞은편 점을 겨눈다
+C B3B4 둘째 자리로 간다
+L B3B9 cfoe2_turn_to_place2
+H B3B9 둘째 자리로 향하는 속도와 방향을 정한다
+H B3B9 자리가 같으면(가운데 사람, $70 과 $70): 속도는 왼쪽, 방향은 오른쪽. 보이는 영향 없음: 왼쪽으로 떠나고 스크립트에는 방향이 없다
+C B3BE 이미 그 자리에 있음
+C B3C2 오른쪽으로 1.25 픽셀
+C B3C7 방향 오른쪽
+C B3CC 왼쪽으로 1.25 픽셀
+C B3D1 방향 왼쪽
+L B3DA cfoe2_to_place2
+C B3E0 둘째 자리까지의 거리
+C B3E5 2 픽셀 이내
+C B3EB 정확히 그 자리
+C B3F0 40 프레임 대기
+L B3F8 cfoe2_shoot2
+C B3FC 앞에 아무것도 없으면 새 탄
+C B401 맞은편 점을 겨눈다
+C B408 떠남
+L B40B cfoe2_leave
+C B40E 마지막 방향으로, 옆 검사가 비울 때까지
+L B412 cfoe3_thrower
+C B418 상태 -2
+C B41A 상태 -1
+L B41C cfoe3_states
+H B41C 0 시작, 1 걸으며 12 프레임마다 사격
+L B420 cfoe3_start
+L B423 cfoe3_walk
+C B423 캐리 = 타이머가 다 됨
+C B428 0 = 옆으로 너무 치우침
+C B42B 앞에 아무것도 없으면 새 탄
+C B430 방의 맵 코드
+C B433 방 $0B
+C B437 쓰이지 않음
+C B439 두 플레이어의 목숨 합계
+C B43D 2 미만: 직선탄; 2 이상: 포물선, +5는 0으로 남음(두 번째 발 없음)
+L B441 cshot_make_lob
+H B441 탄 Y를 보병 X 총구의 포물선 탄(종류 1)으로 만든다
+C B443 유형 1
+C B445 x + 8
+C B449 y + 16
+C B452 앞 가장자리의 맞은편 점을 겨눈다
+C B459 12 프레임 뒤 다음 발
+C B460 12 프레임 뒤 다시 시도
+L B465 cfoe_die_start
+H B465 모든 통로 보병의 상태 -1: 위로 튕김; 다음 상태 -2
+P B465 bA
+C B46B y 속도 -2.25: 위로
+C B470 왼쪽으로 1/4픽셀
+C B475 48 프레임 뒤 비움, 26 동안 떨어짐
+C B47A 상태 -2
+L B47D cfoe_dying
+H B47D 상태 -2: 낙하. 통로 옆에 닿거나 시간이 다 되면 기록을 비운다
+C B481 오른쪽 경계 $9D
+C B489 왼쪽 경계 $43
+C B494 시간이 다 됨
+C B49A 가만히 누워 있음
+C B49C 떨어짐
+L B49F cfoe4_runner
+C B4A5 상태 -2
+C B4A7 상태 -1
+L B4A9 cfoe4_states
+H B4A9 0 시작, 1 달리며 물체를 내보냄
+L B4AD cfoe4_start
+C B4AD 프레임당 2픽셀
+L B4B3 cfoe4_run
+C B4B8 0 = 옆으로 너무 치우침
+C B4BD 마지막 탄 기록 4개 중 하나
+C B4C1 맞은편 점, 느린 유형(b7)
+C B4C8 10 프레임 뒤 다음 것
+C B4CF 조준 계산의 속도 / 4
+C B4D8 y도 같음
+C B4E2 10 프레임 뒤 다시 시도
+L B4E7 cshot_new_shootable
+H B4E7 플레이어가 쏠 수 있는 기록을 얻는다. 출력: 캐리 1 = Y가 그 기록, 0 = 막혔거나 빈 기록 없음
+C B4EA 막힘
+C B4EC 기록 8-11 만
+C B4F2 eshot_fire 의 안쪽
+L B4F5 cfoe5_special
+H B4F5 종류 5: 종류 1처럼 점프하지만 쏘지 않는다. 색 1의 핵이 있는 방마다 한 번 나온다
+C B4FB 스프라이트 색은 -7의 상위 니블
+C B4FF 살아 있음
+C B501 죽는 중: 색 0
+C B508 색 1
+C B50D 상태 -2
+C B50F 상태 -1
+L B511 cfoe5_states
+H B511 0 시작, 1 점프, 2 서 있기
+L B517 cfoe5_jump
+C B51A 중력
+C B521 바닥 위인가?
+C B527 아니오
+P B529 bA
+C B52F 바닥선, 16 프레임 서 있음
+L B539 cshots_blow_up
+H B539 통로 보스의 끝: 쏠 수 있는 물체(기록 8-11)를 폭발시킨다
+C B540 활성인가?
+C B544 상태 -2: 폭발을 시작한다
+C B549 32프레임
+C B556 다음 기록
+L B55E cshot_new_if_clear
+H B55E 앞에 무언가 서 있지 않으면 보병 X의 새 탄 Y. 출력: 캐리 1 = 탄을 만듦
+C B560 막힘
+L B565 cfoe_way_clear
+H B565 출력: 캐리 0 = 종류 $1E 의 물체가 보병 X 앞에 있음, 캐리 1 = 비어 있음. U는 유지
+L B56B cfoe_way_clear_u
+C B56B 스테이지 물체 기록을 하나씩 건너 6개
+C B574 유형
+C B576 장갑판
+C B57A 보병의 가운데
+C B57E 물체의 가운데
+C B580 13 픽셀 이내
+C B586 막힘
+C B588 기록 두 개 뒤로
+C B58E 아무것도 찾지 못함
+L B590 foe20_diver
+H B590 종류 $20: 고정된 높이로 달려와 표적이 x로 16 픽셀 이내면 뛰어내린다. 관찰: 밝은색 병사, 스테이지 5
+C B596 상태 -2
+C B598 상태 -1
+L B59A foe20_states
+H B59A 0 시작, 1 동작
+L B59E foe20_start
+H B59E 종류 $21 의 시작이기도 하다
+C B59E 프레임당 1.25 픽셀
+C B5A5 왼쪽으로
+C B5AA y 속도 없음
+C B5AF +$32 = 0: 부분 3의 h 속도 상위 바이트. 이 보병은 쓰지 않는다
+P B5B2 bA
+C B5B9 부분 2와 3은 맞지 않는다
+C B5BE 상태 1
+L B5C3 foe20_work
+L B5CB foe20_substates
+H B5CB 0 달리기, 1 뛰어내리기
+L B5CF foe20_run
+C B5D5 그 표적
+C B5D9 x 거리
+C B5DD 16 픽셀 이내?
+C B5DF 아니오
+C B5E1 프레임당 반 픽셀, 같은 방향
+N B5E8
+C B5E8 -0.5픽셀
+C B5ED 2픽셀로 위로
+P B5F2 bA
+C B5F8 부분 2와 3이 활성이 된다
+C B5FF 점프
+L B602 foe20_fall
+C B605 중력 $20/256, 경계 검사가 비울 때까지
+L B60B foe21_three_shots
+H B60B 종류 $21: 달려와 표적 근처에서 멈추고, 표적을 훑는 탄 3발을 쏘고 계속 달린다. 관찰: 빨간 병사, 스테이지 5
+C B611 상태 -2
+C B613 상태 -1
+L B615 foe21_states
+H B615 0 시작, 1 동작
+L B619 foe21_start
+C B619 탄 3 개
+C B61D 종류 $20 과 같음
+P B620 bA
+L B626 foe21_work
+L B62E foe21_substates
+H B62E 0 달리기, 1 대기 후 발사, 2 발사 후, 3 계속 달리기
+L B636 foe21_run
+N B63C
+N B645
+C B63C 오프셋과 폭: 56 픽셀 이내에서 멈춘다
+C B641 화면 위쪽인가?
+C B645 더 아래: 32 픽셀 이내
+C B64A 그 표적
+C B64E x 거리
+C B654 너무 멂
+C B656 첫 발은 표적보다 32 픽셀 뒤
+C B65A 왼쪽으로 달림: 표적의 오른쪽
+C B65C 오른쪽으로 달림: 표적의 왼쪽
+C B65F 플레이어의 가운데
+C B661 +7 = 표적 점의 x
+C B663 8프레임 뒤 발사
+L B66A foe21_fire
+C B66E 새 탄, Y
+C B671 없음: 탄 없이 계속
+C B673 aim_velocity 용 뱅크 0
+C B677 표적 점: x = +7, y = $D8
+C B67D 총구
+C B689 속도
+C B68C 랭크 배율 적용
+C B68F * 0.75: 1/2 ...
+C B695 ... + 1/4
+C B69B y도 같음
+P B6A7 bA
+C B6AD 22프레임
+L B6B4 foe21_after_shot
+C B6BB 남은 발수
+P B6BF bA
+C B6C5 계속 달린다
+C B6C8 다음 표적 점은 32 픽셀 더 앞
+C B6CC 보는 방향으로
+C B6D3 20 프레임 뒤 다음 발
+C B6D7 발사 상태로 복귀
+L B6DA foe21_leave
+L B6E0 eshotB_aimed_big
+H B6E0 탄 종류 $0B, 큰 물체가 쏨: 랭크를 그 물체가 시작된 때부터 센 조준탄, 최소 10
+C B6E0 랭크는 이 호출 동안만 바꾼다
+C B6E4 물체가 시작된 때의 랭크
+C B6EB 최소 10
+C B6EF 그 뒤로 오른 만큼 ...
+C B6F2 ... 거기에 더한다
+C B6F6 탄을 실행
+C B6F8 실제 랭크로 복귀
+L B6FD eshot_aimed
+H B6FD 상태 0: 속도 워드에 저장된 점(-2 = x, -1 = y)을 겨눈 뒤 직선으로 난다. 탄 종류 -1은 여기로 바로 온다
+C B6FF 이미 날고 있음
+P B701 bA
+C B707 aim_velocity 용 뱅크 0
+C B70D 표적 점
+C B70F 자기 위치
+C B717 Y = 탄
+C B71C 속도, 랭크 배율 적용
+C B721 종류 -1: * 2, 아니면 * 1.5
+C B725 그 절반
+C B72B y도 같음
+C B739 애니메이션
+C B73C 일정한 속도
+L B73F penalty_shots
+H B73F 통로 제외: 스테이지가 $39 단위(약 4분) 지속되면 128 프레임마다 옆에서 조준탄 4발
+C B741 통로: 자체 시계가 있다
+C B747 $39 * 256 프레임
+C B74D 128 프레임마다
+C B751 기록 0과 1: 오른쪽, y = $40 과 $C0
+C B759 기록 2와 3: 왼쪽, y = $50 과 $D0
+L B75F penalty_shot_pair
+H B75F 입력: X = 두 탄 기록 중 첫째, A = x, B = y. 둘째는 128 픽셀 아래에서 시작
+C B761 탄 2발
+C B765 쓰고 있는 기록
+C B769 상태 바이트 $C0, 종류 -1 = 조준탄
+C B76E 상태 0
+C B770 속성, 스크립트 유형
+C B775 스프라이트 코드, 상위 부분
+C B779 위치
+C B77F 화면의 다른 쪽 절반
+C B783 플레이어 1이 게임 중인가?
+C B788 표적 = 플레이어 1의 가운데
+C B792 상태 0이 속도 워드에서 읽는다
+C B796 아니면 플레이어 2
+C B7A2 다음 기록
+L B7AA spawn_from_list_h
+H B7AA 가로 스테이지: 출현 목록의 위치에 도달한 보병을 만든다. 입력: X = 첫 보병 기록, B = 기록 수
+H B7AA 목록: 256 픽셀 단위의 페이지. 항목은 3바이트: b0 1 = 반대쪽에서 나옴, b3-7 위치 / y / b0-1 최소 난이도 / 2, b2-7 종류. 0 바이트가 페이지를 끝낸다
+H B7AA x가 0 근처면 모니터의 오른쪽 경계(거기서 x는 왼쪽으로 커진다): 이 파일의 주석에서 "오른쪽"은 x가 큰 쪽을 뜻한다
+C B7AA 다음 항목
+C B7AD 시도할 빈 기록 수
+C B7AF 화면의 위치 + 15
+C B7B6 항목의 위치, 8의 배수
+C B7C0 도달했나?
+C B7C3 아직 아님
+C B7C5 빈 페이지
+C B7C9 항목에 필요한 난이도
+C B7CE 이 설정에는 너무 어려움
+C B7D2 이 기록이 비었나?
+C B7D6 표적 플레이어를 고른다
+C B7D8 얼마나 늦었는지
+C B7DD 오른쪽 경계 바로 바깥
+C B7E1 내구력 1, 상태 바이트 1: 아직 보이지 않음
+C B7E7 세 부분 모두의 상태 바이트
+C B7EA 상태와 하위 상태 0
+C B7EE 방향 오른쪽
+C B7F2 A = y, B = 종류와 난이도
+C B7F8 b2-7 = 종류
+C B7FC b0: 다른 유형
+C B801 8픽셀 더 왼쪽
+C B807 방향 왼쪽
+C B80B 다음 항목
+C B80D 페이지 끝
+C B811 같은 위치: 이 프레임에 보병 하나 더
+C B81A 다음 페이지
+C B823 다음 기록
+C B82A 남은 기록 없음: 이 항목은 잃는다
+L B82D foe_choose_target
+H B82D 보병 X의 +9 = 표적 플레이어 기록의 가운데. 2인이면 번갈아 맡는다
+C B82F 플레이어 1만
+C B833 플레이어 2만
+C B837 지난번과 다른 플레이어
+P B842
+P B848
+L B84E spawn_list_table
+H B84E 출현 목록; 인덱스 stage_type, 그다음 stage_variant. 스테이지 종류 1과 3만 읽는다
+D B84E C ptr 6
+L B85A spawn_lists_h
+H B85A 인덱스 stage_variant. 항목 1-4는 같다
+D B85A A ptr 5
+L B9B7 spawn_update
+H B9B7 새 보병을 만든다, 스테이지 종류별
+L B9BF spawn_update_table
+H B9BF 인덱스 = stage_type
+L B9CB spawn_type0
+H B9CB 스테이지 종류 0, 둘째 변형만(스테이지 5): 싸움 내내 양쪽에서 종류 $20 과 $21 보병이 달려온다
+C B9CD 이 종류의 둘째 스테이지에서만
+C B9CF 스테이지를 이겼음
+C B9D4 출현이 꺼짐
+C B9D9 왼쪽 출현 지점
+C B9DE 오른쪽 출현 지점
+L B9E1 spawn_type0_side
+C B9E1 출현 지점 4개
+L B9EF spawn_type0_point
+C B9EF 타이머는 두 프레임마다 센다
+C B9F5 아직 아님
+C B9F9 유형과 랭크별 간격
+C B9FC 출현 지점의 유형
+C BA01 랭크 / 2
+C BA06 이 지점의 다음 보병
+C BA08 B = 종류
+C BA0A 기록 10개
+L BA0F spawn_type0_intervals
+H BA0F 출현 지점의 인덱스 +4 -> 랭크 / 2 별 간격, 2프레임 단위
+D BA0F 6 ptr 3
+L BA15 spawn_type0_interval0
+D BA15 8 fcb 8
+L BA1D spawn_type0_interval1
+D BA1D 8 fcb 8
+L BA25 spawn_type0_interval2
+D BA25 8 fcb 8
+L BA2D spawn_type0_pick
+H BA2D 출력: B = 보병 종류, 유형 0 지점은 $21 (3발), 나머지는 $20 (뛰어내림)
+L BA36 spawn_none
+H BA36 스테이지 종류 2와 4: 할 일 없음
+L BA37 spawn_corridor
+H BA37 통로 스테이지: 벽이 닫혀 있는 동안 두 문에서 보병이 나온다
+C BA39 벽이 열림: 아무도 나오지 않는다
+C BA3B 출현이 꺼짐
+C BA40 문 두 개
+L BA51 spawn_corridor_door
+C BA51 두 프레임마다
+C BA57 문 타이머
+C BA5B 다음 것까지 160 프레임
+C BA5F B = 종류
+L BA64 spawn_corridor_pick
+H BA64 출력: B = 다음 종류, 0-7 차례로. 종류 5는 핵이 있는 방마다 한 번만(C972 가 플래그를 지움), 그 뒤에는 대신 6
+C BA64 카운터는 첫 출현 지점의 바이트 0에 있다
+C BA6C 특별한 보병
+C BA70 이미 내보냈나?
+C BA75 지금 내보냄
+C BA79 5 대신 6
+L BA7B spawn_foe_of_8
+H BA7B spawn_foe 와 같고 통로 스테이지의 기록 8개를 쓴다
+L BA7D spawn_foe
+H BA7D 출현 지점 X에 보병을 만든다. 입력: A = 시도할 기록 수, B = 종류
+C BAB8 빈 기록 없음; 플레이에서 관찰되지 않음
+C BA84 사용 중
+C BA86 유형
+C BA8C 표적 플레이어를 고른다
+C BA91 출현 지점의 위치
+C BA99 상태 바이트 $C1: 보임, 맞을 수 있음; 상태 0
+C BAA2 내구력 1
+C BAA6 오른쪽
+C BAA8 출현 지점의 방향
+C BAAC 왼쪽
+C BAB1 다음 기록
+L BAB9 spawn_horizontal
+H BAB9 스테이지 종류 3: 목록의 보병, 출현 지점의 보병, 큰 물체
+C BAB9 자동 스크롤 중: 새 보병 없음
+C BABD 보병 기록 10 개
+L BACC spawn_h_points
+C BACC 출현이 꺼짐
+C BAD1 큰 물체가 있는 동안은 안 함
+C BAD6 왼쪽, 다음에 오른쪽
+L BADB spawn_h_left
+C BADB 쪽 0 = 왼쪽
+L BAE0 spawn_h_side
+H BAE0 입력: X = 출현 지점 4개 중 첫째, tmp59 = 쪽
+C BAE4 때가 됐고 거기 바닥이 있나?
+C BAE8 다음 간격
+C BAEA B = 종류
+C BAEC 보병을 만든다
+C BAEE 다음 지점
+L BAF6 spawn_point_ready
+H BAF6 출력: 캐리 1 = 출현 지점 X의 타이머가 다 됐고 그 8픽셀 안쪽에 바닥이 있다
+C BAF6 타이머는 네 프레임마다 센다
+C BAFC 아직 아님
+C BB00 안쪽으로 8픽셀
+C BB02 오른쪽: 반대 방향
+C BB0B 이 점의 맵 코드
+C BB0E 1 또는 6 = 바닥
+C BB16 준비됨
+C BB18 바닥 없음: 4프레임 뒤 다시 시도
+L BB1C spawn_h_set_timer
+H BB1C 출현 지점 X의 다음 간격, 쪽과 랭크별
+C BB1E 오른쪽
+C BB23 랭크 / 2
+C BB28 4 프레임 단위
+C BB2E 마지막 싸움 동안:
+C BB32 일정하게 384 프레임
+L BB37 spawn_h_interval_left
+H BB37 인덱스 랭크 / 2, 4프레임 단위
+D BB37 8 fcb 8
+L BB3F spawn_h_interval_right
+D BB3F 8 fcb 8
+L BB47 spawn_h_pick
+H BB47 출력: B = 종류. 오른쪽과 첫째 변형은 항상 0; 아니면 1, 2, 0, 0 차례로
+C BB49 오른쪽
+C BB4B 첫째 변형
+C BB55 카운트 0-3
+C BB59 3은 0으로 친다
+L BB5E foe_new
+H BB5E X의 8픽셀 왼쪽, 32 위에 보병을 만든다. 입력: B = 종류, tmp59 = 쪽. 출력: 캐리 1이고 U = 기록, 또는 캐리 0
+C BB65 기록 10개
+C BB69 세로 스테이지가 아님
+C BB6B 세로 스테이지: 최고 랭크에서 보병 4명
+C BB73 그 밖에는 3명
+C BB79 사용 중
+C BB7D 유형
+C BB83 표적 플레이어를 고른다
+C BB88 보병의 발을 바닥 점에 맞춘다
+C BB94 방향 왼쪽
+C BB98 오른쪽
+C BB9A 버그: 왼쪽, 오른쪽으로 달림. 그런데 이것이 BBA1 에 필요한 B, 곧 보병의 높이를 덮어쓴다
+C BB9E 그 표적
+C BBA1 의도: 표적이 보병과 비슷한 높이인가? BB9A 때문에 상수 $80 과 비교된다: 보병이 어디 있든 표적이 $70-$90 에 있어야 한다
+C BBA5 16 픽셀 이내
+C BBA9 아니오: 종류 0, 쏘지 않는다
+C BBAC 내구력 1, 상태 바이트 1: 아직 보이지 않음
+C BBB4 상태와 하위 상태 0
+C BBB8 만들었음
+C BBBA 다음 기록
+C BBC1 빈 것 없음
+L BBC3 foe_set_status_u
+H BBC3 보병 U의 세 부분에 상태 바이트 A
+L BBCB spawn_h_right
+H BBCB 오른쪽: 첫째 변형은 난이도 6이거나 $2D 시간 단위 뒤에만; 둘째 변형은 구간 1과 2에서는 안 나옴
+C BBCD 둘째 변형
+C BBD1 $2D * 256 프레임, 약 3분
+C BBD7 난이도 6만
+C BBDB 쪽 1 = 오른쪽
+C BBE5 스테이지의 구간(팔레트 변경 횟수)
+C BBE9 구간 1과 2: 이쪽에서는 아무도 안 나옴
+C BBED 큰 물체가 있는 동안은 안 함
+L BBF3 big_obj_trigger
+H BBF3 스테이지 종류 3의 둘째 변형: 스테이지의 세 위치에서 큰 물체를 시작한다
+C BBF7 이미 하나 있음
+C BBFF 다음 항목
+C BC02 항목당 4바이트
+C BC06 스크롤 위치
+C BC0D 3 픽셀 이내
+C BC13 다음번에는 다음 항목
+C BC19 셋째 다음은 다시 첫째
+C BC20 그 유형
+C BC25 상태 바이트 1; 나머지는 뱅크 6이 한다
+L BC2B big_obj_list
+H BC2B 항목 3개: 스크롤 위치(워드), 유형 0-2, 쓰이지 않는 바이트
+D BC2B 2 fdb 1
+D BC2D 2 fcb 2
+D BC2F 2 fdb 1
+D BC31 2 fcb 2
+D BC33 2 fdb 1
+D BC35 2 fcb 2
+L BC37 spawn_vertical
+H BC37 스테이지 종류 1: 화면이 스크롤되는 동안 맵에서 출현 지점을 찾는다
+C BC37 새 출현 지점
+C BC39 출현 지점을 화면과 함께 옮긴다
+C BC3B 목록의 보병
+C BC3D 출현 지점의 보병
+L BC40 spawn_v_find_points
+H BC40 8픽셀 스크롤 뒤: 왼쪽이나 오른쪽 경계에 바닥이 있나? 있으면 출현 지점을 만든다
+C BC40 새 줄이 들어왔을 때만
+C BC48 왼쪽 경계: x = $13, y = $32
+C BC4E 1 = 바닥
+C BC52 왼쪽 묶음
+C BC59 새 지점의 위치
+C BC5E 오른쪽 경계: x = $EA, y = $32
+C BC68 오른쪽 묶음
+C BC6F 버그: y = $12. 양쪽 모두 y = $32 를 검사하는데 왼쪽은 $32 다. 지점 아래에 바닥이 없어 스테이지 3에서는 이쪽에서 보병이 거의 나오지 않는다(42-91 대 0-9)
+L BC72 spawn_v_add_point
+H BC72 입력: X = 묶음의 첫 출현 지점, A = x, B = y, tmp54 = 시도할 기록 수
+C BC72 비었나?
+C BC7A 이제 사용 중
+C BC7F 다음 기록
+L BC87 spawn_v_move_points
+H BC87 출현 지점 12 개를 스크롤하고, 화면 아래로 벗어난 것을 비운다
+C BC8A 기록 12개
+C BC8E 사용 중인가?
+C BC92 스크롤을 따라간다
+C BC97 아래쪽 끝
+C BC9D 다음 지점
+L BCA5 spawn_from_list_v
+H BCA5 세로 스테이지: spawn_from_list_h 와 같지만 목록의 위치가 스크롤 높이이고 바이트 1이 x다
+C BCA8 앞의 보병 기록 5개만
+C BCAF 화면의 위치
+C BCB3 항목의 위치
+C BCBD 도달했나?
+C BCC2 빈 페이지
+C BCC6 항목에 필요한 난이도
+C BCCD 이 설정에는 너무 어려움
+C BCCF 이 기록이 비었나?
+C BCD3 표적 플레이어를 고른다
+C BCD8 얼마나 늦었는지
+C BCDB 화면보다 24 픽셀 위
+C BCDF 아직 위쪽: y 비트 8을 켠다
+C BCE5 화면 안
+C BCE6 세 부분에
+C BCEE 내구력 1, 상태 바이트 1: 아직 보이지 않음
+C BCF7 상태와 하위 상태 0
+C BCFB 방향 오른쪽
+C BCFF A = x, B = 종류와 난이도
+C BD07 b2-7 = 종류
+C BD0B b0: 다른 유형
+C BD10 8 픽셀 더 높음
+C BD14 방향 왼쪽
+C BD18 다음 항목
+C BD1C 페이지 끝
+C BD1E 같은 위치: 이 프레임에 보병 하나 더
+C BD27 다음 페이지
+C BD30 다음 기록
+C BD37 남은 기록 없음: 이 항목은 잃는다
+L BD39 spawn_v_points
+C BD39 출현이 꺼짐
+C BD3E 왼쪽, 다음에 오른쪽
+L BD43 spawn_v_left
+C BD43 쪽 0 = 왼쪽
+L BD48 spawn_v_side
+C BD48 출현 지점 5개(여섯째는 여기서 쓰이지 않는다)
+C BD4C 사용 중인가?
+C BD50 때가 됐고 거기 바닥이 있나?
+C BD57 다음 간격
+C BD5B B는 아래에서 덮어쓴다
+C BD5D 보병을 만든다
+C BD62 항상 종류 0
+C BD65 다음 지점
+L BD6D spawn_v_set_timer
+H BD6D 출현 지점 X의 다음 간격; 4프레임 단위
+C BD6F 마지막 싸움 동안은 다른 간격
+C BD74 랭크 / 2
+C BD7C 오른쪽
+C BD80 플레이어 1 첫 탄의 x, b0 을 난수 비트로
+C BD86 64프레임
+C BD8B 오른쪽: 항상 이쪽으로 간다. spawn_point_ready 가 이 비트들이 0인 프레임만 통과시킨다
+C BD91 96프레임
+L BD96 spawn_v_intervals
+H BD96 인덱스 랭크 / 2, 4프레임 단위
+D BD96 8 fcb 8
+L BD9E spawn_v_get_x
+H BD9E 쓰이지 않는 결과: B = 플레이어 1의 x. foe_new 가 종류로 받지만 호출한 쪽이 나중에 종류를 지운다
+L BDA2 spawn_v_right
+C BDA2 쪽 1 = 오른쪽
+C BDA6 오른쪽 묶음
+L BDAC spawn_lists_v
+H BDAC 인덱스 stage_variant, 모두 같은 목록
+D BDAC A ptr 5
+L BDDD player_set_body
+H BDDD 플레이어의 몸 스크립트: 표 U, 그다음 플레이어 번호, 상태, 무기(+5 비트 1-2). 9176 과 98E6 에서 점프해 온다
+C BDDD 뱅크 A에 스크립트가 있다
+C BDE2 첫째 인덱스: 플레이어 번호
+C BDE7 둘째 인덱스: 종류
+C BDEC 셋째 인덱스: +5 비트 1-2
+C BDF2 넷째 부분 없음
+L BDF8 script_set_upper_dir
+H BDF8 X의 부분 2와 3의 스크립트를 시작한다. 입력: U = 표; 인덱스는 -$0D, 다음 +5 비트 1-2, 다음 방향 -3
+C BDFD 플레이어 번호 / 유형
+C BE02 무기 비트 1-2
+C BE08 방향별, 둘째 타이머 +$14
+L BE0B script_set_upper
+H BE0B 방향 없는 script_set_upper_dir
+C BE10 첫째 인덱스: 플레이어 번호
+C BE15 둘째 인덱스: +5 비트 1-2
+L BE1E script_set_body
+H BE1E X의 첫 부분(또는 전체)의 스크립트를 시작한다. 입력: U = 표; 인덱스는 -$0D, 다음 +5 비트 1-2
+C BE23 첫째 인덱스: 플레이어 번호
+C BE28 둘째 인덱스: +5 비트 1-2
+C BE2E 넷째 부분 없음; script_set 에서 이어진다
+L BE31 script_set
+H BE31 물체 X에 스크립트 U(뱅크 A)를 시작한다. 스크립트: 속성, 유형 / 코드 상위, 그다음 코드와 시간의 항목들. +3, +4, -4, -6과 코드를 설정. A, B, U, Y를 파괴; 뱅크 A가 선택된 채로 남는다
+H BE39 물체 X의 실행 중인 스크립트를 한 프레임 진행하고 부분을 배치한다. 뱅크 A가 선택된 채로 남는다
+L BE41 script_set_by_dir
+H BE41 표 U가 방향(-3, b0-3)에 주는 스크립트를 시작한다. -3의 b4-5 를 속성에 더한다
+L BE49 sprites_build
+H BE49 물체 기록에서 두 스프라이트 버퍼를 쓴다
+C BE49 뱅크 0
+L B864 spawn_list_h0
+H B864 첫째 변형; 항목: 위치 + 쪽 / y / 종류 * 4 + 난이도; 256 픽셀마다 한 페이지
+D B864 7 fcb 3
+C B864 페이지 0
+D B86B 16 fcb 3
+C B86B 페이지 1
+D B881 7 fcb 3
+C B881 페이지 2
+D B888 10 fcb 3
+C B888 페이지 3
+D B898 16 fcb 3
+C B898 페이지 4
+D B8AE D fcb 3
+C B8AE 페이지 5
+L B8BB spawn_list_h1
+H B8BB 둘째 변형; 항목: 위치 + 쪽 / y / 종류 * 4 + 난이도; 256 픽셀마다 한 페이지
+D B8BB D fcb 3
+C B8BB 페이지 0
+D B8C8 13 fcb 3
+C B8C8 페이지 1
+D B8DB 10 fcb 3
+C B8DB 페이지 2
+D B8EB 16 fcb 3
+C B8EB 페이지 3
+D B901 A fcb 3
+C B901 페이지 4
+D B90B 10 fcb 3
+C B90B 페이지 5
+D B91B 4 fcb 3
+C B91B 페이지 6: 보병 없음
+D B91F 4 fcb 3
+C B91F 페이지 7: 보병 없음
+D B923 7 fcb 3
+C B923 페이지 8
+D B92A 10 fcb 3
+C B92A 페이지 9
+D B93A 10 fcb 3
+C B93A 페이지 10
+D B94A 10 fcb 3
+C B94A 페이지 11
+D B95A 4 fcb 3
+C B95A 페이지 12: 보병 없음
+D B95E 4 fcb 3
+C B95E 페이지 13
+D B962 A fcb 3
+C B962 페이지 14
+D B96C A fcb 3
+C B96C 페이지 15
+D B976 10 fcb 3
+C B976 페이지 16
+D B986 19 fcb 3
+C B986 페이지 17
+D B99F 4 fcb 3
+C B99F 페이지 18: 보병 없음
+D B9A3 4 fcb 3
+C B9A3 페이지 19: 보병 없음
+D B9A7 4 fcb 3
+C B9A7 페이지 20: 보병 없음
+D B9AB 4 fcb 3
+C B9AB 페이지 21: 보병 없음
+D B9AF 4 fcb 3
+C B9AF 페이지 22: 보병 없음
+D B9B3 4 fcb 3
+C B9B3 페이지 23: 보병 없음
+L BDB6 spawn_list_v
+H BDB6 세로 스테이지; 바이트 1이 x; 항목: 위치 + 쪽 / x / 종류 * 4 + 난이도; 256 픽셀마다 한 페이지
+D BDB6 A fcb 3
+C BDB6 페이지 0
+D BDC0 7 fcb 3
+C BDC0 페이지 1
+D BDC7 7 fcb 3
+C BDC7 페이지 2
+D BDCE 7 fcb 3
+C BDCE 페이지 3
+D BDD5 4 fcb 3
+C BDD5 페이지 4: 보병 없음
+D BDD9 4 fcb 3
+C BDD9 페이지 5: 보병 없음
+C B6A5 y 속도
+C B842 플레이어 1의 가운데
+C B848 플레이어 2의 가운데

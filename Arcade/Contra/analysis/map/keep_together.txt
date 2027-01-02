@@ -1,0 +1,28 @@
+# CPU label   reason: the block at this label must follow the block in front of it without a gap (found by the relocation test, tools/relocate.py leaves these places alone)
+main txt_1st_bonus   the text in front ("AND THEN EVERY") has no end mark and runs on into this one
+main foe14_states   the word in front is the entry of index -1
+main foe12_states   the word in front is the entry of index -1
+main cshot0_states   the word in front is the entry of index -1
+main cfoe0_states   the word in front is the entry of index -1
+main cfoe1_states   the word in front is the entry of index -1
+main cfoe2_states   the word in front is the entry of index -1
+main cfoe3_states   the word in front is the entry of index -1
+main cfoe4_states   the word in front is the entry of index -1
+main cfoe5_states   the word in front is the entry of index -1
+main foe20_states   the word in front is the entry of index -1
+main foe21_states   the word in front is the entry of index -1
+main foe0_states   the word in front is the entry of index -1
+main foe1_states   the word in front is the entry of index -1
+main foe2_states   the word in front is the entry of index -1
+main foe3_states   the word in front is the entry of index -1
+main foe4_states   the word in front is the entry of index -1
+main foe7_states   the word in front is the entry of index -1
+main foe11_states   the word in front is the entry of index -1
+main foeB_states   the word in front is the entry of index -1
+main foeC_states   the word in front is the entry of index -1
+main foeA_states   the word in front is the entry of index -1
+main shot_impact_table   the word in front is the entry of index -1
+main eshot_type_table   the word in front is the entry of index -1
+main lives_other_ptrs   its first word is also the second entry of lives_ptrs
+main txt_ranks_from_3   string 1 runs on into this one
+main explosion_3_end   end record of the animation in front

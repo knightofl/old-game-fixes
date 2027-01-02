@@ -1,0 +1,1089 @@
+# main CPU, fixed ROM 9FB1-AED8: end of the player animation choice, enemy shots (X = $1540), foot enemies (X = $1660)
+R 1060 grav_step_lo 프레임당 중력, 1/256 픽셀 단위
+R 3366 target_side_y 0 목표가 물체보다 아래, 1 같은 높이, 2 위(쓰이지 않는 코드만 쓴다)
+R 3368 target_side_x 0 목표가 물체의 오른쪽, 1 같은 x, 2 왼쪽; foe_calc_lob_speed 에서는 부호 플래그로도 쓴다
+
+# --- player animation
+L 9FB1 pl_anim_state_table
+H 9FB1 플레이어 애니메이션 선택, 인덱스 = 플레이어 상태 -$0F (0-3). X = 플레이어 기록. 넘겨주는 표에는 스크립트 포인터가 있다(뱅크 A).
+L 9FB9 pl_anim_state3
+H 9FB9 플레이어 상태 3: 표 $6260 / $627A 의 몸통과 다리 스크립트(둘째는 방향 -3으로도 인덱싱한다)
+C 9FBC 스프라이트 부분 1의 스크립트를 설정한다
+C 9FC2 부분 2과 3
+L 9FC8 pl_anim_ground
+H 9FC8 플레이어 상태 0: 누르고 있는 방향 키에 따른 스크립트
+C 9FCA 좌, 우, 상, 하 중 하나가 눌림
+C 9FCE 위만 누른 경우는 따로 처리
+C 9FD2 좌, 우, 하가 든 방향: 방향 -3 으로 스크립트 선택
+L 9FDB pl_anim_up
+C 9FDD 스테이지 종류 0은 공통 스크립트 하나를 쓴다
+C 9FDF 위만
+C 9FEB 스크롤 보정 후 플레이어 루틴의 공통 끝부분
+L 9FEE pl_anim_idle
+C 9FEE 방향키 없음: 서 있는 스크립트
+C 9FF8 부분 2과 3
+L A001 pl_anim_type0
+H A001 스테이지 종류 0, 키 없음 또는 위만
+L A00A pl_anim_state2
+H A00A 플레이어 상태 2: +$1E = 3 으로 고정, x 속도를 멈추고 스크립트를 고른다
+C A00C +$1E 는 호출한 쪽(9FA2)이 검사하는 값
+C A00F x 속도의 상위 바이트
+C A013 스테이지 종류 0은 +$1A 를 먼저 본다
+C A015 보통 스크립트
+C A021 +$1A = 6 은 전용 스크립트가 있다
+C A025 스테이지 종류 0이고 +$1A = 6
+
+# --- dispatcher
+S A02E enemy_shots
+L A02E foes_update
+H A02E 프레임마다 한 번: 스테이지의 적 생성기, 모든 보병(X = $1660), 모든 적 탄(X = $1540)을 실행한다.
+H A02E 여기서 쓰는 기록 오프셋, X = 가운데: -$10 상태 바이트(b7 표시됨, b6 명중시키거나 맞을 수 있음, 0 빈 기록), -$0F 종류, -$0E 상태, -$0D 하위 상태,
+H A02E -$0C/-$0B x 워드, -$0A/-9 y 워드(y는 아래로 증가), -8/-7 스프라이트 코드, -6 스크립트 포인터, -4 스크립트 타이머, -3 방향,
+H A02E -2 x 속도, 0 y 속도(부호 있음, 프레임당 1/256 픽셀), +3 스프라이트 속성(b0 = y의 비트 8), +4 스크립트 유형, +5 타이머, +6 카운터 또는 포인터.
+C A02E 뱅크 A에 스크립트가 있다. 생성기도 목록을 거기서 읽는다
+C A033 스테이지 종류별 생성기
+C A03C 나머지도 스테이지 종류별
+L A03E foes_update_table
+H A03E 인덱스 = stage_type (0-5)
+L A04A foes_update_type5
+H A04A 스테이지 종류 5는 적과 탄 루틴이 따로 있다
+C A04A 적 8개, 종류는 $B147
+C A04D 탄 12 개, 종류는 $B065
+L A050 foes_update_normal
+H A050 스테이지 종류 0-4
+C A050 ram_1019 >= $39 부터 128 프레임마다: 양쪽에서 종류 -1 탄
+C A053 보병 10 개
+C A056 다음은 탄 12 개
+
+# --- fire
+L A059 eshot_fire
+H A059 적 탄을 만든다. 입력: X = 쏘는 쪽(-3 방향, +9 표적 기록). 출력: 캐리 1이고 Y = 새 탄, 캐리 0 = 없음.
+H A059 탄은 종류 0(직선, 수평, 프레임당 2.25 픽셀에 랭크 배율). 종류, 위치, 속도는 호출한 쪽이 나중에 바꾼다.
+C A059 화면 가장자리에서 바깥쪽으로는 쏘지 않는다
+C A05D 방향의 b7 = 오른쪽(+x)을 봄
+C A061 왼쪽을 봄: x + 16 이 $30 보다 커야 한다
+C A067 오른쪽을 봄: x + 16 이 $C0 보다 작아야 한다
+C A06B 캐리 0: 쏘지 않음
+C A071 기록 12 개 중 앞의 8개만
+C A077 0 = 빈 기록
+C A079 상태 바이트 $C1: 표시됨, 위험함. 속성 $86
+C A080 쏘는 쪽의 표적을 ...
+C A082 ... 탄에 넣어 둔다(+6)
+C A086 총구 위치
+C A08A 보통 탄 그림
+C A091 스테이지 종류 1은 다른 그림을 쓴다
+C A09B 오른쪽으로 프레임당 +2.25 픽셀
+C A09E 쏘는 쪽이 어디를 보는가?
+C A0A2 왼쪽으로 -2.25
+C A0AA 유형 0, 상태 0
+C A0AC y 속도 0
+C A0B3 움직이기 전 총구에서 12 프레임
+C A0B9 속도에 랭크 배율을 적용
+C A0BD 캐리 1: 쏘았음
+C A0BF 다음 기록
+C A0C6 빈 기록 없음: 캐리 0
+L A0C8 eshot_scale_speed
+H A0C8 탄 Y의 x 속도에 랭크 ram_1090 (0-15) 배율을 적용한다
+C A0CB 랭크 / 4, 표 오프셋으로
+L A0D2 eshot_scale_table
+H A0D2 인덱스 = 랭크 / 4: 속도의 3/4, 1, 5/4, 3/2
+L A0DA eshot_speed_x3_4
+H A0DA 속도 = -(속도 / 4 - 속도)
+C A0DC 산술 시프트 두 번: / 4
+C A0E2 부호 반전
+L A0E9 eshot_speed_x1
+L A0EA eshot_speed_x5_4
+H A0EA 속도 + 속도 / 4
+C A0F0 + 원래 속도
+L A0F5 eshot_speed_x3_2
+H A0F5 속도 + 속도 / 2
+C A0F9 + 원래 속도
+L A0FE eshot_set_muzzle
+H A0FE 탄 Y의 위치 = 쏘는 쪽 X의 위치 + 방향별 오프셋
+C A103 하위 3비트 = 섹터, 0 오른쪽, 2 위, 4 왼쪽, 6 아래
+C A108 x 오프셋
+C A10C y 오프셋
+L A111 muzzle_offset_table
+H A111 인덱스 = 방향 & 7 (45 도 섹터, 오른쪽부터 반시계 방향); dx, dy 부호 있음
+D A111 10 fcb 2
+
+# --- shots main loop
+L A121 eshots_update
+H A121 적 탄 12 개를 실행한다
+C A124 $18 바이트 기록 12 개
+C A12A 빈 기록
+C A12C 유형
+C A132 종류별 핸들러
+C A134 스크롤을 따라간다
+C A136 경계에서 제거
+L A140 obj_follow_scroll
+H A140 물체 X를 이번 프레임의 스크롤 반대로 옮긴다(x는 ram_10B9, y는 ram_10B8)
+C A143 x - 스크롤 양
+C A14A y - 스크롤 양
+H A14F 탄 종류 -1 의 항목($B769 에서 D = $C0FF 로 만듦): 속도 워드에 저장된 점을 겨눈다. 코드는 종류 $0B 와 같다
+D A14F 2 ptr
+L A151 eshot_type_table
+H A151 인덱스 = 탄 종류 -$0F (0-$0B; -1은 바로 앞 워드를 쓴다). 종류 6은 코드가 아니라 어떤 적의 상태 표 $F786 을 가리킨다.
+C A15D 버그(무해): 표 주소를 루틴으로 쓴다. 종류 6은 데이터를 실행하겠지만 탄 종류 6을 만드는 코드가 없다
+L A169 eshot0_straight
+H A169 탄 종류 0: 총구에서 +5 프레임 기다린 뒤(상태 0) 직선으로 날아간다. 관찰: 병사의 작은 흰 예광탄; 종류 $0C 가 쏘면 불덩이
+C A16B 상태가 0이 아님: 속도만 더한다
+C A172 총구에서 대기
+C A176 날기 시작
+L A179 eshot_remove_at_border
+H A179 탄 X가 경계에 있으면 비운다: x = $FC-$03 또는 y = $F4-$FB
+C A17B x가 0 근처(한 바퀴 돎)?
+C A185 y - $F4 가 8 미만?
+C A18B 기록을 비운다
+L A18E eshot1_roller
+H A18E 탄 종류 1: 떨어지거나 바닥을 튀며 가고(상태는 만든 쪽이 정함) 착지하면 폭발한다. 관찰: 스테이지 6 비행 보스의 갈색 폭탄(b6:6E2C, 상태 4)
+L A191 eshot_run_state
+H A191 표 U에서 상태 -$0E 의 핸들러로 점프
+L A196 eshot1_states
+H A196 0 낙하, 1 폭발, 2 구르기 시작, 3 중력 받으며 구름, 4 수직 낙하
+L A1A0 eshot1_start
+H A1A0 상태 2: 구르는 그림, 상태 3으로
+L A1A8 eshot1_roll
+H A1A8 상태 3: 더 강한 중력. 착지하면 폭발 시작
+C A1AB 프레임당 $30/256 픽셀
+C A1AF 착지 코드는 상태를 4로 올렸을 뿐 ...
+C A1B5 ... 폭발은 상태 1이다
+L A1BA eshot1_drop
+H A1BA 상태 4: x 이동을 멈추고 처음에 프레임당 1/4 픽셀로 떨어진 뒤 상태 3과 같다
+C A1C1 x 속도 0
+C A1C6 y 속도 $0040
+L A1CE eshot1_fall
+H A1CE 상태 0: 중력 $18/256 으로 낙하
+L A1D0 eshot_fall_and_land
+H A1D0 중력 A, 이동, 떨어지다 바닥에 닿으면 폭발
+C A1D3 아직 상승 중: 바닥 검사 안 함
+L A1D5 eshot_land
+H A1D5 탄 X가 바닥 위면(맵 코드 1 또는 6): 32 프레임 폭발을 시작하고 다음 상태로
+C A1D9 위치에서 4픽셀 아래
+C A1DB 그 점의 맵 코드
+C A1DE 1과 6 = 단단한 바닥
+C A1E6 바닥 코드를 기억
+C A1E8 폭발 스크립트
+C A1F2 폭발 그림이 더 크다: 위와 왼쪽으로 12 옮긴다
+C A1FA 32 프레임 지속
+C A1FE 다음 상태
+L A201 eshot_explode
+H A201 폭발: +5 = 남은 프레임. 마지막 22 프레임만 위험하다
+C A206 끝남
+C A20A 그림이 최대 크기가 됨
+C A20E 상태 바이트 $C0: 이제 플레이어를 맞힐 수 있다
+C A213 기록을 비운다
+L A216 eshot2_lob
+H A216 탄 종류 2: 표적을 향해 포물선으로 던지고, 표적 높이 근처의 바닥에서 폭발한다. 관찰: 막대 수류탄
+L A21C eshot2_states
+H A21C 0 비행, 1 폭발
+L A220 eshot2_fly
+C A220 상태 바이트 $80: 나는 동안은 무해
+C A227 중력 $18/256
+C A22C 올라가는 중
+C A22E 표적 기록
+C A232 표적의 발 높이
+C A236 그 위아래 16 픽셀 이내?
+C A23A 예: 바닥 검사, 아니면 발판을 통과해 떨어진다
+L A23D eshot3_shell
+H A23D 탄 종류 3: 위로 올라가 경로 꼭대기에서 종류 4의 파편 셋으로 터진다. 관찰: 작은 빨간 로켓, 스테이지 3과 6
+L A243 eshot3_states
+H A243 0 상승, 1 파열
+L A247 eshot3_rise
+C A247 무해
+C A24B 중력 $18/256
+C A250 아직 올라가는 중
+C A252 꼭대기 도달: 파열 스크립트
+C A258 62 프레임 동안
+C A25C 기록의 표시도 겸한다(+2)
+C A25E 상태 1
+C A260 파열 소리
+L A266 eshot3_burst
+H A266 파열: 끝나기 24 프레임 전에 파편 셋을 던진다
+C A26B 끝남
+C A26F 파편이 튀어 나가는 프레임
+C A273 파편의 x 속도
+C A27A 파편 3개, 기록 8개를 찾는다
+C A281 빈 기록
+C A285 다른 파편이나 포탄의 기록은 남기고,
+C A28D 그 밖의 탄은 덮어쓴다!
+C A290 상태 바이트 $81, 종류 4
+C A292 상태 0
+C A296 파열 그림의 가운데에서(+15, +15)
+C A2A0 다음 x 속도
+C A2A4 y 속도 -2: 위로 던짐
+C A2AD 파편 그림
+C A2B5 셋 다 만들었나?
+C A2B9 다음 기록
+C A2C1 포탄을 비운다
+L A2C4 eshot3_piece_speeds
+H A2C4 세 파편의 x 속도: 프레임당 +0.75, -0.25, -1.5 픽셀
+D A2C4 6 fdb 1
+L A2CA eshot4_piece
+H A2CA 탄 종류 4: 포탄 파편. 떨어지다 표적 높이 근처의 바닥에서 폭발한다
+L A2D0 eshot4_states
+H A2D0 0 비행, 1 폭발
+L A2D4 eshot4_fly
+C A2D4 나는 동안 위험
+C A2DB 중력 $18/256
+C A2E0 올라가는 중
+C A2E4 종류 5는 어떤 바닥에서든 폭발
+C A2E8 버그: eshot3_burst 가 만든 종류 4는 표적을 받지 못한다. +6은 그 기록을 마지막에 쓴 쪽이 남긴 값이고, 측정한 검사 602 회 중 59 회가 0000 (이때는 FFF6 의 ROM 바이트 = 80 이 높이)
+C A2EC 표적의 발
+C A2F0 20 픽셀 이내?
+C A2F4 아니오: 계속 낙하
+C A2F6 바닥 검사
+C A2FD 상태 1 = 착지함
+C A2FF 전용 폭발 스크립트
+C A305 44프레임
+L A30A eshot5_delayed
+H A30A 탄 종류 5: 만든 쪽이 정한 속도로 +5 프레임 난 뒤 종류 4처럼 떨어진다. 관찰: 스테이지 0 끝 관문의 둥근 포탄
+L A310 eshot5_states
+H A310 0 시작, 1 대기, 2 낙하, 3 폭발
+L A318 eshot5_start
+H A318 상태 0: 그림 설정
+L A320 eshot5_wait
+H A320 상태 1: +5 프레임 뒤 고정된 x 속도로 떨어지기 시작
+C A323 기다릴 프레임
+C A32A y 속도 0
+C A32C 이전 속도의 상위 바이트가 0이면 프레임당 +1.1875 픽셀 ...
+C A333 ... 아니면 +1.5
+C A338 상태 2
+L A33B eshot5_fall
+H A33B 상태 2: 종류 4와 같고, 착지 뒤에는 표준 폭발 그림을 쓴다
+C A342 아직 착지 안 함
+L A34A eshot8_dropped
+H A34A 탄 종류 8 (foe8_dropper 가 만듦): 위로 조금 던져진 뒤 착지할 때까지 떨어진다. 관찰: 스테이지 6 시작의 구르는 포탄
+L A350 eshot8_states
+H A350 0 시작, 1 비행, 2 폭발
+L A356 eshot8_start
+C A356 처음에는 무해
+C A360 y 속도 -2.125
+N A365
+C A365 x 속도 -0.5
+C A36A 상태 1
+L A36D eshot8_fly
+C A370 오르는 동안은 약한 중력,
+C A376 떨어질 때는 $18/256
+C A37B 상승 중: 위험하지 않음
+C A37D 하강 중: 위험
+C A381 바닥 검사
+C A386 상태 2 = 착지함
+C A390 44 프레임 폭발
+L A395 eshot9_far
+H A395 탄 종류 9: 거인의 원반, 핸들러는 뱅크 6
+C A39A 뱅크 6에서 실행
+L A39D eshotA_far
+H A39D 탄 종류 $0A: 핸들러는 뱅크 6. 종류 1(상태 2) 또는 9가 된다. 드묾: 변형 2의 거인만 만든다(동작 5, 던질 때 4번마다). 거인의 내구력을 14 로 고정하고 관찰함
+C A3A2 뱅크 6에서 실행
+L A3A5 eshotB_far
+H A3A5 탄 종류 $0B: 속도 워드에 저장된 점을 겨눈다. 관찰: 스테이지 6 거인의 줄무늬 원반
+
+# --- foot enemies main loop
+S A3A8 foot_enemies
+L A3A8 foe_run_all
+H A3A8 보병 10 개를 실행한다(X = $1660, 각 $48 바이트 = $18 짜리 스프라이트 부분 3개: 상태 바이트 -$10/+8/+$20, 코드 -8/+$10/+$28, 속성 +3/+$1B/+$33,
+H A3A8 x -$0C/+$0C/+$24, y -$0A/+$0E/+$26). 그 밖의 필드: -3 방향($80 오른쪽, 4 왼쪽, 하위 3비트 = 겨눈 섹터), +9 표적(플레이어 기록), +$2E 내구력.
+H A3A8 핸들러는 B = 상태 -$0E 를 받는다. 상태 -1 = 방금 죽음, -2 = 죽는 중. 이 둘의 항목은 각 상태 표 앞에 있다.
+C A3A8 종류 -1 탄을 한 번 더(이 프레임의 두 번째 호출)
+C A3B0 $1D50 의 물체(뱅크 6)
+C A3B6 기록 10개
+C A3BC 비어 있음
+C A3BE 지난 프레임의 부분 1 y를 보관
+C A3C2 부분 2도 같음
+C A3C7 그리고 부분 3
+C A3D0 A = 종류, B = 상태
+C A3D3 종류별 핸들러
+C A3D5 스크롤, 부분 배치, 경계에서 제거
+L A3DF foe_after_move
+H A3DF 스크롤을 따라가고, 부분 2와 3을 부분 1 옆에 놓은 뒤 스테이지 종류별로 경계 검사
+C A3E4 종류 $0D 는 배치할 부분이 없다
+C A3ED 스크립트 유형(+4)별 부분 위치
+C A3F6 스테이지 유형별
+L A3F8 foe_border_x_y
+H A3F8 스테이지 종류 0, 3, 4, 5: y = $E0 아래나 옆에서 제거
+C A3FC y가 화면 밖
+L A3FE foe_border_x
+H A3FE 옆 경계: 상태 바이트의 b7 이 0 = 아직 바깥, x가 $F3 에 이르면 1이 된다. 그 뒤에는 x = $EE-$F2 에서 제거.
+H A3FE b7 이 1인 종류는 x = $EA-$F6 에서 제거
+C A402 이미 비어 있음
+C A404 b7 이 0: 아직 들어오지 않음
+C A408 종류 $80 이상
+C A40A 화면 바깥의 틈, $EE-$F2
+L A412 foe_free
+H A412 기록을 비운다: 세 부분 모두 상태 바이트 0
+L A413 foe_set_status
+H A413 상태 바이트 A를 스프라이트 부분 셋에 모두 쓴다
+C A413 부분 1
+C A415 부분 2
+C A417 부분 3
+L A41B foe_entering
+C A41D 아직 가장자리에 닿지 않음
+C A421 b7: 이제부터 활성
+L A426 foe_border_wide
+C A42A x - $F0 + 6 이 $0D 미만: x = $EA-$F6
+C A42E 제거
+L A431 foe_border_scroll_y
+H A431 스테이지 종류 1과 2(y 스크롤): y는 9비트, 비트 8 = 속성의 b0. 남기는 범위: 0-$DF 와 $1E0-$1FF (화면 위 32 픽셀).
+C A431 옆 경계 먼저
+C A435 모든 부분에서 y의 비트 8을 갱신
+C A43E 비트 8이 1: 화면보다 위
+C A442 0-$DF: 보임
+C A444 아래로 벗어남
+C A449 위로 32 픽셀 넘게 벗어남
+L A44E foe_update_y_bit8
+H A44E 세 부분의 y 비트 8; tmp54 = "위에서 왔다"고 보는 이전 y의 최솟값
+C A44E 부분 1의 이전 y
+C A459 +$18+6 = +$1E: 부분 2의 이전 y
+C A464 +$36: 부분 3의 이전 y
+L A46A foe_part_y_bit8
+H A46A 한 부분. 입력: A = 이전 y, tmp54 = 한계, X = 부분
+C A46C 이전 y가 0-7이 아니었음
+C A470 새 y도 여전히 작다
+C A474 꼭대기를 넘어감: 비트 8 = 1
+C A47B 이전 y가 중간에 있었음
+C A47F 꼭대기를 지나지 않음
+C A483 꼭대기로 들어옴: 비트 8 = 0
+L A488 foe_border_table
+H A488 인덱스 = stage_type
+L A494 foe_type_table
+H A494 인덱스 = 보병 종류 -$0F (0-$21). $AD99 = 빈 핸들러. 만들어지지 않음: 5, 6, 9, $0D, $0F, $10, $18-$1F
+L A4D8 foe16_far
+H A4D8 종류 $16: 핸들러는 뱅크 6. 관찰: 스테이지 6 시작에서 비행 기계에서 뛰어내리는 병사(b6:6E72)
+C A4DD 뱅크 6에서 실행
+L A4E0 foe17_far
+H A4E0 종류 $17: 핸들러는 뱅크 6. 관찰: 같은 기계에서 땅 위 높이 날아 나오는 병사(b6:6F4B)
+C A4E5 뱅크 6에서 실행
+
+# --- type 0
+L A4E8 foe0_runner
+H A4E8 종류 0: 달리고, 바닥이 끝나면 점프하며, 쏘지 않는다. 관찰: 배낭을 멘 달리는 병사, 스테이지 0, 3, 6
+C A4EC B = 상태, -1과 -2는 앞의 두 워드를 쓴다
+C A4EE 상태 -2
+C A4F0 상태 -1
+L A4F2 foe0_states
+H A4F2 0 시작, 1 달리기
+L A4F6 foe_start_run
+H A4F6 방향 -3 으로 달리기 시작: 속도, 상태 바이트, 스크립트; 다음 상태, 하위 상태 0
+C A4F6 오른쪽으로 프레임당 +0.875 픽셀
+C A4FB 오른쪽을 봄
+C A4FD 왼쪽으로 -1.25
+C A505 y 속도 없음
+C A507 $C1: 표시됨, 맞을 수 있음
+C A50C 달리기 스크립트
+C A512 y의 비트 8
+C A514 다음 상태
+L A519 foe_init_y_bit8
+H A519 모든 부분의 y 비트 8을 정한다: y >= $E0 이면 1(화면 위에서 시작). X는 유지.
+L A520 foe_init_y_bit8_parts
+H A520 부분 1, 2, 3 차례로. X는 변경됨
+L A52A foe_init_y_bit8_a
+C A530 아래쪽 끝 = 화면보다 위
+C A534 y의 비트 8
+L A539 foe_init_y_bit8_b
+H A539 foe_init_y_bit8_a 와 같은 코드
+C A53F 아래쪽 끝 = 화면보다 위
+C A543 y의 비트 8
+L A548 foe_run
+H A548 달리기, 하위 상태 -$0D 별. 종류 1, 2, $0B, $0C 의 마지막 상태이기도 하다
+L A550 foe_run_substates
+H A550 0 바닥 위, 1 공중, 2 물에 빠짐(맵 코드 2, 스테이지 0에서 관찰)
+L A556 foe_run_ground
+C A559 이동
+C A55F 발밑에 바닥 있음: 계속
+N A561
+C A561 바닥 끝: 높은 점프, 프레임당 -3픽셀
+C A566 랭크 0-3:
+N A56A
+C A56A 낮은 점프, -1.25
+C A56F 점프 스크립트
+C A575 하위 상태 1
+L A578 foe_run_air
+C A57B 중력과 이동
+C A57E 올라가는 중
+C A583 착지함
+C A585 맵 코드 2: 여기서 끝난다
+L A589 foe_sink
+H A589 사라지는 스크립트(34 프레임) 시작, 다음 하위 상태
+C A591 34프레임
+C A593 하위 상태 2
+C A596 달리기 스크립트로 복귀
+C A59F 낙하 정지
+C A5A1 하위 상태 0
+L A5A4 foe_sinking
+C A5A9 스크립트 끝을 기다린다
+C A5AB 기록을 비운다
+
+# --- type 1
+L A5AE foe1_low_shooter
+H A5AE 종류 1: 달린다. 플레이어 1의 64 픽셀 이내에서 엎드려 낮은 탄 3발을 쏘고 계속 달린다. 관찰: 스테이지 6
+C A5B4 상태 -2
+C A5B6 상태 -1
+L A5B8 foe1_states
+H A5B8 0 시작, 1 달리기, 2 사격, 3 계속 달리기
+L A5C0 foe1_start
+L A5C7 foe1_run
+H A5C7 상태 1, 하위 상태별
+L A5CF foe1_run_substates
+H A5CF 0 바닥 위, 1 공중
+L A5D3 foe1_run_ground
+C A5D6 버그: 항상 플레이어 1의 x. 다른 종류는 표적 +9를 쓴다. 플레이어 2 혼자면 x가 0이라 보병이 화면 경계에서 멈춘다(플레이에서 7번 중 7번)
+C A5DB 좌우 64 픽셀 이내?
+C A5DF 아니오
+C A5E1 낮은 사격 자세
+C A5E7 첫 발은 15 프레임 뒤, 지금까지 0발(+6)
+C A5EC 상태 2
+C A5F1 계속 달린다
+C A5F7 아직 바닥 위
+C A5F9 점프, 프레임당 -3픽셀
+C A5FE 점프 스크립트
+C A604 하위 상태 1
+L A607 foe1_run_air
+C A60D 올라가는 중
+C A612 착지 안 함
+C A614 착지함: 달리기 스크립트
+C A61D 낙하 정지
+C A61F 하위 상태 0
+L A622 foe1_shoot
+H A622 상태 2, 하위 상태별
+L A62A foe1_shoot_substates
+H A62A 0 대기 후 발사, 1 반동
+L A62E foe1_fire
+C A630 발사까지 남은 시간
+C A632 반동 5 프레임
+C A63B 쏠 수 없음
+C A63D 총구 보정, 오른쪽을 봄
+C A643 왼쪽을 봄: -56
+C A64B 보통 탄보다 23 픽셀 아래
+C A64F 발사 그림
+L A656 foe1_recoil
+C A65A 64 프레임 뒤 다음 발
+C A65E 대기 그림으로 복귀
+C A664 발수를 센다
+C A668 3발 쏜 뒤 계속 달린다
+C A66C 상태 3 = foe_run
+C A670 달리기 스크립트
+C A676 하위 상태 0: 다음 발
+
+# --- type 2
+L A679 foe2_shooter
+H A679 종류 2: 달린다. 표적 근처에서 멈춰 직선탄 4발을 쏘고 계속 달린다. 관찰: 소총수, 스테이지 6
+C A67F 상태 -2
+C A681 상태 -1
+L A683 foe2_states
+H A683 0 시작, 1 달리기, 2 사격, 3 계속 달리기
+L A68B foe2_start
+L A692 foe2_run
+H A692 상태 1, 하위 상태별
+L A69A foe2_run_substates
+H A69A 0 바닥 위, 1 공중
+L A69E foe2_run_ground
+C A6A1 오른쪽을 봄: 96 픽셀 이내에서 멈춤,
+C A6A7 왼쪽을 봄: 64 픽셀 이내
+C A6AB 범위의 폭
+C A6AE 표적 기록
+C A6B2 x 거리
+C A6B8 너무 멂: 계속 달린다
+C A6BA 서 있는 그림
+C A6C0 첫 발은 5프레임 뒤, +6 = 0발
+C A6C5 상태 2
+C A6D0 아직 바닥 위
+C A6D2 점프, 프레임당 -3픽셀
+C A6D7 점프 스크립트
+C A6DD 하위 상태 1
+L A6E0 foe2_run_air
+C A6E6 올라가는 중
+C A6E8 A = 발밑의 맵 코드
+C A6ED 코드 2 = 물: 사라진다
+C A6F5 1과 6 = 바닥
+C A6F7 착지함: 계속 달린다
+C A700 낙하 정지
+C A702 하위 상태 0
+C A705 종류 0이 되고, 그 하위 상태 2가 제거한다
+L A70A foe2_shoot
+H A70A 상태 2, 하위 상태별
+L A712 foe2_shoot_substates
+H A712 0 대기 후 발사, 1 반동
+L A716 foe2_fire
+C A71A 반동 28 프레임
+C A720 직선탄, 캐리는 무시
+C A723 발사 스크립트
+L A729 foe2_recoil
+C A730 32 프레임 뒤 다음 발
+C A734 서 있는 그림
+C A73A 발수를 센다
+C A73E 탄 4 개
+C A742 상태 3 = foe_run
+C A746 달리기 스크립트
+C A74C 하위 상태 0: 다음 발
+
+# --- movement
+L A74F foe_fall
+H A74F 프레임당 중력 $28/256 픽셀을 더하고 이동. 출력: 캐리 1 = 하강, 0 = 상승
+L A751 obj_fall
+H A751 프레임당 중력 A/256 픽셀을 더하고 물체 X를 이동. 출력: 캐리 1 = 하강
+C A751 증가량을 워드로
+C A757 y 속도 + 증가량
+L A75B obj_move
+H A75B 물체 X의 위치에 속도를 더한다. 출력: y 속도가 음수가 아니면(하강 또는 수평) 캐리 1
+C A75D x
+C A763 y
+C A769 올라가는 중
+C A76B 캐리 = 1
+C A76D 캐리 = 0
+
+# --- type 3
+L A76F foe3_aimer
+H A76F 종류 3 ($13 도 사용): 가만히 서서 표적 쪽으로 돌아 조준탄 6발을 쏘고 쉰다. 관찰: 서 있는 소총수, 스테이지 0, 3, 6
+C A775 상태 -2
+C A777 상태 -1
+L A779 foe3_states
+H A779 0 시작, 1 돌아서 발사, 2 반동
+L A77F foe3_start
+C A77F 첫 발은 32 프레임 뒤, 0발
+C A784 표시됨, 맞을 수 있음
+C A789 상태 1
+L A794 foe3_fire
+C A794 표적을 향한다
+C A798 발사까지 남은 시간
+C A79E y가 $DC 와 $104 사이: 화면 경계,
+C A7A2 거기서는 쏘지 않는다
+C A7A9 표적의 섹터를 -3 에
+C A7AB 그 섹터의 총구 위치
+C A7B2 이번에는 총구에서 다시 겨눈다
+C A7B8 U = 표적 x, y
+C A7BE 표적까지의 각도와 속도
+C A7C6 섹터별 발사 스크립트
+C A7CB b7 (보는 방향)은 시프트로 밀려난다
+C A7D5 반동 56 프레임
+C A7D9 조준 루틴이 낸 속도에 랭크 배율 적용
+C A7DC 상태 2
+C A7DF 다음 프레임에 다시 시도
+L A7E2 foe_face_target
+H A7E2 표적 +9가 물체의 오른쪽이면 방향의 b7 (오른쪽)을 켜고 아니면 끈다
+C A7E2 B = 0 표적이 오른쪽, 1 같은 x, 2 왼쪽
+C A7E9 오른쪽
+L A7F4 foe_aim_at_target
+H A7F4 물체 X에서 표적 +9로의 방향: -3 의 b7 은 유지, 하위 비트 = 섹터 0-7. 탄 속도는 $3334 / $3336 에 남는다.
+C A7F8 표적의 가운데
+L A7FE foe_aim_at_point
+H A7FE 같음, 표적 점 D = x, y
+C A7FE U = 표적
+C A806 물체의 가운데
+C A80C 뱅크 0: 각도는 $3333, 속도는 $3334 / $3336
+C A811 보는 방향 유지
+C A815 각도, 256 = 한 바퀴, 0 오른쪽, $40 위
+C A818 8개 섹터 중 가장 가까운 것으로 반올림
+C A81F b7 에 보는 방향을 넣어
+L A824 foe3_recoil
+C A82B 서 있는 그림
+C A831 16 프레임 뒤 다음 발
+C A835 발수를 센다
+C A839 6발 뒤
+C A83D 64 프레임 쉼, 발수 = 0
+C A842 상태 1 로 복귀
+
+# --- type 4
+L A845 foe4_leaper
+H A845 종류 4: 헤엄쳐 와서 물 밖으로 뛰어올라 착지한 뒤 옆의 플레이어를 거듭 공격한다. 관찰: 잠수병, 스테이지 0, 난이도 4와 6에서만
+C A849 상태 핸들러
+C A84B 스프라이트 코드 $AC = 타격 그림
+C A84F 다른 그림은 모두 무해
+C A854 플레이어 1, 다음 플레이어 2
+L A859 foe4_hit_player
+H A859 플레이어의 피격점(+$2A, +$2B)이 타격점의 12 픽셀 이내면 플레이어 U를 죽인다
+H A859 버그: 다른 모든 명중 검사와 달리 플레이어의 배리어(+5 b7)를 검사하지 않는다. 타격이 보호 중인 플레이어도 죽인다(강제로 확인)
+C A85D 플레이어가 맞을 수 없는 상태
+C A861 타격점: x + 10, y - 12
+C A867 x 거리
+C A86C 좌우 12 픽셀
+C A870 y 거리
+C A875 상하 12 픽셀
+C A87B 플레이어는 더 맞을 수 없다
+C A87F 플레이어 상태 -1, 단계 0: 죽음
+C A887 상태 -2
+C A889 상태 -1
+L A88B foe4_states
+H A88B 0 시작, 1 들어옴, 2 점프 전 스크립트, 3 점프, 4 대기, 5 타격
+L A897 foe4_start
+C A897 48 프레임 동안 이동
+C A89B 오른쪽으로 프레임당 1픽셀
+C A8A3 y 속도 0
+C A8AB 상태 1
+L A8AE foe4_move_in
+C A8B4 이동 끝
+C A8B8 이제부터 맞을 수 있다
+C A8BD 상태 2
+C A8BF 점프 전 스크립트, 코드 $9C 로 끝난다
+C A8C5 소리
+L A8CA foe4_before_jump
+C A8CF 스크립트의 마지막 그림에 이르렀나?
+C A8D3 점프, 프레임당 -5.25 픽셀
+C A8DB 수직으로
+C A8DF 상태 3
+L A8E2 foe4_jump
+C A8E5 올라가는 중
+C A8EB 그 위치의 맵 코드
+C A8EE 1과 6 = 바닥
+C A8F6 상태 4
+C A8F8 16 프레임 동안
+C A8FC 착지 그림
+L A902 foe4_wait
+C A906 타격 16 프레임
+C A90A 상태 5
+C A90E 타격 스크립트(코드 $AC 포함)
+L A914 foe4_strike
+C A916 하위 상태 1: 쉼
+C A91D 타격이 이어짐
+C A91F 그 뒤 48 프레임 쉼
+C A928 쉼이 이어짐
+C A92A 다음 타격, 16 프레임
+C A930 스크립트를 다시 시작
+L A936 foe5_none
+H A936 종류 5: 빈 핸들러, 실행되지 않는다. 만드는 코드가 없다(통로 밖에서는)
+L A937 foe8_init
+H A937 종류 8의 상태 0: 표시되지만 맞지 않는다. 첫 발은 64 프레임 뒤
+C A93C 타이머
+C A93E 스프라이트 코드
+C A943 속성과 스크립트 유형 $0D (스프라이트 하나)
+C A948 상태 1
+S A94B foot_enemies2
+L A94B foe_on_ground
+H A94B X의 발밑에 바닥이 있나? 출력: 캐리 1 = 있음(맵 코드 1 또는 6), A = 맵 코드
+C A94F 위치에서 오른쪽 16, 아래 32 인 점
+C A953 그 점의 맵 코드
+C A956 단단한 바닥
+C A95E 캐리 0: 바닥 없음
+C A960 캐리 1
+
+# --- types 7, $11
+L A962 foe7_lobber
+H A962 종류 7: 자리 고정. 열리고, 로켓(탄 종류 3)을 수직으로 쏘고, 닫히고, 192 프레임 기다린다. 관찰: 땅 구멍 속의 고글 쓴 사람, 스테이지 6
+C A968 스프라이트 하나: 부분 2와 3은 숨긴다
+C A96E 상태 -2
+C A970 상태 -1
+L A972 foe7_states
+H A972 0 시작, 1 대기, 2 열고 발사, 3 발사 후, 4 닫기
+L A97C foe7_start
+C A982 상태 바이트 $C1, 8프레임 뒤 열린다
+C A98A 상태 1
+L A98D foe7_wait
+C A992 아직 아님
+L A994 foe7_open
+H A994 열기 시작: 32 프레임 뒤 발사
+C A998 열리는 스크립트
+C A99E 상태 2
+C A9A0 소리
+L A9A5 foe7_fire
+C A9AA 아직 열리는 중
+C A9AF 쏠 수 없음
+C A9B1 포탄: 공중에서 파편 셋으로 폭발
+C A9B5 프레임당 1/8픽셀씩 오른쪽으로 흐른다
+C A9BC 종류 $11 은 위치가 다르다:
+C A9C0 프레임당 -5픽셀
+C A9C5 종류 7: -5.5
+C A9CC 구멍 위: x + 12, y - 16
+C A9DA 스크립트에 끝 표시가 없다(bA:7161 이 84 가 아니라 04), 영향 없음: eshot3_rise 는 탄을 애니메이션하지 않아 첫 그림만 표시된다
+C A9E2 발사 소리
+C A9E7 발사 후 스크립트
+C A9ED 24 프레임 동안
+C A9F1 상태 3
+L A9F4 foe7_after_shot
+C A9FB 48 프레임 안에 닫힌다
+C A9FF 상태 4
+C AA01 닫히는 스크립트
+L AA07 foe7_close
+C AA0E 192 프레임 대기
+C AA12 상태 1
+C AA16 닫힌 스크립트
+L AA1C foe11_lobber_once
+H AA1C 종류 $11: 종류 7과 같지만 맞지 않고, y = $BC-$C4 에 있을 때마다 열린다. 관찰: 스테이지 3
+C AA22 스프라이트 하나: 부분 2와 3은 숨긴다
+C AA28 상태 -2
+C AA2A 상태 -1
+L AA2C foe11_states
+H AA2C 0 시작, 1 그 위치가 되기를 대기, 2-4 종류 7과 같음
+L AA36 foe11_start
+C AA39 b6 이 0: 맞지 않음
+C AA3E y의 비트 8
+L AA42 foe11_wait
+C AA4B y = $BC-$C4
+C AA4D 열림
+
+# --- type 8
+L AA52 foe8_dropper
+H AA52 종류 8: 난이도로 정한 간격마다 떨어지는 탄(종류 8)을 쏜다. 상태 -1, -2 없음. 관찰: 스테이지 6 시작. 자신은 그림이 없고 포탄만 보인다
+L AA58 foe8_states
+H AA58 0 시작, 1 발사
+L AA5C foe8_start
+L AA5F foe8_launch
+C AA61 아직 아님
+C AA66 난이도 0-7
+C AA69 프레임 단위 간격
+C AA70 쏠 수 없음
+C AA72 탄 종류 8, 상태 0
+C AA77 발사 소리
+L AA7D foe8_interval_table
+H AA7D 발사 사이의 프레임, 인덱스 = 난이도 ram_104C / 2
+D AA7D 4 fcb 4
+L AA81 foe9_none
+H AA81 종류 9: 빈 핸들러, 실행되지 않는다. 만드는 코드가 없다
+
+# --- type $0B
+L AA82 foeB_thrower
+H AA82 종류 $0B: 40 프레임 달리고 멈춰 막대 수류탄 4개(탄 종류 2, 조준)를 던지고 계속 달린다. 관찰: 스테이지 6
+C AA88 상태 -2
+C AA8A 상태 -1
+L AA8C foeB_states
+H AA8C 0 시작, 1 달리기, 2 던지기, 3 계속 달리기
+L AA94 foeB_start
+H AA94 상태 0, 종류 $12 도 사용
+C AA94 40 프레임 동안 달린다
+L AA9C foeB_run
+H AA9C 상태 1, 하위 상태별
+L AAA4 foeB_run_substates
+H AAA4 0 바닥 위, 1 공중
+L AAA8 foeB_run_ground
+C AAAD 계속 달린다
+C AAAF 서 있는 그림
+C AAB5 첫 투척은 5프레임 뒤, 0회 던짐
+C AABA 상태 2
+C AAC2 발밑에 바닥?
+C AAC9 아니오: 점프, 프레임당 -3픽셀
+C AACE 점프 스크립트
+C AAD4 하위 상태 1
+L AAD7 foeB_run_air
+C AADD 올라가는 중
+C AAE2 착지 안 함
+C AAE4 착지함: 계속 달린다
+C AAED 낙하 정지
+C AAEF 하위 상태 0
+L AAF2 foeB_throw
+H AAF2 상태 2, 하위 상태별. 종류 $12 의 상태 1이기도 하다
+L AAFA foeB_throw_substates
+H AAFA 0 대기 후 던지기, 1 던진 뒤
+L AAFE foeB_throw_now
+C AB00 아직 아님
+C AB02 팔 동작 28 프레임
+C AB0B 쏠 수 없음
+C AB11 버그: 종류 $12 (스테이지 6)는 항상 겨누지만 분기가 표적 읽기를 건너뛴다: U가 아직 AAFA (AAF2 에서 옴)라서 h = $84 (AAEE 의 바이트)를 겨눈다
+C AB13 표적 기록
+C AB1B 표적이 자기 높이의 16 픽셀 이내?
+C AB1D 아니오: 고정된 투척
+C AB1F 표적 U에 떨어지도록 하는 x 속도(종류 $12: 항상 h = $84, AB11 참고)
+C AB21 y 속도 -3
+C AB26 탄 종류 2, 상태 0
+C AB2F 던진 탄의 그림
+C AB37 던지기 스크립트
+L AB3E foe_calc_lob_speed
+H AB3E 탄 Y의 x 속도 = 프레임당 표적 U까지의 거리 / 64. y 속도 -3과 중력 $18/256 이면 64 프레임 뒤 탄이 원래 높이로 돌아온다.
+C AB3E 피제수의 하위 바이트 = 0
+C AB3F 부호 플래그
+C AB44 x 거리
+C AB48 표적이 왼쪽
+C AB4F |거리| * 256
+C AB51 제수 64
+C AB54 뱅크 0: 007452 로 나눗셈
+C AB5C 오른쪽: 양수
+C AB5E 부호 반전
+L AB66 foeB_fixed_throw
+C AB66 짧은 투척: y 속도 -1
+C AB6B x 속도 +0.25, 보는 방향과 무관
+L AB72 foeB_after_throw
+C AB77 스크립트가 아직 실행 중
+C AB79 32 프레임 뒤 다음 투척
+C AB7D 서 있는 그림
+C AB87 종류 $12 는 던지기를 멈추지 않는다
+C AB89 투척을 센다
+C AB8D 4번 던진 뒤
+C AB91 상태 3 = foe_run
+C AB95 달리기 스크립트
+C AB9B 하위 상태 0
+
+# --- helpers, partly unused
+L AB9E foe_target_side_y
+H AB9E 쓰이지 않음: 호출하는 곳을 찾지 못함. y에서 표적이 있는 쪽, 결과는 target_side_y
+C ABA7 같은 높이: 1
+C ABA9 표적이 위: 1 + 1 = 2
+C ABAB 아래: -1 + 1 = 0
+C ABAD 결과를 보관
+L ABB5 foe_target_side_x
+H ABB5 x에서 표적 +9가 있는 쪽. 출력: B와 target_side_x = 0 오른쪽, 1 같은 x, 2 왼쪽
+C ABBE 같은 x: 1
+C ABC0 표적이 왼쪽: 2
+C ABC2 오른쪽: 0
+C ABC4 결과를 보관
+L ABCC foe_target_same_x
+H ABCC 쓰이지 않음: 호출하는 곳을 찾지 못함. 표적이 x로 8픽셀 이내면 캐리 1
+C ABD7 더 멂
+C ABD9 캐리 1
+L ABDB foe_target_y_40_80
+H ABDB 쓰이지 않음: 호출하는 곳을 찾지 못함. 표적이 y로 40 픽셀 이내거나 80 보다 멀면 캐리 1
+C ABE2 A = y 거리
+C ABE8 40 초과
+C ABEA 캐리 1
+C ABF0 80 초과
+C ABF2 캐리 0
+L ABF4 foe_is_facing_target
+H ABF4 쓰이지 않음: 호출하는 곳을 찾지 못함. 물체가 표적을 보고 있으면 캐리 1
+C ABF8 오른쪽을 봄
+C ABFA 왼쪽을 봄: 표적이 왼쪽인가?
+C ABFE 캐리 1
+C AC01 표적이 오른쪽인가?
+C AC03 캐리 0
+
+# --- death
+L AC05 foe_die_start
+H AC05 대부분 종류의 상태 -1: 내구력을 다 잃음. 종류별 스크립트, 위로 튕김; 상태 -2
+C AC07 유형 4
+C AC0D 종류 $14 와 $15
+C AC13 종류 $20, $21: 스프라이트 하나
+C AC17 나머지 모두
+C AC1C 유형 4
+C AC21 종류 $14, $15
+L AC24 foe_die_with
+C AC27 위로 튕김, 프레임당 -2.25 픽셀
+C AC2C 그리고 천천히 왼쪽으로, -0.25
+C AC31 +5: 48 프레임 뒤 사라짐, +6: 32 프레임 동안 떨어짐
+C AC36 상태 -2
+C AC39 부분 2와 3을 숨긴다
+C AC3E 폭발 스크립트
+L AC43 foe_dying
+H AC43 대부분 종류의 상태 -2: 32 프레임 떨어지고 48 프레임 뒤 기록을 비운다
+C AC48 종류 4만 색이 바뀐다
+C AC4E 스크립트가 코드 $24 에 이르면
+C AC50 아직 아님
+C AC54 속성의 b5, b4, b0 을 유지하고 b7 과 b3 을 켠다
+C AC5A 모든 부분의 스프라이트 코드 비트 / 색 바이트 = 1
+C AC64 부분 2와 3의 속성
+C AC71 48 프레임이 지남:
+C AC73 기록을 비운다
+C AC77 이동은 32 프레임
+C AC79 중력과 이동
+
+# --- type $0C
+L AC7E foeC_shielded
+H AC7E 종류 $0C: 60 프레임마다 직선탄을 쏜다. 플레이어의 탄은 앞면에서 튕기고 x + 15, y + 15 인 점만 맞는다. 관찰: 강철 방패 뒤에 무릎 꿇은 사수, 스테이지 6. 점수를 주지 않는다
+H AC7E 명중 검사를 직접 하므로 상태 바이트 b6 은 0으로 남는다. +$0D = 첫 발까지 1, +$0F = 방패에 맞은 횟수
+H AC7E 버그: 명중 검사가 상태 -1과 -2에서도 돈다. 죽는 중에 다시 맞으면 죽음을 처음부터 다시 시작한다(플레이에서 45 번 명중 중 41 번; 48 프레임이 아니라 56-126 프레임 뒤 사라짐)
+C AC84 다음은 명중 검사
+C AC86 상태 -2
+C AC88 상태 -1
+L AC8A foeC_states
+H AC8A 0 시작, 1 대기 후 발사, 2 발사 후, 3 달리기(여기서는 들어가지 않음)
+L AC92 foeC_start
+C AC92 첫 발은 다음 프레임
+C AC96 방향, 상태 바이트, 상태 1. 달리기 스크립트는 아래에서 교체
+C AC9B 보통 명중 검사는 이것을 건너뛰어야 한다
+C ACA2 첫 발 전에는 맞지 않는다
+C ACA4 아직 방패 명중 없음
+C ACA6 대기 그림
+L ACAC foeC_fire
+C ACB0 발사 스크립트
+C ACB6 이제부터 맞을 수 있다
+C ACB8 28프레임
+C ACBC 상태 2
+C ACC1 쏠 수 없음
+C ACC5 총구: 오른쪽 12, 아래 4
+C ACCF 탄을 오른쪽으로 나는 것으로 표시
+C ACD7 탄 그림
+C ACDD 발사 소리
+L ACE5 foeC_after_shot
+C ACEC 32 프레임 뒤 다음 발
+C ACF0 대기 그림
+C ACF6 상태 1
+L ACF9 foeC_hit_test
+H ACF9 플레이어 탄 18 개(X = $1390)를 약점과 방패에 대해 검사한다
+C ACFB 아직 쏘지 않음
+C AD00 탄 18 개
+C AD06 약점 x + 15, y + 15 를 tmp55 / tmp56 에
+C AD0E 방패는 16 픽셀 더 오른쪽
+C AD14 탄이 활성 아님
+C AD1A 왼쪽 경계(한 바퀴 돎): 방패만
+C AD1E 탄의 x(+5)
+C AD22 11 픽셀 이내
+C AD28 탄의 y(+6)
+C AD2C 11 픽셀 이내
+C AD32 약점 명중: 탄을 제거
+C AD34 그리고 죽는다(상태 -1)
+C AD3E 방패에서 x로 8픽셀 이내이고
+C AD48 y로 14 픽셀 이내?
+C AD50 방패 소리
+C AD59 탄은 소모됨
+C AD5F 탄 유형 +7 = 2 는 다르게 끝난다
+C AD63 탄의 상태 3, 단계 -1
+C AD6C 단계 0. 둘 다: 충돌을 표시, +7 = 8
+C AD73 방패 명중을 센다
+C AD77 15 번째도 죽인다
+C AD7B 상태 -1
+C AD81 다음 탄
+
+# --- small ones
+L AD89 foe6_none
+H AD89 종류 6: 빈 핸들러, 실행되지 않는다. 만드는 코드가 없다(통로 밖에서는)
+L AD8A foes_clear_8
+H AD8A 쓰이지 않음: 호출하는 곳을 찾지 못함. $18 바이트 기록을 $18 개만 지운다, 적 10 개 중 8개
+L AD8F objs_clear
+H AD8F U부터 $18 바이트 기록 A개를 비운다(상태 바이트 = 0)
+C AD90 상태 바이트
+C AD92 다음 기록
+L AD99 foe_none
+H AD99 루틴이 없는 종류의 빈 핸들러
+
+# --- types $0A, $0E
+L AD9A foeA_popup
+H AD9A 종류 $0A 와 $0E: 숨은 사수. 열고, 쏘고, 다시 숨는다. +$30/+$31 = 원래 위치, +7 = 돌아온 횟수. 스테이지 0에서 관찰: $0A 벽 뒤에서 일어서는 저격수, $0E 풀밭에 엎드린 저격수
+H AD9A 종류 $0A 는 8방향으로 겨누고 종류 $0E 는 수평으로 쏜다. 죽어도 난이도 / 4 번까지 돌아온다.
+C AD9E 상태 핸들러
+C ADA0 원래 위치는 x로 스크롤을 따라가고,
+C ADA9 y로도 따라간다
+C ADB3 상태 -2: 복귀를 위한 전용 핸들러
+C ADB5 상태 -1
+L ADB7 foeA_states
+H ADB7 0 시작, 1 동작
+L ADBB foeA_start
+C ADBB 아직 돌아온 적 없음
+L ADBD foeA_restart
+H ADBD foeA_dying 이 다시 들어온다
+C ADBF 64 프레임 숨어 있음
+C ADC5 원래 위치
+C ADC8 종류 $0E 의 스크립트
+C ADCF 유형 $0E
+C ADD1 종류 $0A: 아직 맞지 않음
+C ADD6 그 종류의 열리는 스크립트
+C ADDC 상태 1
+L ADE1 foeA_work
+H ADE1 상태 1, 하위 상태별
+L ADE9 foeA_substates
+H ADE9 0 숨음, 1 열고 발사, 2 발사 후, 3 닫기
+L ADF1 foeA_hidden
+C ADF5 32 프레임 열림, 0발
+C ADFA 하위 상태 1
+L ADFD foeA_fire
+C AE02 아직 아님
+C AE04 이제부터 맞을 수 있다
+C AE0C 유형 $0E
+C AE0E 표적의 섹터를 -3 에
+C AE14 쏠 수 없음
+C AE16 조준 속도에 랭크 배율 적용
+C AE19 섹터 0의 발사 스크립트(수평, 오른쪽)
+C AE20 섹터 0?
+C AE22 나머지 모든 섹터의 스크립트
+L AE27 foeE_fire
+C AE27 이전 방향으로 직선탄
+C AE2C 6 픽셀 더 낮음
+C AE32 이제야 표적 쪽으로 돈다
+C AE35 4 = 왼쪽
+C AE3B $80 = 오른쪽
+C AE3F 발사 스크립트
+L AE42 foeA_fired
+C AE45 다음 발까지 96 프레임,
+C AE4B 난이도 3 이상: 48
+C AE51 발수를 센다
+C AE53 하위 상태 2
+L AE56 foeA_after_shot
+C AE5D 48 프레임 뒤 다음 발
+C AE61 열린 그림, 종류 $0A
+C AE6A 유형 $0E
+C AE70 하위 상태 1: 다시 발사
+C AE72 연속 발수: 난이도 / 4 + 1
+C AE7D 아직 다 쏘지 않음
+C AE7F 더는 맞지 않음
+C AE83 닫히는 스크립트, 종류 $0A
+C AE8C 유형 $0E
+C AE92 22프레임
+C AE96 하위 상태 1 + 2 = 3
+L AE9B foeA_close
+C AEA2 64 프레임 숨어 있음
+C AEA6 하위 상태 0
+L AEA9 foeA_dying
+H AEA9 상태 -2: 보통의 죽음. 기록이 비면 원래 위치에서 다시 쓴다
+C AEAE 죽는 스크립트가 아직 실행 중
+C AEB0 내구력 1
+C AEB5 원래 위치
+C AEBC 복귀를 센다
+C AEC0 난이도 / 4 + 1:
+C AEC4 이만큼 죽으면 돌아오지 않는다
+C AECB ram_10E5 가 켜짐: 아무도 돌아오지 않는다
+C AECF 표시됨, 맞지 않음
+C AED6 상태 0과 같지만 카운터는 지우지 않는다
+
+# animation scripts and script tables in bank A
+P 9FB9 bA
+P 9FBF bA
+P 9FD2 bA
+P 9FDF bA
+P 9FE5 bA
+P 9FF2 bA
+P 9FF8 bA
+P A001 bA
+P A015 bA
+P A025 bA
+P A08A bA
+P A093 bA
+P A1A2 bA
+P A1C8 bA
+P A1E8 bA
+P A252 bA
+P A2AD bA
+P A2FF bA
+P A31A bA
+P A344 bA
+P A35A bA
+P A38A bA
+P A50C bA
+P A56F bA
+P A589 bA
+P A596 bA
+P A5E1 bA
+P A5FE bA
+P A614 bA
+P A64F bA
+P A65E bA
+P A670 bA
+P A6BA bA
+P A6D7 bA
+P A6F7 bA
+P A723 bA
+P A734 bA
+P A746 bA
+P A78B bA
+P A7C6 bA
+P A82B bA
+P A8A5 bA
+P A8BF bA
+P A8FC bA
+P A90E bA
+P A930 bA
+P A97C bA
+P A998 bA
+P A9DA bA
+P A9E7 bA
+P AA01 bA
+P AA16 bA
+P AAAF bA
+P AACE bA
+P AAE4 bA
+P AB2F bA
+P AB37 bA
+P AB7D bA
+P AB95 bA
+P AC17 bA
+P AC1C bA
+P AC21 bA
+P AC3E bA
+P ACA6 bA
+P ACB0 bA
+P ACD7 bA
+P ACF0 bA
+P ADC8 bA
+P ADD6 bA
+P AE19 bA
+P AE22 bA
+P AE3F bA
+P AE61 bA
+P AE6A bA
+P AE83 bA
+P AE8C bA
+C A7A7 거절됨: +5가 0으로 남아 다음 시도는 256 프레임 뒤(스테이지 3에서 관찰)
+C A426 실행되지 않음: b7 이 1인 종류가 없다

@@ -1,0 +1,1845 @@
+# main CPU, fixed ROM F0F9-FFFF: shot sounds, data tables, vectors. (B84E-B9B6 and BDAC-BDDC are laid out in fae.notes)
+# made from working tables that are no longer kept; edit this file by hand
+N 810A
+S F0F9 data_stage
+S F35F data_enemies_1
+S F6BC data_enemies_2
+S FA6D data_types_and_lists
+H F0F9 ===== 고정 ROM F0F9-FFFF 의 표들. 아래에서 쓰는 용어: =====
+H F0F9 x = 기록의 워드 -$0D (모니터 가로, 0 = 오른쪽 끝, 왼쪽으로 커짐); y = +3 b0과 -$0A (모니터 세로, 아래로 커짐).
+H F0F9 속도는 프레임당 8.8 픽셀 형식. 방향 0-15: 0 위, 4 오른쪽, 8 아래, 12 왼쪽. 스테이지 번호는 인덱스 0-7, 적 유형은 16진수.
+H F0F9 적 탄의 소리, 종류 0, 1, 4, 5(표 eshoot_sound_ptrs)
+L F0F9 eshoot_sound_09
+C F0F9 소리 번호 $09
+H F0FE 종류 2, 3도 같은 식; 유형 27, 28 의 연발도 호출(E01E)
+L F0FE eshoot_sound_0c
+C F0FE 소리 번호 $0C
+L F103 fixed_free_1
+H F103 쓰이지 않음, 모두 FF
+L F200 diff_step_times
+H F200 diff_level 이 1 오를 때까지의 프레임 수. 인덱스: 난이도 DIP 설정 0-3 (3000, 2700, 2400, 2100)
+D F200 8 fdb 4
+L F208 diff_floor_times
+H F208 diff_floor 가 1 오를 때까지의 프레임 수. 인덱스: 난이도 DIP 설정 0-3 (6000, 5400, 4800, 4200)
+D F208 8 fdb 4
+L F210 bcd_0_to_15
+H F210 쓰이지 않음: 읽는 곳을 찾지 못함. BCD로 된 수 0-15
+D F210 10 fcb 16
+L F220 stage_type_by_stage
+H F220 인덱스: 스테이지 0-7. 스테이지 유형: 0 정지 화면, 1 x 스크롤 감소, 2 x 스크롤 증가, 3 y 스크롤 감소, 4 y 스크롤 증가, 5 미로
+D F220 8 fcb 8
+L F228 stage_bg_repeats
+H F228 인덱스: 스테이지 0-7. 1 = 맵 B가 768 픽셀마다 반복
+D F228 8 fcb 8
+L F230 stage_map_a_banks
+H F230 인덱스: 스테이지 0-7. 맵 A의 뱅크(stage_map_a_ptrs)
+D F230 8 fcb 8
+L F238 stage_variants
+H F238 인덱스: 스테이지 0-7. stage_variant: 0 또는 1 = 같은 종류의 첫째 또는 둘째 스테이지
+D F238 8 fcb 8
+L F240 stage_lengths
+H F240 인덱스: 스테이지 0-7. 워드 0: 늘 0, 읽는 곳 없음. 워드 1: 스테이지가 끝나는 스크롤 거리(픽셀, 0 = 스크롤하지 않는 스테이지)
+D F240 20 fdb 2
+C F240 스테이지 0
+C F244 스테이지 1
+C F248 스테이지 2
+C F24C 스테이지 3
+C F250 스테이지 4
+C F254 스테이지 5
+C F258 스테이지 6
+C F25C 스테이지 7
+L F260 stage_map_a_ptrs
+H F260 인덱스: 스테이지 0-7. 맵 A(바닥, 벽), 뱅크는 stage_map_a_banks 에서: 띠 번호, 블록 번호(스테이지 2, 5) 또는 미로 칸(스테이지 1, 4)
+D F260 2 ptr 1 b5
+D F262 2 ptr 1 b9
+D F264 2 ptr 1 b5
+D F266 2 ptr 1 b5
+D F268 2 ptr 1 b9
+D F26A 2 ptr 1 b5
+D F26C 2 ptr 1 b5
+D F26E 2 ptr 1 b5
+C F260 스테이지 0, 뱅크 5
+C F262 스테이지 1, 뱅크 9
+C F264 스테이지 2, 뱅크 5
+C F266 스테이지 3, 뱅크 5
+C F268 스테이지 4, 뱅크 9
+C F26A 스테이지 5, 뱅크 5
+C F26C 스테이지 6, 뱅크 5
+C F26E 스테이지 7, 뱅크 5
+L F270 stage_map_b_ptrs
+H F270 인덱스: 스테이지 0-7. 맵 B(배경 레이어): 정지 스테이지 2, 5는 뱅크 5, 나머지는 뱅크 9. 미로 스테이지 1, 4는 쓰지 않음
+D F270 2 ptr 1 b9
+D F272 2 ptr 1 b9
+D F274 2 ptr 1 b5
+D F276 2 ptr 1 b9
+D F278 2 ptr 1 b9
+D F27A 2 ptr 1 b5
+D F27C 2 ptr 1 b9
+D F27E 2 ptr 1 b9
+C F270 스테이지 0, 뱅크 9
+C F272 스테이지 1, 뱅크 9
+C F274 스테이지 2, 뱅크 5
+C F276 스테이지 3, 뱅크 9
+C F278 스테이지 4, 뱅크 9
+C F27A 스테이지 5, 뱅크 5
+C F27C 스테이지 6, 뱅크 9
+C F27E 스테이지 7, 뱅크 9
+L F280 first_draw_ptrs
+H F280 stage_draw_first 의 기록들. 인덱스: 스테이지 유형 - 1(유형 1-4)
+D F280 8 ptr 1
+C F280 스테이지 종류 1
+C F282 스테이지 종류 2
+C F284 스테이지 종류 3
+C F286 스테이지 종류 4
+L F288 first_draw_x_down
+H F288 스테이지 유형 1: scroll_dx 와 scroll_dy 의 부호; 거리 A, 거리 B, 스크롤 A, 스크롤 B의 RAM 주소; 스크롤 단계(+8 또는 -8)
+D F288 2 fcb 2
+D F28A 8 ptr 1
+D F292 1 fcb 1
+L F293 first_draw_x_up
+H F293 스테이지 유형 2: scroll_dx 와 scroll_dy 의 부호; 거리 A, 거리 B, 스크롤 A, 스크롤 B의 RAM 주소; 스크롤 단계(+8 또는 -8)
+D F293 2 fcb 2
+D F295 8 ptr 1
+D F29D 1 fcb 1
+L F29E first_draw_y_down
+H F29E 스테이지 유형 3: scroll_dx 와 scroll_dy 의 부호; 거리 A, 거리 B, 스크롤 A, 스크롤 B의 RAM 주소; 스크롤 단계(+8 또는 -8)
+D F29E 2 fcb 2
+D F2A0 8 ptr 1
+D F2A8 1 fcb 1
+L F2A9 first_draw_y_up
+H F2A9 스테이지 유형 4: scroll_dx 와 scroll_dy 의 부호; 거리 A, 거리 B, 스크롤 A, 스크롤 B의 RAM 주소; 스크롤 단계(+8 또는 -8)
+D F2A9 2 fcb 2
+D F2AB 8 ptr 1
+D F2B3 1 fcb 1
+L F2B4 stage_run_table
+H F2B4 스테이지 처리기. 인덱스: 스테이지 유형
+D F2B4 C ptr 1
+C F2B4 유형 0
+C F2B6 유형 1
+C F2B8 유형 2
+C F2BA 유형 3
+C F2BC 유형 4
+C F2BE 유형 5
+L F2C0 maze_step_table
+H F2C0 미로 스테이지. 인덱스: stage_step
+D F2C0 8 ptr 1
+C F2C0 단계 0
+C F2C2 단계 1
+C F2C4 단계 2
+C F2C6 단계 3
+L F2C8 maze_cell_steps
+H F2C8 한 방 앞으로 갈 때 칸 배열의 부호 있는 주소 증분. 인덱스: 방향(0 열-1, 1 열+1, 2 행+1, 3 행-1)
+D F2C8 4 fcb 4
+L F2CC maze_row_col_steps
+H F2CC 행과 열의 부호 있는 증분. 인덱스: 방향
+D F2CC 8 fcb 2
+C F2CC 방향 0
+C F2CE 방향 1
+C F2D0 방향 2
+C F2D2 방향 3
+L F2D4 maze_start_cells
+H F2D4 첫 방의 행과 열. 인덱스: stage_variant; 셋째 항목은 쓰이지 않음
+D F2D4 6 fcb 2
+L F2DA maze_start_dirs
+H F2DA 첫 방향. 인덱스: stage_variant; 셋째 항목은 쓰이지 않음
+D F2DA 3 fcb 3
+L F2DD map_cell_table
+H F2DD 한 점 아래의 맵 칸과 그 유형을 찾는 루틴들(map_type_at). 인덱스: 스테이지 유형
+D F2DD C ptr 1
+C F2DD 유형 0
+C F2DF 유형 1
+C F2E1 유형 2
+C F2E3 유형 3
+C F2E5 유형 4
+C F2E7 유형 5
+L F2E9 core_state_table
+H F2E9 기지의 핵 방에 있는 전기 울타리(core_update). 인덱스: core_state
+D F2E9 8 ptr 1
+C F2E9 상태 0
+C F2EB 상태 1
+C F2ED 상태 2
+C F2EF 상태 3
+L F2F1 color_anim_palettes
+H F2F1 팔레트 블록 4개(색 32 개씩)의 팔레트 RAM. 인덱스: 제어 레지스터 6 사본의 비트 4-5
+D F2F1 8 ptr 1
+L F2F9 ctrl6_shadow_ptrs
+H F2F9 제어 레지스터 6 사본의 RAM 주소. 인덱스: 칩
+D F2F9 4 ptr 1
+C F2F9 칩 1
+C F2FB 칩 2
+L F2FD color_event_table
+H F2FD 스크롤 거리에 따른 팔레트 변경. 인덱스: 스테이지
+D F2FD 10 ptr 1
+C F2FD 스테이지 0
+C F2FF 스테이지 1
+C F301 스테이지 2
+C F303 스테이지 3
+C F305 스테이지 4
+C F307 스테이지 5
+C F309 스테이지 6
+C F30B 스테이지 7
+L F30D base_map_corners
+H F30D 미로 평면도의 모서리(픽셀): x(칩 y), y(칩 x). 인덱스: stage_variant; 셋째 항목은 쓰이지 않음
+D F30D 6 fcb 2
+L F313 map_marker_states
+H F313 적 유형 0F 의 상태 처리기. 인덱스: 상태(-$0E)
+D F313 4 ptr 1
+C F313 상태 0
+C F315 상태 1
+L F317 base_timer_start_times
+H F317 카운트다운의 시작 값: 분, 십초 자리, 초. 인덱스: stage_variant
+D F317 6 fcb 3
+C F317 스테이지 1: 1:10
+C F31A 스테이지 4: 1:50
+L F31D base_timer_digit_x
+H F31D 숫자의 x: 분, 십초 자리, 초
+D F31D 3 fcb 3
+L F320 text_time_up
+H F320 base_timer_text 의 글: "@" = 빈칸, $3F 로 끝남
+D F320 A str 10
+L F32A text_time_up_erase
+H F32A 빈칸 아홉 개, 같은 형식
+D F32A A str 10
+L F334 stage_color_table
+H F334 팔레트 애니메이션의 시작. 인덱스: 스테이지
+D F334 10 ptr 1
+C F334 스테이지 0
+C F336 스테이지 1
+C F338 스테이지 2
+C F33A 스테이지 3
+C F33C 스테이지 4
+C F33E 스테이지 5
+C F340 스테이지 6
+C F342 스테이지 7
+L F344 finale_table
+H F344 마지막 보스 뒤의 진행. 인덱스: ending_step
+D F344 8 ptr 1
+C F344 단계 0
+C F346 단계 1
+C F348 단계 2
+C F34A 단계 3
+L F34C enemy_place_table
+H F34C enemy_list_ptrs 의 적 배치. 인덱스: 스테이지 유형
+D F34C C ptr 1
+C F34C 유형 0
+C F34E 유형 1
+C F350 유형 2
+C F352 유형 3
+C F354 유형 4
+C F356 유형 5
+L F358 layout_slots
+H F358 적 하나가 쓰는 기록 자리 수. 인덱스: 배치 0-6 (enemy_layouts)
+D F358 7 fcb 7
+L F35F death_normal
+H F35F 대부분의 적이 쓰는 죽음 기록: x >= $80 일 때 소리, x < $80 일 때 소리, 점수 표, 폭발 부류 표, 죽음 시작, 죽음 진행
+D F35F C ptr 1
+L F36B death_snd1f
+H F36B 유형 1D, 1E, 27 의 죽음 기록(enemy_damage_snd1f): x >= $80 일 때 소리, x < $80 일 때 소리, 점수 표, 폭발 부류 표, 죽음 시작, 죽음 진행
+D F36B C ptr 1
+L F377 death_core
+H F377 유형 10, 11 의 죽음 기록: x >= $80 일 때 소리, x < $80 일 때 소리, 점수 표, 폭발 부류 표, 죽음 시작, 죽음 진행
+D F377 C ptr 1
+L F383 death_boss
+H F383 유형 15 (E19F)와 2D (E662, E679)의 죽음 기록; D079 의 로더는 쓰이지 않음: x >= $80 일 때 소리, x < $80 일 때 소리, 점수 표, 폭발 부류 표, 죽음 시작, 죽음 진행
+D F383 C ptr 1
+L F38F death_car
+H F38F 유형 20의 죽음 기록: x >= $80일 때 소리, x < $80일 때 소리, 점수 표, 폭발 부류 표, 죽음 시작, 죽음 진행
+D F38F C ptr 1
+L F39B death_split
+H F39B 유형 34의 죽음 기록: x >= $80일 때 소리, x < $80일 때 소리, 점수 표, 폭발 부류 표, 죽음 시작, 죽음 진행
+D F39B C ptr 1
+L F3A7 death_drop_item
+H F3A7 유형 0-6의 죽음 기록: 무기 아이템이 나타남: x >= $80 일 때 소리, x < $80 일 때 소리, 점수 표, 폭발 부류 표, 죽음 시작, 죽음 진행
+D F3A7 C ptr 1
+L F3B3 item_drop_script
+H F3B3 die_drop_item 의 생성 스크립트: 유형 7, 바로 만듦(spawn_script_start): 지연 프레임 수, 적 유형, 부호 있는 x, y 오프셋; 끝 00
+D F3B3 4 fcb 4
+D F3B7 1 fcb 1
+C F3B7 끝
+C F3B3 0 뒤 유형 07, 위치 +0, +0
+L F3B8 split_script
+H F3B8 die_split 의 생성 스크립트, 유형 34 (spawn_script_start): 지연 프레임 수, 적 유형, 부호 있는 x, y 오프셋; 끝 00
+D F3B8 8 fcb 4
+D F3C0 1 fcb 1
+C F3C0 끝
+C F3B8 1 뒤 유형 3B, 위치 +16, -32
+C F3BC 4 뒤 유형 3C, 위치 +48, +72
+L F3C1 enemy_explosions
+H F3C1 폭발 부류(explosion_anims). 인덱스: 적 유형; 00-42 만 유형이고 나머지는 0
+D F3C1 50 fcb 16
+C F3C1 유형 00-0F
+C F3D1 유형 10-1F
+C F3E1 유형 20-2F
+C F3F1 유형 30-3F
+C F401 유형 40-4F
+L F411 enemy_scores
+H F411 명령 4(b0:6790)에 줄 점수 번호: 1 = 300, 2 = 500, 3 = 700, 4 = 1000, 5 = 2000, 6 = 5000, 7 = 7000, 8 = 10000, 9 = 1000000. 인덱스: 적 유형; 00-42 만 유형
+D F411 50 fcb 16
+C F411 유형 00-0F
+C F421 유형 10-1F
+C F431 유형 20-2F
+C F441 유형 30-3F
+C F451 유형 40-4F
+L F461 explosion_anims
+H F461 뱅크 B의 애니메이션 목록(부류 3은 고정 ROM). 인덱스: 폭발 부류; 부류 7은 없음
+D F461 E ptr 1 bB
+D F46F 2 fdb 1
+D F471 8 ptr 1 bB
+C F461 부류 0
+C F463 부류 1
+C F465 부류 2
+C F467 부류 3
+C F469 부류 4
+C F46B 부류 5
+C F46D 부류 6
+C F46F 부류 7
+C F471 부류 8
+C F473 부류 9
+C F475 부류 0A
+C F477 부류 0B
+L F479 explosion_3_list
+H F479 폭발 부류 3: 부분마다 애니메이션 포인터 하나
+D F479 4 ptr 1
+L F47D explosion_3_anim
+H F47D 애니메이션: 속성, 색 바이트, 프레임 수, 코드; 프레임 수와 코드로 된 항목들; 끝 00, 플래그(b7 = 끝남), 포인터
+D F47D 4 fcb 4
+D F481 1C fcb 2
+L F49D explosion_3_end
+H F49D 끝 기록이 자기 자신을 가리킨다: 첫 바이트가 0이므로 애니메이션은 멈춘 채로 있다
+D F49D 2 fcb 2
+D F49F 2 ptr 1
+L F4A1 enemy_color_palettes
+H F4A1 칩 1의 팔레트 블록 4개의 팔레트 RAM. 인덱스: shadow_k1_ctrl6 의 비트 4-5
+D F4A1 8 ptr 1
+L F4A9 weapon_box_states
+H F4A9 유형 1-6의 상태 처리기. 인덱스: 상태(-$0E)
+D F4A9 A ptr 1
+C F4A9 상태 0
+C F4AB 상태 1
+C F4AD 상태 2
+C F4AF 상태 3
+C F4B1 상태 4
+L F4B3 weapon_box_sizes
+H F4B3 유형 1-6: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F4B3 3 fcb 3
+L F4B6 middle_window
+H F4B6 in_window_middle 의 창, 경계 포함, in_window 용
+D F4B6 8 fdb 2
+C F4B6 x(워드 -$0D), 스테이지 유형 3-5에서 읽음
+C F4BA y(+3 b0, -$0A), 스테이지 유형 0-2에서 읽음
+L F4BE flyer_states
+H F4BE 유형 0의 상태 처리기. 인덱스: 상태(-$0E)
+D F4BE 4 ptr 1
+C F4BE 상태 0
+C F4C0 상태 1
+L F4C2 flyer_init_data
+H F4C2 유형 0: 접촉 판정 반폭, 피격 판정 반폭, 내구력; 이어서 워드: 비행 방향의 속도, 흔들리는 축의 가속도, 그 속도 한계
+D F4C2 3 fcb 3
+D F4C5 6 fdb 3
+L F4CB flyer_window
+H F4CB 유형 0의 창, 경계 포함, in_window 용
+D F4CB 8 fdb 2
+C F4CB x(워드 -$0D), 스테이지 유형 3-5에서 읽음
+C F4CF y(+3 b0, -$0A), 스테이지 유형 0-2에서 읽음
+L F4D3 item_states
+H F4D3 유형 7의 상태 처리기. 인덱스: 상태(-$0E)
+D F4D3 4 ptr 1
+C F4D3 상태 0
+C F4D5 상태 1
+L F4D7 item_init_other
+H F4D7 유형 7, 스테이지 유형이 1이 아닐 때: 접촉 판정 반폭, 피격 판정 반폭(0 = 탄이 통과); 워드: x 속도, y 속도(위로), y 가속도
+D F4D7 2 fcb 2
+D F4D9 6 fdb 3
+L F4DF item_init_type1
+H F4DF 유형 7, 스테이지 유형 1: 접촉 판정 반폭, 피격 판정 반폭(0 = 탄이 통과); 워드: x 속도, y 속도(위로), y 가속도
+D F4DF 2 fcb 2
+D F4E1 6 fdb 3
+L F4E7 item_pickup_codes
+H F4E7 아이템을 집은 플레이어의 +$22 에 넣을 값. 인덱스: 아이템 변형 0-5 (+$16)
+D F4E7 6 fcb 6
+L F4ED item24_states
+H F4ED 유형 24의 상태 처리기. 인덱스: 상태(-$0E)
+D F4ED 6 ptr 1
+C F4ED 상태 0
+C F4EF 상태 1
+C F4F1 상태 2
+L F4F3 item24_init_data
+H F4F3 유형 24: 접촉 판정 반폭, 피격 판정 반폭(0 = 탄이 통과); 워드: x 속도, y 속도(위로), y 가속도
+D F4F3 2 fcb 2
+D F4F5 6 fdb 3
+L F4FB platform_states
+H F4FB 유형 19의 상태 처리기. 인덱스: 상태(-$0E)
+D F4FB 4 ptr 1
+C F4FB 상태 0
+C F4FD 상태 1
+L F4FF platform_sizes
+H F4FF 유형 19: 길이 절반, 높이 절반, 바닥 종류(+$1A, platform_find 가 돌려줌)
+D F4FF 3 fcb 3
+L F502 platform_path
+H F502 유형 19의 이동 스크립트(motion_script_start): 프레임 수, 워드 x 속도, 워드 y 속도(8.8); 끝 00, 플래그, 이어 갈 단계의 포인터
+D F502 F fcb 5
+C F502 64프레임, x +0.5, y +0
+C F507 128프레임, x -0.5, y +0
+C F50C 128프레임, x +0.5, y +0
+D F511 2 fcb 2
+C F511 끝, 플래그 00
+D F513 2 ptr 1
+L F507 platform_path_loop
+L F515 platform_window
+H F515 유형 19의 창, 경계 포함, in_window 용
+D F515 8 fdb 2
+C F515 x(워드 -$0D), 스테이지 유형 3-5에서 읽음
+C F519 y(+3 b0, -$0A), 스테이지 유형 0-2에서 읽음
+L F51D loop16_states
+H F51D 유형 16의 상태 처리기. 인덱스: 상태(-$0E)
+D F51D 8 ptr 1
+C F51D 상태 0
+C F51F 상태 1
+C F521 상태 2
+C F523 상태 3
+L F525 loop2a_states
+H F525 유형 2A의 상태 처리기. 인덱스: 상태(-$0E)
+D F525 8 ptr 1
+C F525 상태 0
+C F527 상태 1
+C F529 상태 2
+C F52B 상태 3
+L F52D loop2b_states
+H F52D 유형 2B의 상태 처리기. 인덱스: 상태(-$0E)
+D F52D 8 ptr 1
+C F52D 상태 0
+C F52F 상태 1
+C F531 상태 2
+C F533 상태 3
+L F535 loop_sizes
+H F535 유형 16, 2A, 2B: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F535 3 fcb 3
+L F538 loop_window
+H F538 유형 16, 17, 2A, 2B 의 창, 경계 포함, in_window 용
+D F538 8 fdb 2
+C F538 x(워드 -$0D), 스테이지 유형 3-5에서 읽음
+C F53C y(+3 b0, -$0A), 스테이지 유형 0-2에서 읽음
+L F540 mover17_states
+H F540 유형 17의 상태 처리기. 인덱스: 상태(-$0E)
+D F540 8 ptr 1
+C F540 상태 0
+C F542 상태 1
+C F544 상태 2
+C F546 상태 3
+L F548 mover17_sizes
+H F548 유형 17: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F548 3 fcb 3
+L F54B mover17_path
+H F54B 유형 17의 이동 스크립트(motion_script_start): 프레임 수, 워드 x 속도, 워드 y 속도(8.8); 끝 00, 플래그, 이어 갈 단계의 포인터
+D F54B F fcb 5
+C F54B 64프레임, x +0.5, y +0
+C F550 128프레임, x -0.5, y +0
+C F555 128프레임, x +0.5, y +0
+D F55A 2 fcb 2
+C F55A 끝, 플래그 00
+D F55C 2 ptr 1
+L F550 mover17_path_loop
+L F55E blast_states
+H F55E 유형 8, 9, A의 상태 처리기. 인덱스: 상태(-$0E)
+D F55E 14 ptr 1
+C F55E 상태 0
+C F560 상태 1
+C F562 상태 2
+C F564 상태 3
+C F566 상태 4
+C F568 상태 5, 유형 9는 여기서 시작
+C F56A 상태 6
+C F56C 상태 7
+C F56E 상태 8
+C F570 상태 9, 유형 A는 여기서 시작
+L F572 blast_init_data
+H F572 유형 8, B: 접촉 판정 반폭, 피격 판정 반폭; 워드: 폭발마다 x 이동량(-64 픽셀), y 이동량
+D F572 2 fcb 2
+D F574 4 fdb 2
+L F578 blast_window
+H F578 유형 8의 창, 경계 포함, in_window 용
+D F578 8 fdb 2
+C F578 x(워드 -$0D), 스테이지 유형 3-5에서 읽음
+C F57C y(+3 b0, -$0A), 스테이지 유형 0-2에서 읽음
+L F580 blast_b_states
+H F580 유형 B의 상태 처리기. 인덱스: 상태(-$0E)
+D F580 A ptr 1
+C F580 상태 0
+C F582 상태 1
+C F584 상태 2
+C F586 상태 3
+C F588 상태 4
+L F58A core18_states
+H F58A 유형 18의 상태 처리기. 인덱스: 상태(-$0E)
+D F58A C ptr 1
+C F58A 상태 0
+C F58C 상태 1
+C F58E 상태 2
+C F590 상태 3
+C F592 상태 4
+C F594 상태 5
+L F596 core18_sizes
+H F596 유형 18: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F596 3 fcb 3
+L F599 core18_window
+H F599 유형 18의 창, 경계 포함, in_window 용
+D F599 8 fdb 2
+C F599 x(워드 -$0D), 스테이지 유형 3-5에서 읽음
+C F59D y(+3 b0, -$0A), 스테이지 유형 0-2에서 읽음
+L F5A1 core18_blast_script
+H F5A1 유형 18 의 폭발이 끝날 때의 생성 스크립트(spawn_script_start): 지연 프레임 수, 적 유형, 부호 있는 x, y 오프셋; 끝 00
+D F5A1 4 fcb 4
+D F5A5 1 fcb 1
+C F5A5 끝
+C F5A1 0 뒤 유형 2C, 위치 -16, +120
+L F5A6 core0c_states
+H F5A6 유형 0C의 상태 처리기. 인덱스: 상태(-$0E)
+D F5A6 E ptr 1
+C F5A6 상태 0
+C F5A8 상태 1
+C F5AA 상태 2
+C F5AC 상태 3
+C F5AE 상태 4
+C F5B0 상태 5
+C F5B2 상태 6
+L F5B4 core0c_sizes
+H F5B4 유형 0C: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F5B4 3 fcb 3
+L F5B7 core0c_window
+H F5B7 유형 3 스테이지에만 있는 유형 0C 의 창, 경계 포함, in_window 용
+D F5B7 4 fdb 2
+C F5B7 x(워드 -$0D), 스테이지 유형 3-5에서 읽음; y 쌍은 생략됨
+L F5BB after_blast_states
+H F5BB 유형 12의 상태 처리기. 인덱스: 상태(-$0E)
+D F5BB 8 ptr 1
+C F5BB 상태 0
+C F5BD 상태 1
+C F5BF 상태 2
+C F5C1 상태 3
+L F5C3 after_blast_sizes
+H F5C3 유형 12: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F5C3 3 fcb 3
+L F5C6 gun_d_states
+H F5C6 유형 0D의 상태 처리기. 인덱스: 상태(-$0E)
+D F5C6 12 ptr 1
+C F5C6 상태 0
+C F5C8 상태 1
+C F5CA 상태 2
+C F5CC 상태 3
+C F5CE 상태 4
+C F5D0 상태 5
+C F5D2 상태 6
+C F5D4 상태 7
+C F5D6 상태 8
+L F5D8 gun_d_sizes
+H F5D8 유형 0D: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력 + 난이도, 탄 종류(eshoot_init)
+D F5D8 4 fcb 4
+L F5DC gun_d_window
+H F5DC 유형 0D, 1C의 창, 경계 포함, in_window 용
+D F5DC 8 fdb 2
+C F5DC x(워드 -$0D), 스테이지 유형 3-5에서 읽음
+C F5E0 y(+3 b0, -$0A), 스테이지 유형 0-2에서 읽음
+L F5E4 gun_d_turn_times
+H F5E4 유형 0D, 1C: 두 회전 단계 사이의 프레임 수. 인덱스: diff_level 0-15
+D F5E4 10 fcb 16
+L F5F4 gun_1c_states
+H F5F4 유형 1C의 상태 처리기. 인덱스: 상태(-$0E)
+D F5F4 12 ptr 1
+C F5F4 상태 0
+C F5F6 상태 1
+C F5F8 상태 2
+C F5FA 상태 3
+C F5FC 상태 4
+C F5FE 상태 5
+C F600 상태 6
+C F602 상태 7
+C F604 상태 8
+L F606 gun_1c_sizes
+H F606 유형 1C: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력 + 난이도, 탄 종류(eshoot_init)
+D F606 4 fcb 4
+L F60A gun_e_states
+H F60A 유형 0E의 상태 처리기. 인덱스: 상태(-$0E)
+D F60A 10 ptr 1
+C F60A 상태 0
+C F60C 상태 1
+C F60E 상태 2
+C F610 상태 3
+C F612 상태 4
+C F614 상태 5
+C F616 상태 6
+C F618 상태 7
+L F61A gun_e_sizes
+H F61A 유형 0E: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력 + 난이도, 탄 종류(eshoot_init)
+D F61A 4 fcb 4
+L F61E gun_e_window
+H F61E 유형 0E의 창, 경계 포함, in_window 용
+D F61E 8 fdb 2
+C F61E x(워드 -$0D), 스테이지 유형 3-5에서 읽음
+C F622 y(+3 b0, -$0A), 스테이지 유형 0-2에서 읽음
+L F626 gun_e_turn_times
+H F626 유형 0E: 두 회전 단계 사이의 프레임 수. 인덱스: diff_level 0-15
+D F626 10 fcb 16
+L F636 gun_13_states
+H F636 유형 13의 상태 처리기. 인덱스: 상태(-$0E)
+D F636 8 ptr 1
+C F636 상태 0
+C F638 상태 1
+C F63A 상태 2
+C F63C 상태 3
+L F63E gun_13_sizes
+H F63E 유형 13: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력 + 난이도, 탄 종류(eshoot_init)
+D F63E 4 fcb 4
+L F642 gun_fixed_window
+H F642 유형 13, 14의 창, 경계 포함, in_window 용
+D F642 8 fdb 2
+C F642 x(워드 -$0D), 스테이지 유형 3-5에서 읽음
+C F646 y(+3 b0, -$0A), 스테이지 유형 0-2에서 읽음
+L F64A gun_14_states
+H F64A 유형 14의 상태 처리기. 인덱스: 상태(-$0E)
+D F64A 8 ptr 1
+C F64A 상태 0
+C F64C 상태 1
+C F64E 상태 2
+C F650 상태 3
+L F652 gun_14_sizes
+H F652 유형 14: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력 + 난이도, 탄 종류(eshoot_init)
+D F652 4 fcb 4
+L F656 target_1e_states
+H F656 유형 1E의 상태 처리기. 인덱스: 상태(-$0E)
+D F656 6 ptr 1
+C F656 상태 0
+C F658 상태 1
+C F65A 상태 2
+L F65C target_1e_sizes
+H F65C 유형 1E: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F65C 3 fcb 3
+L F65F gun_1d_states
+H F65F 유형 1D의 상태 처리기. 인덱스: 상태(-$0E)
+D F65F 8 ptr 1
+C F65F 상태 0
+C F661 상태 1
+C F663 상태 2
+C F665 상태 3
+L F667 gun_1d_sizes
+H F667 유형 1D: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력, 탄 종류(eshoot_init)
+D F667 4 fcb 4
+L F66B target_10_states
+H F66B 유형 10의 상태 처리기. 인덱스: 상태(-$0E)
+D F66B A ptr 1
+C F66B 상태 0
+C F66D 상태 1
+C F66F 상태 2
+C F671 상태 3
+C F673 상태 4
+L F675 target_10_sizes
+H F675 유형 10: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F675 3 fcb 3
+L F678 target_11_states
+H F678 유형 11의 상태 처리기. 인덱스: 상태(-$0E)
+D F678 6 ptr 1
+C F678 상태 0
+C F67A 상태 1
+C F67C 상태 2
+L F67E target_11_sizes
+H F67E 유형 11: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F67E 3 fcb 3
+L F681 burst_27_states
+H F681 유형 27의 상태 처리기. 인덱스: 상태(-$0E)
+D F681 C ptr 1
+C F681 상태 0
+C F683 상태 1
+C F685 상태 2
+C F687 상태 3
+C F689 상태 4
+C F68B 상태 5
+L F68D burst_27_sizes
+H F68D 유형 27: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A) + 2 * 난이도
+D F68D 3 fcb 3
+L F690 burst_shot_record
+H F690 유형 27, 28: 탄 유형, 상태 바이트, 탄의 +2 플래그
+D F690 3 fcb 3
+L F693 burst_open_times
+H F693 유형 27, 28: 연발 뒤 해치가 열려 있는 프레임 수. 인덱스: diff_level 0-15
+D F693 10 fcb 16
+L F6A3 burst_delay_table
+H F6A3 유형 27, 28: 해치가 다시 열릴 때까지의 프레임 수, 무작위 0-127 을 더함. 인덱스: diff_level 0-15
+D F6A3 10 fcb 16
+L F6B3 burst_27_offsets
+H F6B3 유형 27: 탄의 부호 있는 x, y 오프셋. 인덱스: 탄 번호 0-2
+D F6B3 6 fcb 2
+L F6B9 burst_27_dirs
+H F6B9 유형 27: 탄의 방향 0-15. 인덱스: 탄 번호
+D F6B9 3 fcb 3
+L F6BC burst_28_states
+H F6BC 유형 28의 상태 처리기. 인덱스: 상태(-$0E)
+D F6BC C ptr 1
+C F6BC 상태 0
+C F6BE 상태 1
+C F6C0 상태 2
+C F6C2 상태 3
+C F6C4 상태 4
+C F6C6 상태 5
+L F6C8 burst_28_sizes
+H F6C8 유형 28: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A) + 2 * 난이도
+D F6C8 3 fcb 3
+L F6CB burst_28_window
+H F6CB 유형 28의 창, 경계 포함, in_window 용
+D F6CB 8 fdb 2
+C F6CB x(워드 -$0D), 스테이지 유형 3-5에서 읽음
+C F6CF y(+3 b0, -$0A), 스테이지 유형 0-2에서 읽음
+L F6D3 burst_28_offsets
+H F6D3 유형 28: 탄의 부호 있는 x, y 오프셋. 인덱스: 탄 번호 0-4
+D F6D3 A fcb 2
+L F6DD burst_28_dirs
+H F6DD 유형 28: 탄의 방향 0-15. 인덱스: 탄 번호
+D F6DD 5 fcb 5
+L F6E2 target_25_states
+H F6E2 유형 25의 상태 처리기. 인덱스: 상태(-$0E)
+D F6E2 6 ptr 1
+C F6E2 상태 0
+C F6E4 상태 1
+C F6E6 상태 2
+L F6E8 target_25_sizes
+H F6E8 유형 25: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A) + 2 * 난이도
+D F6E8 3 fcb 3
+L F6EB boss_15_states
+H F6EB 유형 15의 상태 처리기. 인덱스: 상태(-$0E)
+D F6EB 6 ptr 1
+C F6EB 상태 0
+C F6ED 상태 1
+C F6EF 상태 2
+L F6F1 boss_15_init_data
+H F6F1 유형 15: 접촉 판정 반폭, 피격 판정 반폭, 내구력 + 2 * 난이도; 워드 x 속도(왼쪽으로 1픽셀)
+D F6F1 3 fcb 3
+D F6F4 2 fdb 1
+L F6F6 boss_15_throw_times
+H F6F6 유형 15: 두 번 던지는 사이의 프레임 수, 무작위 0-15을 더함. 인덱스: diff_level / 2 + boss_rate, 최대 15
+D F6F6 10 fcb 16
+L F706 thrown_26_states
+H F706 유형 26의 상태 처리기. 인덱스: 상태(-$0E)
+D F706 6 ptr 1
+C F706 상태 0
+C F708 상태 1
+C F70A 상태 2
+L F70C thrown_26_sizes
+H F70C 유형 26: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A) + 2 * 난이도
+D F70C 3 fcb 3
+L F70F lift_right_states
+H F70F 유형 22의 상태 처리기. 인덱스: 상태(-$0E)
+D F70F 8 ptr 1
+C F70F 상태 0
+C F711 상태 1
+C F713 상태 2
+C F715 상태 3
+L F717 lift_left_states
+H F717 유형 23의 상태 처리기. 인덱스: 상태(-$0E)
+D F717 8 ptr 1
+C F717 상태 0
+C F719 상태 1
+C F71B 상태 2
+C F71D 상태 3
+L F71F lift_sizes
+H F71F 유형 22, 23: 길이 절반, 높이 절반, 바닥 종류(+$1A)
+D F71F 3 fcb 3
+L F722 sway_1b_states
+H F722 유형 1B의 상태 처리기. 인덱스: 상태(-$0E)
+D F722 4 ptr 1
+C F722 상태 0
+C F724 상태 1
+L F726 sway_1b_sizes
+H F726 유형 1B: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F726 3 fcb 3
+L F729 path_1b
+H F729 유형 1B의 이동 스크립트(motion_script_start): 프레임 수, 워드 x 속도, 워드 y 속도(8.8); 끝 00, 플래그, 이어 갈 단계의 포인터
+D F729 1E fcb 5
+C F729 16프레임, x +0.25, y +1
+C F72E 8프레임, x -0.5, y +1
+C F733 4프레임, x +0.062, y +1
+C F738 4프레임, x -0.062, y +1
+C F73D 3프레임, x +1, y +0.25
+C F742 12프레임, x -0.25, y +1
+D F747 2 fcb 2
+C F747 끝, 플래그 00
+D F749 2 ptr 1
+L F74B sway_1b_window
+H F74B 유형 1B의 창, 경계 포함, in_window 용
+D F74B 8 fdb 2
+C F74B x(워드 -$0D), 스테이지 유형 3-5에서 읽음
+C F74F y(+3 b0, -$0A), 스테이지 유형 0-2에서 읽음
+L F753 dropper_1a_states
+H F753 유형 1A의 상태 처리기. 인덱스: 상태(-$0E)
+D F753 4 ptr 1
+C F753 상태 0
+C F755 상태 1
+L F757 dropper_1a_sizes
+H F757 유형 1A: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F757 3 fcb 3
+L F75A dropper_1a_window
+H F75A 유형 1A의 창, 경계 포함, in_window 용
+D F75A 8 fdb 2
+C F75A x(워드 -$0D), 스테이지 유형 3-5에서 읽음
+C F75E y(+3 b0, -$0A), 스테이지 유형 0-2에서 읽음
+L F762 dropper_1a_script
+H F762 유형 1A 의 생성 스크립트, 지연은 dropper_delay_table 값으로 바뀜(spawn_script_start): 지연 프레임 수, 적 유형, 부호 있는 x, y 오프셋; 끝 00
+D F762 4 fcb 4
+D F766 1 fcb 1
+C F766 끝
+C F762 1 뒤 유형 1F, 위치 +0, +0
+L F767 dropper_delay_table
+H F767 유형 1A: 다음 유형 1F 까지의 프레임 수, 무작위 0-31 을 더함. 인덱스: diff_level 0-15
+D F767 10 fcb 16
+L F777 bouncer_1f_states
+H F777 유형 1F의 상태 처리기. 인덱스: 상태(-$0E)
+D F777 8 ptr 1
+C F777 상태 0
+C F779 상태 1
+C F77B 상태 2
+C F77D 상태 3
+L F77F bouncer_1f_init_data
+H F77F 유형 1F: 접촉 판정 반폭, 피격 판정 반폭, 내구력; 워드: x 속도, y 가속도
+D F77F 3 fcb 3
+D F782 4 fdb 2
+L F786 car_states
+H F786 유형 20의 상태 처리기. 인덱스: 상태(-$0E)
+H F786 eshot_type_table (A15D)의 항목 6도 이 주소를 담고 있지만, 탄 처리기는 직접 호출된다. 적 탄 유형 6을 만드는 코드는 없다: 써 넣는 유형은 0-5, 7-0B, FF
+D F786 8 ptr 1
+C F786 상태 0
+C F788 상태 1
+C F78A 상태 2
+C F78C 상태 3
+L F78E car_init_data
+H F78E 유형 20: 접촉 판정 반폭, 피격 판정 반폭, 내구력; 워드 x 속도; 탄 종류
+D F78E 3 fcb 3
+D F791 2 fdb 1
+D F793 1 fcb 1
+L F794 car_bobbing
+H F794 유형 20: 프레임 수, 기준 높이에서의 부호 있는 y 오프셋; 끝 00, 그 뒤 처음부터
+D F794 10 fcb 2
+D F7A4 1 fcb 1
+C F7A4 끝
+L F7A5 car_window
+H F7A5 유형 20 의 창(스테이지 유형 3, y 쌍은 0), 경계 포함, in_window 용
+D F7A5 8 fdb 2
+C F7A5 x(워드 -$0D), 스테이지 유형 3-5에서 읽음
+C F7A9 y(+3 b0, -$0A), 스테이지 유형 0-2에서 읽음
+L F7AD boss_2d_states
+H F7AD 유형 2D의 상태 처리기. 인덱스: 상태(-$0E)
+D F7AD 6 ptr 1
+C F7AD 상태 0
+C F7AF 상태 1
+C F7B1 상태 2
+L F7B3 boss_2d_phases
+H F7B3 싸우는 동안 유형 2D 의 국면. 인덱스: 국면(-3)
+D F7B3 A ptr 1
+C F7B3 국면 0
+C F7B5 국면 1
+C F7B7 국면 2
+C F7B9 국면 3
+C F7BB 국면 4
+L F7BD boss_2d_init_data
+H F7BD 유형 2D: 접촉 판정 반폭, 피격 판정 반폭, 내구력 + 2 * 난이도; x 속도용 워드, 이 유형은 전혀 쓰지 않음
+D F7BD 3 fcb 3
+D F7C0 2 fdb 1
+L F7C2 boss_2d_phase_times
+H F7C2 유형 2D: 한 국면의 프레임 수. 인덱스: 그림이 하나일 때 boss_rate 0-15 (E6BE), 분신들이 떨어져 있을 때 15 - boss_rate (E6EA)
+D F7C2 10 fcb 16
+L F7D2 boss_2d_throw_times
+H F7D2 유형 2D: 두 번 던지는 사이의 프레임 수, 무작위 0-15을 더함. 인덱스: diff_level / 2 + boss_rate, 최대 15
+D F7D2 10 fcb 16
+L F7E2 homing_40_states
+H F7E2 유형 40의 상태 처리기. 인덱스: 상태(-$0E)
+D F7E2 6 ptr 1
+C F7E2 상태 0
+C F7E4 상태 1
+C F7E6 상태 2
+L F7E8 homing_2e_states
+H F7E8 유형 2E의 상태 처리기. 인덱스: 상태(-$0E)
+D F7E8 6 ptr 1
+C F7E8 상태 0
+C F7EA 상태 1
+C F7EC 상태 2
+L F7EE homing_phases
+H F7EE 비행 중인 유형 2E, 40. 인덱스: 국면(-3)
+D F7EE 4 ptr 1
+C F7EE 국면 0
+C F7F0 국면 1
+L F7F2 homing_sizes
+H F7F2 유형 2E, 40: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F7F2 3 fcb 3
+L F7F5 boss_blast_states
+H F7F5 유형 2C의 상태 처리기. 인덱스: 상태(-$0E)
+D F7F5 4 ptr 1
+C F7F5 상태 0
+C F7F7 상태 1
+L F7F9 blast_21_states
+H F7F9 유형 21의 상태 처리기. 인덱스: 상태(-$0E)
+D F7F9 4 ptr 1
+C F7F9 상태 0
+C F7FB 상태 1
+L F7FD blast_3b_states
+H F7FD 유형 3B, 3C 의 상태 처리기. 인덱스: 상태(-$0E)
+D F7FD 4 ptr 1
+C F7FD 상태 0
+C F7FF 상태 1
+L F801 emitter_states
+H F801 유형 30-33 의 상태 처리기. 인덱스: 상태(-$0E)
+D F801 4 ptr 1
+C F801 상태 0
+C F803 상태 1
+L F805 emitter_30_window
+H F805 유형 30, 31의 창, 경계 포함, in_window 용
+D F805 4 fdb 2
+C F805 x(워드 -$0D), 스테이지 유형 3-5에서 읽음; y 쌍은 생략됨
+L F809 emitter_32_window
+H F809 유형 32의 창, 경계 포함, in_window 용
+D F809 4 fdb 2
+C F809 x(워드 -$0D), 스테이지 유형 3-5에서 읽음; y 쌍은 생략됨
+L F80D emitter_33_window
+H F80D 유형 33의 창, 경계 포함, in_window 용
+D F80D 4 fdb 2
+C F80D x(워드 -$0D), 스테이지 유형 3-5에서 읽음; y 쌍은 생략됨
+L F811 emitter_delays
+H F811 유형 30-33: 다음 탄 줄까지의 프레임 수. 인덱스: 무작위 0-7
+D F811 8 fcb 8
+L F819 eshot7_states
+H F819 적 탄 유형 7의 상태 처리기. 인덱스: 상태(-$0E)
+D F819 8 ptr 1
+C F819 상태 0
+C F81B 상태 1
+C F81D 상태 2
+C F81F 상태 3
+L F821 eshot7_speeds
+H F821 적 탄 유형 7: 워드 x 속도, y 속도. 인덱스: 방향(-3)
+D F821 10 fdb 2
+C F821 아래
+C F825 위
+C F829 왼쪽
+C F82D 오른쪽
+L F831 eshot7_time_ptrs
+H F831 적 탄 유형 7. 인덱스: 조각 번호 0-5 (+6)
+D F831 C ptr 1
+C F831 조각 0
+C F833 조각 1
+C F835 조각 2
+C F837 조각 3
+C F839 조각 4
+C F83B 조각 5
+L F83D eshot7_times_0
+H F83D 한 조각의 상태 1(기다림), 2(나감), 3(서 있음)의 프레임 수
+D F83D 3 fcb 3
+L F840 eshot7_times_1
+D F840 3 fcb 3
+L F843 eshot7_times_2
+D F843 3 fcb 3
+L F846 eshot7_times_3
+D F846 3 fcb 3
+L F849 eshot7_times_4
+D F849 3 fcb 3
+L F84C eshot7_times_5
+D F84C 3 fcb 3
+L F84F press_3d_states
+H F84F 유형 3D의 상태 처리기. 인덱스: 상태(-$0E)
+D F84F 4 ptr 1
+C F84F 상태 0
+C F851 상태 1
+L F853 press_3e_states
+H F853 유형 3E의 상태 처리기. 인덱스: 상태(-$0E)
+D F853 4 ptr 1
+C F853 상태 0
+C F855 상태 1
+L F857 press_3f_states
+H F857 유형 3F의 상태 처리기. 인덱스: 상태(-$0E)
+D F857 4 ptr 1
+C F857 상태 0
+C F859 상태 1
+L F85B press_sizes
+H F85B 유형 3D-3F: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F85B 3 fcb 3
+L F85E press_window
+H F85E 유형 3D-3F 의 창, 경계 포함, in_window 용
+D F85E 4 fdb 2
+C F85E x(워드 -$0D), 스테이지 유형 3-5에서 읽음; y 쌍은 생략됨
+L F862 path_3d
+H F862 유형 3D의 이동 스크립트(motion_script_start): 프레임 수, 워드 x 속도, 워드 y 속도(8.8); 끝 00, 플래그, 이어 갈 단계의 포인터
+D F862 A fcb 5
+C F862 96프레임, x +0, y +0.25
+C F867 96 프레임, x +0, y -0.25
+D F86C 2 fcb 2
+C F86C 끝, 플래그 01
+D F86E 2 ptr 1
+L F870 path_3e
+H F870 유형 3E의 이동 스크립트(motion_script_start): 프레임 수, 워드 x 속도, 워드 y 속도(8.8); 끝 00, 플래그, 이어 갈 단계의 포인터
+D F870 14 fcb 5
+C F870 24프레임, x +0, y +1
+C F875 96프레임, x +0, y +0
+C F87A 24프레임, x +0, y -1
+C F87F 96프레임, x +0, y +0
+D F884 2 fcb 2
+C F884 끝, 플래그 01
+D F886 2 ptr 1
+L F888 path_3f
+H F888 유형 3F의 이동 스크립트(motion_script_start): 프레임 수, 워드 x 속도, 워드 y 속도(8.8); 끝 00, 플래그, 이어 갈 단계의 포인터
+D F888 14 fcb 5
+C F888 12프레임, x +0, y +2
+C F88D 128프레임, x +0, y +0
+C F892 12프레임, x +0, y -2
+C F897 128프레임, x +0, y +0
+D F89C 2 fcb 2
+C F89C 끝, 플래그 01
+D F89E 2 ptr 1
+L F8A0 boss_3a_states
+H F8A0 유형 3A의 상태 처리기. 인덱스: 상태(-$0E)
+D F8A0 10 ptr 1
+C F8A0 상태 0
+C F8A2 상태 1
+C F8A4 상태 2
+C F8A6 상태 3
+C F8A8 상태 4
+C F8AA 상태 5
+C F8AC 상태 6
+C F8AE 상태 7
+L F8B0 boss_3a_sizes
+H F8B0 유형 3A: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F8B0 3 fcb 3
+L F8B3 boss_3a_window
+H F8B3 유형 3A의 창, 경계 포함, in_window 용
+D F8B3 8 fdb 2
+C F8B3 x(워드 -$0D), 스테이지 유형 3-5에서 읽음
+C F8B7 y(+3 b0, -$0A), 스테이지 유형 0-2에서 읽음
+L F8BB boss_3a_chain_script
+H F8BB 유형 3A 의 생성 스크립트: 보스 둘레의 폭발(spawn_script_start): 지연 프레임 수, 적 유형, 부호 있는 x, y 오프셋; 끝 00
+D F8BB 38 fcb 4
+D F8F3 1 fcb 1
+C F8F3 끝
+C F8BB 8 뒤 유형 21, 위치 -32, -32
+C F8BF 16 뒤 유형 21, 위치 +16, +32
+C F8C3 16 뒤 유형 21, 위치 +32, -16
+C F8C7 24 뒤 유형 21, 위치 -16, +16
+C F8CB 16 뒤 유형 21, 위치 +0, -48
+C F8CF 16 뒤 유형 21, 위치 +64, -64
+C F8D3 16 뒤 유형 21, 위치 +56, +40
+C F8D7 16 뒤 유형 21, 위치 +16, +64
+C F8DB 16 뒤 유형 21, 위치 +96, +0
+C F8DF 16 뒤 유형 21, 위치 -16, -80
+C F8E3 16 뒤 유형 21, 위치 +64, +96
+C F8E7 16 뒤 유형 21, 위치 +0, +112
+C F8EB 16 뒤 유형 21, 위치 -32, +64
+C F8EF 16 뒤 유형 21, 위치 +16, +64
+L F8F4 boss_3a_blank_list
+H F8F4 폭발 뒤의 유형 3A: 네 부분 모두 같은 정지 그림
+D F8F4 8 ptr 1
+L F8FC boss_3a_blank_anim
+H F8FC 애니메이션 머리: 속성, 색 바이트, 프레임 수(0 = 정지), 코드
+D F8FC 4 fcb 4
+L F900 hatch_2f_states
+H F900 유형 2F의 상태 처리기. 인덱스: 상태(-$0E)
+D F900 6 ptr 1
+C F900 상태 0
+C F902 상태 1
+C F904 상태 2
+L F906 hatch_2f_sizes
+H F906 유형 2F: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D F906 3 fcb 3
+L F909 hatch_2f_window
+H F909 유형 2F의 창, 경계 포함, in_window 용
+D F909 4 fdb 2
+C F909 x(워드 -$0D), 스테이지 유형 3-5에서 읽음; y 쌍은 생략됨
+L F90D hatch_2f_delays
+H F90D 유형 2F: 다음 유형 40 까지의 프레임 수. 인덱스: 무작위 0-3
+D F90D 4 fcb 4
+L F911 hatch_2f_script
+H F911 유형 2F 의 생성 스크립트, 지연은 hatch_2f_delays 값으로 바뀜(spawn_script_start): 지연 프레임 수, 적 유형, 부호 있는 x, y 오프셋; 끝 00
+D F911 4 fcb 4
+D F915 1 fcb 1
+C F915 끝
+C F911 1 뒤 유형 40, 위치 +8, +8
+L F916 hatch_2f_anim_list
+H F916 유형 2F: 한 부분짜리 애니메이션 목록
+D F916 2 ptr 1
+L F918 hatch_2f_anim
+H F918 애니메이션: 속성, 색 바이트, 이어서 프레임 수와 코드로 된 항목들; 끝 00, 플래그, 포인터
+D F918 2 fcb 2
+L F91A hatch_2f_anim_loop
+D F91A C fcb 2
+D F926 2 fcb 2
+D F928 2 ptr 1
+C F926 끝
+L F92A egg_36_states
+H F92A 유형 36의 상태 처리기. 인덱스: 상태(-$0E)
+D F92A A ptr 1
+C F92A 상태 0
+C F92C 상태 1
+C F92E 상태 2
+C F930 상태 3
+C F932 상태 4
+L F934 egg_sizes
+H F934 유형 36, 37: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A) + 2 * 난이도
+D F934 3 fcb 3
+L F937 egg_window
+H F937 유형 36, 37의 창, 경계 포함, in_window 용
+D F937 4 fdb 2
+C F937 x(워드 -$0D), 스테이지 유형 3-5에서 읽음; y 쌍은 생략됨
+L F93B egg_36_closed_times
+H F93B 유형 36: 닫힌 그림의 프레임 수. 인덱스: 무작위 0-3, 게임 중인 플레이어가 없으면 + 4; 두 절반은 같다
+D F93B 8 fcb 4
+L F943 egg_37_closed_times
+H F943 유형 37: 닫힌 그림의 프레임 수. 인덱스: 무작위 0-3, 게임 중인 플레이어가 없으면 + 4; 두 절반은 같다
+D F943 8 fcb 4
+L F94B egg_pulse_times
+H F94B 유형 36, 37: 표시점에서 다음 그림의 프레임 수. 인덱스: 무작위 0-3
+D F94B 4 fcb 4
+L F94F egg_36_script
+H F94F 유형 36의 생성 스크립트(spawn_script_start): 지연 프레임 수, 적 유형, 부호 있는 x, y 오프셋; 끝 00
+D F94F 4 fcb 4
+D F953 1 fcb 1
+C F953 끝
+C F94F 1 뒤 유형 38, 위치 +0, +0
+L F954 egg_37_script
+H F954 유형 37의 생성 스크립트(spawn_script_start): 지연 프레임 수, 적 유형, 부호 있는 x, y 오프셋; 끝 00
+D F954 4 fcb 4
+D F958 1 fcb 1
+C F958 끝
+C F954 1 뒤 유형 39, 위치 +0, +0
+L F959 egg_37_states
+H F959 유형 37의 상태 처리기. 인덱스: 상태(-$0E)
+D F959 A ptr 1
+C F959 상태 0
+C F95B 상태 1
+C F95D 상태 2
+C F95F 상태 3
+C F961 상태 4
+L F963 creature_38_states
+H F963 유형 38의 상태 처리기. 인덱스: 상태(-$0E)
+D F963 A ptr 1
+C F963 상태 0
+C F965 상태 1
+C F967 상태 2
+C F969 상태 3
+C F96B 상태 4
+L F96D creature_init_data
+H F96D 유형 38, 39: 접촉 판정 반폭, 피격 판정 반폭, 내구력; 워드: x 속도, y 속도, y 가속도(유형 39 는 y 값의 부호를 뒤집음)
+D F96D 3 fcb 3
+D F970 6 fdb 3
+L F976 creature_39_states
+H F976 유형 39의 상태 처리기. 인덱스: 상태(-$0E)
+D F976 A ptr 1
+C F976 상태 0
+C F978 상태 1
+C F97A 상태 2
+C F97C 상태 3
+C F97E 상태 4
+H F980 유형 39 의 상태 처리기는 표 사이에 있는 코드다. 유형 39 (스테이지 6; 관찰: 분홍색 생물, 긴 다리와 꼬리)는 유형 38 을 위아래로 뒤집은 것: 천장의 알에서 떨어져 천장을 따라 달리다 아래로 도약한다.
+H F980 유형 39, 상태 0: 유형 38 과 같으나 세로 속도와 가속도가 반대.
+L F980 creature_39_init
+P F980 bB
+C F980 천장에 있는 그림
+C F983 크기, 내구력 2, 속도는 유형 38 과 같음
+C F986 y 속도 -3이 +3으로: 아래로
+C F98F y 가속도가 음수로: 위로 당겨짐
+H F99B 유형 39, 상태 1: 알에서 떨어지고, 다시 위로 당겨지다가, 천장에 닿으면 달린다.
+L F99B creature_39_rise
+C F99B y 속도의 상위 바이트
+C F99D 아직 내려가는 중: 천장 검사 없음
+C F9A1 왼쪽으로 16 픽셀인 점 ...
+C F9A3 ... 위쪽 가장자리에서
+C F9A7 막힘: 다음 상태, 왼쪽으로 1.5픽셀
+H F9AA 유형 39, 상태 2: 천장을 따라 달린다; 플레이어가 앞쪽으로 최대 +$15 = 72 픽셀, 아래에 있으면 도약.
+L F9AA creature_39_run
+C F9AA Y = 가장 가까운 플레이어
+C F9AD 플레이어 x - 자기 x
+C F9B1 뒤에 있는 플레이어는 빌림이 생겨 큰 수가 됨
+C F9B4 너무 멀거나 뒤: 계속 달림
+C F9B6 플레이어 쪽 방향을 +$18 에
+C F9BC 8 = 똑바로 아래, 또는 오른쪽 방향
+C F9C0 12 이상: 플레이어가 더 낮지 않음
+C F9C4 도약 방향 9-11: 왼쪽 아래로
+P F9C6 bB
+C F9C6 도약하는 그림
+C F9C9 프레임당 2.5픽셀, 다음 상태
+H F9CC 유형 39, 상태 4: 바닥을 따라 계속 달린다. 도약하지 않은 상태 2의 끝이기도 하다.
+L F9CC creature_39_run_on
+H F9CF 유형 39, 상태 3: 바닥에 닿을 때까지 도약.
+L F9CF creature_39_leap
+C F9CF 발 위치의 점: 왼쪽으로 16 픽셀, 아래로 32 픽셀
+C F9DB 맵 코드 0 = 허공
+C F9DF 코드 3은 허공으로 침
+P F9E5 bB
+C F9E5 바닥에 있는 그림
+C F9E8 왼쪽으로 1.5픽셀, 다음 상태
+L F9EB boss_34_states
+H F9EB 유형 34의 상태 처리기. 인덱스: 상태(-$0E)
+D F9EB C ptr 1
+C F9EB 상태 0
+C F9ED 상태 1
+C F9EF 상태 2
+C F9F1 상태 3
+C F9F3 상태 4
+C F9F5 상태 5
+L F9F7 boss_34_sizes
+H F9F7 유형 34: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A) + 2 * 난이도
+D F9F7 3 fcb 3
+L F9FA boss_34_window
+H F9FA 유형 34의 창, 경계 포함, in_window 용
+D F9FA 4 fdb 2
+C F9FA x(워드 -$0D), 스테이지 유형 3-5에서 읽음; y 쌍은 생략됨
+L F9FE boss_34_picture_times
+H F9FE 유형 34: 한 그림의 프레임 수. 인덱스: 무작위 0-3
+D F9FE 4 fcb 4
+L FA02 boss_34_pauses_easy
+H FA02 유형 34: 첫 무기를 가진 플레이어 한 명일 때의 멈춤 프레임 수. 인덱스: 난이도 DIP 설정 0-3
+D FA02 4 fcb 4
+L FA06 boss_34_pauses_hard
+H FA06 두 명이거나 다른 무기를 가진 플레이어일 때의 같은 표
+D FA06 4 fcb 4
+L FA0A boss_34_group_easy
+H FA0A 유형 34 의 생성 스크립트, 첫 무기를 가진 플레이어 한 명: 물체 6개(spawn_script_start): 지연 프레임 수, 적 유형, 부호 있는 x, y 오프셋; 끝 00
+D FA0A 18 fcb 4
+D FA22 1 fcb 1
+C FA22 끝
+C FA0A 4 뒤 유형 35, 위치 +24, +8
+C FA0E 64 뒤 유형 35, 위치 +24, +8
+C FA12 60 뒤 유형 35, 위치 +24, +8
+C FA16 36 뒤 유형 35, 위치 +24, +8
+C FA1A 32 뒤 유형 35, 위치 +24, +8
+C FA1E 30 뒤 유형 35, 위치 +24, +8
+L FA23 boss_34_group_hard
+H FA23 유형 34 의 생성 스크립트, 두 명이거나 다른 무기: 물체 8개(spawn_script_start): 지연 프레임 수, 적 유형, 부호 있는 x, y 오프셋; 끝 00
+D FA23 20 fcb 4
+D FA43 1 fcb 1
+C FA43 끝
+C FA23 4 뒤 유형 35, 위치 +24, +8
+C FA27 48 뒤 유형 35, 위치 +24, +8
+C FA2B 12 뒤 유형 35, 위치 +24, +8
+C FA2F 34 뒤 유형 35, 위치 +24, +8
+C FA33 14 뒤 유형 35, 위치 +24, +8
+C FA37 30 뒤 유형 35, 위치 +24, +8
+C FA3B 16 뒤 유형 35, 위치 +24, +8
+C FA3F 11 뒤 유형 35, 위치 +24, +8
+L FA44 flyer_35_states
+H FA44 유형 35의 상태 처리기. 인덱스: 상태(-$0E)
+D FA44 6 ptr 1
+C FA44 상태 0
+C FA46 상태 1
+C FA48 상태 2
+L FA4A flyer_35_sizes
+H FA4A 유형 35: 접촉 판정 반폭(+$0D), 피격 판정 반폭(+$0F), 내구력(+$1A)
+D FA4A 3 fcb 3
+L FA4D flyer_35_picture_times
+H FA4D 유형 35: 한 그림의 프레임 수. 인덱스: 무작위 0-3
+D FA4D 4 fcb 4
+L FA51 flyer_35_turns_easy
+H FA51 유형 35: 두 회전 사이의 프레임 수, 난이도 0-1. 인덱스: 무작위 0-3
+D FA51 4 fcb 4
+L FA55 flyer_35_turns_hard
+H FA55 난이도 2-3의 같은 표
+D FA55 4 fcb 4
+L FA59 flyer_35_speed_ptrs
+H FA59 플레이어를 향하지 않는 동안의 유형 35: 뱅크 B의 속도 표(2.5, 2.5, 2.25 또는 3.5픽셀, 읽는 쪽이 반으로 줄임). 인덱스: 무작위 0-3
+D FA59 8 ptr 1 bB
+L FA61 eshoot_sound_ptrs
+H FA61 적 탄의 소리. 인덱스: 탄 종류 0-5
+D FA61 C ptr 1
+C FA61 종류 0
+C FA63 종류 1
+C FA65 종류 2
+C FA67 종류 3
+C FA69 종류 4
+C FA6B 종류 5
+H FA6D 적 처리기. 인덱스: 적 유형 00-42 (-$0F). 매 프레임 X = 기록, B = 상태 * 2로 호출
+C FA6D 유형 00
+C FA6F 유형 01
+C FA71 유형 02
+C FA73 유형 03
+C FA75 유형 04
+C FA77 유형 05
+C FA79 유형 06
+C FA7B 유형 07
+C FA7D 유형 08
+C FA7F 유형 09
+C FA81 유형 0A
+C FA83 유형 0B
+C FA85 유형 0C
+C FA87 유형 0D
+C FA89 유형 0E
+C FA8B 유형 0F
+C FA8D 유형 10
+C FA8F 유형 11
+C FA91 유형 12
+C FA93 유형 13
+C FA95 유형 14
+C FA97 유형 15
+C FA99 유형 16
+C FA9B 유형 17
+C FA9D 유형 18
+C FA9F 유형 19
+C FAA1 유형 1A
+C FAA3 유형 1B
+C FAA5 유형 1C
+C FAA7 유형 1D
+C FAA9 유형 1E
+C FAAB 유형 1F
+C FAAD 유형 20
+C FAAF 유형 21
+C FAB1 유형 22
+C FAB3 유형 23
+C FAB5 유형 24
+C FAB7 유형 25
+C FAB9 유형 26
+C FABB 유형 27
+C FABD 유형 28
+C FABF 유형 29
+C FAC1 유형 2A
+C FAC3 유형 2B
+C FAC5 유형 2C
+C FAC7 유형 2D
+C FAC9 유형 2E
+C FACB 유형 2F
+C FACD 유형 30
+C FACF 유형 31
+C FAD1 유형 32
+C FAD3 유형 33
+C FAD5 유형 34
+C FAD7 유형 35
+C FAD9 유형 36
+C FADB 유형 37
+C FADD 유형 38
+C FADF 유형 39
+C FAE1 유형 3A
+C FAE3 유형 3B
+C FAE5 유형 3C
+C FAE7 유형 3D
+C FAE9 유형 3E
+C FAEB 유형 3F
+C FAED 유형 40
+C FAEF 유형 41
+C FAF1 유형 42
+L FAF3 enemy_layouts
+H FAF3 배치 0-6: 자리 수(layout_slots)와 부분들의 위치(layout_offset_ptrs). 인덱스: 적 유형 00-42
+D FAF3 43 fcb 16
+C FAF3 유형 00-0F
+C FB03 유형 10-1F
+C FB13 유형 20-2F
+C FB23 유형 30-3F
+C FB33 유형 40-42
+L FB36 enemy_replacements
+H FB36 적 위치의 맵 변경: b0-6 map_replacements 의 기록, b7 = 칩 2의 레이어. 이를 묻지 않는 유형도 0. 인덱스: 적 유형 00-42
+D FB36 43 fcb 16
+C FB36 유형 00-0F
+C FB46 유형 10-1F
+C FB56 유형 20-2F
+C FB66 유형 30-3F
+C FB76 유형 40-42
+L FB79 enemy_chips
+H FB79 적을 그리는 칩: 0 = 칩 2(19C0 부터 자리 12 개), 1 = 칩 1(1AE0 부터 자리 26 개). 인덱스: 적 유형 00-42
+D FB79 43 fcb 16
+C FB79 유형 00-0F
+C FB89 유형 10-1F
+C FB99 유형 20-2F
+C FBA9 유형 30-3F
+C FBB9 유형 40-42
+L FBBC enemy_centres
+H FBBC 첫 부분을 기준으로 한 적의 중심, 충돌용: x, y(8비트 덧셈). 인덱스: 적 유형 00-42
+D FBBC 86 fcb 16
+C FBBC 유형 00-07
+C FBCC 유형 08-0F
+C FBDC 유형 10-17
+C FBEC 유형 18-1F
+C FBFC 유형 20-27
+C FC0C 유형 28-2F
+C FC1C 유형 30-37
+C FC2C 유형 38-3F
+C FC3C 유형 40-42
+L FC42 layout_offset_ptrs
+H FC42 부분들의 오프셋. 인덱스: 배치. 첫 부분을 기준으로 한 워드 x, y의 목록, 둘째 부분부터
+D FC42 E ptr 1
+C FC42 배치 0, 자리 2개
+C FC44 배치 1, 자리 2개
+C FC46 배치 2, 자리 4개
+C FC48 배치 3, 자리 9개
+C FC4A 배치 4, 자리 2개
+C FC4C 배치 5, 자리 6개
+C FC4E 배치 6, 자리 2개
+L FC50 layout_offsets_0_3
+H FC50 배치 0-3: 32 픽셀 격자에 놓인 부분들. 배치 1은 항목 1개, 배치 2는 3개, 배치 3은 8개 모두 씀
+D FC50 20 fdb 2
+L FC70 layout_offsets_4
+H FC70 배치 4: 같은 자리에 두 부분
+D FC70 4 fdb 2
+L FC74 layout_offsets_5
+H FC74 배치 5: 항목 5개; 마지막 두 항목에는 도달하지 않음
+D FC74 1C fdb 2
+C FC88 쓰이지 않음
+C FC8C 쓰이지 않음
+L FC90 layout_offsets_6
+H FC90 배치 6
+D FC90 4 fdb 2
+L FC94 map_replacements
+H FC94 맵 변경(map_replace_blocks). 인덱스: enemy_replacements b0-6. 적을 기준으로 한 부호 있는 칩 y, 칩 x 오프셋, 세로 블록 수, 가로 블록 수(칩 방향),
+H FC94 열 단위로 저장된 블록 번호의 포인터(기록 0-8: 뱅크 5, 9-0B: 아래)
+D FC94 4 fcb 4
+D FC98 2 ptr 1 b5
+C FC94 기록 0
+D FC9A 4 fcb 4
+D FC9E 2 ptr 1 b5
+C FC9A 기록 1
+D FCA0 4 fcb 4
+D FCA4 2 ptr 1 b5
+C FCA0 기록 2
+D FCA6 4 fcb 4
+D FCAA 2 ptr 1 b5
+C FCA6 기록 3
+D FCAC 4 fcb 4
+D FCB0 2 ptr 1 b5
+C FCAC 기록 4
+D FCB2 4 fcb 4
+D FCB6 2 ptr 1 b5
+C FCB2 기록 5
+D FCB8 4 fcb 4
+D FCBC 2 ptr 1 b5
+C FCB8 기록 6
+D FCBE 4 fcb 4
+D FCC2 2 ptr 1 b5
+C FCBE 기록 7
+D FCC4 4 fcb 4
+D FCC8 2 ptr 1 b5
+C FCC4 기록 8
+D FCCA 4 fcb 4
+D FCCE 2 ptr 1 b5
+C FCCA 기록 9
+D FCD0 4 fcb 4
+D FCD4 2 ptr 1 b5
+C FCD0 기록 0A
+D FCD6 4 fcb 4
+D FCDA 2 ptr 1 b5
+C FCD6 기록 0B
+L FCDC blocks_replace_9
+H FCDC map_replacements 의 기록 9에 쓰는 블록 번호, 2 x 2 블록, 열 단위
+D FCDC 8 fdb 2
+L FCE4 blocks_replace_0a
+H FCE4 map_replacements 의 기록 0A에 쓰는 블록 번호, 2 x 2 블록, 열 단위
+D FCE4 8 fdb 2
+L FCEC blocks_replace_0b
+H FCEC map_replacements 의 기록 0B에 쓰는 블록 번호, 2 x 2 블록, 열 단위
+D FCEC 8 fdb 2
+L FCF4 enemy_list_ptrs
+H FCF4 스테이지에 놓인 적. 인덱스: 스테이지; 스테이지 7은 항목이 없고, 대신 읽히는 워드는 첫 목록의 것이며 쓰이지 않는다(그 스테이지 유형은 아무것도 놓지 않는다)
+D FCF4 E ptr 1
+C FCF4 스테이지 0
+C FCF6 스테이지 1
+C FCF8 스테이지 2
+C FCFA 스테이지 3
+C FCFC 스테이지 4
+C FCFE 스테이지 5
+C FD00 스테이지 6
+L FD02 enemy_list_stage0
+H FD02 스테이지 0의 적. 항목: 워드 스크롤 거리, y(바이트), 적 유형. 그 거리보다 $58픽셀 앞에 이르면 적이 나타난다; 끝 FFFF
+D FD02 4 fcb 4
+C FD02 거리 288: y 136, weapon_box
+D FD06 4 fcb 4
+C FD06 거리 480: y 27, flyer
+D FD0A 4 fcb 4
+C FD0A 거리 504: y 104, blast
+D FD0E 4 fcb 4
+C FD0E 거리 536: y 104, blast_b
+D FD12 4 fcb 4
+C FD12 거리 672: y 128, gun_d
+D FD16 4 fcb 4
+C FD16 거리 768: y 88, gun_d
+D FD1A 4 fcb 4
+C FD1A 거리 888: y 96, weapon_box
+D FD1E 4 fcb 4
+C FD1E 거리 1168: y 136, gun_e
+D FD22 4 fcb 4
+C FD22 거리 1200: y 200, gun_e
+D FD26 4 fcb 4
+C FD26 거리 1240: y 160, weapon_box
+D FD2A 4 fcb 4
+C FD2A 거리 1344: y 184, gun_d
+D FD2E 4 fcb 4
+C FD2E 거리 1444: y 96, gun_14
+D FD32 4 fcb 4
+C FD32 거리 1488: y 144, core0c
+D FD36 4 fcb 4
+C FD36 거리 1512: y 96, gun_13
+D FD3A 4 fcb 4
+C FD3A 거리 1520: y 144, after_blast
+D FD3E 4 fcb 4
+C FD3E 거리 1536: y 160, after_blast
+D FD42 4 fcb 4
+C FD42 거리 1568: y 136, after_blast
+D FD46 4 fcb 4
+C FD46 거리 1584: y 152, after_blast
+D FD4A 4 fcb 4
+C FD4A 거리 1616: y 160, after_blast
+D FD4E 4 fcb 4
+C FD4E 끝, 스크롤 거리가 여기까지 오지 않음; 마지막 두 바이트는 의미 없음
+L FD52 enemy_list_stage6
+H FD52 스테이지 6의 적. 항목: 워드 스크롤 거리, y(바이트), 적 유형. 그 거리보다 $58픽셀 앞에 이르면 적이 나타난다; 끝 FFFF
+D FD52 4 fcb 4
+C FD52 거리 336: y 152, weapon_box
+D FD56 4 fcb 4
+C FD56 거리 1504: y 162, flyer
+D FD5A 4 fcb 4
+C FD5A 거리 1520: y 0, flyer
+D FD5E 4 fcb 4
+C FD5E 거리 1536: y 0, switch_41
+D FD62 4 fcb 4
+C FD62 거리 1600: y 80, car
+D FD66 4 fcb 4
+C FD66 거리 1792: y 80, car
+D FD6A 4 fcb 4
+C FD6A 거리 1920: y 0, switch_41
+D FD6E 4 fcb 4
+C FD6E 거리 2268: y 104, emitter
+D FD72 4 fcb 4
+C FD72 거리 2284: y 168, emitter
+D FD76 4 fcb 4
+C FD76 거리 2456: y 208, emitter
+D FD7A 4 fcb 4
+C FD7A 거리 2456: y 32, emitter
+D FD7E 4 fcb 4
+C FD7E 거리 2528: y 112, emitter
+D FD82 4 fcb 4
+C FD82 거리 2624: y 112, emitter
+D FD86 4 fcb 4
+C FD86 거리 2688: y 32, emitter
+D FD8A 4 fcb 4
+C FD8A 거리 2688: y 104, weapon_box
+D FD8E 4 fcb 4
+C FD8E 거리 2752: y 184, emitter
+D FD92 4 fcb 4
+C FD92 거리 2872: y 112, emitter
+D FD96 4 fcb 4
+C FD96 거리 2904: y 32, emitter
+D FD9A 4 fcb 4
+C FD9A 거리 2960: y 176, emitter
+D FD9E 4 fcb 4
+C FD9E 거리 2968: y 161, flyer
+D FDA2 4 fcb 4
+C FDA2 거리 3464: y 32, press_3e
+D FDA6 4 fcb 4
+C FDA6 거리 3480: y 128, press_3d
+D FDAA 4 fcb 4
+C FDAA 거리 3496: y 32, press_3d
+D FDAE 4 fcb 4
+C FDAE 거리 3544: y 128, press_3e
+D FDB2 4 fcb 4
+C FDB2 거리 3608: y 128, press_3d
+D FDB6 4 fcb 4
+C FDB6 거리 3672: y 0, press_3f
+D FDBA 4 fcb 4
+C FDBA 거리 3800: y 128, press_3d
+D FDBE 4 fcb 4
+C FDBE 거리 3832: y 128, press_3e
+D FDC2 4 fcb 4
+C FDC2 거리 3808: y 5, flyer
+D FDC6 4 fcb 4
+C FDC6 거리 3848: y 32, press_3d
+D FDCA 4 fcb 4
+C FDCA 거리 3864: y 32, press_3e
+D FDCE 4 fcb 4
+C FDCE 거리 3864: y 128, press_3e
+D FDD2 4 fcb 4
+C FDD2 거리 3880: y 32, press_3e
+D FDD6 4 fcb 4
+C FDD6 거리 3896: y 32, press_3e
+D FDDA 4 fcb 4
+C FDDA 거리 3896: y 128, press_3e
+D FDDE 4 fcb 4
+C FDDE 거리 3928: y 128, press_3d
+D FDE2 4 fcb 4
+C FDE2 거리 4008: y 32, press_3f
+D FDE6 4 fcb 4
+C FDE6 거리 4024: y 32, press_3f
+D FDEA 4 fcb 4
+C FDEA 거리 4040: y 32, press_3f
+D FDEE 4 fcb 4
+C FDEE 거리 4056: y 32, press_3f
+D FDF2 4 fcb 4
+C FDF2 거리 4992: y 208, flyer
+D FDF6 4 fcb 4
+C FDF6 거리 5120: y 0, switch_41
+D FDFA 4 fcb 4
+C FDFA 거리 5128: y 32, flyer_35
+D FDFE 4 fcb 4
+C FDFE 거리 5160: y 48, flyer_35
+D FE02 4 fcb 4
+C FE02 거리 5168: y 32, flyer_35
+D FE06 4 fcb 4
+C FE06 거리 5176: y 32, flyer_35
+D FE0A 4 fcb 4
+C FE0A 거리 5180: y 192, flyer_35
+D FE0E 4 fcb 4
+C FE0E 거리 5184: y 192, flyer_35
+D FE12 4 fcb 4
+C FE12 거리 5192: y 62, boss_34
+D FE16 4 fcb 4
+C FE16 거리 5364: y 0, hatch_2f
+D FE1A 4 fcb 4
+C FE1A 거리 5396: y 0, hatch_2f
+D FE1E 4 fcb 4
+C FE1E 거리 5492: y 0, hatch_2f
+D FE22 4 fcb 4
+C FE22 거리 5524: y 0, hatch_2f
+D FE26 4 fcb 4
+C FE26 거리 5620: y 0, hatch_2f
+D FE2A 4 fcb 4
+C FE2A 거리 5620: y 208, hatch_2f
+D FE2E 4 fcb 4
+C FE2E 거리 5652: y 0, hatch_2f
+D FE32 4 fcb 4
+C FE32 거리 5748: y 208, hatch_2f
+D FE36 4 fcb 4
+C FE36 거리 5780: y 0, hatch_2f
+D FE3A 4 fcb 4
+C FE3A 거리 5856: y 0, switch_42
+D FE3E 4 fcb 4
+C FE3E 거리 5888: y 142, creature_38
+D FE42 4 fcb 4
+C FE42 거리 5904: y 142, creature_38
+D FE46 4 fcb 4
+C FE46 거리 5936: y 36, creature_39
+D FE4A 4 fcb 4
+C FE4A 거리 6016: y 142, egg_36
+D FE4E 4 fcb 4
+C FE4E 거리 6016: y 142, creature_38
+D FE52 4 fcb 4
+C FE52 거리 6024: y 36, egg_37
+D FE56 4 fcb 4
+C FE56 거리 6032: y 36, creature_39
+D FE5A 4 fcb 4
+C FE5A 거리 6048: y 140, egg_36
+D FE5E 4 fcb 4
+C FE5E 거리 6048: y 32, egg_37
+D FE62 4 fcb 4
+C FE62 거리 6052: y 142, creature_38
+D FE66 4 fcb 4
+C FE66 거리 6064: y 142, creature_38
+D FE6A 4 fcb 4
+C FE6A 거리 6072: y 144, egg_36
+D FE6E 4 fcb 4
+C FE6E 거리 6072: y 72, boss_3a
+D FE72 4 fcb 4
+C FE72 거리 6080: y 32, egg_37
+D FE76 4 fcb 4
+C FE76 거리 6081: y 36, creature_39
+D FE7A 4 fcb 4
+C FE7A 거리 6032: y 0, hatch_2f
+D FE7E 4 fcb 4
+C FE7E 거리 6033: y 208, hatch_2f
+D FE82 4 fcb 4
+C FE82 거리 6088: y 0, switch_42
+D FE86 4 fcb 4
+C FE86 끝, 스크롤 거리가 여기까지 오지 않음; 마지막 두 바이트는 의미 없음
+L FE8A enemy_list_stage3
+H FE8A 스테이지 3의 적. 항목: 워드 스크롤 거리, x(바이트), 적 유형. 그 거리보다 $58 픽셀 앞에 이르면 적이 나타난다; 끝 FFFF
+D FE8A 4 fcb 4
+C FE8A 거리 244: x 120, mover17
+D FE8E 4 fcb 4
+C FE8E 거리 244: x 152, loop16
+D FE92 4 fcb 4
+C FE92 거리 244: x 120, loop2a
+D FE96 4 fcb 4
+C FE96 거리 244: x 88, loop2b
+D FE9A 4 fcb 4
+C FE9A 거리 272: x 144, platform
+D FE9E 4 fcb 4
+C FE9E 거리 336: x 32, weapon_box
+D FEA2 4 fcb 4
+C FEA2 거리 384: x 117, flyer
+D FEA6 4 fcb 4
+C FEA6 거리 416: x 48, flyer
+D FEAA 4 fcb 4
+C FEAA 거리 488: x 32, gun_e
+D FEAE 4 fcb 4
+C FEAE 거리 616: x 48, platform
+D FEB2 4 fcb 4
+C FEB2 거리 624: x 192, gun_d
+D FEB6 4 fcb 4
+C FEB6 거리 776: x 168, dropper_1a
+D FEBA 4 fcb 4
+C FEBA 거리 736: x 32, gun_e
+D FEBE 4 fcb 4
+C FEBE 거리 784: x 88, platform
+D FEC2 4 fcb 4
+C FEC2 거리 848: x 48, gun_d
+D FEC6 4 fcb 4
+C FEC6 거리 888: x 24, weapon_box
+D FECA 4 fcb 4
+C FECA 거리 896: x 48, platform
+D FECE 4 fcb 4
+C FECE 거리 904: x 160, dropper_1a
+D FED2 4 fcb 4
+C FED2 거리 1144: x 60, gun_1c
+D FED6 4 fcb 4
+C FED6 거리 1144: x 164, gun_1c
+D FEDA 4 fcb 4
+C FEDA 거리 1174: x 95, burst_28
+D FEDE 4 fcb 4
+C FEDE 거리 1240: x 112, core18
+D FEE2 4 fcb 4
+C FEE2 끝, 스크롤 거리가 여기까지 오지 않음; 마지막 두 바이트는 의미 없음
+L FEE6 room_layouts_stage1
+H FEE6 스테이지 1: 방의 적 배치(room_layout_ptrs). 인덱스: scroll_y_dist 의 상위 바이트 = 미로에서 방의 행
+D FEE6 10 fcb 16
+L FEF6 room_layouts_stage4
+H FEF6 스테이지 4: 같음
+D FEF6 10 fcb 16
+L FF06 room_layout_ptrs
+H FF06 미로 방의 적. 인덱스: 배치 0-9. 적 유형, x, y의 목록; 끝 FF
+D FF06 14 ptr 1
+C FF06 배치 0
+C FF08 배치 1
+C FF0A 배치 2
+C FF0C 배치 3
+C FF0E 배치 4
+C FF10 배치 5
+C FF12 배치 6
+C FF14 배치 7
+C FF16 배치 8
+C FF18 배치 9
+L FF1A room_layout_0
+D FF1A 3 fcb 3
+C FF1A target_10
+D FF1D 1 fcb 1
+C FF1D 끝
+L FF1E room_layout_1
+D FF1E 3 fcb 3
+C FF1E target_10
+D FF21 3 fcb 3
+C FF21 gun_1d
+D FF24 1 fcb 1
+C FF24 끝
+L FF25 room_layout_2
+D FF25 3 fcb 3
+C FF25 target_10
+D FF28 3 fcb 3
+C FF28 gun_1d
+D FF2B 3 fcb 3
+C FF2B target_1e
+D FF2E 1 fcb 1
+C FF2E 끝
+L FF2F room_layout_3
+D FF2F 3 fcb 3
+C FF2F target_10
+D FF32 3 fcb 3
+C FF32 gun_1d
+D FF35 3 fcb 3
+C FF35 target_1e
+D FF38 1 fcb 1
+C FF38 끝
+L FF39 room_layout_4
+D FF39 3 fcb 3
+C FF39 target_10
+D FF3C 3 fcb 3
+C FF3C gun_1d
+D FF3F 3 fcb 3
+C FF3F gun_1d
+D FF42 1 fcb 1
+C FF42 끝
+L FF43 room_layout_5
+D FF43 3 fcb 3
+C FF43 target_10
+D FF46 3 fcb 3
+C FF46 gun_1d
+D FF49 3 fcb 3
+C FF49 gun_1d
+D FF4C 1 fcb 1
+C FF4C 끝
+L FF4D room_layout_6
+D FF4D 3 fcb 3
+C FF4D target_10
+D FF50 3 fcb 3
+C FF50 gun_1d
+D FF53 3 fcb 3
+C FF53 gun_1d
+D FF56 1 fcb 1
+C FF56 끝
+L FF57 room_layout_7
+D FF57 3 fcb 3
+C FF57 target_10
+D FF5A 3 fcb 3
+C FF5A gun_1d
+D FF5D 3 fcb 3
+C FF5D gun_1d
+D FF60 3 fcb 3
+C FF60 gun_1d
+D FF63 3 fcb 3
+C FF63 target_1e
+D FF66 3 fcb 3
+C FF66 target_1e
+D FF69 1 fcb 1
+C FF69 끝
+L FF6A room_layout_8
+D FF6A 3 fcb 3
+C FF6A target_11
+D FF6D 3 fcb 3
+C FF6D gun_1d
+D FF70 3 fcb 3
+C FF70 gun_1d
+D FF73 1 fcb 1
+C FF73 끝
+L FF74 room_layout_9
+D FF74 3 fcb 3
+C FF74 target_11
+D FF77 3 fcb 3
+C FF77 gun_1d
+D FF7A 3 fcb 3
+C FF7A gun_1d
+D FF7D 3 fcb 3
+C FF7D target_1e
+D FF80 1 fcb 1
+C FF80 끝
+L FF81 enemy_list_stage2
+H FF81 스테이지 2의 적, 모두 시작할 때 만듦: 유형, x, y; 끝 FF
+D FF81 3 fcb 3
+C FF81 boss_15
+D FF84 3 fcb 3
+C FF84 target_25
+D FF87 3 fcb 3
+C FF87 target_25
+D FF8A 3 fcb 3
+C FF8A target_25
+D FF8D 3 fcb 3
+C FF8D target_25
+D FF90 3 fcb 3
+C FF90 burst_27
+D FF93 3 fcb 3
+C FF93 burst_27
+D FF96 3 fcb 3
+C FF96 lift_right
+D FF99 3 fcb 3
+C FF99 lift_left
+D FF9C 1 fcb 1
+C FF9C 끝
+L FF9D enemy_list_stage5
+H FF9D 스테이지 5의 적, 같은 형식
+D FF9D 3 fcb 3
+C FF9D boss_2d
+D FFA0 3 fcb 3
+C FFA0 boss_2d
+D FFA3 3 fcb 3
+C FFA3 target_25
+D FFA6 3 fcb 3
+C FFA6 target_25
+D FFA9 3 fcb 3
+C FFA9 target_25
+D FFAC 3 fcb 3
+C FFAC target_25
+D FFAF 3 fcb 3
+C FFAF burst_27
+D FFB2 1 fcb 1
+C FFB2 끝
+L FFB3 fixed_free_2
+H FFB3 쓰이지 않음, 모두 FF
+L FFF0 vectors
+H FFF0 CPU 벡터. IRQ를 뺀 모든 인터럽트는 기계를 다시 시작한다
+D FFF0 10 ptr 1
+C FFF0 예약됨(6309: 잘못된 명령, 0으로 나누기)
+C FFF2 SWI3
+C FFF4 SWI2
+C FFF6 FIRQ
+C FFF8 IRQ
+C FFFA SWI
+C FFFC NMI
+C FFFE RESET

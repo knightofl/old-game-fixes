@@ -1,0 +1,28 @@
+# channel handlers: STU $6001+3n with U = a code address, called at $80DE JSR [,Y]
+code 80ED
+code 85B9
+code 85C2
+code 85C8
+code 85CE
+code 85D4
+code 85DA
+code 85E0
+code 85E6
+# $8236/$8240 JSR ,U: class tests of a command number
+code 8251
+code 8260
+# start routine of sound command $01-$3B (index 0 = silence handler) and of commands $1C-$24 on the second channel of a pair ($81F3)
+table F2D7 60 2
+table F38B 9 2
+code F39D
+code F3E5
+# $C642 percussion voices (note low nibble 1-15) and $C6BC music commands $08-$0F
+table C649 15 2
+table C6BE 8 2
+# unused: no table entry or caller, but complete routines (own parameter block in front)
+code 83E1
+code 861E
+code 862A
+code 8755
+code 87B5
+code CCCD

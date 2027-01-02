@@ -1,0 +1,831 @@
+# main CPU, fixed ROM C9AC-D598: palette animation, base map and countdown, enemy placement, enemy_spawn, enemy dispatch, common enemy helpers
+S C9AC color_anim
+S CD01 enemy_common
+R 10A0 tmpa0
+R 10A2 tmpa2
+R 10A3 tmpa3
+R 10A4 tmpa4
+R 10A5 tmpa5
+R 10A6 tmpa6
+R 10A8 tmpa8
+R 10AA tmpaa
+R 10AC tmpac
+R 10B8 scroll_dx 이번 프레임에 스크롤한 픽셀, 부호 있음, 칩 x = 모니터 세로
+R 10B9 scroll_dy 이번 프레임에 스크롤한 픽셀, 부호 있음, 칩 y = 모니터 가로
+R 10DA turn_step turn_amount 의 부호 있는 결과. 다른 코드는 카운터로 쓴다
+R 10E4 stage_variant 0 또는 1, 스테이지별 표 $F238 에서: 맵과 카운트다운을 고른다
+R 3B00 spawn_list_pos 스크롤에 따라 진행하는 적 목록의 다음 항목
+R 3B02 spawn_x 다음 enemy_spawn 의 x, 9비트, 모니터 가로
+R 3B04 spawn_y 다음 enemy_spawn 의 y, 9비트, 모니터 세로
+R 3B06 spawn_type
+R 3B07 spawn_layout
+R 3B08 spawn_slots
+R 3B10 enemy_color_timer 적 공용 색 순환: 남은 프레임
+R 3B11 enemy_color_index
+R 3B12 enemy_color_value
+R 3B14 enemy_color_ptr
+R 3B16 enemy_color_done 0 아님 = 이번 프레임에 순환을 이미 진행함
+R 3B18 maze_boss_new 핵이 있는 기지 방(칸 바이트 b7)에 들어가면 설정. CDEC 에 적을 배치하라고 알린다
+R 3B19 still_stage_new 고정 화면 스테이지가 시작되면 설정
+R 3B1B base_timer_tens 초의 십의 자리, 다음 바이트는 일의 자리
+R 3B1C base_timer_ones
+R 3B1D base_timer_frames
+R 3B1E room_time_up 0 아님 = 카운트다운이 끝났다
+R 3B1F base_timer_min
+R 3B2C kill_all_enemies 0 아님 = 모든 적이 점수와 소리 없이 죽는다
+R 3B2D boss_dead 보스 적이 죽으면 설정
+R 3B5D spawn_last 마지막 enemy_spawn 이 만든 기록
+R 3B5F type34_dying 종류 $35 의 적도 죽게 한다
+R 3B63 stage6_section 스테이지 6에서 지금까지 한 팔레트 변경 수
+R 3B80 color_anim_tab 3바이트 기록 64 개: 남은 프레임(0 = 꺼짐), 뱅크 B의 포인터. 칩 1에 32 개, 칩 2에 32 개
+R 3B0E stage3_color_done
+R 3FC1 random_state
+R 3FC9 stage6_sect1_done
+R 3FCA stage6_sect2_done
+R 3FCB stage6_sect3_done
+R 3FCC stage6_at_6fe 스크롤 거리 $6FE에서 설정
+R 3FCD stage6_at_10fe 스크롤 거리 $10FE에서 설정
+R 3FE0 ending_step $F344 의 인덱스, 0 = 꺼짐
+R 3FE1 finale_timer
+# ---- palette animation
+L C9AC color_anim_start
+H C9AC 팔레트 애니메이션을 시작한다. 입력: U = 뱅크 B의 포인터 목록, B = 포인터 수. X는 유지.
+H C9AC 각 포인터가 가리키는 것: 채널(b5 = 칩, b0-4 = 색), 이어서 프레임 + 색 항목들, 그다음 0, 플래그, 다음 항목의 포인터.
+C C9B2 목록은 뱅크 B에 있다
+C C9B7 남은 포인터 수
+C C9B9 포인터 목록 안의 위치
+C C9BB color_anim_tab
+C C9BE 애니메이션 하나
+C C9C6 b5가 칩을 고른다
+C C9CB $00 또는 $02: 워드 인덱스
+C C9CC 그 칩의 제어 레지스터 6의 섀도
+C C9CE 사용 중인 팔레트 뱅크
+C C9D2 뱅크 * 2
+C C9D7 그 뱅크의 팔레트 RAM, 32 색
+C C9DC 뱅크 안의 색 번호
+C C9DE 색마다 2바이트
+C C9E1 ROM은 상위 바이트가 먼저, 팔레트 RAM은 하위 바이트가 먼저
+C C9E5 첫 색을 표시
+C C9E9 채널 기록마다 3바이트
+C C9EE 첫 색의 프레임 수
+C C9F2 스크립트의 다음 항목
+C C9F8 다음 포인터
+L CA00 color_anim_step
+H CA00 매 프레임: 팔레트 애니메이션 채널 64 개를 모두 진행한다. 먼저 칩 1의 32 개, 이어서 칩 2의 32 개.
+C CA09 끝난 스크립트의 플래그를 모은다
+C CA0B 칩 0 또는 1
+C CA0D color_anim_tab
+C CA10 제어 레지스터 6 섀도의 주소
+C CA18 사용 중인 팔레트 뱅크
+C CA21 그 칩의 팔레트 RAM
+C CA24 뱅크마다 32 색
+C CA28 남은 프레임
+C CA2A 0 = 채널 꺼짐
+C CA2E 색 그대로
+C CA30 스크립트 포인터
+C CA32 다음 색의 프레임 수
+C CA34 스크립트의 끝이 아님
+C CA36 끝 기록: 플래그 바이트
+C CA3A 보고한다. 실행된 적 없음: 모든 스테이지 스크립트의 플래그가 0이다
+C CA3E 이어서 진행할 항목의 포인터, 보통 첫 항목
+C CA42 또 0: 채널이 멈춘다
+C CA44 팔레트 RAM은 하위 바이트 먼저
+C CA4C 다음 항목
+C CA4E 새 프레임 수
+C CA52 다음 채널, 다음 색
+C CA5A 둘째 칩
+L CA63 color_anim_stop_all
+H CA63 팔레트 애니메이션 채널 64 개를 모두 끈다.
+C CA66 채널 64개
+C CA69 0프레임 = 꺼짐
+L CA71 color_events
+H CA71 매 프레임: 스크롤 거리에 따른 팔레트 변경, 스테이지마다 처리기 하나.
+C CA77 스테이지 3과 6에만 있다
+L CA79 color_events_none
+H CA79 팔레트 이벤트가 없는 스테이지.
+L CA7A color_events_stage3
+H CA7A 스테이지 3: 스크롤 거리 $440 부터 색 세 개가 더 애니메이션된다.
+C CA7C 한 번만
+C CA81 $440픽셀
+P CA89 bB
+C CA8C 애니메이션 3개
+L CA92 color_events_stage6
+H CA92 스테이지 6: 거리 $7FE, $CFE, $11FE 에서 팔레트 뱅크와 음악을 바꾸고 난이도를 다시 시작한다. $6FE 와 $10FE 에는 표시 두 개.
+C CA94 첫째 표시가 아직 남음
+C CA99 $6FE픽셀
+C CA9E 쓰기만 함: 프로그램에서 이 표시를 읽는 곳이 없고, 게임 시작 때 $BE5A 가 지운다
+C CAA3 둘째 표시
+C CAAD 마찬가지로 쓰기만 함
+C CAB0 첫 구간 변경이 아직 남음
+C CAB5 $7FE픽셀
+C CABD 구간 번호, $8536 에서 음악을 고르는 데도 쓴다
+C CAC0 이 카운터는 256 프레임마다 올라가 게임을 어렵게 한다($8A04). 다시 시작
+C CAC2 구간의 음악
+L CAC7 palette_banks_2_3
+H CAC7 칩 1은 팔레트 뱅크 2, 칩 2는 뱅크 3을 표시한다.
+C CAC9 b4-5 = 팔레트 뱅크
+C CACB 뱅크 2
+C CACF 하드웨어 레지스터, 칩 1
+C CAD4 뱅크 3
+C CAD8 칩 2
+C CADC 둘째 구간 변경이 아직 남음
+C CAE1 $CFE픽셀
+C CAEC 난이도 카운터를 다시 시작
+C CAEE 다음 팔레트 세트
+C CAF1 팔레트 RAM에 올린 뒤 뱅크 0과 1을 쓴다
+L CAF4 palette_banks_0_1
+H CAF4 칩 1은 팔레트 뱅크 0, 칩 2는 뱅크 1을 표시한다(보통 상태).
+C CAF6 뱅크 0
+C CB01 뱅크 1
+C CB09 셋째 구간 변경이 아직 남음
+C CB0E $11FE픽셀
+C CB19 난이도 카운터를 다시 시작
+C CB1B 마지막 구간의 음악
+C CB20 $CAF1 에서 올린 세트의 뱅크 2와 3
+P CB22 bB
+C CB25 애니메이션 1개
+P CB2A bB
+C CB2D 애니메이션 16개
+# ---- base map and countdown
+L CB33 base_map_draw
+H CB33 기지 스테이지: 기지의 지도를 칩 2의 타일로 그리고 현재 방의 표지(적 종류 $0F, 슬롯 $1AE0)를 만든다.
+C CB37 지도는 뱅크 7에 있다
+P CB3C b7
+C CB3F 기지 0 또는 1
+C CB41 지도마다 $D0 바이트
+C CB46 행 3, 열 1
+C CB49 26행
+C CB4D 행마다 타일 8개
+C CB51 속성: 색과 타일 뱅크
+C CB53 속성 층은 타일 코드보다 $400 아래
+C CB59 타일 코드
+C CB5F 행마다 32 열
+C CB66 표지, 칩 1 풀의 첫 슬롯
+C CB69 사용 중, 스프라이트 있음
+C CB6B 상태 바이트
+C CB6F 둘째 슬롯은 변수용으로 예약, 그리지 않음
+C CB71 종류 $0F, 배치 0
+C CB7A 슬롯 2개
+C CB7C 상태 0, x 상위 = 0, y 상위 = 0
+L CB82 base_map_marker_place
+H CB82 표지를 현재 방에 놓는다. 기지 스테이지에서는 스크롤 거리의 상위 바이트가 방 좌표를 담는다.
+C CB85 이 기지의 지도 모서리
+C CB8D 방은 지도의 반대쪽부터 센다
+C CB8F 방의 행, 0-15
+C CB91 x로 방마다 8픽셀
+C CB96 x
+C CB98 방의 열
+C CB9A y로 방마다 4픽셀
+C CB9E y
+L CBA1 enemy_0f_map_marker
+H CBA1 적 종류 $0F: 기지 지도에서 현재 방의 표지.
+L CBA6 map_marker_init
+H CBA6 상태 0: 깜박이는 애니메이션을 시작한다.
+P CBA8 bB
+L CBAE map_marker_run
+H CBAE 상태 1: 애니메이션만 돈다.
+L CBB1 base_timer_start
+H CBB1 기지 스테이지: 카운트다운을 시작하고 숫자 세 개(적 종류 $29)를 만든다.
+C CBB3 아직 끝나지 않음
+C CBB6 빈칸 아홉 개로 이전 "TIME UP"을 지운다
+C CBB9 행 20, 열 12
+C CBBF 시작 시간, 기지마다 3바이트
+C CBC4 기지 * 3
+C CBCB 분
+C CBCE 초의 십의 자리와 일의 자리
+C CBD3 60프레임
+C CBD8 칩 2 풀의 첫 슬롯들
+C CBDB 숫자 0-2: 분, 십의 자리, 일의 자리
+C CBDD 사용 중, 스프라이트 있음
+C CBE1 둘째 슬롯은 예약
+C CBE5 유형 $29
+C CBEB 배치 0
+C CBED 슬롯 2개
+C CBF1 상태 0, x와 y 상위 = 0
+C CBF7 각 숫자의 x: 왼쪽부터 $38, $28, $20
+C CC00 y, 모두 같다
+C CC04 숫자마다 슬롯 2개
+C CC0B 3자리
+C CC0F 시작 시간을 표시
+L CC13 base_timer_tick
+H CC13 기지 스테이지의 매 프레임: 시간을 줄이고, 1초에 한 번 새 시간을 표시하고, 끝에 "TIME UP"을 쓴다.
+C CC16 이미 끝남
+C CC18 이번 초의 프레임
+C CC1E 60프레임
+C CC23 A = 십의 자리, B = 일의 자리
+C CC27 빌림 없음
+C CC29 일의 자리: 0 -> 9
+C CC2C 빌림 없음
+C CC2E 십의 자리: 0 -> 5
+C CC33 0:00 아래로 내려감
+C CC35 십의 자리와 일의 자리를 저장
+L CC38 base_timer_show
+H CC38 숫자 세 개에 각각 그 값의 애니메이션을 준다.
+C CC3B 분
+C CC43 초의 십의 자리
+C CC4B 초의 일의 자리
+L CC4E base_timer_set_digit
+H CC4E 입력: X = 숫자 적, B = 값 0-9.
+P CC4E bB
+C CC51 값마다 애니메이션 목록 하나
+C CC57 시간 종료
+C CC5A " TIME UP "
+L CC60 base_timer_text
+H CC60 모니터에서 왼쪽에서 오른쪽으로 글을 쓴다. 입력: U = $3F 로 끝나는 글, X = 칩 1의 첫 타일.
+C CC60 속성 0
+C CC63 $3F 가 글을 끝낸다
+C CC68 타일 번호: 문자 - $30, "@"는 빈칸
+C CC6C 속성 층
+C CC70 칩에서 한 행 위 = 모니터에서 오른쪽으로 8픽셀
+L CC75 enemy_29_timer_digit
+H CC75 적 종류 $29: 기지 카운트다운의 숫자, base_timer_set_digit 이 설정한다.
+# ---- start of the stage
+L CC78 stage_color_anim
+H CC78 스테이지 시작: 팔레트 애니메이션을 시작한다.
+C CC7E 스테이지의 처리기
+L CC80 stage0_color_anim
+H CC80 스테이지 0: 팔레트 애니메이션 8개.
+P CC80 bB
+L CC88 base_color_anim
+H CC88 스테이지 1과 4(기지): 팔레트 애니메이션 1개.
+P CC88 bB
+L CC90 stage2_color_anim
+H CC90 스테이지 2: 팔레트 애니메이션 20개.
+P CC90 bB
+C CC93 그중 20 개
+L CC98 stage3_color_anim
+H CC98 스테이지 3: 팔레트 애니메이션 8개.
+P CC98 bB
+L CCA0 stage5_color_anim
+H CCA0 스테이지 5: 팔레트 애니메이션 4개.
+P CCA0 bB
+L CCA8 stage6_color_anim
+H CCA8 스테이지 6과 7: 없음.
+# ---- sequence after the last enemy
+L CCA9 finale_run
+H CCA9 스테이지 뒤의 게임 단계, ending_step 이 0이 아닐 때(화면이 페이드아웃되면 $EB5D 가 1로 만든다): 다시 그리고, 계속 스크롤하고, 엔딩으로 간다.
+L CCB2 finale_off
+H CCB2 단계 0: 할 일 없음.
+C CCB2 실행된 적 없음: 유일한 호출한 쪽이 ending_step 을 먼저 검사한다
+L CCB3 finale_redraw
+H CCB3 단계 1: b9:6DBE 표의 팔레트 세트 0을 올리고 스테이지를 다시 준비한다(호출한 쪽이 이미 다음 스테이지 번호로 넘어갔다).
+P CCB3 b9
+C CCB7 첫 세트
+C CCBB 스테이지 변수와 첫 화면
+N CCBE
+C CCBE 명령 $10, 인자 3
+C CCC4 다음 단계
+C CCC7 음악
+L CCCD finale_scroll
+H CCCD 단계 2: 거리 $5DE 까지 프레임마다 반 픽셀씩 스크롤한다.
+C CCCF $80/256 픽셀, 칩 1
+C CCD7 칩 2도
+C CCDD 스크롤 레지스터, 맵, 적
+C CCE2 $5DE픽셀
+C CCE8 그다음 128프레임 대기
+L CCF1 finale_wait
+H CCF1 단계 3: 기다린 뒤 엔딩을 시작한다.
+C CCF6 게임 단계 6 ($85BD)
+C CCFC 값이 3이면 $8607 은 곧바로 진행한다
+# ---- placement and dispatch
+L CD01 enemy_update
+H CD01 매 프레임: 새 적을 배치한 뒤 적 슬롯 38 개를 모두 실행한다.
+H CD01 이 파일의 좌표: x = 바이트 -$0D b0 / -$0C = 칩 y = 모니터 가로, 오른쪽 끝이 0이고 왼쪽으로 커진다.
+H CD01 y = 바이트 +3 b0 / -$0A = 칩 x = 모니터 세로, 아래로 커진다. x는 scroll_y, y는 scroll_x 를 따른다.
+C CD01 스테이지의 적 목록. 항목 7개, 스테이지 7은 목록이 없고 그 종류는 아무것도 배치하지 않는다
+C CD09 배치 루틴의 루프용으로 보존
+C CD12 스테이지 종류의 배치 루틴
+C CD14 공용 색 순환을 다시 진행할 수 있다
+C CD17 첫 적 슬롯
+C CD1A 0 = 빈 슬롯
+C CD1E 상태 0: 이번 프레임에 만들어져 이미 제자리에 있다
+C CD22 배경과 함께 옮긴다
+C CD29 유형
+C CD2E 처리기 점프 표용 상태 * 2, 부호 있음
+C CD31 처리기, X를 유지해야 한다
+C CD33 다른 부분들을 놓는다. 이후 X = 이 적의 마지막 슬롯
+C CD39 슬롯 38 개의 끝
+C CD3E $9488 의 이벤트 플래그, 한 프레임 동안 유효
+L CD42 place_screen
+H CD42 스테이지 종류 0(고정 화면): 화면이 시작될 때 목록(종류, x, y, 끝은 $FF)의 적을 모두 만든다.
+C CD42 고정 화면 스테이지가 시작될 때 $C06D 에서 설정
+C CD4B 상위 바이트 0: 화면 안
+C CD4C x
+C CD51 y
+C CD56 종류별 배치
+C CD5A 유형
+C CD5E spawn_type 과 spawn_layout
+C CD64 캐리 = 만들어짐
+C CD66 빈 슬롯 없음: 목록의 나머지를 잃는다. 그런 일은 없다: 목록에는 슬롯 26 개 중 18 개(스테이지 2)와 14 개(스테이지 5)가 필요하고 그때는 모두 비어 있다
+C CD67 다음 항목
+C CD6B $FF 가 목록을 끝낸다
+L CD6F place_scroll_x
+H CD6F 스테이지 종류 1(모니터 세로로 스크롤): 거리에 도달한 적을 만든다. 항목: 거리 워드, x, 종류.
+C CD70 다음 항목의 번호
+C CD73 * 4바이트
+C CD7B 위치에 도달하기 $58 픽셀 전
+C CD82 그 뒤로 지난 픽셀
+C CD84 도달함. 끝 표시 $FFFF 에는 결코 도달하지 않는다
+C CD87 y = -$60 (화면 위) + 그 뒤로 지난 픽셀
+C CD8A 9비트
+C CD90 x
+C CD95 종류별 배치
+C CD99 유형
+C CDA3 만들었음
+C CDA5 빈 슬롯 없음: 다음 프레임에 다시 시도. 관찰된 적 없음, 슬롯 26 개 중 최대 20 개가 쓰였다
+C CDA6 항목 완료, 다음 항목을 본다
+L CDAD place_scroll_y
+H CDAD 스테이지 종류 3(모니터 가로로 스크롤): scroll_y 로 같은 일을 한다. 항목: 거리 워드, y, 종류.
+C CDAE 다음 항목의 번호
+C CDB1 * 4바이트
+C CDB9 $58 픽셀 일찍
+C CDC2 도달함
+C CDC5 x = -$50 (오른쪽 끝 너머) + 그 뒤로 지난 픽셀
+C CDCE y
+C CDD3 종류별 배치
+C CDD7 유형
+C CDE3 빈 슬롯 없음: 다음 프레임에 다시 시도
+C CDE4 다음 항목
+L CDEB place_none
+H CDEB 스테이지 종류 2와 4: 배치 없음.
+L CDEC place_room
+H CDEC 스테이지 종류 5(기지): 방에 들어가면 그 배치의 적을 만든다. 스테이지의 목록이 각 방의 배치를 알려 준다.
+C CDEC 핵이 있는 방을 그릴 때 $C322 에서 설정. 다른 방은 여기서 적이 나오지 않는다
+C CDF5 방 번호 = 거리 워드의 상위 바이트
+C CDF7 방의 배치 번호
+C CDF9 배치 10 개의 목록
+C CDFF 항목: 종류, x, y
+C CE05 y
+C CE0A 종류별 배치
+C CE0E 유형
+C CE17 만들었음
+C CE19 빈 슬롯 없음: 나머지를 잃는다. 그런 일은 없다: 칩 1은 슬롯 26 개 중 2 + 8개, 칩 2는 최대로 숫자 6 + 아이템 2 + 판 4 = 12 개 중 12 개가 필요하다
+C CE1A 다음 항목
+C CE1E $FF 가 목록을 끝낸다
+L CE22 enemy_spawn
+H CE22 적을 만든다. 입력: A = 종류, B = 배치, 같은 쌍을 spawn_type / spawn_layout 에도. spawn_x, spawn_y.
+H CE22 출력: 캐리 설정, X = 그 기록(spawn_last 에도). 캐리 해제 = 자리 없음. U는 유지.
+H CE22 적 하나는 이웃한 슬롯 2-9개를 쓴다. 배치 0이면 둘째 슬롯은 스프라이트가 아니고 그 바이트(기록의 +8 ~ +$1F)에 변수를 담는다.
+C CE22 어느 칩이 이 종류를 그리는가?
+C CE28 1 = 칩 1
+C CE2A 배치에 필요한 슬롯 수
+C CE35 칩 2의 풀: 슬롯 12개
+C CE38 비었나?
+C CE3C 아님: 이웃을 다시 센다
+C CE40 빈 이웃이 충분한가?
+C CE43 X = 묶음의 마지막 슬롯, 거꾸로 채운다. 상태: 사용 중, 스프라이트 있음
+C CE47 모든 슬롯이 종류와 배치를 받는다
+C CE51 슬롯 수
+C CE53 상태 0
+C CE55 플래그
+C CE57 x와 그 소수부
+C CE61 b0 = y의 비트 8, 나머지 스프라이트 비트는 0
+C CE65 y의 소수부
+C CE67 첫 슬롯에 도달
+C CE6B 앞 슬롯
+C CE73 칩 2 풀의 끝
+C CE78 캐리 해제: 실패
+C CE7A 호출한 쪽이 찾을 수 있게
+C CE80 나머지 슬롯은 실제 부분
+C CE82 배치 0: 둘째 슬롯은 사용 중이지만 스프라이트가 아니다
+C CE86 캐리 설정: 만들어짐
+C CE88 필요한 슬롯 수
+C CE93 칩 1의 풀: 슬롯 26개
+C CE96 비었나?
+C CE9A 아님: 다시 센다
+C CEA1 찾음
+C CEA6 풀의 끝
+L CEAD enemy_collisions
+H CEAD 매 프레임: 플레이어의 탄과 적, 이어서 적과 플레이어의 충돌을 검사한다.
+H CEAD 상태 b7(화면 안)과 b6(맞을 수 있음)이 켜진 기록만 대상이다. 거리는 중심끼리 재며, 반폭 +$0F (탄) 또는 +$0D (플레이어)인 정사각형이다.
+C CEAD 첫 적 슬롯
+C CEB2 화면 안이고 맞을 수 있음
+C CEB6 첫 탄
+C CEBC 탄이 사용 중인가?
+C CEC0 적의 중심 x와 y
+C CEC2 8비트뿐: 화면 위(y -$60 ~ -1)의 적이 아래쪽에 있는 것처럼 비교된다, D51C 참조
+C CEC7 피격 판정 반폭
+C CECB x 거리
+C CED4 크기 0: 탄이 통과한다
+C CEDA 처리기가 실행되기 전에는 다시 맞지 않는다
+C CEDC b5 명중, b4 탄에 의한 것
+C CEE2 b1: 점수를 얻는 쪽
+C CEE4 탄 0-8은 플레이어 1, 9-17 은 플레이어 2의 것
+C CEEA 플레이어 2
+C CEF0 탄이 소모된다
+C CEF6 b4 = 장갑 있음: 탄은 그냥 사라진다
+C CEFA 탄의 착탄 그림은 시점에 따라 다르다
+C CEFE 종류 5 = 기지
+C CF02 무기의 종류
+C CF04 종류 2 = 레이저, 착탄 매개변수가 따로 있다
+C CF08 다른 무기
+C CF0D 고정 화면과 기지: 탄은 상태 1로 간다
+C CF16 종류 2
+C CF19 탄의 처리기에 줄 착탄 매개변수
+C CF1D 이번 명중 전의 내구력
+C CF22 적이 살아남는다: 착탄을 보인다
+C CF24 폭발할 것이다: 탄을 제거
+C CF26 한 프레임에 적 하나당 탄은 최대 하나
+C CF28 다음 탄
+C CF31 다음 적
+C CF3B 둘째 부분: 플레이어와의 접촉
+C CF40 화면 안이고 위험함
+C CF44 플레이어 1 먼저
+C CF4E 플레이어가 화면 안이고 맞을 수 있음
+C CF52 적의 중심
+C CF54 플레이어 중심까지의 y 거리
+C CF5A 접촉 판정 반폭
+C CF5E x 거리
+C CF68 크기 0: 무해
+C CF6C 플레이어 +5 의 b7: 무적
+C CF72 플레이어는 더는 맞지 않는다
+C CF76 플레이어 종류 $FF, 상태 0 = 죽는 중
+C CF7D 적은 한 프레임에 플레이어 한 명만 맞힌다
+C CF7F 플레이어 2
+C CF87 다음 적
+L CF90 platform_find
+H CF90 한 점 아래에서 밟고 설 수 있는 적(상태 b3과 b7)을 찾는다. 입력: A = x, B = y.
+H CF90 출력: A = 그 종류(바이트 +$1A), 0 = 없음. Y = 기록, tmpa6 = 그 x 속도, tmpa4 = 그 y 속도, 둘 다 8.8.
+C CF90 그 점
+C CF98 화면 안이고 단단함
+C CFA0 y 거리
+C CFA5 높이의 절반
+C CFA9 x 거리
+C CFAE 폭의 절반
+C CFB2 x 속도, 플레이어가 함께 실려 간다
+C CFB6 y 속도
+C CFBA 바닥의 종류, 배경과 같은 번호($C5A5)
+C CFC7 아무것도 찾지 못함
+L CFC9 enemy_free_if_outside
+H CFC9 적이 x -$50..$F0 / y -$60..$F0 (9비트 값) 밖에 있으면 해제한다. 적 처리기의 보통 마무리.
+C CFD2 코드는 뱅크 B에 있다
+L CFD5 enemy_free
+H CFD5 적 X의 슬롯을 모두 해제한다.
+C CFDE 코드는 뱅크 B에 있다
+L CFE1 enemy_scroll
+H CFE1 위치에서 이번 프레임의 스크롤 양을 뺀다.
+C CFEA 코드는 뱅크 B에 있다
+L CFED enemy_finish
+H CFED 처리기 다음: 충돌용 중심, 모든 부분의 위치, 상태 b7 = 화면 안. 출력: X = 적의 마지막 슬롯.
+C CFEF 적이 제거되었다
+C CFF4 y의 비트 8
+C CFF8 첫 부분의 y
+C CFFC 첫 부분의 x
+C CFFE 첫 부분에 대한 중심의 상대 위치, 종류별
+C D007 x 중심
+C D009 y 중심
+C D00D 슬롯 수
+C D011 부분의 번호
+C D013 첫 부분은 이미 제자리에 있다
+C D015 다음 부분
+C D018 부분들의 오프셋, 배치별
+C D022 4바이트: x와 y 오프셋
+C D026 첫 부분의 x
+C D02A 9비트
+C D030 크기와 뒤집기 비트는 유지
+C D036 y
+C D038 y의 비트 8은 스프라이트 속성의 b0으로 간다
+C D044 보임: x 0-$F0 ..
+C D04A .. 또는 -$10 ~ -1
+C D052 밖: 그리지 않고 맞지도 않는다
+C D05A b1: 스프라이트 있음
+C D05E 보임
+C D062 다음 부분
+# ---- damage and death
+L D067 enemy_damage_drop_item
+H D067 종류 0-6용 enemy_damage: 적이 죽은 자리에 무기 아이템이 나온다.
+L D06D enemy_damage_split
+H D06D 종류 $34 용 enemy_damage: 새 적 둘(종류 $3B, $3C)이 나온다.
+L D073 enemy_damage_type20
+H D073 종류 $20 용 enemy_damage, 전용 소리.
+C D079 실행된 적 없음: 호출한 쪽 없음. 종류 15 와 2D 는 이 기록($F383)을 직접 읽는다
+L D07F enemy_damage_boss
+H D07F 종류 $10 과 $11 용 enemy_damage: 폭발이 끝나면 다른 적도 모두 죽는다.
+L D085 enemy_damage_snd1f
+H D085 소리 $1F 또는 $29 를 쓰는 enemy_damage.
+L D08B enemy_damage
+H D08B 대부분의 적 처리기가 처음 부르는 루틴: 명중을 판정하고 적의 죽음을 진행한다. 입력: X, B(유지).
+H D08B 적이 계속 살아 있을 때만 복귀한다. 아니면 소리, 점수, 폭발을 처리한 뒤 자기 복귀 주소를 버리고 처리기를 호출한 쪽으로 복귀한다.
+L D08F enemy_damage_y
+H D08F 입력: Y = 포인터 6개의 기록: x >= $80 일 때 소리, x < $80 일 때 소리, 점수 표, 폭발 표, 죽음 시작, 죽음 진행.
+C D091 b5: 맞았거나 죽는 중
+C D095 모두 죽어야 하는가?
+C D09C 종류 $35 는 종류 $34 와 함께 죽는다
+C D0A7 맞지 않음: 처리기를 계속한다
+C D0A8 탄에 맞음 ..
+C D0AA .. 맞을 수 없음
+C D0AE 내구력이 남지 않음
+C D0B3 b2 점수 없음, b3 소리 없음
+C D0BB b2: 폭발이 이미 진행 중
+C D0C1 탄에 맞았는가?
+C D0C3 아님, 플레이어가 건드림: 바로 죽는다
+C D0C5 내구력
+C D0C8 탄은 모두 1로 친다
+C D0CC 실행된 적 없음: 여기로 오는 길이 없다. 16 점짜리 명중
+C D0D4 남지 않음(0에서 시작해도)
+C D0D6 살아남음: 명중을 지우고 ..
+C D0D8 .. 다시 맞을 수 있다
+C D0DE b4: 장갑 있음
+C D0E2 보통 명중의 소리
+C D0E7 처리기로 돌아간다
+C D0E9 장갑에 맞은 소리
+C D0F0 b3: 소리 없이 죽는다
+C D0F6 보존, 소리 루틴이 Y를 망가뜨린다
+C D0F9 모니터의 왼쪽 절반인가 오른쪽 절반인가
+C D0FD x >= $80 = 왼쪽 절반
+C D101 오른쪽 절반
+C D109 b2: 점수 없음
+C D10D 점수 표
+C D111 종류별 점수 번호
+C D115 b1: 플레이어 2가 맞힘
+C D119 인자 b7 = 플레이어 2
+C D11E 명령 4: 점수를 더한다
+C D128 b2: 이제부터 죽는 중
+C D12C 종류별 폭발
+C D132 뒤집기 없음
+C D13C U = 폭발의 애니메이션 목록
+C D13E 죽음 시작
+C D141 죽음 진행
+L D144 die_drop_item
+H D144 죽음 시작, 종류 0-6: 폭발과 무기 아이템(종류 7).
+C D144 적 대신 폭발
+C D147 항목 하나: 같은 자리에 종류 7, 바로
+C D14F 빈 슬롯 없음: 아이템 없음
+C D151 아이템의 기록
+C D155 무기의 종류가 아이템으로 넘어간다
+L D15D die_split
+H D15D 죽음 시작, 종류 $34: 폭발과 새 적 둘의 목록.
+C D160 화면이 다시 스크롤할 수 있고(b6:6331, b6:643E) 보병이 전투 전처럼 나온다(BB2E)
+C D162 1프레임 뒤 종류 $3B, 다시 4프레임 뒤 종류 $3C
+L D16A die_start
+H D16A 죽음 시작, 보통: 폭발.
+L D16F dying_split
+H D16F 죽음 진행, 종류 $34: 새 적의 목록을 계속한다.
+L D172 dying
+H D172 죽음 진행, 보통: 폭발을 돌린다. 양수 플래그는 배경을 바꾸고 b7은 끝낸다.
+C D177 b7: 폭발이 끝났다
+C D179 이번 프레임에는 특별한 일 없음
+C D17B 적 아래의 배경을 교체(종류별)
+C D181 enemy_damage 가 저장한 B
+C D183 처리기로 가는 복귀 주소를 버린다
+C D188 적을 제거한다
+L D18E dying_boss
+H D18E 죽음 진행, 종류 $10 과 $11: 폭발이 끝나면 나머지 모두가 죽는다.
+C D193 아직 끝나지 않음
+C D199 종류 $11 만 전투를 끝낸다
+C D19D 적 종류 $42 ($E8DD) 등을 막는다
+C D1A3 큰 폭발 소리
+C D1A8 소리 명령 $80
+C D1AD 다른 모든 적
+C D1B0 $F2E9 에 있는 기지 진행의 단계
+C D1B6 처리기로 가는 복귀 주소를 버린다
+L D1B9 dying_stage_boss
+H D1B9 죽음 기록 $F383 의 마지막 단계(종류 $15 와 $2D: E19F, E1A8, E662, E679): 자체 소리가 없는 보스의 죽음, 스테이지를 끝낸다.
+C D1C2 보스 뒤와 같다
+C D1C5 모든 적이 죽는다
+C D1CE 플레이어의 탄을 제거
+C D1D4 실행된 적 없음: 참조 없음. 죽음 진행과 비슷하지만 한 부분만 다루고 끝이 없다
+L D1E3 snd_die_28
+H D1E3 죽음 소리, 죽음 기록의 첫 두 워드를 통해 불린다.
+L D1E8 snd_die_29
+H D1E8 위와 같음.
+L D1ED snd_die_2d
+H D1ED 위와 같음, 양쪽 절반 모두 같은 소리.
+L D1F2 snd_die_1f
+H D1F2 위와 같음.
+L D1F7 snd_die_29b
+H D1F7 위와 같음.
+L D1FC snd_die_22
+H D1FC 위와 같음, 보스의 부분들.
+L D201 snd_die_23
+H D201 위와 같음, 보스의 부분들.
+C D206 실행된 적 없음: 여기로 오는 길이 없다. 같은 프레임의 두 번째 시작을 건너뛰었을 것이다
+# ---- colour cycle, animation
+L D20B enemy_color_start
+H D20B 모든 적이 공유하는 색 순환을 시작한다. 입력: U = 뱅크 B의 스크립트: 색 번호, 이어서 프레임 + 색 항목들, 그다음 0, 플래그, 포인터.
+C D20F 스크립트는 뱅크 B에 있다
+C D214 색 번호
+C D216 첫 색의 프레임 수
+C D21B 색
+C D220 다음 항목
+C D225 이번 프레임에는 다시 하지 않는다
+C D228 칩 1이 표시하는 팔레트 뱅크에 색을 쓴다
+C D22E 팔레트 뱅크
+C D233 그 칩의 팔레트 RAM
+C D239 색마다 2바이트
+C D23F 하위 바이트 먼저
+L D244 enemy_color_step
+H D244 공용 색 순환을 진행한다. 몇 명의 적이 불러도 프레임마다 한 번. 출력: script_event.
+C D24F 이번 프레임에 이미 했다
+C D257 0 = 순환 없음
+C D25F 색 그대로
+C D264 다음 색의 프레임 수
+C D268 끝 기록: 플래그
+C D26C 보고한다
+C D270 이 항목에서 계속
+C D274 0 = 순환이 멈춘다
+C D276 새 색
+C D282 프레임 수와 위치
+L D28B enemy_anim_start
+H D28B 애니메이션을 시작한다. 입력: U = 뱅크 B의 목록, 스프라이트가 있는 부분마다 포인터 하나.
+H D28B 애니메이션: 속성, 색 바이트, 프레임, 코드. 프레임 + 코드 항목들. 그다음 0, 플래그, 선택적인 새 색 바이트(플래그 b6), 선택적인 속성(b5), 포인터.
+C D28F 애니메이션은 뱅크 B에 있다
+C D294 슬롯 수
+C D29C b1: 슬롯에 스프라이트가 있다
+C D2A0 이 부분의 애니메이션
+C D2A3 y의 비트 8만 유지
+C D2A7 크기, 뒤집기, 코드 상위 비트
+C D2AB 스프라이트 바이트 1: 색과 하위 타일
+C D2AD 스프라이트 바이트 0: 코드
+C D2B1 프레임 수
+C D2B5 첫 항목
+C D2BA 다음 부분
+C D2C1 X는 유지
+C D2C4 스프라이트 없음: 애니메이션 없음
+L D2C8 enemy_anim_start_one
+H D2C8 슬롯 하나에만 같은 일을 한다. 입력: X = 슬롯, U = 애니메이션 자체.
+C D2D1 포인터 목록 없음
+C D2D3 한 부분
+L D2DB enemy_anim_step_one
+H D2DB 슬롯 X에만 하는 enemy_anim_step.
+L D2E8 enemy_anim_step
+H D2E8 모든 부분의 애니메이션을 진행한다. 출력: script_event = 이번 프레임에 만난 플래그 바이트들. 관례상 b7 = 끝남, 다른 값 = 이벤트.
+C D2F3 아직 이벤트 없음
+C D2F9 이 그림의 남은 프레임
+C D2FB 0 = 애니메이션 정지
+C D301 다음 항목
+C D305 보통 항목
+C D307 끝 기록: 플래그
+C D30B b6: 새 색 바이트가 뒤따른다
+C D30F 스프라이트 바이트 1
+C D315 b5: 새 속성이 뒤따른다
+C D319 y의 비트 8 유지
+C D323 나머지는 호출한 쪽의 것
+C D325 모든 부분의 플래그를 합친 것
+C D329 애니메이션은 여기서 계속된다
+C D32D 0 = 멈춘다
+C D32F 다음 그림의 코드
+C D335 프레임 수와 위치
+C D339 다음 부분
+# ---- movement
+L D343 enemy_swing_x_move
+H D343 x 방향으로 왕복: 속도 += 가속도(+6). 한계(+$1E)에서 가속도가 반대로 바뀐다. 그다음 이동.
+C D345 x 속도
+C D349 절댓값
+C D350 한계에 도달했는가?
+C D356 가속도를 뒤집는다
+L D361 enemy_swing_y_move
+H D361 y 방향으로 왕복: y 속도와 가속도 +$12 로 같은 일을 한다.
+C D364 y 속도
+C D368 절댓값
+C D36F 한계에 도달했는가?
+C D375 가속도를 뒤집는다
+L D382 enemy_accel_xy_move
+H D382 가속도 +6(x)과 +$12 (y)를 속도에 더한 뒤 이동한다.
+C D384 x 속도
+L D388 enemy_accel_y_move
+H D388 가속도 +$12 를 y 속도에 더한 뒤(낙하) 이동한다.
+C D38B y 속도
+L D38F enemy_move
+H D38F 속도를 위치에 더한다: x += 워드 -2, y += 워드 0, 프레임마다 8.8 픽셀.
+C D398 코드는 뱅크 B에 있다
+# ---- aiming
+L D39B turn_amount
+H D39B 바라보는 방향(-3)에서 원하는 방향(+$18)까지 가장 짧은 회전. 방향 0-15. 출력: B = turn_step = -7 ~ 8.
+C D39F 표는 뱅크 B에 있다
+C D3A4 바라보는 방향: 표의 행
+C D3A6 방향: 열
+P D3A9 bB
+C D3AC 16열
+C D3B5 부호 있는 단계 수
+L D3BA target_nearest_player
+H D3BA 공격할 플레이어를 고른다: 맞을 수 있는 쪽 중 가까운 플레이어. 출력: Y와 워드 +$1E = 플레이어 기록, +2 의 플래그 b1 = 플레이어 2.
+C D3BD 플레이어 1: 맞을 수 있는가?
+C D3BF 아님: 상태와 관계없이 플레이어 2
+C D3C4 플레이어 2: 맞을 수 있는가?
+C D3C6 아님: 플레이어 1
+C D3CB 둘 다: 플레이어 1까지의 x 거리(하위 바이트)
+C D3D5 y 거리
+C D3DB 둘의 합
+C D3E2 플레이어 2도 같음
+C D3EC y 거리
+C D3F2 합
+C D3F4 플레이어 2가 더 가까운가?
+C D3F9 플레이어 1
+C D3FF b1 = 0: 플레이어 1
+C D408 플레이어 2
+C D40E b1 = 1: 플레이어 2
+L D417 aim_at_target
+H D417 출력: 바이트 +$18 = 적에서 표적(+$1E)으로 향하는 방향 0-15. 표적이 맞을 수 없으면 그대로.
+C D420 코드는 뱅크 B에 있다
+L D423 random
+H D423 출력: A = 의사 난수. 스크롤 거리, 두 플레이어의 x, 프레임 카운터, 직전 값으로 만든다.
+C D423 스크롤 거리의 하위 바이트
+C D427 플레이어 1의 x
+C D42A 플레이어 2의 x
+C D42D 비트를 섞는다
+C D430 직전 값
+C D435 * 4 + 프레임 카운터
+C D43C 새 상태
+L D444 kill_everything
+H D444 보스가 죽음: 모든 적을 죽게 하고 다른 물체를 제거한다.
+C D444 enemy_damage_y 참조
+C D447 기록 6개의 상태, X=$1930 ~ $19A8
+C D459 $1660 의 기록 10 개를 상태 -1로 만든다
+C D45F 플레이어의 탄
+# ---- scripts
+L D462 motion_script_start
+H D462 움직임 스크립트를 시작한다. 입력: U = 5바이트 단계들: 프레임, x 속도, y 속도. 끝: 0, 플래그, 포인터.
+C D464 이 단계의 프레임 수
+C D469 x 속도
+C D46D y 속도
+C D471 다음 단계
+L D474 motion_script_step
+H D474 단계의 프레임을 줄이고 다음 속도를 읽는다. 출력: script_event. 플래그 b4는 x를, b5는 y를 멈추고 나머지는 호출한 쪽으로 간다. 적을 옮기지는 않는다.
+C D47D 코드는 뱅크 B에 있다
+L D480 spawn_script_start
+H D480 이 적이 만들 적들의 목록을 시작한다. 입력: U = 항목들: 지연, 종류, x 오프셋, y 오프셋(부호 있음). 지연 0이 목록을 끝낸다.
+H D480 출력: script_event, spawn_script_step 과 같다. 첫 지연이 0이면 첫 적을 바로 만든다.
+C D482 목록 안의 위치, x 가속도의 바이트를 쓴다
+C D484 프레임 단위 지연
+C D489 바로
+L D48C spawn_script_step
+H D48C 목록이 진행되는 동안 매 프레임. 출력: script_event 0 = 대기 중, 1 = 적이 만들어짐(spawn_last), $FF = 목록이 끝남.
+C D48E 지연
+C D491 0 = 목록이 끝남
+C D496 만들 때가 됨
+C D499 $FF
+C D49E 유형
+C D4A0 종류별 배치
+C D4A8 다시 목록 항목
+C D4AA x 오프셋
+C D4AC 부호 있음
+C D4AF 9비트
+C D4B4 A = 속성, 그 b0 = y의 비트 8
+C D4BA y 오프셋
+C D4BF 비트 8만 유지
+C D4C4 종류와 배치
+C D4C7 enemy_spawn 이 X를 바꾼다
+C D4CC 만들었음
+C D4D0 빈 슬롯 없음: 다음 프레임에 다시 시도
+C D4D8 다음 항목
+C D4E0 그 지연, 0이면 목록 끝
+C D4E3 1 = 만들어짐
+L D4E6 accel_to_target
+H D4E6 출력: 표적 +$1E 쪽으로 향하는 가속도 +6(x)과 +$12 (y), 거리별 표에서.
+C D4EF 코드는 뱅크 B에 있다
+L D4F2 enemy_score
+H D4F2 이 적 종류의 점수를 +2 의 플래그 b1이 가리키는 플레이어에게 준다.
+C D4F6 종류별 점수 번호
+C D4FB 플레이어 2?
+C D4FF 인자 b7 = 플레이어 2
+C D501 명령 4: 점수를 더한다
+# ---- first enemy types
+L D506 enemy_01_weapon_box
+H D506 적 종류 1-6: 배경 속에서 열리고 닫히는 상자. 종류가 떨어뜨릴 무기 아이템을 정한다: 1 연사, 2 레이저, 3 기관총, 4 스프레드, 5 파이어, 6 배리어. 1과 6은 어느 목록에도 없다.
+H D506 닫혀 있으면 장갑이 있고 내구력 255, 열려 있으면 한 번 맞고 파괴된다.
+H D506 관찰: 팔각형 상자, 닫히면 파란 바탕에 붉은 매, 움직이는 동안 초록, 열리면 어두운 빨강. 스테이지 0, 3, 6.
+C D506 파괴되면 아이템이 나온다
+L D50E weapon_box_init
+H D50E 상태 0: 그림, 아이템의 종류, 크기.
+P D50E bB
+C D514 종류 1-6이 ..
+C D517 .. 아이템 0-5를 준다
+C D51C 맞을 수 있다. 버그: 바로, 화면 위에서도. 스테이지 3에서 닫힌 상자가 자기 자리보다 약 256 픽셀 아래의 탄을 받는다(중심이 8비트)
+C D520 플레이어에게 무해, 피격 판정 반폭 12, 내구력 $FF
+C D523 그 값을 설정하고 상태 1로 간다
+L D526 weapon_box_closed
+H D526 상태 1: 닫힘, 화면 안쪽으로 충분히 들어올 때까지 기다린다.
+C D526 창 안인가?
+C D529 아니오
+P D52B bB
+C D52B 방패가 붉은 독수리가 있는 파랑에서 초록과 어두운 빨강으로 바뀐다
+C D531 상태 2: 열기
+L D536 weapon_box_opening
+H D536 상태 2: 열리는 애니메이션.
+C D53E 이벤트 없음
+C D540 b7: 열림
+C D542 이벤트 1: 이제부터 한 번 맞으면 충분하다
+C D549 64 프레임 동안 열림
+C D553 상태 3
+L D558 weapon_box_open
+H D558 상태 3: 열림. 64 프레임 뒤나 화면 가장자리 근처에서 닫힌다.
+C D55B 창을 벗어남: 닫는다
+C D560 시간이 다 됐나?
+P D565 bB
+C D565 닫히는 애니메이션
+C D56B 상태 4
+L D570 weapon_box_closing
+H D570 상태 4: 닫히는 애니메이션, 그다음 다시 상태 1.
+C D578 이벤트 없음
+C D57A b7: 닫힘
+C D57C 이벤트 1: 다시 장갑 있음
+C D583 상태 1 로 복귀
+L D58A in_window_middle
+H D58A 창 x $20-$E0, y $10-$E0 으로 하는 in_window.
+L D58D in_window
+H D58D 입력: U = x 최소, x 최대, y 최소, y 최대(워드). 출력: 캐리 설정 = 안. 스크롤 방향만 검사한다: 스테이지 종류 0-2는 y, 3-5는 x.
+H D58D script_event를 0으로 한다.
+C D596 코드는 뱅크 B에 있다
+L D0F0 enemy_die
+L D141 enemy_die_run

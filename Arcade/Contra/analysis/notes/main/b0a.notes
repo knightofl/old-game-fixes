@@ -1,0 +1,1294 @@
+# bank 0, 6000-6FFF: sprite list, divider, power-on test, text and score commands, start buttons, player setup
+S b0:6111 power_on
+S b0:65EB text_commands
+S b0:6D1D start_and_lives
+R 1016 join_request b0 플레이어 1, b1 플레이어 2: player_setup 이 준비할 기록(시작, 다음 스테이지, 목숨을 잃은 뒤 재시작)
+R 101A credits 이진수, 최대 255
+R 101B credits_shown 시작 버튼을 마지막으로 처리했을 때의 크레디트 값
+R 101F coin1_rate 바이트 0 필요한 코인, 바이트 1 받는 크레디트(코인 투입구 1)
+R 1024 coin2_rate 코인 투입구 2에 대해 같음
+R 102B dsw1_inv DSW1 반전값
+R 102E sys_input IO_SYSTEM 반전값: b0 코인 1, b1 코인 2, b2 서비스, b3 시작 1, b4 시작 2
+R 1032 sys_input_prev 이전 프레임의 sys_input
+R 1048 lives_per_credit DSW2 b0-1에서
+R 1049 free_play 1 = 무료 플레이(DSW1 하위 니블 0)
+R 104A demo_sound_on FF = 어트랙트 모드에서 소리 냄
+R 104B cabinet_flag DSW2 b2가 열려 있으면 1; 읽는 곳 없음
+R 104C difficulty DSW2 b5-6에서 0, 2, 4, 6
+R 104D bonus_repeat 1 = bonus_interval 점마다 보너스 목숨 추가
+R 104E bonus_interval 보너스 목숨 사이의 점수, BCD 3바이트(점수의 상위 3바이트)
+R 1050 bonus_interval_lo
+R 1051 first_bonus 첫 보너스 목숨의 점수, BCD 3바이트(점수의 상위 3바이트)
+R 1053 first_bonus_lo
+R 1061 div_tmp
+R 1062 div_word divide_word 전에는 피제수, 후에는 몫
+R 1063 div_word_lo
+R 1064 text_attr cmd_text 가 쓰는 속성, 명령 2가 설정
+R 1065 digit_attr 점수용 속성, 명령 3이 설정; 실제로 쓰는 것은 cmd_draw_credits 뿐
+R 1068 slow_text_ptr 쓰기만 한다
+R 106A slow_text_pos 쓰기만 한다
+R 106D slow_text_flag 쓰기만 한다
+R 1070 cmd_tmp 그리기 명령의 작업 바이트
+R 1071 cmd_tmp1
+R 1072 cmd_tmp2
+R 1073 cmd_tmp3
+R 1078 p1_score_rec +1 다음 보너스 점수(3), +4 점수(4), +8 보너스 지급됨, +9 목숨
+R 1079 p1_next_bonus BCD 3바이트
+R 107C p1_score BCD 4바이트
+R 1081 p1_lives BCD, 플레이 중인 목숨 포함
+R 1084 p2_score_rec p1_score_rec 과 같음
+R 1085 p2_next_bonus
+R 1088 p2_score
+R 108D p2_lives
+R 109B p1_joined 0이 아니면 플레이어 1이 이 게임에 크레디트를 냈다
+R 109C p2_joined
+R 109F continue_request b0 플레이어 1, b1 플레이어 2가 게임 중에 시작을 눌렀다
+R 10F9 shadow_ctrl5 쓰기만 한다
+R 10FC shadow_k1_ctrl6 칩 1의 팔레트 뱅크
+R 10FD shadow_k2_ctrl6 칩 2의 팔레트 뱅크
+R 1118 high_score BCD 4바이트
+R 111A high_score_lo
+R 1120 rank_table 8바이트 기록 8개: 글자 3개(타일 코드), 1바이트 쓰이지 않음, 점수(BCD 4바이트)
+
+# ---- sprite list
+L b0:6000 sprite_list_build
+H b0:6000 물체 기록으로 두 칩의 스프라이트 목록을 표시 중이 아닌 버퍼에 만든다.
+H b0:6000 칩 1: $1AD0 의 기록 26 개와 $1650 의 36 개. 칩 2: sprite_list_chip2 참조. $18 바이트짜리 기록 부분마다 하드웨어 스프라이트(5바이트) 하나.
+C b0:6000 칩 2 먼저
+C b0:6005 b3 = 지금 표시 중인 버퍼
+C b0:6009 1: 버퍼 1 표시 중, 버퍼 0을 채운다
+C b0:600E 적 기록 26 개
+C b0:6011 3부분짜리 물체 10 개 + 부분 6개 더
+L b0:6014 sprite_list_hide_rest
+H b0:6014 이전 프레임에서 남은 스프라이트를 숨긴다: 목록 끝(U) 뒤의 항목 17 개
+C b0:6014 항목 17개
+C b0:6018 y = $F0 (화면 밖), 크기 코드 4 (32x32), x 상위 0
+C b0:601B 스프라이트 y
+C b0:601D 스프라이트 플래그
+C b0:601F 다음 스프라이트, 5바이트
+L b0:6026 sprite_list_chip2
+H b0:6026 칩 2의 스프라이트 목록: $1D40 의 기록 6개, $19B0 의 12 개, $15F0 의 4개, 이어서 플레이어들과 $1380 의 기록 26 개(플레이어 탄과 8개 더)를
+H b0:6026 스테이지 종류 5에서는 플레이어 종류에 따른 순서로 넣는다. MAME 드라이버에서는 뒤 항목이 앞 항목을 덮는다.
+C b0:6029 b3 = 지금 표시 중인 버퍼
+C b0:602D 다른 쪽을 채운다
+C b0:6032 기록 6개
+C b0:6034 기록 12개
+C b0:6036 기록 4개
+C b0:6038 A = 0: 보통 순서
+C b0:603D 스테이지 종류 5만 순서를 바꾼다
+C b0:603F 플레이어 1의 물체 종류
+C b0:6046 표 오프셋 + 4
+C b0:6048 플레이어 2의 물체 종류
+C b0:604F 표 오프셋 + 2
+C b0:6055 고른 순서로 플레이어와 탄을 그린다
+C b0:6057 목록의 나머지를 비운다
+L b0:6059 sprite_order_table
+H b0:6059 인덱스: b1 플레이어 2가 종류 2, b2 플레이어 1이 종류 2 (스테이지 종류 5만)
+C b0:6059 없음: 탄, 플레이어 1, 플레이어 2
+C b0:605B 플레이어 2을 먼저 그린다
+C b0:605D 플레이어 1을 먼저 그린다
+C b0:605F 둘 다: 플레이어 먼저, 탄은 마지막
+L b0:6061 order_shots_p1_p2
+H b0:6061 순서: 탄, 플레이어 1, 플레이어 2
+C b0:6063 플레이어 1과 플레이어 2
+L b0:6065 order_p2_shots_p1
+H b0:6065 순서: 플레이어 2, 탄, 플레이어 1
+C b0:6065 플레이어 2
+C b0:6067 탄
+C b0:6069 플레이어 1
+L b0:606C order_p1_shots_p2
+H b0:606C 순서: 플레이어 1, 탄, 플레이어 2
+C b0:606C 플레이어 1
+C b0:606E 탄
+C b0:6070 플레이어 2
+L b0:6073 order_p1_p2_shots
+H b0:6073 순서: 플레이어 1, 플레이어 2, 탄
+C b0:6075 탄은 마지막
+L b0:6077 sprites_both_players
+H b0:6077 플레이어 1, 이어서 플레이어 2
+L b0:607B sprites_19C0
+H b0:607B X = $19C0 의 기록 12 개(스테이지 적의 앞부분)
+C b0:607E 기록 12개
+L b0:6082 sprites_1600
+H b0:6082 X = $1600의 기록 4개
+C b0:6085 기록 4개
+L b0:6089 sprites_1390
+H b0:6089 X = $1390 의 기록 26 개: 플레이어 탄 18 개와 그 뒤의 기록 8개
+C b0:608C 기록 26개
+L b0:6090 sprites_1D50
+H b0:6090 X = $1D50의 기록 6개
+C b0:6093 기록 6개
+L b0:6097 sprites_player1
+H b0:6097 플레이어 1의 부분 8개
+C b0:609A 플레이어당 8부분
+L b0:609C sprites_run
+H b0:609C X부터 기록 A개를 목록에 더한다. 입력: X = 첫 기록의 가운데, A = 개수, U = 목록. 출력: U = 마지막 스프라이트 뒤
+C b0:609E 비활성 기록이면 아무것도 더하지 않는다
+C b0:60A1 기록과 부분의 간격은 $18 바이트
+L b0:60A9 sprites_player2
+H b0:60A9 플레이어 2의 부분 8개
+L b0:60AE sprites_1660
+H b0:60AE X = $1660 부터 36 부분: 3부분짜리 기록 10 개와 그 뒤의 6부분
+C b0:60B1 36 부분
+L b0:60B5 sprites_1AE0
+H b0:60B5 X = $1AE0 의 기록 26 개($1D3F 까지의 나머지 적)
+C b0:60B8 기록 26개
+L b0:60BC sprite_add
+H b0:60BC 기록 부분 하나가 활성이면 스프라이트 목록에 복사한다. 기록: -$10 상태 바이트, -8 스프라이트 코드, -7 색 / 하위 타일, -$0C x, -$0A y, +3 플래그
+C b0:60BC 상태 바이트
+C b0:60BE b7 = 0: 스프라이트 없음
+C b0:60C0 스프라이트 바이트 0과 1: 코드, 색 + 하위 타일 + 코드 상위
+C b0:60C4 y는 스프라이트 바이트 2로
+C b0:60C6 x는 스프라이트 바이트 3으로
+C b0:60CA 스프라이트 바이트 4: 반전, 크기, x 상위
+
+# ---- divider
+L b0:60CF divide_word
+H b0:60CF 007452 로 하는 부호 없는 나눗셈. 입력: D = 제수, div_word = 피제수. 출력: div_word = 몫, D = 나머지. $899C 를 거쳐 호출된다
+H b0:60CF 바이트마다 그 앞에 $3F 를 $000E 에 쓴다: 이 칩은 뱅크 레지스터 3이 $3F 인 동안에만 연산 레지스터를 열고, 이 기판에서는 $0008-$000F 에 쓸 때마다 그 레지스터도 바뀐다. 오프셋 6에 다른 기능은 없다.
+H b0:60CF 그래서 다음 바이트 전과 결과를 읽기 전에 $3F 를 다시 써야 한다(furrtek의 칩 분석과 회로도, references/schematic_facts.md). MAME에서는 필요 없다
+H b0:60CF MUL 여섯 개는 대기 시간이다: 칩은 마지막 쓰기 뒤 18 클록이 필요하다
+C b0:60CF 하위 바이트 보존
+C b0:60D1 연산 레지스터를 연다, 위 참조
+C b0:60D6 제수 상위
+C b0:60DE 다시 하위 바이트
+C b0:60E0 제수 하위
+C b0:60E8 피제수 상위 바이트(MAME 오프셋 C, D)
+C b0:60F2 피제수 하위 바이트
+C b0:60F4 이 쓰기로 나눗셈 시작
+C b0:60FC MUL 여섯 개는 결과가 나올 때까지의 지연일 뿐(각 11 사이클)
+C b0:6101 지연 끝
+C b0:6102 몫 상위
+C b0:6105 몫 하위
+C b0:6108 결과는 메모리에
+C b0:610A 나머지 상위
+C b0:610D 나머지 하위
+
+# ---- power on
+L b0:6111 reset_hw_ram_test
+H b0:6111 리셋 뒤 시작($8009 에서, DP = 0): 기다리고, 비디오 칩을 설정하고, 작업 RAM, 팔레트 RAM, 두 칩의 비디오 RAM을 검사한다.
+H b0:6111 그 뒤 $800C 가 ROM을 검사하고 결과를 보인 다음 screen_test_init 에서 이어 간다.
+C b0:6111 워치독 값, 아무 값이나 된다
+C b0:6113 5 * 32768 회 반복: 하드웨어가 안정되기를 기다린다
+N b0:6115
+C b0:6118 워치독을 달랜다
+C b0:611F 5번 중 다음 차례
+C b0:6122 B = 0
+C b0:6125 코인 카운터 끔
+H b0:6128 영향 없는 실수: DP = 0이라 이 저장과 $616A 까지의 다른 짧은 저장이 섀도 바이트 $10F1-$10FD 가 아니라 장치가 없는 $00F1-$00FD 로 간다. RAM 검사가
+H b0:6128 나중에 $10xx를 지우고, 필요한 값은 b0:650B 에서 다시 저장한다
+C b0:6128 shadow_coin 의 오프셋, 다이렉트 페이지가 틀림
+C b0:612A 스프라이트 버퍼 0, 추가 열 5개, 나머지 비트는 MAME 메모대로
+C b0:6132 shadow_ctrl3 의 오프셋
+C b0:6134 타일 뱅크 비트 끔
+C b0:613C 타일 뱅크를 고르는 속성 비트
+C b0:6144 shadow_ctrl5 의 오프셋
+C b0:6146 칩 1에 팔레트 뱅크 0
+C b0:614D 칩 2에 팔레트 뱅크 1
+C b0:6152 shadow_k2_ctrl6 의 오프셋
+C b0:6154 스크롤 레지스터 모두 0
+C b0:6156 칩 1
+C b0:615F 칩 2
+C b0:616C 여기부터 게임 전체의 다이렉트 페이지
+C b0:6170 스택은 작업 RAM 맨 위
+C b0:6175 b0 화면 반전, 0 = 반전
+C b0:6179 1 = 스위치 닫힘
+C b0:617D K1_CTRL7 b3 = 반전
+C b0:617F 인터럽트는 계속 꺼 둔다
+C b0:6182 첫 패턴 $00
+H b0:6183 작업 RAM $1000-$1FFF: $00, $55, $AA, $FF 로 채우고 비교한다
+N b0:6186
+C b0:6186 $1000바이트
+C b0:618C 채우기
+N b0:6195
+C b0:6195 $1000바이트
+C b0:6198 비교
+C b0:619A 작업 RAM 불량: 메시지 후 재시작
+C b0:61A2 다음 패턴
+C b0:61A4 $FF + $55 = $54: 네 개 모두 끝
+H b0:61A8 두 번째 검사: RAM 전체에 0-$FE 를 세어 넣는다. 주기 255 는 페이지 크기를 나누지 못하므로 주소 결함이 드러난다
+N b0:61AC
+C b0:61AF 채우기
+C b0:61B5 값 $FF 는 건너뜀
+N b0:61C2
+C b0:61C5 비교
+C b0:61C7 작업 RAM 불량
+C b0:61CC 쓸 때와 같은 순서
+H b0:61D5 결과 바이트 $1054-$1059, 메모리마다 하나: b0-6 = 화면 줄 오프셋 0, 2, .. $0A, b7 = 불량. $8067 에서 표시
+C b0:61D5 작업 RAM 정상, 팔레트 RAM
+C b0:61DA 칩 1의 비디오 RAM, 칩 2의 비디오 RAM
+C b0:61DF ROM 뱅크 0-7, ROM 8-B + 고정
+C b0:61E4 첫 패턴 $00
+H b0:61E5 팔레트 RAM $0C00-$0CFF, 같은 두 단계 검사
+C b0:61EE 채우기
+C b0:61F4 처음부터 다시
+C b0:61FA 비교
+C b0:61FC 불량
+C b0:6202 다음 패턴
+C b0:6206 패턴 네 개
+C b0:6209 세어 넣는 검사
+C b0:6215 $FF 는 건너뜀
+C b0:621F 처음부터 비교
+C b0:6227 불량
+C b0:6233 팔레트 RAM 정상
+C b0:6237 $1055 의 b7: 팔레트 RAM 불량
+H b0:623B 칩 1의 비디오 RAM, $2000-$3FFF (타일, 색, 스프라이트), 같은 두 단계 검사
+N b0:623F
+C b0:623F $2000바이트
+C b0:6245 채우기
+N b0:624E
+C b0:6251 비교
+C b0:6253 불량
+C b0:6259 다음 패턴
+C b0:625D 패턴 네 개
+C b0:6260 세어 넣는 검사
+N b0:6263
+C b0:626C $FF 는 건너뜀
+N b0:6279
+C b0:627C 비교
+C b0:627E 불량
+C b0:628A 칩 1 정상
+C b0:628E $1056의 b7: 칩 1의 비디오 RAM 불량
+H b0:6292 칩 2의 비디오 RAM, $4000-$5FFF ($4800 의 여유 RAM 포함), 같은 두 단계 검사
+N b0:6296
+C b0:6296 $2000바이트
+C b0:629C 채우기
+N b0:62A5
+C b0:62A8 비교
+C b0:62AA 불량
+C b0:62B0 다음 패턴
+C b0:62B4 패턴 네 개
+C b0:62B7 세어 넣는 검사
+N b0:62BA
+C b0:62C3 $FF 는 건너뜀
+N b0:62D0
+C b0:62D3 비교
+C b0:62D5 불량
+C b0:62E1 RAM 검사 모두 끝, 이제 ROM 체크섬
+C b0:62E6 $1057의 b7: 칩 2의 비디오 RAM 불량
+H b0:62ED 작업 RAM 불량: RAM과 스택을 쓰지 않고 화면에 "13D  BAD"를 쓰고 리셋부터 다시 시작한다, 끝없이.
+H b0:62ED 메시지는 13D 라고 하고, 보통 검사의 목록(txt_memory_test)은 작업 RAM을 18C 라고 부른다. 회로도에서는 18B 이고 13D 는 플립플롭(LS74)이다: 그 기판에는 두 이름 모두 틀리다
+C b0:62ED 줄 9, 열 18
+C b0:62F3 색 0
+C b0:62F6 메시지 끝: 리셋
+C b0:62FA 속성
+C b0:6300 돌려 놓은 모니터의 다음 열
+L b0:6305 txt_13d_bad
+H b0:6305 타일 코드 "13D  BAD", 0 = 끝
+D b0:6305 9 fcb 9
+L b0:630E video_ram_clear
+H b0:630E 모든 타일 맵을 색 0의 빈 타일 $10 으로 채우고 두 칩의 스프라이트 버퍼를 지운다.
+H b0:630E $5E00-$5FFF 의 작업 RAM은 건드리지 않고, 스프라이트 목록 뒤의 나머지 여유 RAM도 지운다
+N b0:630E
+C b0:630E 빈 타일 $10 두 개
+C b0:6311 색 0
+C b0:6314 칩 1, 레이어 A
+C b0:6322 $2400-$27FF 끝났나?
+C b0:6327 칩 2, 레이어 A
+C b0:6335 $4400-$47FF 끝났나?
+C b0:633A 칩 1, 텍스트 열
+C b0:634D 칩 2, 같은 영역(나중에 RAM으로 사용)
+C b0:6360 칩 1의 두 버퍼
+C b0:636A 워치독
+C b0:636D $3000-$3FFF 끝났나?
+C b0:6372 칩 2: 버퍼 0, $57FF 까지
+C b0:637D 이 루프는 U를 건드리지 않는다
+C b0:6382 버퍼 1은 $5DFF 까지만
+L b0:638B test_pattern_draw
+H b0:638B 텍스트 열과 그림 레이어를 색 0의 타일 $2C-$2F 로 된 2x2 블록으로 채운다: 파란 바탕에 16 픽셀 정사각형의 노란 격자로 보이며, 모니터 조정용
+N b0:638B
+C b0:638B 블록 위쪽 절반: 타일 $2E, $2C
+N b0:638E
+C b0:638E 블록 둘째 열: 타일 $2F, $2D
+C b0:6392 텍스트 열: 줄 1-6, 맵 행 2-29
+C b0:6395 블록 14 행
+C b0:6399 행마다 블록 3개
+C b0:639D 색 0
+C b0:63A0 타일 $2F, $2D
+C b0:63A4 그 색
+C b0:63A8 첫 쌍의 색
+C b0:63AC 타일 $2E, $2C
+C b0:63B5 $3A + 6 = $40: 맵 두 행 뒤
+C b0:63BC 그림 레이어도 같음
+C b0:63BF 14행
+C b0:63C3 행마다 블록 15개
+C b0:63CA 타일 $2F, $2D
+C b0:63CE 그 색
+C b0:63D6 타일 $2E, $2C
+C b0:63DF $22 + 30 = $40: 맵 두 행 뒤
+L b0:63E7 screen_test_init
+H b0:63E7 시작 처리의 후반($80A1 에서): 검사 결과를 화면에 남겨 두었다가 테스트 패턴을 보이고, 모두 지운 뒤
+H b0:63E7 큐, 최고 점수표, DIP 스위치 설정을 준비한다. $80EC 의 메인 루프로 끝난다
+C b0:63E7 메모리 검사 결과를 띄운 채 7 * 65536 회 반복
+C b0:63E9 0 = 65536 회
+C b0:63F3 다음 차례
+C b0:63F6 그림 레이어는 색 0
+C b0:63FC B는 워치독에만 쓴다
+C b0:6401 칸 1024 개 전부
+C b0:640A 화면에 격자 표시
+C b0:640D 스프라이트 없음, 두 칩의 두 버퍼 모두
+C b0:6414 D = 0
+C b0:6416 각각 $800 워드
+C b0:6421 테스트 패턴을 띄운 채 3 * 65536 회 반복
+C b0:6428 워치독
+C b0:6432 다이렉트 페이지와 스택을 한 번 더
+C b0:643A 작업 RAM을 지운다
+C b0:6443 스택까지; 스택에는 아무것도 없다
+C b0:6449 빈 화면
+C b0:644C 사운드 큐 비움
+C b0:6453 명령 큐 비움
+C b0:645A 워드의 b7이 1 = 빈 항목
+C b0:6461 큐 전체, $1170-$11AF
+H b0:6466 기본 최고 점수표
+C b0:6466 기본값
+C b0:646C 기록 8개
+C b0:6470 최고 점수용으로 시작 주소 보존
+C b0:6472 각 8바이트
+C b0:647B 다음 기록
+C b0:6481 첫 기록의 점수
+C b0:6485 화면에 표시할 최고 점수이기도 하다
+C b0:648B 사운드 0 = 무음
+C b0:648F 사운드 CPU에 알린다
+H b0:6492 DIP 스위치를 읽는다; 반전하므로 1 = 스위치 닫힘
+C b0:6492 코인 설정
+C b0:6498 목숨, 보너스, 난이도, 데모 소리
+C b0:649E 반전, 서비스 모드, 소리
+C b0:64A4 무료 플레이 아님
+C b0:64A7 코인 투입구 1
+C b0:64A9 네 개 모두 닫힘 = 무료 플레이
+C b0:64B0 항목당 2바이트
+C b0:64B6 코인과 크레디트
+C b0:64BA 코인 투입구 2는 상위 니블
+C b0:64BC 니블 * 2
+C b0:64C4 코인과 크레디트
+C b0:64C6 DSW2 b0-1
+C b0:64CB 캐비닛 스위치
+C b0:64CF 열림
+C b0:64D1 읽는 곳 없음
+C b0:64D5 보너스 목숨 설정 n * 8
+C b0:64D7 4n
+C b0:64DA 2n
+C b0:64DD n
+C b0:64DE 합계 7n
+C b0:64E2 설정당 7바이트
+C b0:64E9 반복 보너스인가 한 번뿐인가
+C b0:64ED 첫 보너스 목숨의 점수
+C b0:64F1 그 셋째 바이트
+C b0:64F5 이후 보너스의 간격
+C b0:64FB DSW2 b5-6
+C b0:64FF 데모 소리, 1 = 켬
+C b0:6501 A = FF 또는 0
+C b0:6505 B = 0
+C b0:650D 스프라이트 버퍼 0 등, 시작 때와 같음; 첫 전환은 인터럽트가 한다
+C b0:6511 타일 뱅크 속성 비트
+C b0:6515 팔레트 뱅크 0
+C b0:6519 팔레트 뱅크 1
+C b0:651F 서비스 모드 스위치
+C b0:6523 3 = 어트랙트 대신 서비스 모드
+C b0:6527 메인 루프: 소리를 시작하고 인터럽트를 켠다
+L b0:652A read_lives_switch
+H b0:652A DSW2 b0-1에서 lives_per_credit
+C b0:652C 목숨 스위치
+C b0:6531 2, 3, 5 또는 7
+L b0:6536 read_difficulty_switch
+H b0:6536 DSW2 b5-6에서 difficulty
+C b0:6538 난이도 스위치
+C b0:653A b5-6을 b0-1로 옮긴다
+C b0:6542 0, 2, 4 또는 6
+L b0:6547 lives_table
+H b0:6547 크레디트당 목숨; 인덱스: 반전한 DSW2 b0-1
+D b0:6547 4 fcb 4
+L b0:654B bonus_life_table
+H b0:654B 보너스 목숨 설정, 7바이트; 인덱스: 반전한 DSW2 b3-4. 열: 반복 플래그, 첫 보너스의 점수(BCD 3바이트, * 100), 다음 보너스까지의 간격(3)
+D b0:654B 1C fcb 7
+C b0:654B 30000, 그 뒤 70000마다
+C b0:6552 40000, 그 뒤 80000마다
+C b0:6559 40000 한 번만
+C b0:6560 50000 한 번만
+L b0:6567 coin1_rate_table
+H b0:6567 코인 투입구 1; 인덱스: 반전한 DSW1 b0-3. 열: 필요한 코인, 받는 크레디트. 마지막 항목 = 무료 플레이
+D b0:6567 20 fcb 2
+C b0:6567 코인 1개 크레디트 1개
+C b0:6569 코인 1개 크레디트 2개
+C b0:6575 코인 2개 크레디트 1개
+C b0:657B 코인 3개 크레디트 1개
+C b0:6585 무료 플레이
+L b0:6587 coin2_rate_table
+H b0:6587 코인 투입구 2; 인덱스: 반전한 DSW1 b4-7. 마지막 항목: 코인 255 개에 크레디트 없음 = 효과 없는 투입구
+D b0:6587 20 fcb 2
+C b0:6587 코인 1개 크레디트 1개
+C b0:65A5 크레디트 없음
+L b0:65A7 difficulty_table
+H b0:65A7 난이도; 인덱스: 반전한 DSW2 b5-6 (0 = 가장 쉬움)
+D b0:65A7 4 fcb 4
+L b0:65AB default_rank_table
+H b0:65AB 기본 최고 점수표, rank_table 로 복사된다. 기록 8개: 글자 세 개(타일 코드, $11 = A), 쓰이지 않는 바이트, 점수(BCD 4바이트)
+D b0:65AB 40 fcb 8
+C b0:65AB KKK 25800
+C b0:65B3 SSS 22200
+C b0:65BB KKK 19500
+C b0:65C3 HHH 13800
+C b0:65CB KKK 13000
+C b0:65D3 KKK 12000
+C b0:65DB NNN 11000
+C b0:65E3 INC 10000
+L b0:6679 txt_player_one
+H b0:6679 cmd_text 용 문자열: 0번 "PLAYER ONE"
+D b0:6679 2 fdb 1
+C b0:6679 위치: 줄 13, 열 20
+D b0:667B B str
+C b0:667B "PLAYER ONE", ? = 끝
+L b0:6686 txt_player_two
+H b0:6686 cmd_text 용 문자열: 1번 "PLAYER TWO"
+D b0:6686 2 fdb 1
+C b0:6686 위치: 줄 13, 열 20
+D b0:6688 B str
+C b0:6688 "PLAYER TWO", ? = 끝
+L b0:6693 txt_press_start
+H b0:6693 cmd_text 용 문자열: 2번과 3번 "PRESS START"
+D b0:6693 2 fdb 1
+C b0:6693 위치: 줄 12, 열 20
+D b0:6695 C str
+C b0:6695 "PRESS START", ? = 끝
+L b0:66A1 txt_one_player_only
+H b0:66A1 cmd_text 용 문자열: 4번 "ONE PLAYER ONLY"; 크레디트가 정확히 하나일 때의 어트랙트 타이틀
+D b0:66A1 2 fdb 1
+C b0:66A1 위치: 줄 14, 열 22
+D b0:66A3 10 str
+C b0:66A3 "ONE PLAYER ONLY", ? = 끝
+L b0:66B3 txt_one_or_two
+H b0:66B3 cmd_text 용 문자열: 5번 "ONE OR TWO PLAYERS"; 크레디트 둘 이상 또는 무료 플레이
+D b0:66B3 2 fdb 1
+C b0:66B3 위치: 줄 14, 열 23
+D b0:66B5 13 str
+C b0:66B5 "ONE OR TWO PLAYERS", ? = 끝
+L b0:66C8 txt_please_deposit
+H b0:66C8 cmd_text 용 문자열: 6번 "PLEASE DEPOSIT COIN"; 크레디트 없을 때의 어트랙트 타이틀
+D b0:66C8 2 fdb 1
+C b0:66C8 위치: 줄 15, 열 23
+D b0:66CA 14 str
+C b0:66CA "PLEASE DEPOSIT COIN", ? = 끝
+L b0:66DE txt_rank_tiles
+H b0:66DE cmd_text 용 문자열: 7번: KONAMI 로고, 타일 $E8-$FF 로 된 두 줄, 최고 점수 화면. 바이트 - $30 은 $30 미만에서 되감긴다
+D b0:66DE 2 fdb 1
+C b0:66DE 위치: 줄 24, 열 19
+D b0:66E0 8 fcb 10
+C b0:66E0 타일 $E8-$EE, 이어서 다음 위치
+D b0:66E8 2 fdb 1
+C b0:66E8 위치: 줄 25, 열 19
+D b0:66EA 9 fcb 10
+C b0:66EA 타일 $F8-$EF, 이어서 끝
+L b0:66F3 txt_memory_test
+H b0:66F3 cmd_text 용 문자열: 8번: 전원 투입 때 검사하는 메모리 여섯 개의 이름. 번호는 칩의 기판 위치
+H b0:66F3 줄 순서는 결과 바이트 $1054-$1059 의 순서와 같다: 작업 RAM, 팔레트 RAM, 칩 1의 비디오 RAM, 칩 2의 비디오 RAM, ROM 뱅크 0-7, ROM 뱅크 8-B + 고정
+D b0:66F3 2 fdb 1
+C b0:66F3 위치: 줄 9, 열 22
+D b0:66F5 8 str
+C b0:66F5 "RAM  18C"
+D b0:66FD 1 fcb 1
+C b0:66FD 다음 위치
+D b0:66FE 2 fdb 1
+C b0:66FE 위치: 줄 11, 열 22
+D b0:6700 8 str
+C b0:6700 "RAM   1F"
+D b0:6708 1 fcb 1
+C b0:6708 다음 위치
+D b0:6709 2 fdb 1
+C b0:6709 위치: 줄 13, 열 22
+D b0:670B 8 str
+C b0:670B "RAM  14E"
+D b0:6713 1 fcb 1
+C b0:6713 다음 위치
+D b0:6714 2 fdb 1
+C b0:6714 위치: 줄 15, 열 22
+D b0:6716 8 str
+C b0:6716 "RAM  22E"
+D b0:671E 1 fcb 1
+C b0:671E 다음 위치
+D b0:671F 2 fdb 1
+C b0:671F 위치: 줄 17, 열 22
+D b0:6721 8 str
+C b0:6721 "ROM  17A"
+D b0:6729 1 fcb 1
+C b0:6729 다음 위치
+D b0:672A 2 fdb 1
+C b0:672A 위치: 줄 19, 열 22
+D b0:672C 9 str
+C b0:672C "ROM  18A", ? = 끝
+L b0:6735 txt_title_tiles
+H b0:6735 cmd_text 용 문자열: 9번과 $0A 번: 타일 $70-$91 로 된 세 줄짜리 KONAMI 로고, 이어서 저작권 줄
+H b0:6735 저작권 줄은 두 번째 글자 세트를 쓴다: $7n = 숫자 n, $8n = 알파벳 n번째 글자(1 = A), 그래서 $8B,$8F,$8E,$81,$8D,$89 $71,$79,$78,$77 은 KONAMI 1987 로 읽힌다; 앞의 $3A 는 저작권 기호
+D b0:6735 2 fdb 1
+C b0:6735 위치: 줄 25, 열 21
+D b0:6737 F fcb 10
+C b0:6737 타일 $70-$7D, 이어서 다음 위치
+D b0:6746 2 fdb 1
+C b0:6746 위치: 줄 26, 열 21
+D b0:6748 10 fcb 10
+C b0:6748 타일 $80-$8F, 이어서 다음 위치
+D b0:6758 2 fdb 1
+C b0:6758 위치: 줄 27, 열 21
+D b0:675A 3 fcb 10
+C b0:675A 타일 $90-$91, 이어서 다음 위치
+D b0:675D 2 fdb 1
+C b0:675D 위치: 줄 28, 열 22
+D b0:675F E fcb 10
+C b0:675F 타일 $0A-$47, 이어서 끝
+L b0:676D txt_start
+H b0:676D cmd_text 용 문자열: $0B 번 "START"; 첫 스테이지를 준비하는 동안 그린다
+D b0:676D 2 fdb 1
+C b0:676D 위치: 줄 11, 열 18
+D b0:676F 6 str
+C b0:676F "START", ? = 끝
+L b0:6775 txt_press_shoot
+H b0:6775 cmd_text 용 문자열: $0C 번과 $0D 번 "PRESS SHOOT BUTTON"
+D b0:6775 2 fdb 1
+C b0:6775 위치: 줄 12, 열 24
+D b0:6777 13 str
+C b0:6777 "PRESS SHOOT BUTTON", ? = 끝
+L b0:6A80 txt_credit
+H b0:6A80 attr_text_draw 용 문자열: 0번 "CREDIT"; 숫자는 cmd_draw_credits 가 그 뒤에 그린다
+D b0:6A80 2 fdb 1
+C b0:6A80 위치: 줄 29, 열 11
+D b0:6A82 1 fcb 1
+C b0:6A82 속성 0
+D b0:6A83 7 str
+C b0:6A83 "CREDIT", ? = 끝
+L b0:6A8A txt_ranks
+H b0:6A8A attr_text_draw 용 문자열: 1번: 최고 점수 화면의 "1ST"부터 "8TH"까지와 열 제목 "RANK NAME SCORE", 속성은 7에서 0까지 내려간다
+D b0:6A8A 2 fdb 1
+C b0:6A8A 위치: 줄 9, 열 24
+D b0:6A8C 1 fcb 1
+C b0:6A8C 속성 7
+D b0:6A8D 3 str
+C b0:6A8D "1ST"
+D b0:6A90 1 fcb 1
+C b0:6A90 다음 위치
+D b0:6A91 2 fdb 1
+C b0:6A91 위치: 줄 11, 열 24
+D b0:6A93 1 fcb 1
+C b0:6A93 속성 6
+D b0:6A94 3 str
+C b0:6A94 "2ND"
+D b0:6A97 1 fcb 1
+C b0:6A97 다음 위치
+L b0:6A98 txt_ranks_from_3
+H b0:6A98 attr_text_draw 용 문자열: 3번: 같은 목록의 "3RD"부터(1번 문자열의 이어지는 부분); 3번 문자열을 요청하는 곳은 찾지 못함
+D b0:6A98 2 fdb 1
+C b0:6A98 위치: 줄 13, 열 24
+D b0:6A9A 1 fcb 1
+C b0:6A9A 속성 5
+D b0:6A9B 3 str
+C b0:6A9B "3RD"
+D b0:6A9E 1 fcb 1
+C b0:6A9E 다음 위치
+D b0:6A9F 2 fdb 1
+C b0:6A9F 위치: 줄 15, 열 24
+D b0:6AA1 1 fcb 1
+C b0:6AA1 속성 4
+D b0:6AA2 3 str
+C b0:6AA2 "4TH"
+D b0:6AA5 1 fcb 1
+C b0:6AA5 다음 위치
+D b0:6AA6 2 fdb 1
+C b0:6AA6 위치: 줄 17, 열 24
+D b0:6AA8 1 fcb 1
+C b0:6AA8 속성 3
+D b0:6AA9 3 str
+C b0:6AA9 "5TH"
+D b0:6AAC 1 fcb 1
+C b0:6AAC 다음 위치
+D b0:6AAD 2 fdb 1
+C b0:6AAD 위치: 줄 19, 열 24
+D b0:6AAF 1 fcb 1
+C b0:6AAF 속성 2
+D b0:6AB0 3 str
+C b0:6AB0 "6TH"
+D b0:6AB3 1 fcb 1
+C b0:6AB3 다음 위치
+D b0:6AB4 2 fdb 1
+C b0:6AB4 위치: 줄 21, 열 24
+D b0:6AB6 1 fcb 1
+C b0:6AB6 속성 1
+D b0:6AB7 3 str
+C b0:6AB7 "7TH"
+D b0:6ABA 1 fcb 1
+C b0:6ABA 다음 위치
+D b0:6ABB 2 fdb 1
+C b0:6ABB 위치: 줄 23, 열 24
+D b0:6ABD 1 fcb 1
+C b0:6ABD 속성 0
+D b0:6ABE 3 str
+C b0:6ABE "8TH"
+D b0:6AC1 1 fcb 1
+C b0:6AC1 다음 위치
+D b0:6AC2 2 fdb 1
+C b0:6AC2 위치: 줄 7, 열 25
+D b0:6AC4 1 fcb 1
+C b0:6AC4 속성 0
+D b0:6AC5 16 str
+C b0:6AC5 "RANK   NAME     SCORE", ? = 끝
+L b0:6ADB txt_free_play
+H b0:6ADB attr_text_draw 용 문자열: 2번과 4번 "FREE PLAY"
+D b0:6ADB 2 fdb 1
+C b0:6ADB 위치: 줄 29, 열 11
+D b0:6ADD 1 fcb 1
+C b0:6ADD 속성 0
+D b0:6ADE A str
+C b0:6ADE "FREE PLAY", ? = 끝
+L b0:6AE8 txt_score_ranking
+H b0:6AE8 attr_text_draw 용 문자열: 5번 "SCORE  RANKING"
+D b0:6AE8 2 fdb 1
+C b0:6AE8 위치: 줄 4, 열 21
+D b0:6AEA 1 fcb 1
+C b0:6AEA 속성 5
+D b0:6AEB F str
+C b0:6AEB "SCORE  RANKING", ? = 끝
+L b0:6C78 txt_then_every
+H b0:6C78 attr_text_draw 용 문자열: 7번 "AND THEN  EVERY"와 "PTS"; 끝 표시가 없어 6번 문자열로 이어진다
+D b0:6C78 2 fdb 1
+C b0:6C78 위치: 줄 21, 열 29
+D b0:6C7A 1 fcb 1
+C b0:6C7A 속성 7
+D b0:6C7B F str
+C b0:6C7B "AND THEN  EVERY"
+D b0:6C8A 1 fcb 1
+C b0:6C8A 다음 위치
+D b0:6C8B 2 fdb 1
+C b0:6C8B 위치: 줄 21, 열 5
+D b0:6C8D 1 fcb 1
+C b0:6C8D 속성 7
+D b0:6C8E 3 str
+C b0:6C8E "PTS"
+D b0:6C91 1 fcb 1
+C b0:6C91 다음 위치
+L b0:6C92 txt_1st_bonus
+H b0:6C92 attr_text_draw 용 문자열: 6번 "1ST BONUS  AT"과 "PTS". 끝 표시 없이 여기로 이어지는 위 문자열 바로 뒤에 있어야 한다
+D b0:6C92 2 fdb 1
+C b0:6C92 위치: 줄 18, 열 29
+D b0:6C94 1 fcb 1
+C b0:6C94 속성 5
+D b0:6C95 F str
+C b0:6C95 "1ST BONUS  AT  "
+D b0:6CA4 1 fcb 1
+C b0:6CA4 다음 위치
+D b0:6CA5 2 fdb 1
+C b0:6CA5 위치: 줄 18, 열 5
+D b0:6CA7 1 fcb 1
+C b0:6CA7 속성 5
+D b0:6CA8 4 str
+C b0:6CA8 "PTS", ? = 끝
+L b0:6D10 txt_high
+H b0:6D10 label_draw 용 문자열: "HIGH"
+D b0:6D10 5 str
+C b0:6D10 "HIGH", ? = 끝
+L b0:6D15 txt_1up
+H b0:6D15 label_draw 용 문자열: "1UP"
+D b0:6D15 4 str
+C b0:6D15 "1UP", ? = 끝
+L b0:6D19 txt_2up
+H b0:6D19 label_draw 용 문자열: "2UP"
+D b0:6D19 4 str
+C b0:6D19 "2UP", ? = 끝
+L b0:6E13 txt_remain
+H b0:6E13 status_text_draw 용 문자열, 두 줄: "REMAIN"과 목숨 수 앞의 "P"
+D b0:6E13 6 str
+C b0:6E13 "REMAIN"
+D b0:6E19 1 fcb 1
+C b0:6E19 다음 줄
+D b0:6E1A 4 str
+C b0:6E1A " P ", ? = 끝
+L b0:6E1E txt_insert_coin
+H b0:6E1E status_text_draw 용 문자열, 두 줄: "INSERT COIN"
+D b0:6E1E 6 str
+C b0:6E1E "INSERT"
+D b0:6E24 1 fcb 1
+C b0:6E24 다음 줄
+D b0:6E25 8 str
+C b0:6E25 " COIN  ", ? = 끝
+L b0:6E2D txt_press_start2
+H b0:6E2D status_text_draw 용 문자열, 두 줄: "PRESS START"
+D b0:6E2D 6 str
+C b0:6E2D "PRESS "
+D b0:6E33 1 fcb 1
+C b0:6E33 다음 줄
+D b0:6E34 8 str
+C b0:6E34 "  START", ? = 끝
+L b0:6E3C txt_game_over
+H b0:6E3C status_text_draw 용 문자열, 두 줄: "GAME OVER"
+D b0:6E3C 6 str
+C b0:6E3C "GAME  "
+D b0:6E42 1 fcb 1
+C b0:6E42 다음 줄
+D b0:6E43 8 str
+C b0:6E43 "  OVER ", ? = 끝
+L b0:6E4B txt_blank_status
+H b0:6E4B status_text_draw 용 문자열, 두 줄: 빈칸, 깜박임의 꺼진 구간
+D b0:6E4B 6 str
+C b0:6E4B "      "
+D b0:6E51 1 fcb 1
+C b0:6E51 다음 줄
+D b0:6E52 8 str
+C b0:6E52 "       ", ? = 끝
+
+# ---- text and score commands (called from the main loop through cmd_table, B = parameter)
+L b0:65EB cmd_text
+H b0:65EB 명령 1: text_table 의 문자열 B를 그린다. B b7 = 지운다(빈칸을 쓴다), B b6 = 느린 출력용으로 기록만 한다(그 기록을 읽는 곳은 없다).
+H b0:65EB 문자열: 16 비트 타일 맵 주소, 문자들, $2F = 새 주소가 이어짐, $3F = 끝, 0 = 건너뜀. 타일 코드 = 문자 - $30, 따라서 $40 은 빈 타일 $10.
+H b0:65EB 모니터를 돌려 놓았으므로 글은 맵 행이 줄어드는 쪽으로 나아간다(문자당 -$20); 주소의 하위 5비트가 줄이다.
+H b0:65EB 속성(색 맵은 주소 - $400)은 text_attr
+C b0:65EB b7은 캐리로, b6은 부호로, B = 인덱스 * 2
+C b0:65EC b7: 지우기
+C b0:65EE b6: 느린 출력
+C b0:65F5 문자열 시작
+C b0:65F7 속성
+C b0:65F9 화면 주소
+C b0:65FB 다음 문자
+C b0:65FD 0: 건너뜀
+C b0:65FF 끝 표시
+C b0:6603 새 주소가 이어짐
+C b0:6607 문자를 타일 코드로
+C b0:6609 색 맵
+C b0:660F 오른쪽 다음 열
+L b0:6614 cmd_text_erase
+C b0:6614 인덱스는 부호가 있지만 b7은 밀려 나갔으므로 여전히 양수
+C b0:6619 속성도 쓴다
+C b0:661F 0: 건너뜀
+C b0:6621 끝 표시
+C b0:6625 새 주소가 이어짐
+C b0:6629 문자 대신 빈칸
+C b0:6631 오른쪽 다음 열
+L b0:6637 cmd_text_slow
+H b0:6637 쓰이지 않음: 매개변수 $40-$7F; b6이 켜진 요청은 찾지 못했고 slow_text_* 는 읽는 곳 없음
+C b0:6637 느린 출력 요청됨
+C b0:6640 문자열 시작
+C b0:6644 화면 주소
+C b0:6646 첫 문자
+L b0:6649 text_table
+H b0:6649 명령 1의 문자열; 인덱스 = 매개변수. 항목 $0E-$17 은 명령 2의 RTS 루틴을 가리키는 채움 값(문자열 아님)
+D b0:6649 30 ptr
+C b0:6649 0 PLAYER ONE
+C b0:664D 2, 3 PRESS START
+C b0:6651 4 ONE PLAYER ONLY
+C b0:6653 5 ONE OR TWO PLAYERS
+C b0:6655 6 PLEASE DEPOSIT COIN
+C b0:6657 7 KONAMI 로고
+C b0:6659 8 메모리 검사
+C b0:665B 9, $0A KONAMI 로고와 저작권 줄
+C b0:665F $0B START
+C b0:6661 $0C, $0D PRESS SHOOT BUTTON
+C b0:6665 $0E-$17 쓰이지 않음
+L b0:678A cmd_set_text_attr
+H b0:678A 명령 2: 명령 1의 문자열용 속성
+C b0:678A 팔레트와 타일 뱅크 비트
+L b0:678D cmd_set_digit_attr
+H b0:678D 명령 3: 숫자용 속성. cmd_draw_credits 만 따른다, digit_put 참조
+C b0:678D digit_put 참조
+L b0:6790 score_value_table
+H b0:6790 명령 4의 점수, 인덱스 = 매개변수 b0-3. 각 포인터는 4바이트 BCD 값의 뒤 주소다.
+H b0:6790 항목 0은 rank_table 앞의 네 바이트 $111C-$111F 를 쓰는데, 여기에 쓰는 곳은 찾지 못했다(RAM을 지운 뒤로 0): 0점, 표시를 새로 고칠 때 쓴다
+D b0:6790 14 ptr
+C b0:6790 0: 0점
+C b0:6792 1: 300
+C b0:6794 2: 500
+C b0:6796 3: 700
+C b0:6798 4: 1000
+C b0:679A 5: 2000
+C b0:679C 6: 5000
+C b0:679E 7: 7000
+C b0:67A0 8: 10000
+C b0:67A2 9: 1000000
+D b0:67A4 24 fcb 4
+L b0:67A4 score_300
+H b0:67A4 값, 각각 BCD 4바이트, 높은 자리 먼저
+C b0:67A4 300
+L b0:67A8 score_500
+C b0:67A8 500
+L b0:67AC score_700
+C b0:67AC 700
+L b0:67B0 score_1000
+C b0:67B0 1000
+L b0:67B4 score_2000
+C b0:67B4 2000
+L b0:67B8 score_5000
+C b0:67B8 5000
+L b0:67BC score_7000
+C b0:67BC 7000
+L b0:67C0 score_10000
+C b0:67C0 10000
+L b0:67C4 score_1000000
+C b0:67C4 1000000
+L b0:67C8 cmd_add_score
+H b0:67C8 명령 4: 점수를 더하고 그린다; 새 최고 점수면 복사해서 함께 그린다.
+H b0:67C8 입력: B b7 = 플레이어(0 = 플레이어 1), b0-3 = score_value_table 의 인덱스. 어트랙트 모드에서는 무시
+C b0:67CA 어트랙트 모드에서는 점수 없음
+C b0:67CC 플레이어 비트 보존
+C b0:67CE 값의 인덱스
+C b0:67D5 Y = 값의 뒤
+C b0:67D8 플레이어 2: 표 오프셋 2
+C b0:67DC b7 = 플레이어 2
+C b0:67DE 플레이어 1: 오프셋 0
+C b0:67E4 이 플레이어의 점수
+C b0:67E6 가장 낮은 바이트 뒤에서 시작
+C b0:67E8 BCD 덧셈, 한 번에 두 자리
+C b0:67F1 캐리 포함
+C b0:67F8 셋째 바이트
+C b0:67FF 가장 높은 자리
+C b0:6804 최고 점수와 비교, 상위 절반 먼저
+C b0:680A 더 크다
+C b0:680C 더 작다
+C b0:6810 하위 절반
+C b0:6816 새 최고 점수
+C b0:681D 하위 절반
+C b0:6826 맨 윗줄 가운데
+C b0:6829 그린다
+C b0:682D 이 플레이어의 점수 위치
+C b0:6832 이 플레이어의 점수
+C b0:6839 8자리
+L b0:683D score_position_table
+H b0:683D 플레이어 1, 플레이어 2 점수의 화면 주소
+D b0:683D 4 ptr
+L b0:6841 score_address_table
+H b0:6841 플레이어 1, 플레이어 2의 점수
+D b0:6841 4 ptr
+L b0:6845 number_draw_10
+H b0:6845 U의 BCD 수(4바이트)를 앞자리 0은 빈칸으로 그린다. 처음 두 자리가 0이면 두 번 그린다. 즉 숫자가 number_draw 때보다
+H b0:6845 number_draw보다 두 열 오른쪽에 놓인다. 입력: U = 수, X = 화면 주소
+C b0:6845 가장 높은 자리
+C b0:684D 0이 아님: 빈칸 전혀 없음
+C b0:684F 빈칸
+C b0:6854 둘째 자리
+C b0:6858 처음으로 의미 있는 자리
+C b0:685A 빈칸, 이어서 8자리 모두
+L b0:685F number_draw
+H b0:685F U의 BCD 수(4바이트, 8자리)를 앞자리 0은 빈칸으로 그린다; 마지막 자리는 항상 그린다. 입력: X = 화면 주소. B는 무시
+C b0:685F 1번째 자리
+C b0:6867 여기부터 모든 자리를 그린다
+C b0:6869 빈칸
+C b0:686E 2번째 자리
+C b0:6872 처음으로 의미 있는 자리
+C b0:6878 3번째 자리
+C b0:6880 처음으로 의미 있는 자리
+C b0:6886 4번째 자리
+C b0:688C 빈칸
+C b0:6890 5번째 자리
+C b0:6898 처음으로 의미 있는 자리
+C b0:689E 6번째 자리
+C b0:68A4 빈칸
+C b0:68A8 7번째 자리
+C b0:68B0 처음으로 의미 있는 자리
+C b0:68B4 빈칸, 이어서 마지막 자리
+C b0:68B6 10000000 점부터만; 1번째 자리, 더는 0을 감추지 않음
+C b0:68C0 2번째 자리
+C b0:68C6 3번째 자리
+C b0:68D0 4번째 자리
+C b0:68D6 5번째 자리
+C b0:68E0 6번째 자리
+C b0:68E6 7번째 자리
+C b0:68F0 8번째 자리, digit_put 으로 이어짐
+L b0:68F4 digit_put
+H b0:68F4 X에 타일 A를 쓰고 다음 열로 간다. 여기서 B를 0으로 만들므로 호출한 쪽마다 싣는 속성(digit_attr)은 효과가 없다. 해는 없다: 명령 3은 0으로만 요청된다
+C b0:68F4 항상 색 0
+C b0:68F6 색 맵
+C b0:68FC 오른쪽 다음 열
+L b0:6900 cmd_clear_score
+H b0:6900 명령 5: 점수를 지운다. B = 0 모두, 1 플레이어 1, 2 플레이어 2, 3 최고 점수. 어트랙트 모드에서는 항상 모두
+C b0:6900 어트랙트 모드
+C b0:6904 실행되지 않음, clear_all_scores 참조
+C b0:6905 워드 표
+L b0:690C clear_score_table
+H b0:690C 인덱스: 명령 5의 매개변수
+C b0:690C 셋 모두
+L b0:6914 clear_score_p1
+H b0:6914 플레이어 1의 점수를 지운다
+C b0:6914 플레이어 1
+L b0:6919 clear_score_p2
+H b0:6919 플레이어 2의 점수를 지운다
+C b0:6919 플레이어 2
+L b0:691E clear_high_score
+H b0:691E 최고 점수를 지운다
+C b0:691E 최고 점수
+L b0:6923 clear_all_scores
+H b0:6923 두 점수와 최고 점수를 지운다
+C b0:6929 BCD 8자리
+L b0:6932 cmd_draw_score
+H b0:6932 명령 6: 점수를 그린다. B = 0 모두, 1 플레이어 1, 2 플레이어 2, 3 최고 점수. 어트랙트 모드에서는 항상 모두
+C b0:6932 어트랙트 모드
+C b0:6936 모두
+C b0:6937 워드 표
+L b0:693E draw_score_table
+H b0:693E 인덱스: 명령 6의 매개변수
+C b0:693E 셋 모두
+L b0:6946 draw_all_scores
+H b0:6946 두 점수와 최고 점수를 그린다
+C b0:6946 플레이어 1
+C b0:6948 플레이어 2
+L b0:694A draw_high_score
+H b0:694A 최고 점수를 그린다. 실행되지 않음: 0601 과 0602 만 요청된다. 실행된다면 버그: number_draw_10 은 다른 곳보다 두 열 오른쪽에서 시작하므로, 다음에 보통으로 그리면 옛 숫자 두 자리가 남아 25800 이 2580000 으로 보인다(강제로 확인)
+C b0:694D 줄 1, 열 19
+C b0:6950 효과 없음, digit_put 참조
+L b0:6956 draw_score_p1
+H b0:6956 플레이어 1의 점수를 그린다
+C b0:6959 줄 1, 열 29
+C b0:695C 효과 없음, digit_put 참조
+L b0:6962 draw_score_p2
+H b0:6962 플레이어 2의 점수를 그린다
+C b0:6965 줄 1, 열 9
+C b0:6968 효과 없음, digit_put 참조
+L b0:696E bin_to_digits
+H b0:696E 이진수 D를 십진수 6자리로 바꿔 스택에 남긴다(자리당 1바이트, 높은 자리 먼저); 치우는 것은 호출한 쪽의 몫.
+H b0:696E 켜진 비트마다 BCD 값을 더하는 방식. S의 작업 영역: +0 비트 카운터, +1 BCD 합(3), +6 수
+C b0:696E 수, 아래에서 밀어낸다
+C b0:6972 작업 영역
+C b0:6974 카운터와 첫 BCD 바이트 0
+C b0:6976 나머지 BCD 바이트 두 개 0
+C b0:6978 가장 낮은 비트를 캐리로
+C b0:697C 비트 꺼짐
+C b0:697E 2 ^ 카운터를 BCD로 더한다
+C b0:6984 16비트
+C b0:6988 카운터를 버린다: S = BCD 합
+C b0:698A 복귀 주소, 숫자들이 덮어쓰게 된다
+C b0:698D 숫자는 S+3 .. S+8로
+C b0:698F 3바이트 = 6자리
+C b0:6991 윗자리
+C b0:699B 아랫자리; S는 BCD 바이트 위로 나아간다
+C b0:69A4 S가 첫 숫자를 가리킨 채 복귀
+L b0:69A6 add_power_of_two
+H b0:69A6 power_of_two_table 의 항목 [비트 카운터]를 호출한 쪽 스택의 3바이트 BCD 합에 더한다
+C b0:69A6 합의 뒤(복귀 주소 2바이트)
+C b0:69A8 비트 카운터
+C b0:69AA 항목당 3바이트
+C b0:69B3 항목의 뒤
+C b0:69B7 CLRA는 첫 덧셈을 위해 캐리도 지운다
+C b0:69BA 가장 낮은 바이트부터 위로 BCD 덧셈
+C b0:69C0 3바이트
+L b0:69C3 power_of_two_table
+H b0:69C3 BCD 6자리로 나타낸 2^n, n = 0-15
+D b0:69C3 30 fcb 3
+C b0:69C3 1
+C b0:69D2 32
+C b0:69DB 256
+C b0:69F0 32768
+L b0:69F3 number_draw_bin
+H b0:69F3 이진수 D를 앞자리 0 없이 X에 그린다, 속성은 digit_attr.
+H b0:69F3 앞의 빈칸 처리는 STD(두 줄, 한 열)를 두 열 간격으로 쓴다: 열 0, 2, 4만 지워지고, 아래
+H b0:69F3 줄도 지워진다. 크레디트가 10 에서 9로 줄면 옛 둘째 숫자가 남는다: "90" (강제로 확인). 플레이에서는 보이지 않음: 수는 시작할 때만 줄고, 그때 화면이 지워진다
+C b0:69F3 스택에 숫자 6자리
+C b0:69F6 빈칸
+C b0:69FC 두 열 더 간다
+C b0:69FF 두 열 더 간다
+C b0:6A02 같은 칸의 속성
+C b0:6A12 6자리
+C b0:6A16 0이 아닌 첫 자리
+C b0:6A18 앞자리 0을 버린다
+C b0:6A1D 모두 0: 0 하나를 그린다(A = 0)
+C b0:6A20 나머지 자리
+C b0:6A24 오른쪽 다음 열
+L b0:6A2B attr_text_draw
+H b0:6A2B attr_text_table 의 문자열 B를 그린다; B b7 = 지운다. 문자열은 cmd_text 와 같지만 주소마다 속성 바이트가 뒤따른다
+C b0:6A2E b7을 캐리로
+C b0:6A2F 지우기
+C b0:6A33 화면 주소
+C b0:6A35 속성
+C b0:6A39 0: 건너뜀
+C b0:6A3B 끝 표시
+C b0:6A3F 새 주소와 속성이 이어짐
+C b0:6A43 문자를 타일 코드로
+C b0:6A45 색 맵
+C b0:6A4B 오른쪽 다음 열
+C b0:6A51 지우기: 빈칸으로 같은 처리
+C b0:6A55 속성
+C b0:6A59 0: 건너뜀
+C b0:6A5B 끝 표시
+C b0:6A5F 새 주소와 속성이 이어짐
+C b0:6A63 빈칸
+C b0:6A6B 오른쪽 다음 열
+L b0:6A70 attr_text_table
+H b0:6A70 속성이 있는 문자열; 인덱스 = attr_text_draw 의 B
+D b0:6A70 10 ptr
+C b0:6A70 0 CREDIT
+C b0:6A72 1 순위 목록
+C b0:6A74 2 FREE PLAY
+C b0:6A76 3 순위 목록의 3RD부터
+C b0:6A78 4 FREE PLAY
+C b0:6A7A 5 SCORE RANKING
+C b0:6A7C 6 1ST BONUS
+C b0:6A7E 7 AND THEN EVERY
+H b0:6ADB cmd_table 항목 7($813D)은 루틴이 아니라 이 문자열을 가리킨다; 명령 7을 요청하는 코드는 없다
+L b0:6AFA cmd_nop
+H b0:6AFA 명령 8, 9, $0B, $0C: 아무 일도 안 함
+L b0:6AFB cmd_draw_credits
+H b0:6AFB 명령 $0A: "CREDIT"과 크레디트 수, 또는 "FREE PLAY"를 그린다
+C b0:6AFB FREE PLAY
+C b0:6AFF 무료 플레이
+C b0:6B03 문자열 0: CREDIT
+C b0:6B08 크레디트 수, 이진수
+C b0:6B0A 줄 29, 열 4
+L b0:6B10 cmd_draw_ranking
+H b0:6B10 명령 $0D: 최고 점수 화면: 제목, 이어서 rank_table 기록 8개의 글자와 점수
+C b0:6B10 순위 번호와 열 제목
+C b0:6B15 SCORE RANKING
+C b0:6B1A 기록 8개
+C b0:6B1E 기록 번호
+C b0:6B22 표 항목당 5바이트
+C b0:6B2C 그 기록
+C b0:6B2E 화면 주소
+C b0:6B30 두 줄 아래
+C b0:6B32 속성, 1위는 7
+C b0:6B34 글자 세 개의 색
+C b0:6B40 첫째 글자, 이미 타일 코드
+C b0:6B44 둘째 글자
+C b0:6B49 셋째 글자
+C b0:6B4E 5열 더 가서: 점수
+C b0:6B52 넷째 바이트는 표시하지 않는다
+C b0:6B5B 다음 순위
+L b0:6B5E number_draw_attr
+H b0:6B5E number_draw 와 같지만 속성은 B로 받는다
+C b0:6B5E 1번째 자리
+C b0:6B66 여기부터 모든 자리를 그린다
+C b0:6B68 빈칸
+C b0:6B6D 2번째 자리
+C b0:6B71 처음으로 의미 있는 자리
+C b0:6B77 3번째 자리
+C b0:6B7F 처음으로 의미 있는 자리
+C b0:6B85 4번째 자리
+C b0:6B8B 빈칸
+C b0:6B8F 5번째 자리
+C b0:6B97 처음으로 의미 있는 자리
+C b0:6B9D 6번째 자리
+C b0:6BA3 빈칸
+C b0:6BA7 7번째 자리
+C b0:6BAF 처음으로 의미 있는 자리
+C b0:6BB3 빈칸, 이어서 마지막 자리
+C b0:6BB5 1번째 자리, 여기부터 0도 그린다
+C b0:6BBF 2번째 자리
+C b0:6BC5 3번째 자리
+C b0:6BCF 4번째 자리
+C b0:6BD5 5번째 자리
+C b0:6BDF 6번째 자리
+C b0:6BE5 7번째 자리
+C b0:6BEF 8번째 자리, digit_put_attr 로 이어짐
+L b0:6BF3 digit_put_attr
+H b0:6BF3 X에 타일 A를 속성 B로 쓰고 다음 열로 간다
+C b0:6BF9 오른쪽 다음 열
+L b0:6BFD ranking_line_table
+H b0:6BFD 최고 점수 화면, 순위당 5바이트: rank_table 안의 기록 주소(2), 화면 주소(2; 글은 그보다 두 줄 아래), 속성(1)
+D b0:6BFD 28 fcb 5
+C b0:6BFD 1st
+C b0:6C20 8th
+L b0:6C25 cmd_draw_bonus_info
+H b0:6C25 명령 $0E: "1ST BONUS AT n PTS", 보너스가 반복되면 "AND THEN EVERY n PTS"도. 점수는 cmd_tmp 에서 조립한다(BCD 4바이트)
+C b0:6C25 보너스 목숨 하나뿐
+C b0:6C29 글 줄의 주소, 문자열 자체에서 읽는다
+C b0:6C2C 13 열 더 가서: 글 뒤
+C b0:6C30 그릴 수
+C b0:6C33 상위 4자리
+H b0:6C37 보너스 점수의 셋째 바이트는 여기서 버린다; 모든 설정에서 0이다
+C b0:6C37 하위 4자리 0
+C b0:6C3D 앞은 빈칸
+C b0:6C40 1ST BONUS AT
+C b0:6C45 반복 보너스: 먼저 첫 줄의 수
+C b0:6C48 글 뒤
+C b0:6C4F 첫 보너스
+C b0:6C53 하위 4자리 0
+C b0:6C5C 둘째 줄
+C b0:6C5F 글 뒤
+C b0:6C66 이후 보너스 목숨의 간격
+C b0:6C6A 하위 4자리 0
+C b0:6C73 이 문자열은 6번 문자열로 이어진다
+L b0:6CAC cmd_nop_0f
+H b0:6CAC 명령 $0F: 아무 일도 안 함
+L b0:6CAD cmd_draw_top_line
+H b0:6CAD 명령 $10: "HIGH", "1UP", "2UP"과 최고 점수를 그린다; B b0 = 플레이어 1의 점수도, b1 = 플레이어 2의 점수도
+C b0:6CAD 플레이어 비트
+C b0:6CAF 색 0
+C b0:6CB5 줄 0, 열 17
+C b0:6CBA 효과 없음, digit_put 참조
+C b0:6CBF 줄 1, 열 19
+C b0:6CC5 1UP
+C b0:6CC9 줄 0, 열 26
+C b0:6CD0 2UP
+C b0:6CD4 줄 0, 열 7
+C b0:6CDB b0: 플레이어 1
+C b0:6CE1 b1: 플레이어 2
+L b0:6CE6 top_line_score_p1
+H b0:6CE6 맨 윗줄의 플레이어 1 점수
+C b0:6CEB 줄 1, 열 29
+L b0:6CF1 top_line_score_p2
+C b0:6CF1 플레이어 2의 점수
+C b0:6CF6 줄 1, 열 9
+L b0:6CFC label_draw
+H b0:6CFC Y의 문자들을 $3F 까지 그린다. 입력: X = 화면 주소, B = 속성
+C b0:6CFE 끝 표시
+C b0:6D02 문자를 타일 코드로
+C b0:6D0A 오른쪽 다음 열
+
+# ---- start buttons, lives
+L b0:6D1D start_buttons
+H b0:6D1D 게임 밖에서의 시작 버튼: 누를 때마다 크레디트 하나(무료 플레이면 없음). join_request 와 pN_joined 를 설정; 누가 참가했으면 두 점수를
+H b0:6D1D 명령으로 지우고 main_mode 를 하나 올리며(1에서 2로) 모든 단계를 0으로 한다. $86E3 은 게임이 끝날 때 이것을 다시 호출하고 main_mode 를 직접 설정한다
+C b0:6D1D 크레디트도 무료 플레이도 없음: 할 일 없음
+C b0:6D25 이번 호출에서 아직 참가자 없음
+C b0:6D27 같은 검사를 한 번 더
+C b0:6D31 시작 1이 지금 눌림
+C b0:6D37 그리고 지난 프레임에는 안 눌림
+C b0:6D3B 무료 플레이는 비용 없음
+C b0:6D41 남은 크레디트 없음
+C b0:6D43 지불
+C b0:6D45 플레이어 1이 게임에 들어옴
+C b0:6D47 목숨은 나중에 준다, player_setup 참조
+C b0:6D4B b0 = 플레이어 1
+C b0:6D4F 누군가 참가했다
+C b0:6D53 시작 2이 지금 눌림
+C b0:6D59 그리고 지난 프레임에는 안 눌림
+C b0:6D5D 무료 플레이
+C b0:6D63 마지막 크레디트를 플레이어 1이 썼을 수 있다
+C b0:6D65 지불
+C b0:6D67 플레이어 2이 게임에 들어옴
+C b0:6D6D b1 = 플레이어 2
+C b0:6D75 아무도 시작을 누르지 않음
+C b0:6D79 더는 어트랙트 모드가 아님
+C b0:6D7B 명령 5: 플레이어 1의 점수를 지운다
+C b0:6D81 플레이어 2의 점수도
+C b0:6D85 모든 단계를 처음부터
+C b0:6D8D 어트랙트 모드에서 게임 모드로
+C b0:6D91 새로 보일 것 없음
+L b0:6D94 cmd_add_b0
+H b0:6D94 그리기 명령 D(명령 * 256 + 매개변수)를 큐에 넣는다; $84A1 을 뱅크 0 안에 복사한 것. D는 보존
+C b0:6D94 다음 빈 워드
+C b0:6D99 큐의 끝
+C b0:6D9F 되감기
+L b0:6DA7 status_text_update
+H b0:6DA7 게임의 매 프레임 $8980 에서 호출: 플레이어마다 두 줄짜리 상태 글: REMAIN P, GAME OVER, PRESS START 또는 INSERT COIN
+C b0:6DA7 플레이어 1
+C b0:6DAE 줄 3, 열 28
+C b0:6DB1 글을 고른다
+C b0:6DB3 그린다
+C b0:6DB5 플레이어 2
+C b0:6DBC 줄 3, 열 9
+L b0:6DC3 status_text_select
+H b0:6DC3 상태 글을 고른다. 입력: Y = 목숨, U = pN_joined. 출력: U = 글, B = 1 고정, 0 깜박임
+C b0:6DC3 깜박임
+C b0:6DC4 이 플레이어가 크레디트를 냈나?
+C b0:6DC8 크레디트 또는 무료 플레이
+C b0:6DCE 크레디트 없음: INSERT COIN
+C b0:6DD2 PRESS START
+C b0:6DD6 목숨
+C b0:6DDA 남은 것 없음: GAME OVER
+C b0:6DDE REMAIN P
+C b0:6DE1 고정
+C b0:6DE3 둘째 줄; Y를 옮기지 않으므로 줄바꿈은 한 번만 가능
+L b0:6DE7 status_text_draw
+H b0:6DE7 상태 글 U를 X에 색 0으로 그린다; $2F = 다음 줄, $3F = 끝. 깜박이는 글(B = 0)은 한 프레임 걸러 빈칸으로 바뀐다
+C b0:6DE9 어트랙트 모드: 깜박임 없음
+C b0:6DEC 고정
+C b0:6DEE 짝수 프레임에만
+C b0:6DF4 빈칸
+C b0:6DF7 줄의 시작
+C b0:6DF9 색 0
+C b0:6DFC 0: 건너뜀
+C b0:6DFE 끝 표시
+C b0:6E02 다음 줄
+C b0:6E06 문자를 타일 코드로
+C b0:6E08 색 맵
+C b0:6E0E 오른쪽 다음 열
+L b0:6E5A lives_draw_active
+H b0:6E5A 활성 플레이어의 남은 목숨을 그린다
+C b0:6E5C 플레이어 1
+C b0:6E60 줄 4, 열 24: P 뒤
+C b0:6E69 플레이어 2
+C b0:6E6D 줄 4, 열 5
+L b0:6E75 lives_draw_one
+H b0:6E75 B - 1(BCD, 플레이 중인 목숨은 세지 않는다)을 두 자리로 그린다. 입력: X = 일의 자리의 화면 주소, B = 목숨
+C b0:6E75 이진 감소
+C b0:6E7A BCD 빌림: 낮은 자리가 $F 가 되었다
+C b0:6E80 9로 만든다
+C b0:6E84 일의 자리
+C b0:6E88 색 0
+C b0:6E8D 십의 자리
+C b0:6E91 한 열 왼쪽
+C b0:6E99 일의 자리 오른쪽에 빈칸 두 개
+L b0:6EA2 continue_give_lives
+H b0:6EA2 continue_request 의 플레이어에게 새 목숨을 주고 요청을 지운다
+C b0:6EA4 플레이어 1
+C b0:6EA8 점수 기록으로 플레이어를 고른다
+C b0:6EB0 플레이어 2
+C b0:6EBA 끝
+L b0:6EBD lives_add_and_draw
+H b0:6EBD 크레디트 하나분의 목숨을 주고 모든 활성 플레이어의 목숨을 그린다. 입력: X = p1_score_rec 또는 p2_score_rec. X는 보존
+C b0:6EBD 새 수도 그린다
+C b0:6EC1 모든 활성 플레이어
+L b0:6EC7 lives_add
+H b0:6EC7 플레이어의 목숨에 lives_per_credit 을 더하고(BCD) 그린다. 입력: X = pN_score_rec
+C b0:6EC7 플레이어 2?
+C b0:6ECC 크레디트당 목숨
+C b0:6ED0 BCD
+C b0:6ED3 줄 4, 열 24
+C b0:6EDB 플레이어 2도 같음
+C b0:6EDF BCD
+C b0:6EE2 줄 4, 열 5
+L b0:6EEA player_setup
+H b0:6EEA join_request 의 플레이어를 시작 또는 재시작시킨다: 활성으로 표시, 첫 스테이지가 시작될 때 목숨 지급, 플레이어 기록 작성. 요청은 지우지 않는다
+C b0:6EEC 아무도 없음
+C b0:6EEE 플레이어 두 명
+C b0:6EF5 이 플레이어의 비트
+C b0:6EF9 이제 활성
+C b0:6EFF 점수 기록
+C b0:6F03 게임 단계 3 = 스테이지 시작; 목숨을 잃은 뒤 재시작(단계 4)에서는 목숨을 주지 않는다
+C b0:6F07 $1092 는 끝낸 스테이지를 센다: 목숨은 첫 스테이지에서만
+C b0:6F0B U = 표 항목
+C b0:6F12 플레이어 기록
+C b0:6F14 플레이어 번호
+C b0:6F16 +3 = 가운데 기준 -$0D: 플레이어 번호
+C b0:6F1F 다음 비트를 위해 다시 요청값
+C b0:6F23 다음 항목
+L b0:6F2A player_setup_table
+H b0:6F2A 6바이트 항목 두 개: join_request 의 비트, 플레이어 번호, 플레이어 기록 주소, 점수 기록 주소
+D b0:6F2A C fcb 6
+C b0:6F2A 플레이어 1: $1200, $1078
+C b0:6F30 플레이어 2: $12C0, $1084
+L b0:6F36 player_record_init
+H b0:6F36 플레이어 기록의 처음 세 부분을 견본으로 채우고 스테이지 종류에 맞는 시작 위치를 설정한다.
+H b0:6F36 입력: X = 기록 시작($1200 또는 $12C0), +3에 플레이어 번호
+C b0:6F38 $18 바이트짜리 3부분
+C b0:6F3D 플레이어 번호
+C b0:6F40 이 플레이어의 견본
+C b0:6F42 복사
+C b0:6F4B 시작 위치, 스테이지 종류별 x와 y
+C b0:6F4E 플레이어 번호, 이제 견본에서 온 것
+C b0:6F53 스테이지 종류
+C b0:6F56 A = x, B = y
+C b0:6F58 부분 1: x
+C b0:6F5A 가운데의 +6, +7 워드도 x, y를 보관한다
+C b0:6F5D 부분 3: x
+C b0:6F60 16픽셀
+C b0:6F62 부분 2: x + 16
+C b0:6F65 부분 1: y
+C b0:6F67 가운데 +7: y
+C b0:6F6A 16픽셀
+C b0:6F6C 부분 2: y - 16
+C b0:6F6F 부분 3: y - 16
+L b0:6F73 player_template_table
+H b0:6F73 인덱스: 플레이어 번호
+D b0:6F73 4 ptr
+L b0:6F77 player1_template
+H b0:6F77 플레이어 1의 기록: $18 바이트짜리 3부분, 각 세 줄: 기록 오프셋 -$10 .. -9, -8 .. -1, 0 .. +7
+D b0:6F77 48 fcb 8
+C b0:6F77 부분 1, -$10: 상태 바이트 $81, 종류 1, -$0D 에 플레이어 번호
+C b0:6F7F -8: 스프라이트 코드와 색; -4와 -3 = 5, 4
+C b0:6F87 0: +3 = 스프라이트 플래그 $88
+C b0:6F8F 부분 2
+C b0:6FA7 부분 3
+L b0:6FBF player2_template
+H b0:6FBF 플레이어 2의 기록, 같은 배치; 스프라이트 코드가 다르고 스프라이트 플래그의 b6이 켜져 있다
+D b0:6FBF 48 fcb 8
+C b0:6FBF 부분 1, 플레이어 번호 1
+C b0:6FD7 부분 2
+C b0:6FEF 부분 3
+H b0:6923 실행되지 않음: 0501 과 0502 만, 그것도 game_running 이 설정된 때만 요청되므로 최고 점수는 지워지지 않는다
+H b0:6946 실행되지 않음, draw_high_score 참조
+C b0:6A51 지우기 분기는 쓰이지 않음: b7을 켜는 호출이 없다
+C b0:6956 게임은 점수를 명령 4와 10 으로 표시; 0601 / 0602 는 플레이어가 참가할 때만
+C b0:628C 칩이 불량일 때만
+C b0:62E4 칩이 불량일 때만
+C b0:6235 칩이 불량일 때만
