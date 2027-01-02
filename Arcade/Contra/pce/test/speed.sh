@@ -1,0 +1,4 @@
+# 사용법: sh pce/test/speed.sh "스테이지들" : 200-1500 프레임 사이에 그림이 늦은 수직 귀선의 비율
+cd "$(dirname "$0")/../.." || exit 1; mkdir -p runtime/log
+for s in $1; do (cp pce/test/dv.lua runtime/sp$s.lua; sed -i '' 's/if n >= at/if n == 200 and not L0 then local a = lbl_lost; L0 = rl() end; if n >= at/; s/local done/local done; function rl() return manager.machine.devices[":maincpu"].spaces["program"]:read_u16(0x1f0000 + tonumber(os.getenv("K_LOST"),16) - 0x2000) end/; s/done = true/done = true; print("LOST", rl() - L0)/; s/"\(vram\|vce\|ram\).bin"/"x\1.bin"/' runtime/sp$s.lua
+K_LOST=$(grep "\.lost$" pce/build/contra.lbl | cut -c6-9) K_KEEP=1 K_STAGE=$s K_DUMP=1500 K_MAX=1503 K_TAG=v$s tools/mame_pce.sh ../../runtime/sp$s.lua 600 | grep LOST | sed "s/^/스테이지 $s: 1300 프레임에 /"; rm runtime/sp$s.lua) & done; wait; rm -f runtime/xvram.bin runtime/xvce.bin runtime/xram.bin
