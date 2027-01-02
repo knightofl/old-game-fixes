@@ -1,0 +1,17 @@
+# parameters that the ROM routine gets in another form: R+n register plus n, @addr byte in RAM, *R+n byte at the address in a register, ?1 lives display by the record
+extra_life_player X-4 ?1
+set_first_bonus U-1
+title_draw_block X U @1056 @1057 @1058
+player_record_init X+16
+target_init_common X *U+1
+base_timer_text U X
+# the ROM entry decides between laser and spread (b3 of A), the pseudocode has two functions: only the laser calls are compared
+shoot_laser X Y A!8
+corridor_shoot_laser X Y A!8
+lift_move X @1054
+foe14_carry_player X U @1056
+svc_color_blocks U X @10A2
+egg_restart X &3B53
+name_rank_p2 @1055
+name_change_letter ?2 *X *X+4
+name_flash_button ?2 *X *X+4

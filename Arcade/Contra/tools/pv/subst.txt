@@ -1,0 +1,52 @@
+# file prefix <tab> regex <tab> replacement: only for the C++ compiler (big endian words, 16 bit pointers), the meaning is the same
+02_player	BEAM_VH\(x\) = s->vh	BEAM_VH(x) = (int)s->vh
+02_player	BEAM_VV\(x\) = s->vv	BEAM_VV(x) = (int)s->vv
+02_player	= (BEAM_V[HV]\(x\));	= (int)\1;
+03_foes_a	minus \? -q : q	minus ? -q : +q
+03_foes_b	-left : left	-left : +left
+03_foes_b	penalty \? (x->v.) :	penalty ? +\1 :
+04_stage_map	- 0x400 : pos	- 0x400 : +pos
+04_stage_map	0x1F \? pos :	0x1F ? +pos :
+05_enemy_common	: e->(v[hv])\) >=	: +e->\1) >=
+06_enemy_types_2a	\? e->vv : -e->vv	? +e->vv : -e->vv
+06_enemy_types_2a	extern const struct bob \{([^}]*)\} \*bob_ptr	struct bob {\1}; extern const struct bob *bob_ptr
+07_banks_2ab	\? a : -a	? +a : -a
+07_banks_2ab	\? b : -b	? +b : -b
+04_aim	struct \{ u8 colour; u8 \*name; u8 \*tile; \}	struct { u8 colour; p16<u8> name; p16<u8> tile; }
+04_stage_map	cols; const u16 \*blocks;	cols; p16<const u16> blocks;
+05_enemy_common	u8 frames; const u8 \*next;	u8 frames; p16<const u8> next;
+05_enemy_common	^    const u8 \*scores, \*explosions;	    p16<const u8> scores, explosions;
+0	extern obj \*\*target_of\(obj \*e\);	extern p16<obj> *target_of(obj *e);
+01_main_flow_a	const u8 \*const \*const \*list	const p16<p16<const u8>> *list
+01_main_flow_a	const u8 \*const \*set	const p16<const u8> *set
+01_main_flow_a	const u8 \*\*script	p16b<const u8, 6> *script
+05_enemy_common	VARIANT\(spawn_last\)	VARIANT((obj *)spawn_last)
+06_enemy_types_2a	goto skip;	{ eshoot_new_burst(e); return; }
+0[67]	\(\*target_of\(o\)\)	((obj *)*target_of(o))
+01_main_flow_a	extern volatile u16 PALETTE	extern uint16_t PALETTE
+0[1-7]	\(u16\)\(uintptr_t\)(\([^;]*\)|\w+);	to6809(\1);
+01_main_flow_a	^    const p16<const u8> \*set = list\[a\];	    extern void bank_select(u8 b); bank_select(9); const p16<const u8> *set = list[a];
+01_main_flow_a	extern void \(\*const cmd_table\[17\]\)\(u8 parameter\);	extern fn16<u8> cmd_table[17];
+05_enemy_common	extern void \(\*const enemy_handler_table\[0x43\]\)\(obj \*e\);	extern fn16<obj *> enemy_handler_table[0x43];
+05_enemy_common	extern const u16 \(\*const layout_offset_ptrs\[7\]\)\[2\];	extern p16<const u16[2]> layout_offset_ptrs[7];
+06_enemy_types_2a	extern const s8 \(\*const eshoot_muzzle_table\[6\]\)\[2\];	extern p16<const s8[2]> eshoot_muzzle_table[6];
+06_enemy_types_2a	extern const s16 \(\*const eshoot_slow_speed_table\[6\]\)\[2\];	extern p16<const s16[2]> eshoot_slow_speed_table[6];
+04_stage_map	extern const u16 \*map_a_ptr, \*map_b_ptr;	extern p16b<const u16, -0x10CD> map_a_ptr; extern p16b<const u16, 9> map_b_ptr;
+04_stage_map	extern const u8 \*maze_cell;	extern p16b<const u8, -0x10CD> maze_cell;
+04_stage_map	block_screen_draw\(&chip1, map_b_ptr\)	block_screen_draw(&chip1, *(p16b<const u16, 5> *)&map_b_ptr)
+04_stage_map	cols; p16<const u16> blocks;	cols; p16b<const u16, 5> blocks;
+07_big_boss	\*\(obj \*\*\)&F\(	*(p16<obj> *)&F(
+05_enemy_common	palette_load\(const u8 \*const \*const \*list, u8 a\)	palette_load(const p16<p16<const u8>> *list, u8 a)
+03_foes_b	^static u8 side;	static u8 &side = mem[0x1059];
+05_enemy_types_1	^static const (\w+) (burst_shot_record|burst_27_offsets|burst_27_dirs|burst_28_\w+)((?:\[\w*\])+) = [^;]*;	extern const \1 \2\3;
+04_stage_map	extern const u16 \*core_anim_ptr;	extern p16b<const u16, 9> core_anim_ptr;
+05_enemy_common	^    void \(\*sound_left\)\(void\), \(\*sound_right\)\(void\);	    fnp<void> sound_left, sound_right;
+05_enemy_common	^    bool \(\*start\)\(obj \*e, const u16 \*explosion\), \(\*run\)\(obj \*e\);	    fnp<bool, obj *, const u16 *> start; fnp<bool, obj *> run;
+05_enemy_common	^extern const u16 \*const explosion_anims\[12\];	extern const p16<const u16> explosion_anims[12];
+04_stage_map	extern const u8 core_cycle_colour\[5\];[^\n]*	const u8 core_cycle_colour[5] = { mem[0x26352], mem[0x26369], mem[0x26380], mem[0x26397], mem[0x263AE] };
+01_main_flow_a	extern const u8 \*demo_p1_script, \*demo_p2_script, 	extern p16b<const u8, 6> demo_p1_script, demo_p2_script; extern const u8 
+06_enemy_types_2a	^static const struct bob car_bobbing\[9\] = [^;]*;	extern const struct bob car_bobbing[9];
+05_enemy_types_1	^static const u8 burst_27_sizes\[3\] = [^;]*;	extern const u8 burst_27_sizes[3];
+06_enemy_types_2a	^static const u8 (dropper_1a_script|burst_28_offsets|burst_28_dirs)(\[\d+\]) = [^;]*;	extern const u8 \1\2;
+06_enemy_types_2b	^static const u8 hatch_2f_script\[5\] = [^;]*;	extern const u8 hatch_2f_script[5];
+06_enemy_types_2b	^static const u8 egg_36_script\[5\] = [^;]*;	extern const u8 egg_36_script[5], egg_37_script[5];
