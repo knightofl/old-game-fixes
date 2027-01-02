@@ -1,0 +1,72 @@
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+INFO  Using log config file: jar:file:/Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /Users/knightofl/Library/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /Users/knightofl/Library/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (2234 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+WARN  OS Truststore load failed: X509 trusted CA certificates not found (DefaultTrustManagerFactory)  
+INFO  Loaded 117 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (5195 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 96 extension points (47 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/Swift/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /Users/knightofl/rea-work/contra/tools/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /Users/knightofl/apps/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /Users/knightofl/rea-work/contra/ghidra/contra (HeadlessAnalyzer)  
+INFO  Opening project: /Users/knightofl/rea-work/contra/ghidra/contra (HeadlessProject)  
+INFO  REPORT: Processing input files:  (HeadlessAnalyzer)  
+INFO       project: /Users/knightofl/rea-work/contra/ghidra/contra (HeadlessAnalyzer)  
+INFO  IMPORTING: file:///Users/knightofl/rea-work/contra/regions/sound_8000.bin (HeadlessAnalyzer)  
+INFO  Successfully applied "-loader-baseAddr" to "Base Address" (old: "null", new: "0x8000") (ProgramLoader)  
+INFO  Using Loader: Raw Binary (ProgramLoader)  
+INFO  Using Language/Compiler: 6809:BE:16:default:default (ProgramLoader)  
+INFO  Using Library Search Path: [., /System/Library/dyld/dyld_shared_cache_arm64e, /System/Library/dyld/dyld_shared_cache_x86_64, /System/Library/dyld/dyld_shared_cache_x86_64h, /System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e, /System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64, /System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64h, /Users/knightofl/Library/Java/Extensions, /Library/Java/Extensions, /Network/Library/Java/Extensions, /System/Library/Java/Extensions, /usr/lib/java] (ProgramLoader)  
+INFO  IMPORTING: Loaded 0 additional files (HeadlessAnalyzer)  
+INFO  /sound_8000.bin: file deleted (knightofl) (LocalFileSystem)  
+INFO  Deleted local file sound_8000.bin (GhidraFileData)  
+WARN  REPORT: Removed conflicting program file from project: /sound_8000.bin (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: SetupCT.java 'sound' '/Users/knightofl/rea-work/contra/regions'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/knightofl/rea-work/contra/tools/ghidra_scripts/SetupCT.java (HeadlessAnalyzer)  
+INFO  SetupCT.java> CT vector RESERVED -> ffff skipped (GhidraScript)  
+INFO  SetupCT.java> CT vector SWI3 -> ffff skipped (GhidraScript)  
+INFO  SetupCT.java> CT vector SWI2 -> ffff skipped (GhidraScript)  
+INFO  SetupCT.java> CT vector FIRQ -> ffff skipped (GhidraScript)  
+INFO  SetupCT.java> CT vector IRQ -> 8597 (GhidraScript)  
+INFO  SetupCT.java> CT vector SWI -> ffff skipped (GhidraScript)  
+INFO  SetupCT.java> CT vector NMI -> ffff skipped (GhidraScript)  
+INFO  SetupCT.java> CT vector RESET -> 802a (GhidraScript)  
+INFO  REPORT: Execute script: DisasmCT.java '/Users/knightofl/rea-work/contra/analysis/map/sound.seeds' '/Users/knightofl/rea-work/contra/analysis/map/sound.all' '/Users/knightofl/rea-work/contra/analysis/dump/sound'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/knightofl/rea-work/contra/tools/ghidra_scripts/DisasmCT.java (HeadlessAnalyzer)  
+INFO  DisasmCT.java> CT instructions 4771 errors 0 (GhidraScript)  
+INFO  REPORT: Execute script: NamesCT.java '/Users/knightofl/rea-work/contra/runtime/names_sound.tsv'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/knightofl/rea-work/contra/tools/ghidra_scripts/NamesCT.java (HeadlessAnalyzer)  
+INFO  NamesCT.java> CT names and comments 6145 failed 0 (GhidraScript)  
+INFO  /sound_8000.bin: file created (knightofl) (LocalFileSystem)  
+INFO  REPORT: Save succeeded for: /sound_8000.bin (contra:/sound_8000.bin) (HeadlessAnalyzer)  
+INFO  REPORT: Import succeeded (HeadlessAnalyzer)  
