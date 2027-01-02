@@ -1,0 +1,31 @@
+== capd/d*
+Mesen 0 ry read: $33FF
+명령 실행 비율 4070/10280, 루틴 101/224
+일부만 실행: add_hl_a(5/14) add_de_a(5/7) add_score(58/152) objB_vs_probes(50/129) objA_apply_hit_flags(34/110) item_check_pickup(77/108) item_pickup(23/66) item_fx_counter_01_0C(5/10) item_count_inc(9/22) item_check_limit(45/92) noop_hook_item_counter(1/2) player_timers_and_death_check(38/63) player_jump_cancel_on_attr_bit1(4/7) player_anim_death(13/33) player_shot_terrain_interact(138/264)
+사례 13924/13924
+player   일치  3481 불일치    0  cycle 평균   3289 최대 (4110, 'capd/d06/00875_player_in.bin')
+weapon   일치  3481 불일치    0  cycle 평균   4231 최대 (17634, 'capd/d16/01449_weapon_in.bin')
+sprites  일치  3481 불일치    0  cycle 평균   7625 최대 (15342, 'capd/d12/00959_sprites_in.bin')
+collide  일치  3481 불일치    0  cycle 평균   8554 최대 (18460, 'capd/d02/00441_collide_in.bin')
+collide  표본  2410  PCE cycle / Z80 cycle: 합계 기준 0.867  최대 0.928
+player   표본  3481  PCE cycle / Z80 cycle: 합계 기준 0.482  최대 0.511
+sprites  표본  3267  PCE cycle / Z80 cycle: 합계 기준 0.906  최대 1.073
+weapon   표본  3470  PCE cycle / Z80 cycle: 합계 기준 0.727  최대 0.846
+전체 비율 0.749, 가장 나쁜 표본 1.073
+로직 구간 합 (인터럽트 2번 포함) 상위 1번째/24420:   36946us = Z80 132251 → PCE 약  99024 (나쁜 비율로 141878)  ('d13', 555)
+로직 구간 합 (인터럽트 1번 포함) 상위 25번째/24420:   29488us = Z80 105555 → PCE 약  79035 (나쁜 비율로 113239)  ('d16', 753)
+로직 구간 합 (인터럽트 1번 포함) 상위 245번째/24420:   25568us = Z80  91523 → PCE 약  68529 (나쁜 비율로  98186)  ('d16', 425)
+로직 구간 합 (인터럽트 1번 포함) 상위 12211번째/24420:   15691us = Z80  56167 → PCE 약  42056 (나쁜 비율로  60256)  ('d10', 955)
+== capf/f*
+Mesen 0 ry read: $30A3
+명령 실행 비율 4930/10280, 루틴 119/224
+일부만 실행: add_hl_a(10/14) add_de_a(5/7) enemyA_on_hit(90/166) objB_vs_probes(50/129) item_pickup(46/66) player_jump_cancel_on_attr_bit1(4/7) player_anim_death(13/33) player_shot15_init_then_move(40/78) player_shot_terrain_interact(196/264)
+사례 6584/6584
+player   일치  1993 불일치    0  cycle 평균   3328 최대 (4436, 'capf/f09/00530_player_in.bin')
+weapon   일치  1197 불일치    0  cycle 평균   4759 최대 (17434, 'capf/f07/00099_weapon_in.bin')
+sprites  일치   780 불일치    0  cycle 평균   5322 최대 (15386, 'capf/f11/00031_sprites_in.bin')
+collide  일치  2614 불일치    0  cycle 평균   7134 최대 (17203, 'capf/f08/01201_collide_in.bin')
+타일 칸 일치 1018 불일치 6 {9: [15, 16], 10: [15, 16], 11: [15, 16]}
+세로 스크롤 줄 225 행 전송 단계 7
+R#7 배경색 15  객체 B [('종류 01', 'Y', 118, 'X', 96)]
+팔레트 다른 색 [(0, '038', '000')]

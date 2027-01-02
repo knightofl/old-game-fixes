@@ -1,0 +1,11 @@
+사례 76969/76969
+player   일치  9902 불일치    0  cycle 평균   3357 최대 (4417, '/tmp/opencode/c3/
+weapon   일치  7205 불일치    0  cycle 평균   4626 최대 (17300, '/tmp/opencode/c5
+sprites  일치  6046 불일치    0  cycle 평균   5848 최대 (15955, '/tmp/opencode/c6
+collide  일치 13453 불일치    0  cycle 평균   6491 최대 (18322, '/tmp/opencode/c3
+spawn    일치  6739 불일치    0  cycle 평균   1652 최대 (27909, '/tmp/opencode/c5
+enemyA   일치 11882 불일치    0  cycle 평균   4270 최대 (39093, '/tmp/opencode/c3
+eshot    일치  5468 불일치    0  cycle 평균    773 최대 (3355, '/tmp/opencode/c5/
+enemyB   일치  9746 불일치    0  cycle 평균   4021 최대 (30739, '/tmp/opencode/c5
+items    일치  6494 불일치    0  cycle 평균   1133 최대 (6072, '/tmp/opencode/c6/
+area     일치    34 불일치    0  cycle 평균 416585 최대 (516223, '/tmp/opencode/w
