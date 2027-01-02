@@ -1,0 +1,23 @@
+# 작업 기록
+- ROM 해제, 하드웨어 자료 정리(`references/`), Ghidra 프로젝트 2개 생성
+- 코드 범위와 간접 점프 표 확정, 소스 생성기/어셈블러로 원본 일치 확인
+- 사운드 CPU 주석 완료
+- 그래픽/PROM 추출 도구 작성, 왕복 일치 확인
+- 메인 CPU 주석 9개 구획 완료. 이름 통일: upright -> cocktail_mode, stage_count -> loops_done
+- 생성기 수정: 문자열 안의 "@1984"를 주소 표시로 바꾸던 오류
+- 버그 후보를 코드로 재확인하고 docs/findings.md에 정리. 최종 재조립과 Ghidra DB 저장 확인
+- 남은 버그 후보 7건을 코드로 재확인: 5건 인정, $6253(넘침)과 $78A5 제외, $6273 추가
+- 사운드 CPU의 모든 루틴에 머리 주석 추가
+- 사용자 승인으로 MAME 실행 확인: tools/mame.sh, tools/mame/*.lua, 결과는 references/runtime-findings.md
+- 원작 버그 수정판 도구 tools/bugfix.py 작성, MAME에서 원본과 비교해 확인
+- mikiehs 소스 작성(hs/): tools/port_set.py로 주석을 옮기고 다른 곳을 새로 분석, MAME 화면으로 확인(버튼 2 = 고함). docs/mikiehs.md
+- tools/bugfix.py가 mikiehs도 지원(hs/tools/bugfix.py), MAME에서 원본과 비교해 확인
+- mikiehs 복제 방지/숨은 기능/고함 대상 MAME 확인, 고함 대상 표 주석 오류(obj1 -> obj10) 수정, tools/audit.py 추가
+- PC 엔진판(pce/) 작성: 6809 코드 자동 번역, 화면과 커널은 새로 쓰고 사운드 프로그램은 손으로 옮김. MAME에서 아케이드와 RAM, 화면, 칩 레지스터를 비교해 확인
+- 이식 중 찾은 것: 점프 표 $F295의 항목 수를 3에서 5로 고침(map), 효과음 $0B의 원작 버그 2건($1D83, $1DAF)을 주석과 docs/findings.md에 추가
+- 작업 폴더 정리: 실행 기록(runtime), 빌드 중간 파일, 한 번만 쓴 도구(port_set.py, audit.py 등)를 지우고 남은 파일로 다시 빌드해 확인. tools/mame.sh는 프로젝트의 mikie.zip을 바로 쓴다
+- PC 엔진판: 교실 첫 줄이 깜빡이던 오류 수정(irq_vdc의 대기 14 -> 30회. 스크롤이 정해지는 순간과 겹쳐 있었고, 비교 도구가 그 줄을 빼고 견줘서 놓쳤다). framematch.py는 이제 방의 첫 줄과 표시판도 견준다. raster.lua 추가
+- PC 엔진판에 신입사원 석돌이(mikiej) 추가: 그림만 바꿔 같은 소스에서 두 ROM을 만든다. 아케이드 mikiej와 RAM, 화면 비교
+- PC 엔진판: 대기 화면 맨 아랫줄의 "FREE PLAY"를 뺐다(config.py의 75BC). 두 판 모두 아케이드와 RAM 비교, 일치
+- PC 엔진판 음악 음량을 키워 봤다가 원작과 비슷한 크기를 유지하기로 해 되돌림(ROM 변화 없음)
+- PC 엔진판 1.0 확정. 이후 버그 수정마다 0.01씩 올린다(pce/CHANGELOG.md)

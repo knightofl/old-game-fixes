@@ -1,0 +1,1525 @@
+# 구획 7: 적의 추적/순찰 AI ($AAD5-$B702)와 그 데이터 ($EF68-$F2C6)
+# 방향 번호: 0 오른쪽, 1 아래, 2 왼쪽, 3 위. Y는 위로 갈수록 커진다.
+
+# ---- RAM
+R 2956 want_dir_h 목표 쪽 가로 방향(0 오른쪽, 2 왼쪽). 복도 AI에서는 가상 목표의 Y, 그 밖에서는 임시 변수
+R 2957 want_dir_v 목표 쪽 세로 방향(1 아래, 3 위). 다른 루틴에서는 임시 변수
+R 2958 cost_a 우회 거리 비교용 임시 변수
+R 2959 cost_b 우회 거리 비교용 임시 변수
+R 295C probe_x 벽/장애물 검사 지점 X
+R 295D probe_y 검사 지점 Y
+R 2986 enter_step 적이 문에서 나오는 연출 단계 (0 = 평상시)
+R 2C04 obj0_x 주인공 X
+R 2C06 obj0_y 주인공 Y
+R 2C48 obj1_ix 첫째 추적자 객체의 색인 기준(시작 + $10)
+R 2E08 obj9_ix 객체 9의 색인 기준
+R 2E40 obj10_ix 객체 10의 색인 기준
+R 2FE8 sub1_ix 던진 물건 객체의 색인 기준
+R 30AB room_timer 방에 머문 프레임 수 (16비트). 커지면 적이 빨라진다
+R 3100 aim_lock 조준 계산(작업 $10)을 누가 쓰는 중이면 0이 아님
+R 3101 aim_shot 조준 결과(속도)를 받을 객체 포인터
+R 3104 volley_step 일제 투척 단계 (volley_tbl의 색인)
+R 3115 volley_src 던지는 객체 포인터. 이 주소를 객체 시작처럼 써서 +4/+6에 목표 좌표를 둔다
+R 3118 volley_time 일제 투척이 끝날 때까지의 프레임
+R 311F patrol_leg 순찰 목표 (0 = 왼쪽 지점, 1 = 오른쪽 지점)
+R 31DB swoop_on 1 = 돌아가던 적이 주인공을 직접 쫓는 중
+R 31DC swoop_time 직접 쫓는 남은 프레임
+
+# ---- 소스 파일
+S AAD5 enemy_path
+S ADA4 enemy_rooms
+S B42B enemy_corridor
+S EF68 data_enemies
+
+# ---- 길 찾기
+L AAD5 choose_dir
+H AAD5 ---- choose_dir: 목표를 향해 장애물을 돌아가는 방향을 고른다
+H AAD5 앞서 $AA8C가 목표 좌표(chase_x, chase_y)에서 want_dir_h, want_dir_v와 이동 구간(tmp_50-tmp_53), 꺾는 점($2954/$2955)을 만들어 둔다.
+H AAD5 입력 X = 객체+$10. 결과는 -3,X(방향). 지금 방향으로 간 뒤 한 번 꺾는 길이 비어 있으면 방향을 바꾸지 않는다.
+H AAD5 tmp_50/51 = 구간의 큰/작은 X, tmp_52/53 = 큰/작은 Y.
+C AAD5 현재 방향별 처리
+L AADD choose_dir_tbl
+H AADD choose_dir의 방향별 루틴 (오른쪽, 아래, 왼쪽, 위)
+L AAE5 choose_right
+H AAE5 ---- choose_right: 오른쪽으로 가는 중
+C AAE7 목표가 오른쪽이 아니면
+C AAEB 방향을 새로 고른다
+C AAED 6픽셀 앞을 살핀다
+C AAF1 벽이나 장애물인가
+C AAF4 막혔으면 위나 아래로 우회
+C AAF8 가로 구간에 장애물의 왼쪽 변이 걸리는가
+C AAFB 걸려도 닿을 때까지는 계속 간다
+C AAFD 꺾은 뒤의 세로 구간도 검사
+C AB00 비어 있으면 방향 유지
+L AB02 choose_right_turn
+C AB02 여기서 꺾는 것을 검토
+L AB05 choose_up
+H AB05 ---- choose_up: 위로 가는 중
+C AB07 목표가 위쪽인가
+C AB0B 아니면 방향을 새로 고른다
+C AB0D 6픽셀 위를 살핀다
+C AB11 벽이나 장애물인가
+C AB14 막혔으면 좌우로 우회
+C AB18 세로 구간 검사
+C AB1D 꺾은 뒤의 가로 구간 검사
+C AB20 비어 있으면 방향 유지
+L AB22 choose_up_turn
+C AB22 여기서 꺾는 것을 검토
+L AB25 choose_left
+H AB25 ---- choose_left: 왼쪽으로 가는 중
+C AB27 목표가 왼쪽인가
+C AB2B 아니면 방향을 새로 고른다
+C AB2D 6픽셀 왼쪽을 살핀다
+C AB31 벽이나 장애물인가
+C AB34 막혔으면 위나 아래로 우회
+C AB38 가로 구간 검사
+C AB3D 꺾은 뒤의 세로 구간 검사
+C AB40 비어 있으면 방향 유지
+L AB42 choose_left_turn
+C AB42 여기서 꺾는 것을 검토
+L AB45 choose_keep
+L AB46 choose_down
+H AB46 ---- choose_down: 아래로 가는 중
+C AB48 목표가 아래쪽인가
+C AB4C 아니면 방향을 새로 고른다
+C AB4E 6픽셀 아래를 살핀다
+C AB52 벽이나 장애물인가
+C AB55 막혔으면 좌우로 우회
+C AB59 세로 구간 검사
+C AB5E 꺾은 뒤의 가로 구간 검사
+C AB61 비어 있으면 방향 유지
+L AB63 choose_down_turn
+C AB63 여기서 꺾는 것을 검토
+
+L AB66 leg_hits_left_edge
+H AB66 ---- leg_hits_left_edge: 오른쪽으로 가는 가로 구간이 장애물의 왼쪽 변과 만나는가
+H AB66 장애물은 zone_ptr의 4바이트 항목 {위 Y, 아래 Y, 왼쪽 X, 오른쪽 X}, 0으로 끝난다. C = 1이면 만난다.
+C AB68 가로 구간의 Y
+L AB6A leg_hits_left_edge_loop
+C AB6A 장애물보다 위면 안 걸린다
+C AB6E 장애물보다 아래면 안 걸린다
+C AB72 왼쪽 변이 구간 안에 있는가
+C AB78 구간의 왼쪽 끝과 비교
+C AB7C C = 1: 막힘
+L AB7E leg_hits_left_edge_next
+C AB7E 다음 장애물
+C AB84 C = 0: 비어 있음
+L AB86 leg_hits_right_edge
+H AB86 ---- leg_hits_right_edge: 왼쪽으로 가는 가로 구간이 장애물의 오른쪽 변과 만나는가
+H AB86 ? 원작 버그로 보인다: Y($2955)를 읽어야 할 자리에서 구간의 큰 X(tmp_50)를 읽어 Y 범위와 비교한다.
+C AB88 ? $2955의 잘못으로 보임
+L AB8A leg_hits_right_edge_loop
+C AB8A X 값을 장애물의 위 Y와 비교하는 셈
+C AB8E 아래 Y와 비교
+C AB92 오른쪽 변이 구간 안에 있는가
+C AB98 구간의 왼쪽 끝과 비교
+C AB9C C = 1: 막힘
+L AB9E leg_hits_right_edge_next
+C AB9E 다음 장애물
+C ABA4 C = 0: 비어 있음
+L ABA6 leg_up_blocked
+H ABA6 ---- leg_up_blocked: 위로 가는 세로 구간이 장애물과 만나는가
+H ABA6 ? 원작 버그로 보인다: $ABB0이 BHI가 아니라 BCS라서 X가 오른쪽 변 이상일 때만 걸린다.
+C ABA8 세로 구간의 X
+L ABAA leg_up_blocked_loop
+C ABAA 왼쪽 변보다 왼쪽이면 안 걸린다
+C ABAE 오른쪽 변과 비교
+C ABB0 ? BHI여야 맞는 분기
+C ABB2 위쪽 변이 구간 안에 있는가
+C ABB8 구간의 아래 끝과 비교
+C ABBC C = 1: 막힘
+L ABBE leg_up_blocked_next
+C ABBE 다음 장애물
+C ABC4 C = 0: 비어 있음
+L ABC6 leg_down_blocked
+H ABC6 ---- leg_down_blocked: 아래로 가는 세로 구간이 장애물의 아래쪽 변과 만나는가
+C ABC8 세로 구간의 X
+L ABCA leg_down_blocked_loop
+C ABCA 장애물의 왼쪽이면 안 걸린다
+C ABCE 장애물의 오른쪽이면 안 걸린다
+C ABD2 아래쪽 변이 구간 안에 있는가
+C ABD8 구간의 아래 끝과 비교
+C ABDC C = 1: 막힘
+L ABDE leg_down_blocked_next
+C ABDE 다음 장애물
+C ABE4 C = 0: 비어 있음
+L ABE6 second_leg_v_blocked
+H ABE6 ---- second_leg_v_blocked: 가로로 간 뒤 꺾어서 갈 세로 구간이 장애물의 위쪽 변과 만나는가
+C ABE8 꺾는 점의 X(목표 X)
+L ABEA second_leg_v_blocked_loop
+C ABEA 장애물의 왼쪽이면 안 걸린다
+C ABEE 장애물의 오른쪽이면 안 걸린다
+C ABF2 위쪽 변이 구간 안에 있는가
+C ABF8 구간의 아래 끝과 비교
+C ABFC C = 1: 막힘
+L ABFE second_leg_v_blocked_next
+C ABFE 다음 장애물
+C AC04 C = 0: 비어 있음
+L AC06 second_leg_h_blocked
+H AC06 ---- second_leg_h_blocked: 세로로 간 뒤 꺾어서 갈 가로 구간이 장애물의 왼쪽 변과 만나는가
+C AC08 꺾는 점의 Y(목표 Y)
+L AC0A second_leg_h_blocked_loop
+C AC0A 장애물보다 위면 안 걸린다
+C AC0E 장애물보다 아래면 안 걸린다
+C AC12 왼쪽 변이 구간 안에 있는가
+C AC18 구간의 왼쪽 끝과 비교
+C AC1C C = 1: 막힘
+L AC1E second_leg_h_blocked_next
+C AC1E 다음 장애물
+C AC24 C = 0: 비어 있음
+
+L AC26 turn_dir
+H AC26 ---- turn_dir: 가로로 가던 중이면 세로로, 세로면 가로로 꺾는다
+H AC26 꺾으려는 쪽 16픽셀 안에 장애물이 붙어 있으면 그 장애물(U)을 돌아가는 우회 루틴으로 넘긴다.
+C AC28 비트 0 = 세로 방향
+C AC2B 세로로 가던 중이면 가로로 꺾기
+C AC2D 목표가 아래쪽인가
+C AC31 위쪽이면 따로
+L AC33 turn_down_loop
+C AC33 장애물 위쪽 변까지의 거리
+C AC39 16픽셀 안에 붙어 있는가
+C AC3D X가 장애물 폭 안에 있는가
+C AC43 오른쪽 변과 비교
+C AC47 바로 아래가 장애물: 좌우 우회
+L AC4A turn_down_next
+C AC4A 다음 장애물
+C AC50 비어 있으면 아래로
+L AC55 turn_up_loop
+C AC55 장애물 아래쪽 변까지의 거리
+C AC5B 16픽셀 안에 붙어 있는가
+C AC5F X가 장애물 폭 안에 있는가
+C AC65 오른쪽 변과 비교
+C AC69 바로 위가 장애물: 좌우 우회
+L AC6C turn_up_next
+C AC6C 다음 장애물
+C AC72 비어 있으면 위로
+L AC77 turn_horizontal
+C AC77 0 = 목표가 오른쪽
+L AC7B turn_right_loop
+C AC7B 장애물 왼쪽 변까지의 거리
+C AC81 16픽셀 안에 붙어 있는가
+C AC85 Y가 장애물 높이 안에 있는가
+C AC8B 아래쪽 변과 비교
+C AC8F 바로 오른쪽이 장애물: 상하 우회
+L AC92 turn_right_next
+C AC92 다음 장애물
+C AC98 비어 있으면 오른쪽으로
+L AC9B turn_left_loop
+C AC9B 장애물 오른쪽 변까지의 거리
+C ACA1 16픽셀 안에 붙어 있는가
+C ACA5 Y가 장애물 높이 안에 있는가
+C ACAB 아래쪽 변과 비교
+C ACAF 바로 왼쪽이 장애물: 상하 우회
+L ACB2 turn_left_next
+C ACB2 다음 장애물
+C ACB8 비어 있으면 왼쪽으로
+
+L ACBD detour_h
+H ACBD ---- detour_h: 위아래가 막혔을 때 장애물 U의 왼쪽과 오른쪽 중 가까운 쪽으로 돈다
+H ACBD 거리 = (자기 -> 변) + (변 -> 목표). 목표가 장애물 폭 밖이면 그냥 목표 쪽으로 간다.
+H ACBD ? 벽 때문에 막혀 들어온 경우($AD25)에는 U가 장애물이 아니라 벽 표 등을 가리킨 채다.
+C ACBD 목표 X
+C ACC1 목표가 장애물 왼쪽 바깥
+C ACC5 목표가 장애물 오른쪽 바깥
+C ACC7 목표에서 왼쪽 변까지
+C ACC9 자기 자리에서 왼쪽 변까지
+C ACCF 왼쪽으로 도는 거리
+C ACD3 자기 자리에서 오른쪽 변까지
+C ACD7 목표에서 오른쪽 변까지
+C ACDD 오른쪽으로 도는 거리
+C ACE1 왼쪽이 더 짧다
+C ACE3 오른쪽으로
+L ACE6 detour_go_left
+C ACE6 왼쪽으로
+L ACEB detour_v
+H ACEB ---- detour_v: 좌우가 막혔을 때 장애물 U의 위와 아래 중 가까운 쪽으로 돈다
+C ACEB 목표 Y
+C ACEF 목표가 장애물보다 아래
+C ACF3 목표가 장애물보다 위
+C ACF5 목표에서 아래쪽 변까지
+C ACF7 자기 자리에서 아래쪽 변까지
+C ACFD 아래로 도는 거리
+C AD01 자기 자리에서 위쪽 변까지
+C AD05 목표에서 위쪽 변까지
+C AD0B 위로 도는 거리
+C AD0F 아래가 더 짧다
+C AD11 위로
+L AD16 detour_go_down
+C AD16 아래로
+L AD1B detour_toward_v
+C AD1B 목표 쪽 세로 방향 그대로
+L AD20 detour_toward_h
+C AD20 목표 쪽 가로 방향 그대로
+
+L AD25 point_blocked
+H AD25 ---- point_blocked: 점 (A = X, B = Y)가 방의 벽 밖이거나 장애물 안이면 C = 1
+H AD25 좌우 벽은 비스듬해서 Y 8픽셀마다 왼쪽 한계를 표($D9FF, 방 6은 $DA16)로 두고 오른쪽은 뒤집어 쓴다.
+C AD25 검사 지점 저장
+C AD29 방 6만 위쪽 한계가 다르다
+C AD2D 방 6의 위쪽 벽 Y
+L AD33 point_wall_top
+C AD33 그 밖의 방의 위쪽 벽 Y
+L AD37 point_wall_side
+C AD39 화면 오른쪽 절반
+C AD3B 이 높이의 왼쪽 벽 X
+C AD3F 벽 안쪽이면 장애물 검사로
+L AD41 point_is_blocked
+C AD41 C = 1: 막힘
+L AD43 point_wall_right
+C AD47 왼쪽 한계를 뒤집으면 오른쪽 벽 X
+C AD4A 벽 바깥
+L AD4C point_check_zone
+C AD4C 방별 장애물 검사(zone_func_tbl에서 고른 것)
+L AD50 wall_table
+H AD50 ---- wall_table: U = 이 방의 벽 표, B = Y / 8
+C AD52 보통 방의 왼쪽 벽 X 표
+C AD57 방 6은 다른 표
+L AD5E wall_table_index
+C AD5E Y 8픽셀 단위
+
+L AD66 zone_check_room0
+H AD66 ---- zone_check_room0: 방 0의 장애물 검사. Y에 따라 목록의 필요한 줄부터 본다
+C AD6B Y > $68이면 위쪽 줄부터
+C AD6F Y > $40이면 가운데 줄부터
+C AD73 나머지는 아래쪽 줄
+L AD78 zone_check_room0_mid
+L AD7B point_in_zones
+H AD7B ---- point_in_zones: probe_x와 B(Y)가 U부터의 장애물 중 하나 안에 있으면 C = 1
+C AD7D 왼쪽 변
+C AD81 오른쪽 변
+C AD85 위쪽 변
+C AD89 아래쪽 변
+C AD8D C = 1: 장애물 안
+L AD8F point_in_zones_next
+C AD8F 다음 장애물, 0이면 끝
+C AD95 C = 0: 비어 있음
+L AD97 zone_check_room1
+H AD97 ---- zone_check_room1: 방 1은 장애물 검사를 하지 않는다 (앞선 비교에서 C = 0)
+L AD98 zone_check_room2
+H AD98 ---- zone_check_room2: 방 2도 장애물이 없다
+C AD98 C = 0
+L AD9A zone_check_room3
+H AD9A ---- zone_check_room3: 방 3도 검사하지 않는다
+L AD9B zone_check_list
+H AD9B ---- zone_check_list: 방 4의 검사. zone_ptr 목록 전체를 본다
+C AD9D 초기화 때 고른 이 방의 목록
+L ADA2 zone_check_room56
+H ADA2 ---- zone_check_room56: 방 5와 6도 목록 전체를 본다
+
+# ---- 공용 보조 루틴
+L ADA4 step_students
+H ADA4 ---- step_students: 객체 2-10의 애니메이션을 한 단계 진행 (방 0)
+C ADA7 아홉 명
+L ADA9 step_objs
+H ADA9 ---- step_objs: X부터 A개 객체의 애니메이션 진행. +$23이 0이 아닌 객체는 건너뛴다
+L ADAB step_objs_loop
+C ADAB 쓰지 않는 객체
+C ADAF ? +$23 = 멈춰 있는 시간 등, 0이 아니면 그림을 그대로 둔다
+L ADB7 step_objs_next
+C ADB7 다음 객체($38바이트)
+L ADBF level_param
+H ADBF ---- level_param: 난이도에 맞는 값을 표에서 읽는다
+H ADBF 입력 Y = 포인터 표, B = 항목 번호. 색인 = 현재 난이도($2974) / 2 + 항목별 보정($31E2+B), 최대 15. 결과 B.
+C ADC0 항목별 16바이트 표
+C ADC3 시간이 지나면 올라가는 난이도
+C ADC5 두 단계마다 표 한 칸
+C ADCA 항목별 보정(홀수 난이도면 일부 항목이 1)
+C ADCC 표의 마지막 칸을 넘지 않게
+L ADD2 level_param_get
+C ADD2 결과
+
+# ---- 방별 적 처리
+L ADD5 room1_enemies
+H ADD5 ---- room1_enemies: 방 1(복도)의 적. 객체 2/3의 투척, 추적자 obj1, 추적자 obj13
+C ADD5 문에서 나타나 던지는 적(객체 2, 3)
+C ADDB 추적자 1: 문에서 나오는 단계별 처리
+C ADE3 연출로 멈춰 있는 동안은 추적자 2도 쉰다
+C ADE8 추적자 2
+L ADEB room1_obj1
+H ADEB ---- room1_obj1: 방 1에서 평상시의 obj1
+C ADEB 멈춤 표시
+C ADF0 복도 추적
+L ADF3 room1_done
+L ADF4 room2_enemies
+H ADF4 ---- room2_enemies: 방 2의 적. 순찰하다 쫓는 obj13, 춤추는 객체 3-11, 문에서 나온 obj1
+C ADF4 순찰자
+C ADF6 춤추는 무리와 애니메이션
+C ADFB obj1의 단계별 처리
+L AE03 room2_obj1
+H AE03 ---- room2_obj1: 방 2에서 평상시의 obj1. 장애물을 돌아 주인공을 쫓는다
+C AE08 아직 나오지 않음
+C AE0C 쓰러진 상태인가
+C AE12 +$22 비트 0 = 박치기를 맞아 비틀거리는 중
+C AE19 주인공 추적(6프레임마다 방향 결정)
+L AE1C room2_dancers
+H AE1C ---- room2_dancers: 춤추는 객체의 이동과 애니메이션
+C AE1C 객체 3-11의 회전 이동과 주인공 붙잡기
+C AE22 obj13 하나
+C AE29 객체 3부터 아홉 개
+L AE2E enemy_idle
+
+L AE2F enter_open_door
+H AE2F ---- enter_open_door: 등장 1단계. 문을 연다
+C AE2F 문 여는 연출 시작
+C AE32 1프레임 뒤 다음 단계
+L AE34 enter_next
+C AE34 +$1B = 단계 대기 시간 (4단계에서는 출발 Y)
+L AE38 enter_ret
+L AE39 enter_spawn
+H AE39 ---- enter_spawn: 등장 2단계. 문 자리에 obj1을 만든다
+C AE3D 문 위치에 추적자 만들기
+C AE40 $20프레임 서 있는다
+L AE44 enter_wait
+H AE44 ---- enter_wait: 등장 3단계. 문 안에 잠시 서 있다가 출발 Y를 적어 둔다
+C AE48 걸은 거리를 재기 위한 출발 Y
+L AE4C enter_walk
+H AE4C ---- enter_walk: 등장 4단계. 8픽셀 내려온 뒤 문을 닫고 평상시로 돌아간다
+C AE4E 프레임마다 1/4픽셀 아래로
+C AE53 두 번째 스프라이트는 16픽셀 위
+C AE58 출발 Y에서 내려온 거리
+C AE5C 8픽셀이면 충분
+C AE60 문 닫기
+C AE63 등장 끝, 이제부터 추적
+
+L AE66 room2_patrol
+H AE66 ---- room2_patrol: 방 2의 obj13. 두 지점 ($58,$9C)와 ($A8,$9C)를 오가다가 주인공이 가까이 오면 쫓는다
+H AE66 주인공 Y가 난이도별 경계보다 위이거나 방에 오래 있으면 추적으로 바뀐다.
+C AE66 방에 머문 시간
+C AE69 약 2분 15초
+C AE6F 그 뒤로는 추적자 1도 최고 속도
+C AE75 obj13도 최고 속도
+L AE7B room2_patrol_state
+C AE80 쓰러진 상태
+C AE82 일어나기 처리
+C AE89 시간이 넘으면 순찰하지 않고
+C AE8D 계속 추적
+C AE91 항목 3 = 추적을 시작하는 Y 경계
+C AE9A 주인공이 경계보다 위에 있으면
+C AE9D 추적
+C AEA1 지금 향하는 지점
+C AEA6 방향이 바뀌는지 알기 위해 이전 방향 보관
+C AEAA 왼쪽 순찰 지점
+C AEAF 목표 방향과 구간 계산
+C AEB2 장애물을 피해 방향 결정
+C AEB7 그 방향으로 이동
+C AEBA 지점에 닿았는지: X는 8픽셀 안
+C AEC4 Y는 4픽셀 안
+C AECE 다음은 오른쪽 지점
+L AED1 room2_patrol_ret
+L AED2 room2_patrol_right
+C AED2 이전 방향 보관
+C AED6 오른쪽 순찰 지점
+C AEDB 목표 방향과 구간 계산
+C AEDE 장애물을 피해 방향 결정
+C AEE3 그 방향으로 이동
+C AEE6 지점에 닿았는지: X는 8픽셀 안
+C AEF0 Y는 4픽셀 안
+C AEFA 다음은 왼쪽 지점
+L AEFD enemies_ret
+L AEFE room3_enemies
+H AEFE ---- room3_enemies: 방 3(복도)의 적. 방 1과 같은 구성이고 길 표만 좌우가 바뀐다
+C AEFE 문에서 나타나 던지는 적(객체 2, 3)
+C AF04 추적자 1의 단계별 처리
+C AF0C 연출로 멈춰 있는 동안은 쉰다
+C AF11 추적자 2
+L AF14 room3_obj1
+H AF14 ---- room3_obj1: 방 3에서 평상시의 obj1
+C AF14 멈춤 표시
+C AF19 복도 추적
+L AF1C room4_enemies
+H AF1C ---- room4_enemies: 방 4의 적 obj1, obj9, obj13 (방 5도 요리사 처리 뒤에 이리로 온다)
+C AF1F 항목 0 = obj1의 속도
+C AF24 난이도에 맞는 속도로
+C AF27 obj1의 단계별 처리
+C AF32 obj9는 주인공 위쪽으로 돌아서 온다
+C AF38 obj13은 곧장 추적
+L AF3A room4_obj1
+H AF3A ---- room4_obj1: 방 4와 5에서 평상시의 obj1. 던지기를 겸한 추적
+C AF3D 방에 머문 시간
+C AF40 $2001프레임을 넘으면
+C AF46 세 추적자 모두 최고 속도
+C AF51 이때 X는 obj13에 남는다
+L AF54 room4_obj1_throw
+C AF54 ? 시간이 지난 뒤에는 obj1이 아니라 obj13의 사용 여부를 보게 된다
+C AF58 던지기 처리(객체 sub0)
+C AF60 쓰러진 상태
+C AF66 던지는 자세 중
+C AF69 아니면 추적
+L AF6C set_max_speed
+H AF6C ---- set_max_speed: 객체의 속도 단계를 9로 올린다
+C AF6C +$27: 비트 5-7 = 캐릭터 종류, 비트 0-3 = 속도 단계
+C AF71 속도 단계 9
+C AF76 속도 성분 다시 계산
+
+L AF79 chase_player
+H AF79 ---- chase_player: 장애물을 돌아 주인공을 쫓는 기본 추적
+H AF79 X = 객체+$10. 3프레임마다 방향을 정한다. +$26이 0이 아니면 단순 추적(chase_greedy)을 쓴다.
+C AF79 없는 객체
+C AF7F 쓰러진 상태
+L AF85 chase_active
+C AF85 비틀거리는 중이면 멈춤
+C AF8C 추적 방식
+C AF91 단순 추적
+L AF94 chase_smart
+C AF94 방향 결정까지 남은 프레임
+C AF98 3프레임마다
+C AF9C 이전 방향 보관
+C AFA0 목표 = 주인공
+L AFA6 chase_to_point
+C AFA6 목표 좌표 저장
+C AFA8 목표 방향과 구간 계산
+C AFAB 장애물을 피해 방향 결정
+L AFAE chase_apply
+C AFAE A = 이전 방향
+L AFB0 move_new_dir
+H AFB0 ---- move_new_dir: 새 방향(-3,X)과 이전 방향(A)으로 이동 루틴을 부른다
+H AFB0 방향이 바뀌면 -3,X를 이전 값으로 되돌려 두어 이동 루틴이 변화를 알아채고 그림을 바꾸게 한다.
+C AFB0 방향이 그대로인가
+C AFB6 A = 새 방향
+C AFB8 이전 방향으로 되돌려 둔다
+L AFBA move_dir
+C AFBA 방향 번호를 조이스틱 비트로
+C AFBF 이동, 벽 처리, 애니메이션
+L AFC2 move_ret
+L AFC3 move_same_dir
+C AFC3 결정하지 않는 프레임은 가던 대로
+
+L AFC7 chase_flank
+H AFC7 ---- chase_flank: 주인공의 $16픽셀 위를 먼저 노리고, 거기 닿으면 $18프레임 동안 곧장 쫓는다
+H AFC7 방 4, 5의 obj9와 방 6의 obj2가 쓴다.
+C AFC7 이미 직접 쫓는 중인가
+C AFCC 위쪽 지점으로 이동
+C AFCE 지점과의 X 차이 4픽셀 안
+C AFD9 지점과의 Y 차이 4픽셀 안
+C AFE6 $18프레임 직접 추적
+C AFEB 직접 추적 시작
+L AFEE flank_ret
+L AFEF move_above_player
+H AFEF ---- move_above_player: 주인공 위쪽 지점을 목표로 이동. 그 지점이 막혔으면 곧장 추적
+C AFF2 $16픽셀 위
+C AFF7 갈 수 있는 곳인가
+C AFFA 막혔으면 기본 추적
+C B000 쓰러진 상태
+C B004 이전 방향 보관
+C B008 검사했던 점이 목표
+L B00C flank_swoop
+C B00C 직접 추적
+C B00F 남은 시간
+C B014 다시 위쪽 지점을 노린다
+
+L B018 enemy_down
+H B018 ---- enemy_down: 쓰러진 적(+1 = $0A). 시간이 다 되면 일어난다
+C B018 누워 있는 시간
+C B01C 평상시로
+C B01E 새 그림부터 시작
+C B020 두 번째 스프라이트를 다시 몸 위로
+C B027 16픽셀 위
+C B02C 가던 방향의 걷는 그림
+C B031 두 번째 스프라이트 Y를 다시 맞춘다
+C B038 다음 프레임에 방향 결정
+L B03B enemy_down_step
+C B03B 쓰러지는 애니메이션
+C B03E +$22 비트 1이 켜진 경우에만
+C B045 다음에 쓸 그림 데이터
+C B049 비트 7 = 마지막 그림(되돌아가는 프레임)
+C B04D 누운 그림: 두 번째 스프라이트를 옆으로 16픽셀
+C B054 Y는 같은 높이
+L B059 enemy_down_ret
+L B05A chase_greedy
+H B05A ---- chase_greedy: 6픽셀 앞만 살피며 쫓는 단순 추적. 8프레임마다 방향을 정한다
+C B05A 방향 결정까지 남은 프레임
+C B060 8프레임마다
+C B064 이전 방향 보관
+C B068 방향 결정
+C B06B 이동
+
+# ---- 방 5
+L B06E room5_enemies
+H B06E ---- room5_enemies: 방 5의 적. 좌우로 움직이며 던지는 obj10(조리대의 요리사)을 처리한 뒤 방 4와 같은 추적자들을 돌린다
+C B073 obj10이 쓰러졌는가
+C B077 던지기 단계
+C B079 좌우 이동
+L B07B room5_rest
+C B07B 던진 물건 두 개
+C B07E 추적자는 방 4와 같다
+L B081 room5_cook_down
+C B081 쓰러짐/일어나기
+L B086 cook_throw
+H B086 ---- cook_throw: obj10의 던지기 단계(+2) 처리
+L B092 cook_move
+H B092 ---- cook_move: obj10의 좌우 왕복. 속도는 마친 바퀴 수로 정한다
+C B092 끝에 닿으면 방향 전환
+C B097 마친 바퀴 수, 최대 3
+L B09F cook_move_speed
+C B0A0 16비트 속도
+C B0A2 +$13: 0 = 오른쪽, 아니면 왼쪽
+C B0A6 왼쪽이면 부호를 바꾼다
+L B0AB cook_move_add
+C B0AB X 갱신
+C B0AF 두 번째 스프라이트도 같은 X
+L B0B2 cook_move_ret
+L B0B3 cook_turn
+H B0B3 ---- cook_turn: 왕복 범위 X = $64-$9C의 끝에서 방향을 뒤집는다
+C B0B9 오른쪽 끝
+C B0BD 0이 아닌 값 = 왼쪽으로
+L B0C0 cook_turn_left
+C B0C0 왼쪽 끝
+C B0C4 오른쪽으로
+L B0C7 cook_wait
+H B0C7 ---- cook_wait: 던지기 0단계. 난이도별 간격이 찰 때까지 센다
+C B0C9 4프레임마다 센다
+C B0CF 항목 5 = 던지는 간격
+C B0D8 간격이 찼는가
+C B0DC 팔을 든 그림
+C B0E4 $20프레임 유지
+C B0E8 다음 단계
+L B0EA cook_ret
+L B0EB cook_animate
+C B0EB 기다리는 동안 애니메이션
+L B0EE cook_windup
+H B0EE ---- cook_windup: 던지기 1단계. 두 번째 자세
+C B0F2 $10프레임 유지
+C B0F6 던지기 직전 그림
+L B101 cook_release
+H B101 ---- cook_release: 던지기 2단계. 빈 물건 객체(sub1, sub2)를 찾아 던진다
+C B105 던진 그림
+C B10D 간격을 처음부터 다시 센다
+C B114 동시에 두 개까지
+L B116 cook_release_find
+C B118 이미 날아가는 중
+C B11A 타일 $A3, 속성 $70
+C B11F 사용 중 표시(0이 아닌 값)
+C B121 조준 단계부터
+C B123 손 위치 = 두 번째 스프라이트
+C B12C Y도 4픽셀 옮긴 자리
+C B132 종류 4: 맞는 소리를 고르는 번호
+C B136 조준할 때 쓸 던진 쪽 좌표
+L B139 cook_release_next
+C B139 다음 물건 칸
+L B140 room5_shots
+H B140 ---- room5_shots: sub1, sub2의 던진 물건 처리
+L B143 room5_shots_loop
+C B143 쓰지 않는 칸
+C B147 조준, 비행, 소멸
+L B14A room5_shots_next
+C B14D sub3부터는 다루지 않는다
+
+L B153 spawn_chaser
+H B153 ---- spawn_chaser: 주인공이 들어온 문 자리에 obj1을 만든다
+C B156 두 스프라이트 모두 사용
+C B15B 곧 방향을 정하도록 1
+C B15D 주인공이 들어온 문의 위치
+C B161 두 번째 스프라이트 X
+C B166 두 번째 스프라이트는 16픽셀 위
+C B16D 복도(방 1, 3)인가
+C B16F 아니면 방 3인지 본다
+L B173 spawn_chaser_room3
+L B177 spawn_chaser_corridor
+C B177 복도 추적은 아래로 가는 것부터 시작
+L B17B spawn_chaser_speed
+C B17E 방마다 다른 난이도 표
+C B185 항목 0 = 추적자 속도
+C B189 캐릭터 종류 1
+C B18E 복도에서 들어온 구간 번호
+C B192 +$17의 우회 방향 값
+C B196 방향 = 아래
+C B19A 아래로 걷는 그림
+C B1A2 속도 성분 계산
+
+L B1A6 greedy_dir
+H B1A6 ---- greedy_dir: 목표 쪽 두 방향 중 6픽셀 앞이 비어 있는 것을 고른다
+H B1A6 지금 방향이 목표 쪽이고 앞이 비어 있으면 유지, 막히면 다른 축으로, 그것도 막히면 그 반대로 간다.
+C B1A6 목표 = 주인공
+C B1AE 목표 쪽 가로/세로 방향 계산
+C B1B3 비트 0 = 세로로 가는 중
+C B1B6 같은 축에서 목표 쪽 방향
+L B1BA greedy_dir_h
+L B1BC greedy_dir_cmp
+C B1BE 목표에서 멀어지는 중
+C B1C0 바로 앞의 점
+C B1C5 비어 있으면 그대로
+C B1C7 다른 축의 목표 쪽 방향
+C B1CB 그쪽 앞을 검사
+C B1D4 막혔으면 그 반대쪽
+L B1D6 greedy_dir_set
+L B1D8 greedy_dir_ret
+L B1D9 ahead_point
+H B1D9 ---- ahead_point: 지금 방향으로 6픽셀 앞의 점 (A = X, B = Y)
+L B1DB ahead_point_dir
+H B1DB ---- ahead_point_dir: 방향 A로 6픽셀 앞의 점
+C B1DB 방향별 (dx, dy)
+L B1E6 other_axis_dir
+H B1E6 ---- other_axis_dir: 지금과 다른 축에서 목표 쪽 방향
+C B1E9 가로로 가는 중이면 세로 방향을
+C B1EB 세로로 가는 중이면 가로 방향을
+L B1EE other_axis_dir_v
+L B1F1 reverse_dir
+H B1F1 ---- reverse_dir: 방향 A의 반대
+L B1F6 greedy_dir_away
+C B1F6 목표에서 멀어지는 중이면 먼저 다른 축을 본다
+C B1FC 그쪽이 비었는가
+C B201 비었으면 바로 꺾는다
+C B203 아니면 가던 방향
+C B208 비었으면 유지
+C B20A 둘 다 막히면 다른 축의 반대쪽
+L B20E greedy_dir_store
+L B210 greedy_dir_done
+
+# ---- 방 6
+L B211 room6_enemies
+H B211 ---- room6_enemies: 방 6의 적 obj1, obj2, obj3과 장식 객체
+C B213 256프레임마다
+C B217 배경 소리 $2C
+L B21A room6_speed
+C B21D 방에 머문 시간
+C B220 이 방은 $0F00프레임이면
+C B226 셋 모두 최고 속도
+L B235 room6_move
+C B235 obj12, 13, sub0의 장식
+C B23B obj1은 곧장 추적
+C B241 obj2는 주인공 위쪽으로 돌아온다
+C B247 obj3도 곧장 추적
+
+# ---- 던진 물건
+H B24A 참조가 없는 코드: sub0의 던진 쪽을 obj1로 정하고 shot_update로 이어진다. 비슷한 일은 $A9DD에서 한다.
+C B24A 던진 물건 sub0
+C B24D 던진 쪽 = obj1의 두 번째 스프라이트
+L B252 shot_update
+H B252 ---- shot_update: 던진 물건 하나의 단계(+2) 처리. X = 물건+$10
+L B25A shot_aim
+H B25A ---- shot_aim: 0단계. 주인공을 향한 속도 계산을 작업 $10에 맡긴다
+C B25A 던진 쪽
+C B25C 목표 = 주인공의 두 번째 스프라이트
+C B260 다른 물건이 계산 중이면 기다린다
+C B265 두 점의 좌표와 거리 준비
+C B267 작업 $10 = 속도 계산
+C B26A 끝나면 작업이 0으로 만든다
+C B26C 계산기 점유
+C B272 계산 결과를 기다리는 단계로
+L B274 shot_aim_ret
+L B275 aim_setup
+H B275 ---- aim_setup: 던진 쪽 U와 목표 Y의 좌표를 조준 변수에 넣는다
+H B275 $310A/B = 출발점, $310C/D = 목표, $310E/F = 가로/세로 거리(어느 쪽이든 $80 이상이면 둘 다 절반), aim_shot = X
+C B275 출발 X
+C B27A 가로 거리의 절댓값
+L B27F aim_setup_y
+C B27F 출발 Y
+C B284 세로 거리의 절댓값
+L B289 aim_setup_scale_x
+C B289 가로 거리가 너무 크면
+C B28D 비율을 지키며 둘 다 절반
+L B28F aim_setup_scale_y
+C B28F 세로 거리도 같은 처리
+C B293 둘 다 절반
+L B295 aim_setup_store
+C B298 목표 좌표
+C B29F 속도를 받을 객체
+L B2A3 shot_launch
+H B2A3 ---- shot_launch: 1단계. 계산이 끝나면 소리를 내고 날아간다
+C B2A3 아직 계산 중
+C B2A7 계산기를 놓아준다
+C B2AC 던지는 소리 $06
+L B2B1 shot_ret
+L B2B2 shot_fly
+H B2B2 ---- shot_fly: 2단계. 벽이나 가구에 닿을 때까지 날아간다
+C B2B5 빙글빙글 도는 그림
+C B2B8 부딪혔는가(C = 1)
+L B2BD shot_hit
+H B2BD ---- shot_hit: 부딪힌 물건. $18프레임 남아 있다가 사라지게 하고 소리를 낸다
+C B2BD 남아 있는 시간
+C B2C1 다음 단계
+L B2C3 shot_hit_sound
+H B2C3 ---- shot_hit_sound: 물건 종류(+$0D의 아래 4비트: 0, 2, 4)에 맞는 소리
+C B2CA 종류가 곧 표의 바이트 위치
+L B2CC shot_linger
+H B2CC ---- shot_linger: 3단계. 부딪힌 자리에 잠시 남는다
+C B2D0 시간이 다 되면 지우기
+L B2D3 shot_remove
+H B2D3 ---- shot_remove: 4단계. 물건 칸을 비운다
+C B2D6 사용 안 함
+C B2D8 단계와 시간도 0
+
+# ---- 방 0의 일제 투척
+L B2DD volley_update
+H B2DD ---- volley_update: 방 0에서 학생들이 한꺼번에 던지는 공격 (volley_step별 처리)
+C B2DD 진행 단계
+L B2E6 volley_wait
+H B2E6 ---- volley_wait: 0단계. 조건이 맞으면 던질 학생을 찾는다
+H B2E6 첫 바퀴에서는 $2000프레임이 지난 뒤에만, 그 뒤 바퀴에서는 주인공 Y가 $90보다 클 때도 던진다.
+C B2E6 조준 계산기를 쓰는 중
+C B2EB 첫 바퀴인가
+C B2EF 방에 머문 시간
+C B2F6 오래 있었으면 주기적으로 공격
+C B2F8 주인공이 방 위쪽에 있는가
+C B2FD 거기 있으면 공격
+L B300 volley_timed
+C B302 256프레임마다 한 번
+C B306 목표 = 주인공의 두 번째 스프라이트 Y
+L B30B volley_high
+C B30E 목표를 주인공보다 $30픽셀 위로 잡는다
+L B310 volley_target
+C B310 가짜 객체의 Y 자리(volley_src + 6)
+C B316 가짜 객체의 X 자리(volley_src + 4)
+C B319 객체 2-10 = 학생 아홉 명
+L B31E volley_find
+C B31E 없는 학생
+C B322 +3이 0이 아니면 던지지 않는다
+C B326 던지는 학생
+C B329 첫 물건 칸
+C B32E 조준 계산기 점유
+C B334 조준 단계로
+L B337 volley_ret
+L B338 volley_find_next
+C B338 다음 학생
+L B33F volley_first_round
+C B342 첫 바퀴는 $2000프레임이 지나야
+C B346 주기적으로 공격
+L B349 volley_aim
+H B349 ---- volley_aim: 1단계. 학생 한 명분의 속도 계산을 요청한다
+C B349 결과를 받을 물건
+C B34C 던지는 학생
+C B34F volley_src를 객체로 보면 +4/+6이 목표 좌표
+C B356 작업 $10 = 속도 계산
+C B35E 결과 기다리기
+L B362 volley_next
+H B362 ---- volley_next: 2단계. 다음 학생이 있으면 다시 조준하고, 없으면 물건들을 한꺼번에 내보낸다
+C B362 아직 계산 중
+C B366 방금 계산한 학생의 다음부터
+L B36C volley_next_find
+C B36C 없는 학생
+C B370 던지지 않는 학생
+C B374 다음 물건 칸
+C B37A ? 다섯 칸까지 계산하지만 아래에서는 네 개만 내보낸다
+C B37D 칸이 남았으면 다시 조준
+L B381 volley_next_skip
+C B384 객체 10까지
+L B38A volley_launch
+C B38A 이번에는 +0 기준 주소
+C B38D 학생을 처음부터 다시 훑는다
+L B390 volley_launch_loop
+C B390 없는 학생
+C B394 던지지 않는 학생
+C B398 물건 사용 시작
+C B39A 출발점 = 학생의 두 번째 스프라이트
+C B39F 출발 Y
+C B3A4 타일 $A2, 속성 $70
+C B3A9 종류 0: 맞는 소리 $29
+C B3AE ? 결과를 쓰지 않는 비교(바로 다음 비교로 덮인다)
+C B3B1 네 개를 채우면 끝
+L B3B8 volley_launch_next
+C B3BB 객체 10까지
+L B3C1 volley_started
+C B3C1 공격이 이어지는 시간
+C B3C6 조준 계산기를 놓아준다
+C B3C9 비행 단계로
+L B3CD volley_aim_again
+C B3CD 다음 물건 칸
+C B3D0 다음 학생
+C B3D3 조준 단계로 되돌아간다
+L B3D6 volley_next_ret
+L B3D7 add_velocity
+H B3D7 ---- add_velocity: 속도(+$0E, +$10)를 좌표(+4, +6)에 더한다
+C B3D7 X
+C B3DD Y
+L B3E4 volley_fly
+H B3E4 ---- volley_fly: 3단계. $D0프레임 동안 물건 네 개를 움직인다
+C B3E7 공격 시간이 끝났는가
+C B3EC 처음 단계로
+L B3F0 volley_fly_all
+C B3F0 물건 네 칸
+L B3F4 volley_fly_loop
+C B3F4 쓰지 않는 칸
+C B3F8 물건마다의 단계
+C B3FB 비행, 멈춤, 소멸
+L B403 volley_shot_fly
+H B403 ---- volley_shot_fly: 날아가는 중. shot_fly와 같은 일을 한다
+C B403 도는 그림
+C B407 부딪혔는가
+C B40C 부딪힌 처리
+L B40F volley_shot_ret
+L B410 volley_shot_linger
+H B410 ---- volley_shot_linger: 부딪힌 자리에 잠시 남는다
+L B413 volley_shot_remove
+H B413 ---- volley_shot_remove: 물건 칸을 비운다
+L B416 volley_fly_next
+C B416 다음 물건 칸
+L B41E spin_shot
+H B41E ---- spin_shot: 8프레임마다 좌우와 상하를 함께 뒤집어 도는 것처럼 보이게 한다
+C B420 8프레임마다
+C B426 속성의 뒤집기 비트 두 개
+L B42A spin_shot_ret
+
+# ---- 복도 추적
+L B42B corridor1_obj1
+H B42B ---- corridor1_obj1: 방 1에서 obj1이 주인공을 쫓는다
+H B42B 복도는 구간 번호(+2)로 나뉜다: 0 가운데 층, 1-4 층을 잇는 통로, 5 아래층, 6 위층.
+H B42B 방향은 조이스틱 비트(1 왼쪽, 2 오른쪽, 4 위, 8 아래)로 +$18에 둔다. 구간별 루틴이 새 방향을 B로 돌려준다.
+C B42E 없는 객체
+C B434 쓰러진 상태
+C B43A +$13 = 잠시 멈춤
+C B43E 멈춤 시간
+C B442 다시 움직인다
+L B444 corridor1_obj1_ret
+L B445 corridor1_decide
+C B445 방향 결정까지 남은 프레임
+C B449 12프레임마다
+C B44D 구간별 방향 결정
+C B454 이전 방향 보관
+C B458 추적자가 있는 구간
+C B45F 원래 위아래로 가던 중이면 그대로
+C B463 새로 위아래로 꺾는가
+C B469 항목 2 = 꺾기 전에 머뭇거리는 시간
+C B476 멈춤 시작
+L B47A corridor1_turn
+C B47C 방향이 바뀌었는가(C = 1)
+C B481 새 방향의 그림
+L B484 corridor1_walk
+C B486 방 1의 구간 규칙으로 이동
+L B489 corridor1_none
+L B48A corridor1_sec0
+H B48A ---- corridor1_sec0: 추적자가 구간 0(Y = $52/$5C의 두 줄)에 있을 때
+H B48A 주인공이 다른 구간에 있으면 ($28,$5C)까지 가서 왼쪽 끝의 통로로 내려간다.
+C B48A 구간 0의 두 줄과 막힌 곳
+C B48D 주인공의 구간
+C B48F 같은 구간이면 두 줄 위의 추적
+L B491 corridor1_sec0_exit
+C B493 위쪽 줄에 있는가
+C B499 왼쪽 끝 가까이인가
+C B49D X = $1E가 통로 입구
+C B4A1 아래로
+L B4A5 corridor1_sec0_left
+C B4A5 왼쪽으로
+L B4A7 corridor1_sec0_ret
+L B4A8 corridor1_sec0_goto
+H B4A8 $2960을 객체+$10으로 보고 -$0C/-$0A 자리($2954, $2956)에 가상 목표 좌표를 넣는다.
+C B4A8 가상 목표
+C B4AC 통로 앞 ($28,$5C)
+C B4B3 두 줄 위의 추적으로
+L B4B5 corridor1_sec1
+H B4B5 ---- corridor1_sec1: 구간 1(세로 통로)
+C B4B9 같은 구간이면 위아래로 추적
+C B4BD 주인공이 구간 0
+C B4BF 더 먼 구간이면 아래로
+L B4C2 corridor1_sec1_up
+C B4C4 구간 0 높이에 닿았는가
+C B4C8 오른쪽으로 나간다
+L B4CB corridor1_sec1_climb
+C B4CB 아직이면 위로
+L B4CE corridor1_sec2
+H B4CE ---- corridor1_sec2: 구간 2(가로 통로). 주인공의 구간 번호가 크면 오른쪽, 작으면 왼쪽
+C B4D2 같은 구간이면 좌우로 추적
+L B4D6 corridor1_by_section
+C B4D8 번호가 큰 구간은 오른쪽
+L B4DB corridor1_by_section_left
+C B4DB 작은 구간은 왼쪽
+L B4DE corridor1_sec3
+H B4DE ---- corridor1_sec3: 구간 3. 구간 2와 같은 규칙
+C B4E2 같은 구간이면 좌우로 추적
+
+L B4E8 two_lane_chase
+H B4E8 ---- two_lane_chase: 가로로 긴 두 줄 복도에서 목표 객체(레지스터 Y)를 쫓는다
+H B4E8 U = 구간 표 {윗줄 Y, 아랫줄 Y, 막힌 곳 왼쪽 X, 오른쪽 X, 막힌 곳을 지날 수 있는 줄의 Y}. 결과 B = 방향 비트.
+C B4EA 윗줄 위에 있는가
+C B4EE 아랫줄 위에 있는가
+C B4F2 줄을 바꾸는 중이면 그대로
+L B4F5 two_lane_on_lane
+C B4F5 목표와의 가로 거리
+L B4FC two_lane_near
+C B4FC 8픽셀 안이면 줄을 바꾼다
+H B502 참조가 없는 코드 ($B502-$B510): 세로 차이가 5 미만이면 좌우로 가고 아니면 줄을 바꾸는 검사
+C B506 목표와의 세로 거리
+L B50B two_lane_unused_cmp
+C B50B 거의 같은 높이
+L B511 change_lane
+C B511 윗줄인가
+C B515 지금 자리에서 내려갈 수 있는가
+C B518 없으면 좌우로
+C B51C 아래로
+L B51F change_lane_up
+C B51F 올라갈 수 있는가
+C B522 없으면 좌우로
+C B526 위로
+L B529 change_lane_here
+C B529 B = 지금 줄
+L B52D two_lane_far
+C B52F 막힌 곳을 지날 수 있는 줄이면
+C B531 그대로 좌우로
+C B535 막힌 곳의 가운데 X
+C B53C 자기가 가운데보다 왼쪽인가
+C B540 목표도 오른쪽이면
+C B542 막힌 곳을 건널 일이 없다
+C B546 건너야 하면 줄을 바꾼다
+L B548 two_lane_far_left
+C B548 목표도 왼쪽이면
+C B54A 그대로 좌우로
+C B54E 건너야 하면 줄을 바꾼다
+L B550 corridor1_sec4
+H B550 ---- corridor1_sec4: 구간 4. 규칙은 구간 2, 3과 같다
+C B554 같은 구간이면 좌우로 추적
+L B55B corridor1_sec5
+H B55B ---- corridor1_sec5: 구간 5(Y = $0A/$12의 두 줄). 주인공이 위쪽 구간에 있으면 통로로 돌아간다
+C B55B 구간 5의 표
+C B562 같은 구간이면 두 줄 추적
+L B566 corridor1_sec5_other
+C B568 구간 6이면 길이 이어지지 않아 멈춘다
+L B56A corridor1_sec5_exit
+C B56C 윗줄에 있는가
+C B572 통로 입구의 오른쪽인가
+C B576 왼쪽으로 통로에 들어간다
+L B579 corridor1_sec5_goto
+C B579 가상 목표
+C B57D 통로 앞 ($90,$12)
+C B584 거기까지 두 줄 추적
+L B587 corridor1_sec6
+H B587 ---- corridor1_sec6: 구간 6(Y = $9A/$A4). 같은 구간일 때만 쫓는다
+C B58E 두 줄 추적
+C B592 다른 구간이면 제자리
+
+L B594 corridor3_obj1
+H B594 ---- corridor3_obj1: 방 3에서 obj1이 주인공을 쫓는다 (corridor1_obj1과 같은 구조)
+H B594 구간: 0 위층, 1-4 통로, 5 가운데 층, 6 아래층.
+C B597 없는 객체
+C B59D 쓰러진 상태
+C B5A3 잠시 멈춤
+C B5A7 멈춤 시간
+C B5AB 다시 움직인다
+L B5AD corridor3_obj1_ret
+L B5AE corridor3_decide
+C B5B2 12프레임마다 방향 결정
+C B5B6 구간별 방향 결정
+C B5BD 이전 방향 보관
+C B5C8 원래 위아래로 가던 중이면 그대로
+C B5CC 새로 위아래로 꺾는가
+C B5D2 항목 2 = 머뭇거리는 시간
+C B5DF 멈춤 시작
+L B5E3 corridor3_turn
+C B5E5 방향이 바뀌었는가(C = 1)
+C B5EA 새 방향의 그림
+L B5ED corridor3_walk
+C B5ED 방 3의 구간 규칙으로 이동
+L B5F0 corridor3_none
+L B5F1 corridor3_keep
+C B5F1 결정하지 않는 프레임은 가던 대로
+L B5F6 corridor3_sec0
+H B5F6 ---- corridor3_sec0: 구간 0(Y = $9A/$A4). 다른 구간의 주인공은 오른쪽 끝 통로로 쫓는다
+C B5F6 구간 0의 표
+C B5FB 같은 구간이면 두 줄 추적
+L B5FF corridor3_sec0_exit
+C B601 윗줄에 있는가
+C B607 오른쪽 끝 가까이인가
+C B60B X = $E1이 통로 입구
+C B60F 아래로
+L B613 corridor3_sec0_right
+C B613 오른쪽으로
+L B615 corridor3_sec0_ret
+L B616 corridor3_sec0_goto
+C B616 가상 목표
+C B61A 통로 앞 ($D8,$A4)
+C B621 거기까지 두 줄 추적
+L B624 corridor3_sec1
+H B624 ---- corridor3_sec1: 구간 1(세로 통로)
+C B628 같은 구간이면 위아래로 추적
+C B62E 더 먼 구간이면 아래로
+L B631 corridor3_sec1_up
+C B633 구간 0 높이에 닿았는가
+C B637 왼쪽으로 나간다
+L B63A corridor3_sec1_climb
+C B63A 아직이면 위로
+L B63D corridor3_sec2
+H B63D ---- corridor3_sec2: 구간 2(가로 통로). 방 1과 반대로 번호가 큰 구간이 왼쪽이다
+C B641 같은 구간이면 좌우로 추적
+L B645 corridor3_by_section
+C B647 번호가 큰 구간은 왼쪽
+L B64A corridor3_by_section_right
+C B64A 작은 구간은 오른쪽
+L B64D corridor3_sec3
+H B64D ---- corridor3_sec3: 구간 3. 구간 2와 같은 규칙
+C B651 같은 구간이면 좌우로 추적
+L B657 corridor3_sec4
+H B657 ---- corridor3_sec4: 구간 4. 구간 2와 같은 규칙
+C B65B 같은 구간이면 좌우로 추적
+L B65F corridor3_sec5
+H B65F ---- corridor3_sec5: 구간 5(Y = $52/$5A)
+C B65F 구간 5의 표
+C B666 같은 구간이면 두 줄 추적
+L B66A corridor3_sec5_other
+C B66C 구간 6이면 제자리
+L B66E corridor3_sec5_exit
+C B670 윗줄에 있는가
+C B676 통로 입구의 왼쪽인가
+C B67A 오른쪽으로 통로에 들어간다
+L B67D corridor3_sec5_goto
+C B67D 가상 목표
+C B681 통로 앞 ($70,$5A)
+C B688 거기까지 두 줄 추적
+L B68B corridor3_sec6
+H B68B ---- corridor3_sec6: 구간 6(Y = $0A/$12). 같은 구간일 때만 쫓는다
+C B692 두 줄 추적
+C B696 다른 구간이면 제자리
+
+L B698 toward_x
+H B698 ---- toward_x: 목표 객체(레지스터 Y)가 있는 쪽의 좌우 방향 비트를 B로
+C B69E 왼쪽
+L B6A1 toward_x_right
+C B6A1 오른쪽
+L B6A4 toward_y
+H B6A4 ---- toward_y: 목표 객체(레지스터 Y)가 있는 쪽의 상하 방향 비트를 B로
+C B6AA 아래
+L B6AD toward_y_up
+C B6AD 위
+
+L B6B0 corridor1_obj13
+H B6B0 ---- corridor1_obj13: 방 1의 두 번째 추적자. 방에 들어오고 $20프레임쯤 뒤에 움직이기 시작하고, 매 프레임 방향을 정한다
+C B6B3 없는 객체
+C B6B9 쓰러진 상태
+C B6BF 출발을 늦추는 카운터
+C B6C5 아직 기다리는 중
+L B6C8 corridor1_obj13_go
+C B6C8 잠시 멈춤
+C B6CC 멈춤 시간
+C B6D0 다시 움직인다
+L B6D2 corridor1_obj13_ret
+L B6D3 corridor1_obj13_decide
+C B6D7 obj13 전용 구간별 루틴
+C B6DA 이전 방향 보관
+C B6E5 원래 위아래로 가던 중이면 그대로
+C B6E9 새로 위아래로 꺾는가
+C B6ED 꺾기 전에 $20프레임 멈춘다
+C B6F1 멈춤 시작
+L B6F3 corridor1_obj13_turn
+C B6F5 방향이 바뀌었는가(C = 1)
+C B6FA 새 방향의 그림
+L B6FD corridor1_obj13_walk
+C B6FF 방 1의 구간 규칙으로 이동
+L B702 corridor1_obj13_none
+
+# ---- 데이터: 난이도별 값
+L EF68 level_tbl_room0
+H EF68 난이도별 값 표 (level_param이 읽는다). 앞은 항목별 포인터, 뒤는 난이도 0-15의 값 16개씩이다.
+H EF68 방 0 (방 6도 room_level_tbl에서 이 표를 가리킨다): 항목 0 = 쫓을 때 obj1 속도, 1 = 평소 obj1 속도, 2/3 = 던지는 간격(16프레임 단위)
+D EF68 8 ptr 4
+L EF70 lv_room0_chase_speed
+D EF70 10 fcb 16
+L EF80 lv_room0_walk_speed
+D EF80 10 fcb 16
+L EF90 lv_room0_throw_gap
+D EF90 10 fcb 16
+L EFA0 level_tbl_corridor
+H EFA0 방 1과 3(복도): 항목 0 = obj1 속도, 1 = obj13 속도, 2 = 위아래로 꺾기 전에 머뭇거리는 시간, 3 = 객체 2가 다시 나타날 때까지의 시간
+D EFA0 8 ptr 4
+L EFA8 lv_corridor_obj1_speed
+D EFA8 10 fcb 16
+L EFB8 lv_corridor_obj13_speed
+D EFB8 10 fcb 16
+L EFC8 lv_corridor_pause
+D EFC8 10 fcb 16
+L EFD8 lv_corridor_thrower_gap
+D EFD8 10 fcb 16
+L EFE8 level_tbl_room2
+H EFE8 방 2: 항목 0 = obj1 속도, 1 = obj13 속도, 2/3 = obj13이 추적을 시작하는 주인공 Y 경계,
+H EFE8 4 = 춤추는 객체가 방향을 바꾸는 간격, 5 = 춤추는 객체가 주인공을 알아채는 거리
+D EFE8 C ptr 6
+L EFF4 lv_room2_obj1_speed
+D EFF4 10 fcb 16
+L F004 lv_room2_obj13_speed
+D F004 10 fcb 16
+L F014 lv_room2_chase_y
+H F014 ? 점점 줄어들다가 마지막 값만 $68로 다시 커진다.
+D F014 10 fcb 16
+L F024 lv_room2_dance_turn
+D F024 10 fcb 16
+L F034 lv_room2_dance_range
+H F034 ? 순서로 보아 여덟째 값 $3C는 $2C의 잘못일 수 있다.
+D F034 10 fcb 16
+L F044 level_tbl_room4
+H F044 방 4: 항목 0 = obj1 속도(방 5에서도 매 프레임 이 값), 1 = obj13 속도, 2 = obj9 속도, 3 = 던지는 간격(16프레임 단위)
+H F044 방 6의 초기화도 항목 2를 obj1, 항목 1을 obj2와 obj3의 속도로 쓴다.
+D F044 8 ptr 4
+L F04C lv_room4_obj1_speed
+D F04C 10 fcb 16
+L F05C lv_room4_obj13_speed
+D F05C 10 fcb 16
+L F06C lv_room4_obj9_speed
+D F06C 10 fcb 16
+L F07C lv_room4_throw_gap
+D F07C 10 fcb 16
+L F08C level_tbl_room5
+H F08C 방 5: 항목 0 = obj1 속도, 1 = obj13 속도, 2 = obj9 속도, 3 = 던지는 간격(16프레임 단위), 4 = obj10 속도, 5 = obj10이 던지는 간격(4프레임 단위)
+H F08C ? 항목 4가 $F0D8이 아니라 항목 2와 같은 $F0B8을 가리켜 $F0D8의 표는 쓰이지 않는다.
+D F08C C ptr 6
+L F098 lv_room5_obj1_speed
+D F098 10 fcb 16
+L F0A8 lv_room5_obj13_speed
+D F0A8 10 fcb 16
+L F0B8 lv_room5_obj9_speed
+D F0B8 10 fcb 16
+L F0C8 lv_room5_throw_gap
+D F0C8 10 fcb 16
+L F0D8 lv_room5_unused
+H F0D8 가리키는 포인터가 없는 16바이트 (항목 4의 표로 보인다)
+D F0D8 10 fcb 16
+L F0E8 lv_room5_cook_gap
+D F0E8 10 fcb 16
+
+# ---- 데이터: 방별 적 처리와 방 0의 obj1
+L F0F8 room_enemies_tbl
+H F0F8 방 번호(0-6)별 적 처리 루틴. $A71C가 매 프레임 읽는다
+L F106 room0_enter_tbl
+H F106 방 0의 obj1: enter_step별 루틴 (0 = 평상시, 1-4 = 문에서 등장)
+L F110 room0_mode_tbl
+H F110 방 0의 obj1이 하는 일 ($31D0): 0 평소 행동, 1 주인공 추적, 2 제자리로 돌아가기
+L F116 room0_idle_tbl
+H F116 방 0의 obj1이 평소에 하는 일의 단계 ($31D1, $A779가 읽는다)
+L F11E board_text_tbl
+H F11E 방 0의 obj1이 걸어가며 칠판에 쓰는 글자 두 벌 ($31D4 = 번호)
+D F11E 4 ptr 2
+L F122 board_text_0
+H F122 칠판에 한 칸씩 쓰는 타일 번호. 두 줄 x 7바이트이고 끝 표시는 $FD 다음 줄, $FE 둘째 벌로, $FF 처음으로
+D F122 E fcb 7
+L F130 board_text_1
+D F130 E fcb 7
+L F13E room_level_tbl
+H F13E 방 번호별 난이도 값 표. 문에서 나오는 추적자의 속도(항목 0)와 던지는 간격(항목 3)을 정할 때 쓴다
+D F13E E ptr 1
+L F14C obj1_throw_tbl
+H F14C obj1이 던지는 단계 ($311D): 0 자세 잡기, 1 던지기
+L F150 obj1_throw_tiles
+H F150 던지는 자세의 타일 (아래 스프라이트, 위 스프라이트), 방향 0-3 순서
+D F150 8 fcb 2
+
+# ---- 데이터: 장애물
+L F158 zone_list_tbl
+H F158 방 번호(0-6)별 장애물 목록. 방 초기화($6807)에서 zone_ptr에 넣는다
+D F158 E ptr 1
+L F166 zones_room0
+H F166 방 0의 장애물 {위 Y, 아래 Y, 왼쪽 X, 오른쪽 X}. 세 줄로 나뉘고 0은 목록 끝
+D F166 10 fcb 4
+L F176 zones_room0_mid
+D F176 C fcb 4
+L F182 zones_room0_low
+D F182 C fcb 4
+D F18E 1 fcb
+C F18E 목록 끝
+L F18F zones_none
+H F18F 방 1, 2, 3: 화면 맨 위의 의미 없는 항목 하나뿐
+D F18F 4 fcb 4
+D F193 1 fcb
+C F193 목록 끝
+L F194 zones_room4
+H F194 방 4의 장애물. loops_done가 0이 아니면 첫 항목을 건너뛴다($6819)
+D F194 28 fcb 4
+C F194 첫 바퀴에만 있는 장애물
+D F1BC 1 fcb
+C F1BC 목록 끝
+L F1BD zones_room5
+H F1BD 방 5의 장애물
+D F1BD 1C fcb 4
+D F1D9 1 fcb
+C F1D9 목록 끝
+L F1DA zones_room6
+H F1DA 방 6의 장애물 (좌우 대칭 여섯 개)
+D F1DA 18 fcb 4
+D F1F2 1 fcb
+C F1F2 목록 끝
+L F1F3 zone_func_tbl
+H F1F3 방 번호(0-6)별 장애물 검사 루틴. 방 초기화($681D)에서 zone_func에 넣는다
+
+# ---- 데이터: obj1의 등장 단계와 이동
+L F201 room1_enter_tbl
+H F201 방 1의 obj1: enter_step별 루틴
+L F20B room2_enter_tbl
+H F20B 방 2의 obj1: enter_step별 루틴
+L F215 room3_enter_tbl
+H F215 방 3의 obj1: enter_step별 루틴
+L F21F room4_enter_tbl
+H F21F 방 4와 5의 obj1: enter_step별 루틴
+L F229 dir_to_pad
+H F229 방향 번호 0-3을 조이스틱 비트로 (2 오른쪽, 8 아래, 1 왼쪽, 4 위)
+D F229 4 fcb 4
+L F22D cook_throw_tbl
+H F22D 방 5의 obj10이 던지는 단계
+L F233 cook_speed_tbl
+H F233 방 5의 obj10의 좌우 속도 (loops_done 0-3, 1/256픽셀 단위). 첫 바퀴에는 움직이지 않는다
+D F233 8 fdb 4
+L F23B ahead_offset
+H F23B 방향별로 6픽셀 앞의 (dx, dy)
+D F23B 8 fcb 2
+L F243 shot_tbl
+H F243 던진 물건의 단계: 조준, 발사, 비행, 멈춤, 소멸
+L F24D shot_sound_tbl
+H F24D 물건 종류(0, 2, 4)별 부딪히는 소리: $29, $0C, $10
+L F253 volley_tbl
+H F253 방 0 일제 투척의 단계
+L F25B volley_shot_tbl
+H F25B 일제 투척 물건 하나의 단계: 비행, 멈춤, 소멸
+
+# ---- 데이터: 복도
+L F261 corridor1_obj1_tbl
+H F261 방 1의 obj1: 구간 0-6별 방향 결정 루틴
+L F26F corridor3_obj1_tbl
+H F26F 방 3의 obj1: 구간 0-6별 방향 결정 루틴
+L F27D corridor1_obj13_tbl
+H F27D 방 1의 obj13: 구간 0-6별 방향 결정 루틴. 0, 5, 6만 obj1과 다르다
+L F28B corridor1_obj13_lanes
+H F28B 방 1의 obj13이 쓰는 구간 0의 표 {윗줄 Y, 아랫줄 Y, 막힌 곳 왼쪽 X, 오른쪽 X, 지날 수 있는 줄}
+D F28B 5 fcb 5
+L F290 corridor3_obj13_lanes
+H F290 방 3의 obj13이 쓰는 구간 0의 표 (같은 형식)
+D F290 5 fcb 5
+L F295 obj13_roam_tbl
+H F295 obj13이 주인공과 같은 구간에 있을 때 지금 방향별 루틴. 방향 비트 1, 2, 4, 8에서 비트 0을 지운 값(0, 2, 4, 8)이 바이트 위치다
+D F29B 2 fdb 1
+C F29B 위치 6은 쓰이지 않는다
+D F29D 2 ptr 1
+C F29D 위치 8: 아래로 가는 중
+L F29F obj13_turn_dist
+H F29F obj13이 줄을 바꿔 볼 때까지 걷는 거리 (loops_done 0-3)
+D F29F 4 fcb 4
+L F2A3 obj13_probe_offset
+H F2A3 obj13의 2픽셀 앞 (dx, dy). 위치 0 왼쪽, 2 오른쪽, 4 위, 6 없음, 8 아래
+D F2A3 A fcb 2
+L F2AD corridor3_obj13_tbl
+H F2AD 방 3의 obj13: 구간 0-6별 방향 결정 루틴. 0, 5, 6만 obj1과 다르다
+L F2BB corridor_thrower_tbl
+H F2BB 복도에서 나타나는 객체 2의 단계: 기다림, 나오기, 멈춤 뒤 던지기, 사라지기
+L F2C3 corridor_missile_tbl
+H F2C3 객체 2가 던진 객체 3의 단계: 날아가기, 부딪힌 뒤 사라지기
+
+# ---- 줄 끝 주석 보충
+C AAD8 지금 가는 방향
+C AAE5 자기 X
+C AAEF 같은 높이에서
+C AB05 자기 Y
+C AB0F 같은 X에서
+C AB1B 멀리 있는 장애물이면 일단 그대로 간다
+C AB25 자기 X
+C AB2F 같은 높이에서
+C AB3B 멀리 있는 장애물이면 일단 그대로 간다
+C AB46 자기 Y
+C AB50 같은 X에서
+C AB5C 멀리 있는 장애물이면 일단 그대로 간다
+C AB66 이 방의 장애물 목록
+C AB74 구간의 오른쪽 끝과 비교
+C AB82 0이 나올 때까지
+C AB86 이 방의 장애물 목록
+C AB94 구간의 오른쪽 끝과 비교
+C ABA2 0이 나올 때까지
+C ABA6 이 방의 장애물 목록
+C ABB4 구간의 위 끝과 비교
+C ABC2 0이 나올 때까지
+C ABC6 이 방의 장애물 목록
+C ABD4 구간의 위 끝과 비교
+C ABE2 0이 나올 때까지
+C ABE6 이 방의 장애물 목록
+C ABF4 구간의 위 끝과 비교
+C AC02 0이 나올 때까지
+C AC06 이 방의 장애물 목록
+C AC14 구간의 오른쪽 끝과 비교
+C AC22 0이 나올 때까지
+C AC26 이 방의 장애물 목록
+C AC37 이미 위쪽 변보다 아래면 상관없다
+C AC3F 왼쪽 변과 비교
+C AC4E 모든 장애물을 본다
+C AC59 이미 아래쪽 변보다 위면 상관없다
+C AC61 왼쪽 변과 비교
+C AC70 모든 장애물을 본다
+C AC79 왼쪽이면 따로
+C AC7F 이미 왼쪽 변을 지났으면 상관없다
+C AC87 위쪽 변과 비교
+C AC96 모든 장애물을 본다
+C AC9F 이미 오른쪽 변을 지났으면 상관없다
+C ACA7 위쪽 변과 비교
+C ACB6 모든 장애물을 본다
+C ACBF 장애물의 왼쪽 변과 비교
+C ACC3 장애물의 오른쪽 변과 비교
+C ACDF 두 거리를 비교
+C ACED 장애물의 아래쪽 변과 비교
+C ACF1 장애물의 위쪽 변과 비교
+C AD0D 두 거리를 비교
+C AD2B 다른 방은 $B0까지
+C AD3D 자기 X가 벽보다 오른쪽인가
+C AD43 이 높이의 벽 한계
+C AD5B 방 6의 왼쪽 벽 X 표
+C AD63 A = 검사할 X
+C AD66 위쪽 줄부터 목록 끝까지
+C AD78 가운데 줄부터 목록 끝까지
+C AD93 남은 장애물 계속
+C ADA4 객체 2부터
+C ADB4 그림 한 단계
+C ADC6 $31E2부터의 항목별 보정값
+C ADD0 최대 난이도로 고정
+C ADDE 등장 단계
+C ADFE 등장 단계
+C AE06 사용 중인가
+C AE0E 일어나기 처리
+C AE17 비틀거리면 제자리
+C AE36 다음 등장 단계로
+C AE3B 아직 문이 열리는 중
+C AE46 아직 서 있는 중
+C AE5E 아직 덜 내려왔다
+C AE6D 아직 시간 전
+C AE7E 객체 상태
+C AE93 방 2의 난이도 표
+C AEA4 1이면 오른쪽 지점으로
+C AEBC 왼쪽 지점의 X
+C AEC6 순찰 지점의 Y
+C AECC 아직 멀다
+C AEE8 오른쪽 지점의 X
+C AEF2 순찰 지점의 Y
+C AEF8 아직 멀다
+C AF07 등장 단계
+C AF20 방 4의 난이도 표
+C AF2A 등장 단계
+C AF44 아직 시간 전
+C AF62 일어나기 처리
+C AF6F 캐릭터 종류는 남긴다
+C AF81 일어나기 처리
+C AF8A 제자리
+C AF96 이번 프레임은 가던 대로
+C AFB2 그대로면 바로 이동
+C AFBD 2 오른쪽, 8 아래, 1 왼쪽, 4 위
+C AFD7 아직 멀다
+C AFDC 노리는 지점은 $16픽셀 위
+C AFE4 아직 멀다
+C B002 일어나기 처리
+C B00A 그 점을 향해 추적
+C B012 아직 직접 추적 중
+C B01A 아직 누워 있다
+C B043 옆으로 눕는 처리가 필요 없다
+C B04B 아직 넘어지는 중
+C B05C 가던 대로
+C B075 쓰러진 동안은 던지지 않는다
+C B094 마친 바퀴 수별 속도
+C B09D 네 단계까지만
+C B0A8 2의 보수
+C B0B5 지금 방향
+C B0BB 아직 끝이 아니다
+C B0C2 아직 끝이 아니다
+C B0CD 기다린 시간
+C B0D1 방 5의 난이도 표
+C B0DA 아직 간격이 안 찼다
+C B0E1 위쪽 스프라이트의 타일
+C B0F0 자세 유지
+C B0FB 위쪽 스프라이트의 타일
+C B0FE 던지기 단계로
+C B103 자세 유지
+C B10A 위쪽 스프라이트의 타일
+C B10F 다시 기다리는 단계로
+C B111 첫 물건 칸
+C B128 X는 4픽셀 옆
+C B140 첫 물건 칸
+C B153 obj1을 추적자로 쓴다
+C B158 두 번째 스프라이트
+C B16B 방에 따라 시작 값이 다르다
+C B175 보통 방
+C B179 8 = 아래 비트
+C B182 이 방의 난이도 표
+C B18B 종류와 속도를 함께 저장
+C B190 복도 구간
+C B198 그림을 바로 바꾸도록 시간 0
+C B1B4 가로로 가는 중
+C B1C2 막혔는가
+C B1CD 막혔는가
+C B1D2 비었으면 그쪽으로
+C B1DF A = dx, B = dy
+C B1E1 자기 위치에 더한다
+C B1F1 두 칸 돌리면 반대
+C B205 막혔는가
+C B211 프레임 수의 아래 바이트
+C B224 아직 시간 전
+C B255 물건의 단계
+C B263 차례를 기다린다
+C B26F 배경 작업으로 계산
+C B277 출발점 X 저장
+C B281 출발점 Y 저장
+C B28B 세로 거리 검사로
+C B295 가로, 세로 거리
+C B2A5 다음 프레임에 다시 확인
+C B2AF 비행 단계로
+C B2B2 속도만큼 이동
+C B2BB 아직 날아가는 중
+C B2C8 종류 번호만
+C B2CE 아직 남아 있는다
+C B2E9 다음 기회에
+C B2ED 첫 바퀴에는 시간 조건만 본다
+C B304 때가 아니다
+C B313 목표 X = 주인공
+C B324 던질 수 없는 학생
+C B33C 아홉 명을 다 본다
+C B353 출발점과 목표 준비
+C B364 다음 프레임에 다시 확인
+C B37F 칸이 다 찼으면 내보내기
+C B388 남은 학생 계속 찾기
+C B3AB 다음 물건 칸
+C B3BF 남은 학생 계속
+C B3EA 아직 공격 중
+C B3FF 물건마다의 처리
+C B405 속도만큼 이동
+C B40A 아직 날아가는 중
+C B422 이번 프레임은 그대로
+C B436 일어나기 처리
+C B43C 멈춤이 아니면 방향 결정으로
+C B440 아직 머뭇거리는 중
+C B447 가던 대로
+C B450 목표 = 주인공
+C B461 머뭇거리지 않는다
+C B465 좌우로 가는 것이면 바로
+C B46B 복도의 난이도 표
+C B472 멈출 시간
+C B47A 새 방향 비트
+C B47F 그림은 그대로
+C B484 지금 방향 비트
+C B495 아니면 통로 앞까지 간다
+C B49B 멀면 통로 앞까지 간다
+C B49F 입구 전이면 더 왼쪽으로
+C B4B5 주인공의 구간
+C B4CE 주인공의 구간
+C B4DE 주인공의 구간
+C B4E8 자기 Y
+C B4FE 멀면 줄을 가려서 간다
+C B537 막힌 곳의 폭
+C B539 절반
+C B550 주인공의 구간
+C B55E 주인공의 구간
+C B566 앞쪽 구간이면 통로로
+C B56E 아니면 통로 앞까지 간다
+C B574 입구를 지나쳤으면 돌아간다
+C B587 구간 6의 표
+C B58A 주인공의 구간
+C B59F 일어나기 처리
+C B5A5 멈춤이 아니면 방향 결정으로
+C B5A9 아직 머뭇거리는 중
+C B5B0 가던 대로
+C B5B9 목표 = 주인공
+C B5C1 추적자가 있는 구간
+C B5CA 머뭇거리지 않는다
+C B5CE 좌우로 가는 것이면 바로
+C B5D4 복도의 난이도 표
+C B5DB 멈출 시간
+C B5E3 새 방향 비트
+C B5E8 그림은 그대로
+C B5F9 주인공의 구간
+C B603 아니면 통로 앞까지 간다
+C B609 멀면 통로 앞까지 간다
+C B60D 입구 전이면 더 오른쪽으로
+C B624 주인공의 구간
+C B62C 구간 0에 있으면 위로
+C B63D 주인공의 구간
+C B64D 주인공의 구간
+C B657 주인공의 구간
+C B662 주인공의 구간
+C B66A 앞쪽 구간이면 통로로
+C B672 아니면 통로 앞까지 간다
+C B678 입구를 지나쳤으면 돌아간다
+C B68B 구간 6의 표
+C B68E 주인공의 구간
+C B698 목표 X
+C B6A4 목표 Y
+C B6BB 일어나기 처리
+C B6C3 기다림이 끝났다
+C B6CA 멈춤이 아니면 방향 결정으로
+C B6D3 목표 = 주인공
+C B6DE 추적자가 있는 구간
+C B6E7 머뭇거리지 않는다
+C B6F3 새 방향 비트
+C B6F8 그림은 그대로

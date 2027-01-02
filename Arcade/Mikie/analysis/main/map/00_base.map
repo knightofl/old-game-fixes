@@ -1,0 +1,6 @@
+# 직접 페이지: 리셋/자가 진단은 $30, 본 프로그램($6095 이후)은 $29
+dp 6000 cd90 29
+dp cd91 cf58 30
+dp cf59 ffff 29
+func cd91 reset
+func 620a irq_handler

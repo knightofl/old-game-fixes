@@ -1,0 +1,1383 @@
+# 구획 5: $91BD-$9D8B, $DC0C-$DD70, $E18D-$E229
+# 충돌 판정, 스프라이트 버퍼, 좌석/벽 판정, 매 프레임 공통 처리
+
+S 91BD headbutt
+S 98D8 sprite_build
+S 99C7 zone_check
+S DC0C data_collision
+S E18D data_seats
+
+# 주석에서 '첫 회' = loops_done가 0일 때
+
+# ---- RAM
+R 2890 draw_list       그리기 정렬 목록: 3바이트 항목(Y좌표, 객체 포인터)
+R 2891 draw_list_ptr   draw_list 첫 항목의 객체 포인터 자리
+R 2944 bonus_repeat    0이 아니면 보너스 잔기를 되풀이해 준다 (DIP 스위치 표에서)
+R 2946 bonus_step_lo   다음 보너스 점수까지의 간격, BCD 하위 바이트 (상위는 $2945)
+R 2975 bonus_given     보너스 잔기를 한 번이라도 받았으면 1
+R 2976 next_bonus      다음 보너스 점수, 점수 상위 2바이트와 비교 (BCD)
+R 2977 next_bonus_lo   next_bonus의 하위 바이트
+R 2991 secret_flags    방별 숨은 보너스를 이미 얻었는지: 비트 2 = 방 0, 3 = 방 5, 4 = 방 2, 5 = 방 4, 6 = duo_step 장면
+R 29FA draw_flip       스프라이트 좌표 변환 방식 (0 = X, Y 모두 뒤집기)
+R 2BF8 duo_step      주인공 상태 2 장면의 단계 (0-6). 상태 2로 만드는 코드는 찾지 못함
+R 2BF9 duo_step_time     duo_step 단계별 프레임 수
+R 2BFA secret_near     방 4의 숨은 보너스 자리 앞에 서 있으면 1 (효과음 중복 방지)
+R 2BFF tile_d7_hits    타일 $D7인 상대를 박치기한 횟수, 방 5의 숨은 보너스 조건
+R 2C51 obj1_frozen     0이 아니면 obj1의 이동 처리를 멈춘다
+R 2C93 obj2_bumped     학생(obj2부터 $38 간격)의 +$23: 한 번 밀려나서 당분간 다시 밀 수 없음
+R 2D98 obj7_ix         방 5에서 박치기로 부수는 물건 1 (+$10 위치)
+R 2DC0 obj8_on         방 5 박치기 코드는 obj7의 두 번째 스프라이트(물건 2)를 읽는 기준점으로 쓴다
+R 2E6C obj11_x
+R 2E6E obj11_y
+R 2E72 obj11_anim
+R 2E78 obj11_ix
+R 2E94 obj11_x2
+R 2E96 obj11_y2
+R 2EF1 obj13_frozen    0이 아니면 obj13의 이동 처리를 멈춘다
+R 2F36 heart_open_6    물건이 부서져 드러났다는 표시 (방 5, 물건 1)
+R 2F37 heart_open_7    물건이 부서져 드러났다는 표시 (방 5, 물건 2 또는 첫 회의 물건 1)
+R 2F90 obj16_ix
+R 2F95 room0_timer     방 0에서 매 프레임 +1, $EFFF에서 멈춤. 읽는 곳은 찾지 못함. mikiehs에서는 일제 투척(volley_wait)이 이 시계를 읽는데 여기서는 room_timer를 읽는다
+R 3078 popup_on        점수 표시 객체 3개(sub6-sub8)의 시작
+R 309A bump_flag       엉덩이로 학생을 밀어낼 때 1. sub7의 +2. 읽는 곳은 찾지 못함. mikiehs에서는 일제 투척(volley_wait)이 이 시계를 읽는데 여기서는 room_timer를 읽는다
+R 30B8 bonus_obj_on    숨은 보너스 물건(sub8) 사용 중
+R 30BC bonus_obj_x
+R 30BE bonus_obj_y
+R 30C0 bonus_obj_tile  타일과 속성
+R 30C8 bonus_obj_ix
+R 30CA bonus_obj_time  사라질 때까지 남은 프레임
+R 30D8 mark_on         보너스 표시(하트 자리를 옮겨 다니는 스프라이트) 사용 중
+R 30E0 mark_tile       보너스 표시의 타일, 속성
+R 30E1 mark_attr       8프레임마다 색이 바뀐다
+R 31E2 stage_timer_end 방 경과 시간 $31E0(16비트) 바로 뒤. X = 여기, -2,X로 읽는다. 난이도 보정값도 여기부터
+R 31FB mark_timer      보너스 표시가 자리를 옮길 때까지 세는 카운터 (0-$60)
+R 31FC mark_index      보너스 표시가 지금 있는 자리 번호 (0-7)
+R 3740 small_sprites   스프라이트 버퍼 중 작은 객체 10개의 자리
+
+# ---- 박치기
+L 91BD headbutt_enemies
+H 91BD ---- headbutt_enemies: 박치기가 쫓아오는 상대에게 맞았는지 검사한다
+H 91BD X = 주인공(obj0_ix). 주인공 상태 4의 첫 프레임에 한 번 불린다($918B).
+H 91BD 방에 따라 검사할 상대 수가 다르다: 방 0-3은 2명, 방 4, 5는 4명, 방 6은 3명.
+H 91BD tmp_50/51 = 점수를 띄울 좌표, tmp_52 = 점수 종류(0 = 맞은 상대 없음), tmp_53 = 맞은 수.
+H 91BD 한 번에 여러 명을 맞히면 점수가 커진다. 점수는 마지막에 한 번만 띄운다.
+C 91BD 점수 좌표와 맞은 수를 비운다
+C 91C4 바라보는 방향(0 오른쪽, 1 아래, 2 왼쪽, 3 위)
+C 91C9 방향별 판정 루틴을 고른다
+C 91CD 기본은 상대 4명
+C 91D1 방 6만 3명
+L 91D6 headbutt_count
+C 91D6 방 0-3이면
+C 91DA 상대는 2명뿐
+L 91DC headbutt_next
+C 91DE 방 6은 상대가 들어 있는 객체가 다르다
+C 91E2 방 0-5의 상대 목록
+L 91E7 headbutt_room6
+C 91E7 방 6의 상대 목록
+L 91EA headbutt_test
+C 91EA 목록의 뒤에서 앞으로 검사
+C 91EE U = 상대 객체 + $10
+C 91F0 이미 기절한 상대(상태 $0A)는 건너뛴다
+C 91F8 방향별 판정. 맞으면 상대를 기절시키고 점수 종류를 정한다
+L 91FC headbutt_skip
+C 91FC 다음 상대
+C 91FF 한 명이라도 맞았으면
+C 9203 마지막으로 정해진 좌표에
+C 9205 점수를 띄우고 더한다
+L 9208 headbutt_done
+
+L 9209 butt_right
+H 9209 ---- butt_right: 오른쪽 박치기 판정 (X = 주인공, U = 상대)
+H 9209 상대가 0-$14 픽셀 오른쪽이고, 몸 높이와 머리 높이의 차이가 모두 8픽셀 이내면 맞는다.
+H 9209 네 판정 모두 두 번째 스프라이트(+$2E = 머리)의 Y도 비교한다.
+C 9209 상대 X - 주인공 X
+C 920D 왼쪽에 있으면 음수라 여기서 걸러진다
+C 9211 높이 차이 -8..+8
+C 921B 박치기 자세의 머리 높이와 상대 머리 높이도 비교
+C 9227 맞음
+L 9229 butt_down
+H 9229 ---- butt_down: 아래쪽 박치기 판정
+H 9229 상대가 0-$10 픽셀 아래, 좌우 8픽셀 이내면 맞는다.
+C 9229 주인공이 상대보다 얼마나 위에 있는가
+C 922D $10 픽셀까지
+C 9231 좌우 차이 -8..+8
+C 923B 머리끼리의 차이도 $10 이내
+C 9247 맞음
+L 9249 butt_left
+H 9249 ---- butt_left: 왼쪽 박치기 판정 (butt_right의 좌우 반대)
+C 9249 주인공 X - 상대 X
+C 924D $14 픽셀까지
+C 9251 높이 차이 -8..+8
+C 925B 머리 높이 차이 -8..+8
+C 9267 맞음
+L 9269 butt_up
+H 9269 ---- butt_up: 위쪽 박치기 판정 (butt_down의 상하 반대)
+C 9269 상대가 주인공보다 얼마나 위에 있는가
+C 9271 좌우 차이 -8..+8
+C 927B 머리끼리의 차이도 $10 이내
+
+L 9285 butt_hit
+H 9285 ---- butt_hit: 맞은 상대를 처리한다 (U = 상대)
+H 9285 점수 종류: 첫 상대는 좌우 1(400점), 상하 3(800점). 두 번째는 8(2000점)/9(3000점), 세 번째부터는 7(5000점).
+H 9285 끝에 복제 방지 검사가 있다: ROM의 메시지 "KONAMI" 첫 두 글자가 "KO"가 아니면 obj1을 없애 버린다.
+C 9285 상대의 머리 타일이 $D7인 캐릭터이고
+C 928C 방 5의 숨은 보너스를 아직 얻지 않았으면
+C 9292 맞힌 횟수를 남긴다 (secret_room5가 본다)
+L 9295 butt_score
+C 9295 이번 박치기에서 이미 맞힌 상대가 있으면 더 높은 점수
+C 9299 점수를 띄울 자리: 상대의 머리 위치
+C 92A1 맞은 수 = 1
+C 92A3 좌우 방향이면 종류 1 = 400점
+C 92A7 비트 0 = 상하 방향
+C 92AB 상하 방향이면 종류 3 = 800점
+L 92AD butt_stun
+C 92AF anim_set에 넘길 기절 동작 번호 4
+C 92B3 상대 +$22의 비트 1을 세운다. ? 박치기로 기절했다는 표시
+C 92BB 상대를 기절 상태로 만든다
+C 92BE 복제 방지: 메시지 "KONAMI"의 첫 두 글자
+C 92C1 "KO"인가
+C 92C7 고쳐졌으면 obj1(쫓아오는 상대)이 사라진다
+L 92CA butt_rts
+L 92CB butt_combo
+C 92CB 이미 두 명을 맞혔으면
+C 92CF 종류 7 = 5000점
+L 92D3 butt_second
+C 92D3 두 번째 상대, 좌우면 종류 8 = 2000점
+C 92DB 상하면 종류 9 = 3000점
+L 92DD butt_count
+C 92DD 맞은 수 = 2. 세 번째에서는 늘리지 않는다
+
+L 92E1 headbutt_room4
+H 92E1 ---- headbutt_room4: 방 4에서 물건을 박치기해 하트를 꺼낸다
+H 92E1 위쪽을 보고 박치기할 때만. 물건은 첫 회 6개, 다음 회부터 8개(room4_items / room4_items2).
+H 92E1 물건마다 맞은 횟수($2BF0부터 1바이트씩)를 세어 1번 타일 $48, 2번 $4E, 3번이면 $E7로 바꾸고 드러남 표시를 켠다.
+C 92E1 위를 보고 있을 때만
+C 92E7 방 4가 아니면 끝
+C 92ED Y = 물건별 맞은 횟수
+C 92F1 첫 회 물건 목록
+C 92F4 6개
+C 92FA 두 번째 회부터는
+C 92FD 8개
+L 92FF room4_item_loop
+C 92FF 목록 위치를 보관
+C 9301 U = 물건 객체
+C 9303 이미 부서진 물건($E7)은 건너뛴다
+C 9309 좌우 차이 -4..+4
+C 9313 머리 높이와 물건 높이의 차이 -$10..+$10
+C 931E 맞은 횟수 +1
+C 9322 뒤에서 쓸 남은 개수 B를 지킨다
+C 9324 두 번째인가
+C 9328 첫 번째(세 번째도 일단) 모양
+L 932D room4_second_hit
+C 932D 두 번째 모양
+L 9330 room4_set_tile
+C 9330 타일과 속성을 바꾼다
+C 9334 세 번 맞아야 부서진다
+C 9338 횟수를 비우고
+C 933E 부서지는 효과음 (사운드 $1A)
+C 9343 물건별 드러남 표시. heart_pickup 쪽($9EC6)이 이것을 보고 주울 수 있게 한다
+C 9346 표시 번호 = 물건 수 - 남은 개수
+C 934E 두 번째 회부터는 8개 기준
+L 934E room4_eight
+L 9350 room4_open
+C 9350 B는 남은 개수(마지막 물건이면 1)
+C 9354 이 물건의 하트가 드러났다
+C 9358 부서진 모양
+C 935C 속성(색 0)
+L 9360 room4_item_next
+C 9360 다음 물건의 횟수
+C 9364 다음 목록 항목
+L 9369 room4_rts
+
+L 936A headbutt_room5
+H 936A ---- headbutt_room5: 방 5의 물건(최대 2개)을 박치기한다
+H 936A 오른쪽을 보면 obj7, 왼쪽을 보면 obj8 자리의 물건. 두 번째 물건은 두 번째 회부터 있다.
+H 936A 방 4와 같이 세 번 맞으면 부서지고(타일 $D3) heart_open 표시가 켜진다.
+C 936A 방 5만
+C 9370 오른쪽을 보고 있는가
+C 9374 물건 1
+C 9377 이미 부서졌으면 끝
+C 937D 물건이 0-$10 픽셀 오른쪽
+C 9385 높이는 0-$18 픽셀 위
+C 938D 맞은 횟수. 방 4의 배열과 같은 자리를 쓴다
+C 9393 첫 번째
+C 9397 첫 번째 모양 $47
+L 939D room5_item1_second
+C 939D 두 번째 모양 $4D
+C 93A1 세 번째면 부서진다
+C 93A5 부서진 모양 $D3
+C 93A9 드러남 표시: 두 번째 회부터는 6번 칸
+C 93AC 첫 회인가
+C 93B0 첫 회는 물건이 하나뿐이라 7번 칸을 쓴다
+L 93B2 room5_item1_open
+C 93B2 하트가 드러났다
+L 93B9 room5_left
+C 93B9 왼쪽을 볼 때
+C 93BD 첫 회에는 물건 2가 없다
+C 93C1 물건 2는 obj7의 두 번째 스프라이트($2DB4 X, $2DB6 Y, $2DB8 타일)다
+C 93C4 이미 부서졌으면 끝
+C 93CA 물건이 0-$10 픽셀 왼쪽
+C 93D2 높이는 0-$18 픽셀 위
+C 93DA 물건 2의 맞은 횟수
+C 93E4 첫 번째 모양
+L 93EA room5_item2_second
+C 93EA 두 번째 모양
+C 93EE 세 번째면
+C 93F2 부서진 모양으로 바꾸고
+C 93F6 하트가 드러났다
+L 93FC room5_rts
+
+L 93FD secret_room4_near
+H 93FD ---- secret_room4_near: 방 4의 숨은 보너스 자리 앞에 오면 효과음을 한 번 낸다
+H 93FD 매 프레임 불린다($C0F3). 자리의 X는 회차마다 다르다(secret_room4_x). 자리를 떠나면 다시 울릴 수 있다.
+C 9400 방 4만
+C 9406 위쪽 벽 가까이(Y $A5 이상)에 있어야 한다
+C 940C 회차 0-3에 따라
+C 9410 숨은 자리의 X가 바뀐다
+C 9415 좌우 5픽셀 이내
+C 941D 이미 얻었으면 울리지 않는다
+C 9423 이미 울렸으면 떠날 때까지 조용히
+C 942B 힌트 효과음 (사운드 $26)
+L 942E secret_near_rts
+L 942F secret_near_reset
+C 942F 자리를 벗어났다
+
+L 9433 headbutt_secret
+H 9433 ---- headbutt_secret: 방별 숨은 보너스 검사로 갈라진다 (박치기할 때 한 번)
+C 9433 방 1, 3에는 없다
+C 943D 방별 처리 표
+L 9443 secret_rts
+
+L 9444 secret_room0
+H 9444 ---- secret_room0: 방 0의 숨은 보너스. obj16을 위로 세 번 박치기하면 나온다
+H 9444 맞은 횟수는 주인공 +$18에 센다(방 2, 4도 같다). obj16 앞이 아니면 대신 앉은 학생에게 맞았는지 본다.
+C 9444 위를 보고 있을 때만
+C 944A 이미 얻었으면 학생 검사로
+C 9450 obj16 = 교탁
+C 9453 좌우 $10 픽셀 이내
+C 945D 0-$20 픽셀 위
+C 9465 맞은 횟수 +1
+C 9469 세 번째에만 나온다
+C 946F 보너스 물건은 obj16의 가운데 위
+C 9476 Y는 $10 위
+C 947D 점수는 거기서 다시 $10 위
+C 947F U = 점수 좌표
+C 9481 보너스 물건의 타일 $4C
+C 9487 128프레임 동안 보인다
+C 948F 점수 종류 4 = 1000점
+C 9494 다시 나오지 않게 표시
+L 949C secret_room0_student
+C 949C 가까운 학생(좌우 8, 위로 $0E 픽셀)을 찾는다
+C 949F 없으면 끝
+C 94A1 아래에서 박치기하면 기다리지 않고 그 학생을 다시 밀 수 있다
+L 94A4 secret_room0_rts
+L 94A5 secret_room1
+H 94A5 ---- secret_room1: 방 1에는 숨은 보너스가 없다
+L 94A6 secret_room2
+H 94A6 ---- secret_room2: 방 2의 숨은 보너스. X $A8 근처 위쪽 벽을 세 번 박치기하면 나온다
+C 94A6 위를 보고 있을 때만
+C 94AC 이미 얻었으면 끝
+C 94B2 X가 $A0-$B0
+C 94BC Y가 $A0보다 커야 한다(위쪽 벽)
+C 94C2 세 번째 박치기에서만
+C 94CC 보너스 물건을 쓴다
+C 94CF 타일 $44
+C 94D4 주인공 머리 위에 나타난다
+C 94D8 $14 픽셀 위
+C 94DE 점수는 $10 더 위
+C 94E2 점수 종류 4 = 1000점
+C 94EA 128프레임 동안 보인다
+C 94EF 다시 나오지 않게 표시
+L 94F5 secret_room2_rts
+L 94F6 secret_room3
+H 94F6 ---- secret_room3: 방 3에는 숨은 보너스가 없다
+L 94F7 secret_room4
+H 94F7 ---- secret_room4: 방 4의 숨은 보너스. secret_room4_x 자리의 위쪽 벽을 세 번 박치기하면 나온다
+C 94F7 이미 얻었으면 끝
+C 94FD 위를 보고 있을 때만
+C 9503 위쪽 벽 가까이
+C 9509 회차별 자리의 X
+C 9512 A에는 자리의 X를 남긴다
+C 9516 좌우 5픽셀 이내
+C 951C 세 번째 박치기에서만
+C 9526 보너스 물건의 위치
+C 9529 Y는 $C0 고정
+C 9531 점수는 $10 위
+C 9535 점수 종류 4 = 1000점
+C 953A 타일 $45
+C 9540 128프레임 동안 보인다
+C 9545 다시 나오지 않게 표시
+L 954B secret_room4_rts
+L 954C secret_room5
+H 954C ---- secret_room5: 방 5의 숨은 보너스. 머리 타일이 $D7인 상대를 박치기하면 나온다
+C 954C 이번 박치기에서 맞혔는가 (butt_hit이 센다)
+C 9554 다시 나오지 않게 표시
+C 955A 위쪽 가운데 고정 위치 X $80, Y $C0
+C 9566 점수는 $10 위
+C 956A 점수 종류 4 = 1000점
+C 956F 타일 $4A
+C 9575 128프레임 동안 보인다
+L 957A secret_room5_rts
+L 957B secret_room6
+H 957B ---- secret_room6: 방 6에는 숨은 보너스가 없다
+
+# 첫 조각의 보충 주석
+C 91C0 점수 좌표
+C 91C2 종류와 맞은 수
+C 91CA 판정 루틴 주소
+C 91CF 방 번호를 본다
+C 91D3 방 6이 아니면 그대로
+C 91D8 방 4 이상은 그대로
+C 91DC 목록을 고르기 위해 방 번호를 다시 본다
+C 91EC 번호는 1부터이므로 0부터로 바꾼다
+C 91F6 판정 루틴이 레지스터를 바꾸므로 보관
+C 91FD 모두 검사할 때까지
+C 9201 아무도 맞지 않았다
+C 920B 상대와의 가로 거리
+C 920F 너무 멀거나 반대쪽
+C 9213 높이 차이
+C 9217 8픽셀을 벗어나면 빗나감
+C 921E 머리 높이 차이
+C 9223 역시 8픽셀 이내
+C 922B 세로 거리
+C 9233 가로 차이
+C 923E 머리의 세로 거리
+C 9243 빗나감
+C 924B 가로 거리
+C 9253 높이 차이
+C 925E 머리 높이 차이
+C 926B 세로 거리
+C 9273 가로 차이
+C 927E 머리의 세로 거리
+C 928A 다른 캐릭터다
+C 9290 이미 얻었다
+C 929D 머리 스프라이트는 16픽셀 위
+C 92A5 방향
+C 92B6 비트 1을 더한다
+C 92C5 정상이면 그대로
+C 92D5 방향
+C 92DB 상하면 종류 9 = 3000점
+C 92E9 방 4인가
+C 92F6 첫 회인가
+C 9311 옆으로 벗어났다
+C 9315 머리 높이
+C 931C 너무 멀다
+C 9320 이번이 몇 번째인가
+C 933A 효과음 루틴이 레지스터를 바꾼다
+C 935E 새 속성을 쓴다
+C 9366 한 개 끝
+C 936C 다른 방이면 끝
+C 9372 왼쪽 검사로
+C 937F 가로 거리
+C 9387 세로 거리
+C 9390 몇 번째인가
+C 93B4 횟수를 비운다
+C 93BB 상하 방향이면 끝
+C 93CC 가로 거리
+C 93D4 세로 거리
+C 93DD 몇 번째인가
+C 93F9 횟수를 비운다
+C 93FD X = 주인공
+C 940E 네 가지를 되풀이
+C 9413 자리의 X
+C 9428 울렸다고 표시
+C 9435 방 1
+C 9439 방 3
+C 9440 2바이트 항목
+C 9467 몇 번째 박치기인가
+C 946D 횟수를 비운다
+C 9473 보너스 물건의 X
+C 948C 보너스 물건을 켠다
+C 9491 점수를 띄운다
+C 94B4 주인공과의 차이
+C 94C4 몇 번째 박치기인가
+C 94CA 횟수를 비운다
+C 94D2 보너스 물건의 모양
+C 94E0 U = 점수 좌표
+C 94E4 점수를 띄운다
+C 94E7 보너스 물건을 켠다
+C 950B 네 가지를 되풀이
+C 9514 주인공과의 차이
+C 951E 몇 번째 박치기인가
+C 9524 횟수를 비운다
+C 952E 보너스 물건을 켠다
+C 9533 U = 점수 좌표
+C 9537 점수를 띄운다
+C 9551 이번 표시는 다 썼다
+C 9563 보너스 물건을 켠다
+C 9568 U = 점수 좌표
+C 956C 점수를 띄운다
+
+# ---- 엉덩이로 학생 밀기
+L 957C hip_bump
+H 957C ---- hip_bump: 주인공 상태 8. 옆에 앉은 학생을 엉덩이로 밀어 의자에서 떨어뜨린다 (방 0)
+H 957C X = 주인공, B = pad. 첫 프레임($19 카운터 0)에 모든 일을 하고 16프레임 동안 자세를 유지한다.
+H 957C 학생(U) 필드: +$15 생김새 종류, +$13 한 번에 밀리는 거리(16비트), +$20 떨어지는 X 한계, +$23 밀려남, +$24 점수를 이미 줌.
+H 957C 학생은 밀 때마다 조금씩 움직이고, 한계를 넘으면 의자에서 떨어진다.
+H 957C 점수는 책상 줄에 따라 다르고(뒤쪽 = 위쪽 줄이 높다) 학생마다 한 번뿐이다.
+C 957C 첫 프레임인가
+C 957E 자세 유지 중
+C 9582 엉덩이를 내민 아래쪽 타일
+C 9586 위쪽 타일
+C 958B 왼쪽이면 X -8, Y +4
+C 958E 속성(색 0, 좌우 방향)
+C 9590 왼쪽 입력인가
+C 9594 오른쪽이면 X +8, Y +4
+L 9599 hip_pose
+C 9599 X, Y 이동량을 한꺼번에 저장
+C 959C 두 스프라이트의 속성
+C 95A1 학생 쪽으로 8픽셀 다가간다
+C 95A6 두 스프라이트의 X
+C 95AB 엉덩이 미는 효과음 (사운드 4)
+C 95AE 방 2에는
+C 95B2 밀 학생이 없다
+C 95B6 가까운 학생을 찾아 U로
+C 95B9 없으면 헛동작
+C 95BD 이미 밀려난 학생이면
+C 95C0 헛동작
+C 95C4 학생의 생김새: 짝수 / 1 / 3
+C 95C9 짝수
+C 95CB 종류 3인가
+C 95CF 종류 1의 버티는 모양
+L 95D4 hip_type3
+C 95D4 종류 3의 버티는 모양
+L 95D9 hip_type_even
+C 95D9 짝수 종류의 버티는 모양
+L 95DC hip_push_pose
+C 95DC 아래 타일
+C 95DE 위 타일
+C 95E1 15프레임 동안 이 모양을 유지
+C 95E5 색만 남기고
+C 95EB 방향 비트를 새로 넣는다
+C 95ED 오른쪽으로 미는가
+C 95F1 왼쪽으로 밀 때의 속성
+L 95F3 hip_push_attr
+C 95F7 두 스프라이트 모두
+C 95FA 미는 방향
+C 95FE 오른쪽으로 민다
+C 9600 학생별 이동 거리만큼
+C 9605 두 번째 스프라이트도
+C 9608 4픽셀 여유를 두고
+C 960A 의자 끝을 넘었는가
+C 960D 아직 버틴다
+C 9611 떨어졌다
+L 9613 hip_push_left
+C 9613 왼쪽으로 민다
+L 9618 hip_push_left_set
+C 961D 4픽셀 여유를 두고
+C 961F 의자 왼쪽 끝을 넘었는가
+C 9622 아직 버틴다
+L 9624 hip_knock_off
+C 9624 떨어지는 방향을 기억
+C 9629 떨어지는 움직임 데이터 $DA79 (X, Y 이동량 열)
+C 962F 생김새에 따라 떨어진 모양을 고른다
+C 963A 종류 1
+L 963F hip_fall_type3
+C 963F 종류 3
+L 9644 hip_fall_type_even
+C 9644 짝수 종류
+L 9647 hip_fall_pose
+C 9647 아래 타일
+C 9649 위 타일
+C 964C 색만 남기고
+C 9652 왼쪽으로 떨어질 때
+C 9654 방향
+C 9658 오른쪽으로 떨어질 때 (버틸 때와 반대쪽을 본다)
+L 965A hip_fall_attr
+C 965E 두 스프라이트 모두
+C 9661 밀려났다. 당분간 다시 밀 수 없다
+C 9666 ? 용도 미확인
+C 9669 앉아 있음 표시를 지운다
+C 966C 방 0에 들어온 횟수
+C 966E 두 번째 방문부터는 점수를 주지 않는다
+C 9672 이 학생으로 이미 점수를 받았으면
+C 9675 다시 주지 않는다
+C 9677 받았다고 표시
+C 967A 점수 위치: 학생 머리 위
+C 967E 32픽셀 위
+C 9682 맨 윗줄은 종류 3 = 800점
+C 9684 점수 위치 Y로 줄을 구분
+C 9688 가운데 줄은 종류 2 = 600점
+C 968E 아랫줄은 종류 1 = 400점
+L 9690 hip_award
+L 9693 hip_fall_sound
+C 9693 떨어지는 효과음 (사운드 5)
+L 9698 hip_check_desk
+C 9698 다가간 자리가 책상과 겹치는가
+C 969B 겹치지 않으면 그대로
+L 969D hip_step_back
+C 969D 왼쪽을 보면 오른쪽으로 8
+C 969F 방향
+C 96A5 오른쪽을 보면 왼쪽으로 8: 다가간 만큼 되돌린다
+L 96A7 hip_back_x
+C 96AB 두 번째 스프라이트도
+L 96AE hip_raise
+C 96B0 몸을 4픽셀 올린다
+C 96B5 두 번째 스프라이트는 16픽셀 위
+L 96BC hip_hold
+C 96BC 16프레임이 지났는가
+C 96C0 끝나면 걷는 모양으로
+C 96C8 주인공 상태를 0(보통)으로
+C 96CC 올렸던 4픽셀을 되돌린다
+C 96D0 두 번째 스프라이트
+L 96D5 hip_count
+C 96D5 자세 유지 프레임 수
+
+# ---- 그 밖의 처리
+L 96D8 award_points
+H 96D8 ---- award_points: 점수를 더하고 그 자리에 점수 글자를 128프레임 동안 띄운다
+H 96D8 A = 점수 종류, U = 좌표(상위 X, 하위 Y).
+H 96D8 종류 0 = 200, 1 = 400, 2 = 600, 3 = 800, 4 = 1000, 5 = 1200, 6 = 1500, 7 = 5000, 8 = 2000, 9 = 3000, $0A = 100점 (작업 4의 표 $D33F에서 확인).
+H 96D8 글자는 sub6-sub8 세 자리를 돌려 쓴다. 자리가 없으면 점수만 더한다.
+H 96D8 sub8은 숨은 보너스 물건도 쓰므로, 점수를 먼저 띄우는 방 2에서는 글자와 물건이 같은 자리를 쓸 수 있다.
+C 96D8 점수 종류를 보관
+C 96DA 점수 글자 자리
+C 96DE 3개
+L 96E0 award_find
+C 96E0 비어 있는가
+C 96E4 다음 자리
+C 96EA 빈자리가 없다. 점수만 준다
+L 96EE award_popup
+C 96EE 자리를 쓴다
+C 96F0 좌표를 풀어
+C 96F2 X
+C 96F4 Y
+C 96F6 점수 종류
+C 96FA 종류별 글자 타일
+C 96FF 타일
+C 9701 속성 $70
+C 9705 128프레임 뒤에 사라진다
+L 970A award_task
+C 970A 작업 인자는 종류 + 1
+C 970B 작업 4 = 점수 더하기
+
+L 9710 last_heart_students
+H 9710 ---- last_heart_students: 하트가 하나 남으면 밀려났던 학생들을 모두 다시 밀 수 있게 한다
+H 9710 매 프레임 불린다($C0F0). $31F6 = 이 방의 하트 수 + 1, $31F5 = 찾은 수 + 1 ($8D1F에서 계산).
+C 9713 남은 하트 수
+C 9716 하나 남았을 때만
+C 971A 학생 9명
+C 971C 학생의 +$23
+L 971F last_heart_loop
+C 971F +$16: 자리에 앉아 있는가
+C 9723 다시 밀 수 있다
+L 9725 last_heart_next
+C 9725 다음 학생
+L 972B last_heart_rts
+
+L 972C blink_and_mark
+H 972C ---- blink_and_mark: 물건을 깜박이게 하고 보너스 표시를 옮긴다
+H 972C 앞부분: 8프레임마다 방 4의 물건 5쌍 또는 방 5의 물건 1쌍의 색을 바꾼다.
+H 972C 뒷부분: 96프레임마다 보너스 표시(sub9, 타일 $27)를 하트 자리 가운데 하나로 옮긴다.
+H 972C 표시가 있는 자리의 하트를 주우면 200점이 아니라 1000점이다($9E39, $9EFF).
+C 972C 8프레임에 한 번
+C 9730 마지막 프레임에서
+C 9734 보너스 표시의 색도
+C 9737 두 가지를 번갈아
+C 973C 색을 바꿀 물건 목록
+C 973F 방 4는 색 비트 0
+C 9745 방 4인가
+C 9749 5쌍
+L 974D blink_room5
+C 974D 방 5인가
+C 9751 1쌍
+C 9753 방 5는 색 비트 1
+L 9755 item_blink_loop
+C 9755 Y = 물건의 속성 주소
+C 9758 첫 번째 스프라이트
+C 975E 두 번째 스프라이트
+C 9766 다음 물건
+L 9769 mark_check
+C 9769 보너스 표시 카운터
+C 976C 96프레임이 지났는가
+C 9770 다시 센다
+C 9773 복도(방 1, 3)에는 없다
+C 977D 두 번째 회부터는
+C 9781 표의 뒤쪽 7칸을 쓴다
+L 9783 mark_table
+C 9784 방별 하트 위치표
+C 9787 U = 이 방의 위치 8개
+L 9789 mark_next
+C 9789 다음 자리
+C 978F 8자리를 돌면
+C 9793 처음으로
+L 9796 mark_place
+C 979A A = X, B = Y
+C 979D X가 0인 칸은 쓰지 않는 자리
+C 979F 표시의 X
+C 97A2 방 4가 아니면
+C 97A8 4픽셀 아래
+L 97AA mark_show
+C 97AA 표시의 Y
+C 97AD 타일 $27, 속성 $70
+C 97B3 표시를 켠다
+L 97B8 mark_count
+L 97BB mark_rts
+
+L 97BC scene_dispatch
+H 97BC ---- scene_dispatch: 주인공 상태 2. obj11과 함께 움직이는 짧은 장면의 7단계
+H 97BC ? 주인공 상태를 2로 만드는 코드를 찾지 못했다. 쓰이지 않는 장면일 수 있다.
+H 97BC 다른 루틴($C520, $C722)은 상태 2일 때 붙잡힘 판정과 상대 처리를 건너뛴다.
+C 97BC X = 주인공
+C 97BF 장면 단계
+C 97C2 단계별 루틴
+C 97C8 닿지 않는 명령
+L 97C9 scene_hide
+H 97C9 ---- scene_hide: 단계 0. 주인공을 숨기고 두 상대를 기절시켜 멈춘다
+C 97C9 주인공을 감춘다
+C 97CE 첫 번째 상대
+C 97D1 멈추는 시간을 최대로. stun이 다시 정한다
+C 97D5 이미 기절했으면 그대로
+C 97DB 기절시킨다
+L 97DE scene_hide_2
+C 97DE 두 번째 상대
+C 97E1 같은 처리
+C 97E7 이미 기절했으면 그대로
+L 97EE scene_freeze
+C 97EE 두 상대의 이동 처리를 멈춘다
+L 97F5 scene_appear
+H 97F5 ---- scene_appear: 단계 1. 32프레임 뒤 주인공과 obj11을 나란히 보여준다
+C 97F8 단계 안의 프레임 수
+C 97FB 32프레임 기다린다
+C 97FF 장면용 동작
+C 9802 아래쪽
+C 9809 다음 단계의 시간을 0부터
+C 980F obj11은 32픽셀 오른쪽
+C 9819 높이는 8픽셀 아래
+C 9820 두 번째 스프라이트는 16픽셀 위
+C 9825 obj11 동행 표시를 끈다
+C 9827 obj11의 동작
+C 982D 주인공을 다시 보인다
+L 982F scene_appear_rts
+L 9830 scene_wait
+H 9830 ---- scene_wait: 단계 2. 160프레임 동안 제자리에서 움직인다
+H 9830 $30과의 비교는 양쪽이 같은 곳으로 가므로 아무 효과가 없다.
+C 9833 단계 안의 프레임 수
+C 9836 효과 없는 검사
+L 983C scene_wait_long
+C 983C 160프레임
+C 9840 다음은 왼쪽으로 걷는 동작
+C 9843 방향 2 = 왼쪽
+C 984D 다음 단계
+L 9850 scene_wait_anim
+L 9854 scene_walk_left
+H 9854 ---- scene_walk_left: 단계 3, 5. 48프레임 동안 한 프레임에 1픽셀씩 왼쪽으로 걷는다
+C 9857 단계 안의 프레임 수
+C 985A 48프레임
+C 985E 다음은 오른쪽으로 걷는 동작
+C 9861 방향 0 = 오른쪽
+C 986A 다음 단계
+L 986F scene_left_step
+C 986F 두 스프라이트를 1픽셀 왼쪽으로
+L 9877 scene_left_rts
+L 9878 scene_walk_right
+H 9878 ---- scene_walk_right: 단계 4. 96프레임 동안 오른쪽으로 걷는다
+C 987B 단계 안의 프레임 수
+C 987E 96프레임
+C 9882 다음은 다시 왼쪽
+C 9885 방향 2 = 왼쪽
+C 988F 다음 단계
+L 9894 scene_right_step
+C 9894 두 스프라이트를 1픽셀 오른쪽으로
+L 989C scene_right_rts
+L 989D scene_end
+H 989D ---- scene_end: 단계 6. 보통 상태로 돌아간다. obj11이 주인공 곁에 붙는다
+C 989D 걷는 동작, 아래쪽
+C 98A7 장면 변수를 비운다
+C 98AD obj11 동행 표시 (다음 방 준비 $7A9F가 본다)
+C 98B2 obj11은 주인공보다 8픽셀 오른쪽
+C 98B8 두 번째 스프라이트도
+C 98BB 2픽셀 위
+C 98C1 두 번째 스프라이트는 16픽셀 위
+C 98C6 두 상대를 다시 움직이게 한다
+C 98CC ? obj3을 없앤다
+C 98CF 장면을 끝냈다고 표시
+C 98D5 주인공 상태를 보통으로
+
+# ---- 스프라이트 버퍼
+L 98D8 calc_draw_flip
+H 98D8 ---- calc_draw_flip: 이번 프레임의 스프라이트 좌표 방향을 정한다
+H 98D8 2P 차례이고 $2942가 1이면 뒤집고, DIP 스위치의 화면 뒤집기로 다시 뒤집는다. 결과는 draw_flip.
+H 98D8 $2942는 DIP가 "테이블"일 때 1이 된다(MAME의 DSW2 비트 2 뜻과 $6146-$614E 기준).
+C 98D8 테이블형이고
+C 98DA 2P 차례일 때만 1
+C 98DC 화면 뒤집기 스위치 (0 = ON)
+C 98E1 OFF면 그대로
+C 98E3 ON이면 반대로
+L 98E5 draw_flip_set
+L 98E8 build_sprites
+H 98E8 ---- build_sprites: 객체 전체를 스프라이트 버퍼로 옮긴다. IRQ가 다음 프레임 앞에서 하드웨어로 복사한다
+H 98E8 앞쪽은 큰 객체 obj0-obj16(위치 순서, 각 2장), $3740부터는 작은 객체 sub0-sub9(순서 고정).
+C 98E8 큰 객체를 정렬해서 넣는다
+C 98EA 작은 객체의 자리
+C 98ED 10개
+C 98EF sub0부터
+L 98F4 small_loop
+C 98F4 스프라이트 한 장을 쓴다
+C 98F7 다음 작은 객체
+L 98FF build_sorted
+H 98FF ---- build_sorted: 켜져 있는 큰 객체를 Y가 큰 순서로 정렬해 sprite_buf에 쓴다
+H 98FF Y가 큰(화면 위쪽, 먼) 객체가 버퍼 앞에, 가까운 객체가 뒤에 온다. 버퍼에 14개(28장)까지만 들어간다.
+H 98FF 정렬은 버블 정렬이며 목록은 $2890부터 3바이트씩이다. 17개가 모두 켜지면 $28C0-$28C2의 변수까지 덮는다.
+H 98FF ? 켜진 객체가 정확히 하나면 반복 횟수가 0 - 1로 넘쳐 목록 밖까지 정렬하게 된다. 원작 버그 후보(실제로 일어나는지는 미확인).
+C 9902 정렬 목록
+C 9905 객체 17개
+C 9907 켜진 객체 수
+L 9909 collect_loop
+C 9909 켜져 있는가
+C 990F 정렬 기준은 Y좌표
+C 9911 Y와
+C 9913 객체 포인터를 목록에
+L 9915 collect_next
+C 9915 다음 객체
+C 991D 하나도 없으면 버퍼만 비운다
+C 991F 14개 이상이면 목록 뒤를 지우지 않는다 (끝 표시는 원래 0인 자리에 기댄다)
+L 9924 clear_rest
+C 9924 남은 칸을 0으로. 포인터 0이 목록의 끝이다
+L 992C sort_start
+C 992E 이번 회에 비교할 개수
+C 9930 회수 = 개수 - 1
+L 9933 sort_pass
+C 9933 목록 처음부터
+L 9936 sort_compare
+C 9936 이번 회가 끝났는가
+C 993A 앞 항목의 Y
+C 993E 뒤 항목의 Y와 비교
+C 9940 앞이 크거나 같으면 그대로
+C 9942 두 항목(3바이트)을 맞바꾼다
+C 9946 앞 항목
+C 994B 큰 쪽을 앞으로
+C 994F 작은 쪽을 뒤로
+L 9956 sort_pass_end
+C 9956 남은 회수
+C 995A 맨 뒤는 정해졌으므로 하나 줄인다
+L 9962 emit_sorted
+C 9962 정렬된 객체 포인터
+C 9966 스프라이트 버퍼 처음
+L 9969 emit_loop
+C 9969 다음 객체
+C 996B 0이면 끝
+C 996D 첫 번째 스프라이트
+C 996F 객체 안의 두 번째 스프라이트(+$28)로
+C 9972 같은 형식이라 같은 루틴으로 쓴다
+C 9974 목록의 다음 항목
+L 9978 hide_rest
+C 9978 Y = $FC는 화면 밖(표시 안 함)
+L 997A hide_loop
+C 997A 작은 객체 자리 앞까지
+C 9980 남은 칸을 감춘다
+L 9986 no_objects
+C 9986 버퍼 전체를 감춘다
+
+L 998B put_sprite
+H 998B ---- put_sprite: 객체의 스프라이트 한 장을 하드웨어 형식 4바이트로 쓴다
+H 998B X = 객체 + $10, U = 버퍼(4 증가). 속성, Y, 타일, X의 순서다.
+H 998B 화면이 90도 돌아 있어 게임의 X좌표가 하드웨어 Y로, 게임의 Y좌표가 하드웨어 X로 들어간다.
+C 998B 좌표 방향
+C 998D 뒤집힌 배치
+C 998F 켜져 있는가
+C 9993 A = 타일, B = 속성
+C 9995 뒤집기 비트를 반대로
+C 9999 게임 X
+C 999B 방향을 뒤집어
+C 999C 위치 보정
+C 999E 하드웨어 Y
+C 99A0 타일
+C 99A2 게임 Y를 그대로 하드웨어 X로
+L 99A6 put_sprite_rts
+L 99A7 put_sprite_rev
+C 99A7 켜져 있는가
+C 99AB A = 타일, B = 속성
+C 99AD 속성은 그대로
+C 99AF 게임 X
+C 99B1 방향을 뒤집어
+C 99B2 위치 보정
+C 99B4 하드웨어 Y
+C 99B6 타일
+C 99B8 게임 Y
+C 99BA 이쪽도 뒤집는다
+C 99BB 위치 보정
+C 99BD 하드웨어 X
+L 99C0 put_sprite_off
+C 99C0 꺼진 객체는 화면 밖으로
+C 99C4 자리는 하나 쓴다
+
+# ---- 책상, 벽
+L 99C7 check_furniture
+H 99C7 ---- check_furniture: 걸어간 자리가 가구와 겹치면 밀어낸다
+H 99C7 X = 움직이는 객체. 캐리 1 = 막힘. 캐리 0이고 A가 0이 아니면 빈 의자 번호이며 U가 그 좌석 항목을 가리킨다.
+H 99C7 방 0은 좌석표(seat_front 등), 방 4-6은 zone_ptr의 장애물 표, 나머지 방은 검사하지 않는다.
+C 99C9 방 0은 책상과 의자
+C 99CB 방 4-6은 장애물 표
+C 99DD 다른 방은 언제나 통과
+L 99DF seat_check
+C 99DF Y로 책상 줄을 고른다. 맨 위는 교탁 줄
+C 99E2 A = X좌표
+C 99E4 B = Y좌표
+C 99E6 $90보다 위
+C 99EA 윗줄 책상 3개
+C 99ED $68보다 위
+C 99F1 가운뎃줄 책상 3개
+C 99F4 $40보다 위
+C 99F8 아랫줄 책상 3개
+L 99FB seat_loop
+C 99FB 왼쪽 끝보다 왼쪽
+C 9A01 오른쪽 끝보다 오른쪽
+C 9A07 위 끝보다 위
+C 9A0B 아래 끝보다 아래
+C 9A0F 주인공만
+C 9A14 +$12 비트 2 = 책상 범위 안
+C 9A18 표시해 둔다
+L 9A1C seat_outside
+C 9A1C 주인공이 아니면 다음 책상
+C 9A23 범위 표시를 지운다
+L 9A2C seat_inside
+C 9A2C 상하로 걷는 중이면
+C 9A30 옆으로 밀어낸다
+C 9A32 $FF = 앉을 수 없는 가구
+C 9A38 주인공만 앉을 수 있다
+C 9A3D 아래쪽 의자 높이보다 위인가
+C 9A41 의자 높이에 맞춘다
+C 9A44 1픽셀 위
+L 9A48 seat_upper
+C 9A48 윗부분에 걸렸는가
+C 9A4C 4픽셀 여유
+C 9A4E 그래도 위면 책상 뒤쪽
+C 9A52 의자 높이에 맞춘다
+C 9A55 1픽셀 아래
+L 9A57 seat_enter
+C 9A57 좌석 항목을 보관
+C 9A59 이 자리에 학생이 있는가
+C 9A5E 있으면 막힌다
+C 9A60 A = 의자 번호, 캐리 0. 호출한 쪽이 앉힌다($7DB1)
+L 9A63 seat_blocked
+C 9A63 캐리 1 = 막힘
+L 9A65 seat_top_edge
+C 9A65 위쪽 끝까지 6픽셀 이내면
+C 9A67 -4 + 10 = 6픽셀
+C 9A6B 멀면 막힘
+C 9A6D 책상 위쪽 가장자리로 비켜 준다
+C 9A72 통과
+L 9A74 seat_push
+C 9A74 걷는 방향
+C 9A78 상하면 X를 고친다
+C 9A7A 좌우로 걷다가 부딪혔다
+C 9A7C 위쪽 가장자리 + 1
+C 9A7F 6픽셀 이내면
+C 9A83 위로 비켜 간다
+C 9A85 아래쪽 가장자리 - 1
+C 9A88 6 - 8 = -2픽셀
+C 9A8C 가장자리에서 멀면 그대로 막힌다
+L 9A8E seat_push_y
+C 9A8E 가장자리에 맞춘다
+C 9A92 두 번째 스프라이트도
+L 9A97 seat_push_side
+C 9A97 상하로 걷다가 부딪혔다
+C 9A99 왼쪽 가장자리 - 1
+C 9A9C 4픽셀 이내면
+C 9AA0 왼쪽으로 비켜 간다
+C 9AA2 오른쪽 가장자리 + 1
+C 9AA5 -4 + 8 = 4픽셀
+C 9AA9 가장자리에서 멀면 그대로 막힌다
+L 9AAB seat_push_x
+C 9AAD 두 번째 스프라이트도
+L 9AB2 seat_hit
+C 9AB2 막힘
+C 9AB4 닿지 않는 명령
+L 9AB6 seat_next
+C 9AB6 9바이트 항목
+C 9AB8 0 = 줄의 끝
+C 9ABE 겹치는 가구가 없다
+
+L 9AC0 check_missile
+H 9AC0 ---- check_missile: 던져진 물건이 벽이나 가구에 닿았는지 검사한다 (캐리 1 = 닿음)
+H 9AC0 X = 물건(작은 객체). 물건의 움직임 처리 $B2B2와 $B407 부근에서 부른다.
+H 9AC0 양쪽 벽은 비스듬해서 Y가 클수록 안쪽으로 들어온다(side_wall_x). 오른쪽 벽은 왼쪽 값의 1의 보수다.
+C 9AC0 방 번호로
+C 9AC3 물건용 장애물 표를 고른다
+C 9AC8 장애물 검사
+C 9ACA 닿았다
+C 9ACC 위쪽 벽
+C 9ACE Y $C0을 넘으면 닿음
+C 9AD2 벽 위치표
+C 9AD5 Y를 16픽셀 단위로
+C 9ADB X의 부호로 좌우 반쪽을 나눈다
+C 9ADF 표는 Y $50부터
+C 9AE1 더 아래는
+C 9AE3 왼쪽 벽의 X
+L 9AE7 missile_low_left
+C 9AE7 마지막 칸 = 가장 바깥쪽
+L 9AE9 missile_left
+C 9AE9 벽보다 왼쪽이면 닿음
+L 9AED missile_clear
+C 9AED 닿지 않았다
+L 9AEF missile_right_half
+C 9AEF 오른쪽 반도 같은 표
+C 9AF3 가장 바깥쪽
+L 9AF7 missile_wall_x
+L 9AF9 missile_right
+C 9AF9 좌우 대칭 위치
+C 9AFA 벽보다 오른쪽이면 닿음
+L 9B00 missile_hit
+C 9B00 닿았다
+L 9B01 missile_rts
+L 9B02 obstacle_room
+C 9B02 이 방의 장애물 표
+L 9B04 check_obstacles
+H 9B04 ---- check_obstacles: 장애물 표(4바이트 항목: Y 위, Y 아래, X 왼쪽, X 오른쪽, 0으로 끝)와 겹치는지 검사한다
+H 9B04 겹치면 캐리 1. 걷는 객체(+$27이 0이 아님)는 가까운 가장자리로 8픽셀까지 비켜 세운다.
+C 9B04 표의 끝
+C 9B08 A = X좌표
+C 9B0A B = Y좌표
+C 9B0C 왼쪽 끝보다 왼쪽
+C 9B10 오른쪽 끝보다 오른쪽
+C 9B14 위 끝보다 위
+C 9B18 아래 끝보다 아래
+C 9B1C +$27(종류와 속도)이 0이면 던져진 물건
+C 9B21 위치를 고치지 않고 닿음만 알린다
+L 9B23 obstacle_push
+C 9B23 걷는 방향
+C 9B27 상하면 X를 고친다
+C 9B29 좌우로 걷다가 부딪혔다
+C 9B2B 위쪽 가장자리 + 1
+C 9B2E 8픽셀 이내면
+C 9B32 위로 비켜 간다
+C 9B34 아래쪽 가장자리 - 1
+C 9B37 8 - 16 = -8픽셀
+C 9B3B 가장자리에서 멀면 그대로
+L 9B3D obstacle_push_y
+C 9B3D 가장자리에 맞춘다
+C 9B41 두 번째 스프라이트도
+L 9B46 obstacle_push_side
+C 9B46 상하로 걷다가 부딪혔다
+C 9B48 왼쪽 가장자리 - 1
+C 9B4B 8픽셀 이내면
+C 9B4F 왼쪽으로 비켜 간다
+C 9B51 오른쪽 가장자리 + 1
+C 9B54 -8 + 16 = 8픽셀
+C 9B58 가장자리에서 멀면 그대로
+L 9B5A obstacle_push_x
+C 9B5C 두 번째 스프라이트도
+L 9B61 obstacle_hit
+C 9B61 막힘
+C 9B63 닿지 않는 명령
+L 9B65 obstacle_next
+C 9B65 다음 항목
+C 9B69 0이 아니면 계속
+L 9B6B obstacle_clear
+C 9B6B 겹치지 않았다
+
+# 보충 주석
+C 9463 멀면 학생 검사로
+C 96B3 새 높이를 쓴다
+C 96BE 아직이면 세기만 한다
+C 96C2 걷는 동작 표
+C 96CE 새 높이를 쓴다
+C 9707 남은 표시 시간
+C 9739 새 속성을 쓴다
+C 975A 색 비트를 뒤집는다
+C 978C 자리 번호
+C 97C5 2바이트 항목
+C 97CB 다음 단계로
+C 97F5 프레임 수 +1
+C 9804 방향을 바꾼다
+C 980C 다음 단계로
+C 9813 두 스프라이트의 X
+C 981D 아래 스프라이트의 Y
+C 9830 프레임 수 +1
+C 9847 동작을 바꾼다
+C 9854 프레임 수 +1
+C 9864 동작을 바꾼다
+C 9874 걷는 그림을 진행
+C 9878 프레임 수 +1
+C 9889 동작을 바꾼다
+C 9899 걷는 그림을 진행
+C 98A4 동작을 바꾼다
+C 98AF U = obj11
+C 98B6 새 위치
+C 98BF 새 높이
+C 98FA 한 개 끝
+C 9918 17개를 모두 본다
+C 991B 켜진 객체 수
+C 9926 목록의 14번째 자리 끝까지
+C 994D 옮긴 항목의 Y
+C 9952 옮긴 항목의 Y
+C 995C 새 비교 개수
+C 9997 하드웨어 +0
+C 99A4 하드웨어 X
+C 99C2 하드웨어 Y
+C 99C7 방 번호
+C 99D1 방 5
+C 99D7 방 6
+C 9A03 이 책상과 겹치지 않는다
+C 9A16 비트 2를 더한다
+C 9A2E 비트 0 = 상하 방향
+C 9A34 가구면 밀어낸다
+C 9A81 위 가장자리까지의 거리
+C 9A8A 아래 가장자리까지의 거리
+C 9A9E 왼쪽 가장자리까지의 거리
+C 9AA7 오른쪽 가장자리까지의 거리
+C 9ABA 다음 가구를 검사
+C 9AC6 U = 표
+C 9ADD 오른쪽 반이면
+C 9AF7 이 높이의 벽 위치
+C 9B06 끝이면 통과
+C 9B25 비트 0 = 상하 방향
+C 9B30 위 가장자리까지의 거리
+C 9B39 아래 가장자리까지의 거리
+C 9B4D 왼쪽 가장자리까지의 거리
+C 9B56 오른쪽 가장자리까지의 거리
+C 9B67 끝 표시인가
+
+S 9B6D room_timers
+L 9B6D room_common
+H 9B6D ---- room_common: 게임 중 매 프레임 하는 공통 처리 ($6866에서 부른다)
+C 9B6D 상대가 들어올 때까지의 시간
+C 9B6F 방 경과 시간과 난이도
+C 9B72 붙잡혔는가
+C 9B74 보너스 잔기
+C 9B76 가까이 선 상대의 멈칫
+L 9B79 enter_countdown
+H 9B79 ---- enter_countdown: 쫓아오는 상대가 방에 들어오기까지 $2989를 센다
+C 9B79 기다리는 중이 아니면 끝
+C 9B7D 1프레임 지났다
+C 9B81 시간이 되면
+C 9B83 들어오는 동작을 시작($2986 = 1)
+L 9B85 enter_countdown_rts
+L 9B86 caught_check
+H 9B86 ---- caught_check: 충돌 판정 $C520이 $29B2를 세우면 주인공이 잡힌 장면으로 넘긴다
+C 9B86 잡혔는가
+C 9B8A game_state를 6으로 바꾼다
+L 9B8D caught_rts
+
+L 9B8E bonus_life
+H 9B8E ---- bonus_life: 점수가 다음 보너스 점수에 닿으면 잔기를 하나 준다
+H 9B8E bonus_repeat가 0이면 한 번만 준다. 0이 아니면 bonus_step씩 올려 가며 계속 준다.
+H 9B8E 비교하는 것은 점수의 상위 2바이트(만 점 단위, BCD)뿐이다.
+H 9B8E ? next_bonus가 9999를 넘으면 자리올림이 사라져 매 프레임 잔기가 늘 수 있다(점수 99,990,000 이상에서만).
+C 9B8E 데모에서는 주지 않는다
+C 9B95 점수 상위 2바이트
+C 9B97 다음 보너스 점수와 비교
+C 9B9C 되풀이 설정인가
+C 9BA0 한 번만 주는 설정이면 이미 줬는지 본다
+L 9BA4 bonus_life_give
+C 9BA4 줬다고 표시
+C 9BA8 잔기 추가 효과음 (사운드 $12)
+C 9BAB 잔기 +1
+C 9BAD 작업 $0B 요청. 잔기 표시를 다시 그린다
+C 9BB3 한 번만 주는 설정이면 끝
+C 9BB7 다음 보너스 점수를 BCD로 더한다
+C 9BB9 간격 하위
+C 9BBE 상위 바이트와 자리올림
+C 9BC0 간격 상위
+L 9BC5 bonus_life_rts
+
+L 9BC6 chaser_flinch
+H 9BC6 ---- chaser_flinch: 상대(obj1)가 주인공과 정해진 거리만큼 떨어지면 56프레임 동안 멈칫하게 한다
+H 9BC6 두 사람이 같은 방향이나 정반대 방향을 볼 때만, 거리가 flinch_dist_x/flinch_dist_y의 한 값과 같을 때만 걸린다.
+H 9BC6 멈칫하는 동안(+$22 비트 0) 상대의 추적 처리는 건너뛰고($A751 등) 두 그림을 번갈아 보여준다. ? 화내거나 손을 뻗는 동작으로 보인다.
+H 9BC6 방 1, 3, 6에는 없다.
+C 9BC8 복도
+C 9BCC 복도
+C 9BD0 방 6
+C 9BD4 X = 상대
+C 9BD7 U = 주인공
+C 9BDA 상대가 없으면 끝
+C 9BDE 이미 멈칫하는 중인가
+C 9BE3 그림을 바꾸러
+C 9BE7 기절해 있으면
+C 9BEB 하지 않는다
+C 9BED 물건을 던지는 중이면
+C 9BF0 하지 않는다
+C 9BF2 주인공의 방향
+C 9BF4 상대와 같은 방향
+C 9BF8 정반대 방향으로 바꿔 비교
+C 9BFE 둘 다 아니면 끝
+C 9C00 거리표의 둘째 쌍(마주 보거나 등질 때)
+L 9C04 flinch_same_dir
+C 9C04 첫째 쌍(같은 방향)
+L 9C05 flinch_distance
+C 9C05 상하 방향인가
+C 9C08 세로 거리로 잰다
+C 9C0A 가로 거리
+C 9C0C 가로용 거리표
+C 9C14 절댓값으로
+L 9C17 flinch_check_x
+C 9C17 상한보다 멀다
+C 9C1B 하한보다 가깝다
+C 9C1F 높이 차이는 12픽셀 이내
+C 9C27 벗어났다
+L 9C2B flinch_vertical
+C 9C2B 세로 거리
+C 9C2D 세로용 거리표
+C 9C35 절댓값으로
+L 9C38 flinch_check_y
+C 9C38 상한보다 멀다
+C 9C3C 하한보다 가깝다
+C 9C40 가로 차이는 16픽셀 이내
+C 9C48 벗어났다
+L 9C4A flinch_start
+C 9C4A 8프레임에 한 번만 걸린다
+C 9C50 56프레임 동안
+C 9C52 비트 0 = 멈칫하는 중
+C 9C54 +$22 상태와 +$23 시간
+L 9C57 flinch_rts
+L 9C58 flinch_anim
+C 9C58 남은 시간
+C 9C5D 8프레임마다
+C 9C61 0 또는 2로 만든다
+C 9C63 번갈아 보일 그림
+C 9C68 아래 타일
+C 9C6A 위 타일
+L 9C6E flinch_end
+C 9C6E 다시 쫓아온다
+C 9C71 비트 0을 지운다
+L 9C77 flinch_tiles
+H 9C77 ---- flinch_tiles: 멈칫하는 상대의 그림 두 장 (아래 타일, 위 타일)
+D 9C77 4 fcb 2
+
+L 9C7B room_clock
+H 9C7B ---- room_clock: 방에서 보낸 시간을 세고 시간에 따라 난이도를 올린다
+H 9C7B 시간은 두 개다. $30AB는 $FEFF에서 멈추고 여러 루틴이 읽는다. $31E0은 $FFFF에서 멈추고 난이도에만 쓴다.
+H 9C7B 라운드 난이도가 홀수이면 $31E0은 $0100에서 시작한다($77A8). 그만큼 일찍 어려워진다.
+C 9C7B 방 경과 시간(프레임)
+C 9C81 끝까지 가면 더 세지 않는다
+C 9C87 되돌린다
+L 9C8A room_clock_store
+C 9C8D 7680프레임(약 127초)이 되면
+C 9C93 재촉하는 소리 (사운드 $11)
+L 9C96 room_clock_level
+C 9C96 난이도용 시간 $31E0의 바로 뒤
+C 9C99 1프레임 지났다
+C 9C9E 넘치면 $FFFF에 둔다
+L 9CA2 room_clock_jump
+C 9CA2 방별 처리로
+C 9CA5 방 번호로 고른다
+L 9CAA room0_clock
+H 9CAA ---- room0_clock: 방 0의 난이도 상승. 정해진 시간이 지난 뒤부터 128프레임마다 $2974를 1씩 올린다
+H 9CAA DIP 난이도 상위 비트가 켜졌거나 두 번째 방문부터는 기다리지 않고 바로 오르기 시작한다.
+C 9CAA 방 0 전용 시간
+C 9CB0 $EFFF에서 멈춘다
+C 9CB6 되돌린다
+L 9CB9 room0_clock_store
+C 9CBC DIP 스위치
+C 9CC0 비트 6이 ON(어려운 두 단계)이면
+C 9CC2 바로 오른다
+C 9CC4 방 0에 들어온 횟수
+C 9CC6 두 번째 방문부터는
+C 9CC8 바로 오른다
+C 9CCA 회차별 시작 시간
+C 9CD0 네 가지를 되풀이
+C 9CD3 난이도용 시간
+C 9CD8 아직 이르다
+L 9CDA level_up
+H 9CDA ---- level_up: 128프레임마다 현재 난이도 $2974를 1 올린다 (최대 $1F)
+C 9CDA 128프레임에 한 번
+C 9CE0 현재 난이도
+C 9CE3 최대 $1F
+C 9CE7 더 오르지 않는다
+L 9CE9 level_up_store
+L 9CEB level_up_rts
+L 9CEC room0_level_times
+H 9CEC ---- room0_level_times: 방 0에서 난이도가 오르기 시작하는 시간(프레임). loops_done의 아래 2비트로 고른다
+D 9CEC 8 fdb 4
+L 9CF4 hall_clock
+H 9CF4 ---- hall_clock: 방 1, 3(복도). 난이도를 올리고 두 상대의 속도를 다시 정한다
+C 9CF4 시간이 됐으면 난이도를 올린다
+C 9CF6 첫 번째 상대
+C 9CF9 속도표 0
+C 9CFC 속도표 1
+C 9CFE 두 번째 상대. 아래로 이어져 실행된다
+L 9D01 set_hall_speed
+H 9D01 ---- set_hall_speed: X의 상대 속도를 현재 난이도에 맞는 값으로 바꾼다 (B = 속도표 번호)
+C 9D01 복도용 속도표 묶음
+C 9D05 난이도로 속도를 고른다 (결과 B)
+C 9D08 +$27 상위 3비트는 캐릭터 종류
+C 9D0F 하위 비트에 속도를 넣는다
+L 9D15 level_after_640
+H 9D15 ---- level_after_640: 640프레임이 지나면 난이도를 올리기 시작한다
+C 9D15 난이도용 시간
+C 9D17 $280 = 640프레임
+C 9D1B level_up에서 돌아간다
+L 9D1E room2_clock
+H 9D1E ---- room2_clock: 방 2(6)의 난이도 상승. 두 번째 방문이거나 640프레임이 지나면 오른다
+C 9D1E 방 2에 들어온 횟수
+C 9D20 두 번째 방문부터는 바로
+C 9D24 난이도용 시간
+C 9D26 640프레임
+L 9D2D room4_clock
+H 9D2D ---- room4_clock: 방 4의 난이도 상승. 어려운 DIP 설정, 두 번째 방문, 640프레임 경과 가운데 하나면 오른다
+C 9D2D DIP 스위치
+C 9D31 비트 6이 ON(어려운 두 단계)
+C 9D35 방 4에 들어온 횟수
+C 9D37 두 번째 방문부터는 바로
+C 9D3B 난이도용 시간
+C 9D3D 640프레임
+L 9D44 room5_clock
+H 9D44 ---- room5_clock: 방 5의 난이도 상승. room4_clock과 같고 기다리는 시간만 896프레임이다
+C 9D44 DIP 스위치
+C 9D48 비트 6이 ON(어려운 두 단계)
+C 9D4C 방 5에 들어온 횟수
+C 9D4E 두 번째 방문부터는 바로
+C 9D52 난이도용 시간
+C 9D54 $380 = 896프레임
+L 9D5D too_many_visits
+H 9D5D ---- too_many_visits: 같은 방을 다섯 번째 들어오면 상대가 처음부터 방 안에 있다
+H 9D5D 방 시작 화면($9079)에서 매번 불린다. 횟수를 2로 되돌리므로 한 번 들어올 때 한 번만 일한다.
+C 9D5D 방 번호
+C 9D5F 방 6에는 없다
+C 9D63 복도
+C 9D67 복도
+C 9D6B 방 번호를 방문 횟수 칸 번호로 바꾼다
+C 9D6E 방별 방문 횟수 4칸
+C 9D73 이 방의 방문 횟수
+C 9D75 네 번까지는 그대로
+C 9D79 횟수를 2로 되돌린다
+C 9D7D 상대 obj1을 문 앞에 세운다
+C 9D80 10픽셀 아래로 내려 세운다
+C 9D86 두 번째 스프라이트는 16픽셀 위
+
+# ---- 데이터 $DC0C
+L DC0C butt_dir_tbl
+H DC0C ---- butt_dir_tbl: 박치기 방향별 판정 루틴 (0 오른쪽, 1 아래, 2 왼쪽, 3 위). headbutt_enemies가 쓴다
+D DC0C 8 fdb 1
+C DC0C 오른쪽
+C DC0E 아래
+C DC10 왼쪽
+C DC12 위
+L DC14 butt_targets
+H DC14 ---- butt_targets: 방 0-5에서 박치기 대상이 되는 상대(객체 + $10). 방 0-3은 앞의 두 개만 쓴다
+H DC14 차례로 obj13, obj1, obj9, obj10이다.
+D DC14 8 ptr 4
+L DC1C butt_targets6
+H DC1C ---- butt_targets6: 방 6에서 박치기 대상이 되는 상대. 차례로 obj1, obj2, obj3
+D DC1C 6 ptr 3
+L DC22 secret_tbl
+H DC22 ---- secret_tbl: 방 0-6의 숨은 보너스 검사 루틴. headbutt_secret이 쓴다
+D DC22 E fdb 1
+C DC22 방 0
+C DC24 방 1 (없음)
+C DC26 방 2
+C DC28 방 3 (없음)
+C DC2A 방 4
+C DC2C 방 5
+C DC2E 방 6 (없음)
+L DC30 secret_room4_x
+H DC30 ---- secret_room4_x: 방 4의 숨은 보너스 자리 X좌표. loops_done의 아래 2비트로 고른다
+D DC30 4 fcb 4
+L DC34 popup_tiles
+H DC34 ---- popup_tiles: 점수 종류별 글자 타일. award_points가 쓴다
+H DC34 차례로 200, 400, 600, 800, 1000, 1200, 1500, 5000, 2000, 3000, 100점이다(작업 4의 점수표와 맞춰 본 순서).
+D DC34 B fcb 11
+L DC3F mark_pos_tbl
+H DC3F ---- mark_pos_tbl: 보너스 표시가 돌아다닐 자리표. 앞 7개는 첫 회의 방 0-6, 뒤 7개는 그 뒤 회차의 방 0-6
+H DC3F 각 자리표는 (X, Y) 8쌍이고 X가 0인 칸은 건너뛴다.
+D DC3F 1C ptr 7
+C DC3F 첫 회
+C DC4D 두 번째 회부터
+L DC5B blink_items
+H DC5B ---- blink_items: 색을 깜박일 물건의 속성(+9) 주소. 방 4는 다섯 개 모두, 방 5는 첫 번째만 쓴다
+H DC5B 차례로 obj7, obj5, obj6, obj8, obj14이고 $28 뒤의 두 번째 스프라이트도 함께 바꾼다.
+D DC5B A ptr 5
+L DC65 scene_tbl
+H DC65 ---- scene_tbl: scene_dispatch의 단계별 루틴
+D DC65 E fdb 1
+C DC65 0 숨기기
+C DC67 1 나타나기
+C DC69 2 제자리
+C DC6B 3 왼쪽으로
+C DC6D 4 오른쪽으로
+C DC6F 5 왼쪽으로
+C DC71 6 끝
+L DC73 char_anim_tbl
+H DC73 ---- char_anim_tbl: 캐릭터 종류(+$27의 상위 3비트)별 애니메이션 표. stun($CAAE)이 쓴다
+H DC73 뒤의 네 개(butt_wall_anims)는 표가 아니라 프레임 열이다. $C7B2가 이 표 전체를 번호 8-11로 쓴다.
+D DC73 10 ptr 4
+L DC83 butt_wall_anims
+H DC83 ---- butt_wall_anims: char_anim_tbl을 애니메이션 표로 볼 때의 번호 8-11
+H DC83 8, 9는 obj1, 10, 11은 obj13이 밀려나 벽에 닿았을 때의 동작이다. 짝수가 오른쪽, 홀수가 왼쪽 끝.
+A DC83 4
+L DC8B npc_anims
+H DC8B ---- npc_anims: 여러 인물과 물건의 애니메이션 16개
+H DC8B 확인된 사용: 번호 4를 $BE1B가 obj13에 쓴다. 번호 5의 프레임은 scene_appear가 obj11에 직접 쓴다.
+H DC8B 번호 9, 10, 11은 주인공의 걷는 프레임($DD95, $DDB9, $DDA7)이다. 나머지는 읽는 곳을 찾지 못했다.
+A DC8B 16
+L DCAB knocked_anims
+H DCAB ---- knocked_anims: 주인공이 넘어진 상태(상태 6)의 동작 3개. 0 = 왼쪽으로, 1 = 오른쪽으로 넘어짐, 2 = 20프레임 뒤의 좌우로 번갈아 뒤집히는 그림
+A DCAB 3
+L DD0B obj11_scene_frames
+H DD0B ---- obj11_scene_frames: 장면에서 obj11이 쓰는 프레임 (npc_anims 5번)
+
+# ---- 데이터 $E18D
+L E18D side_wall_x
+H E18D ---- side_wall_x: 비스듬한 옆벽의 왼쪽 X좌표. 던진 물건 검사 check_missile이 쓴다
+H E18D 앞의 일곱 칸은 Y $50-$BF를 16픽셀씩 나눈 값, 마지막 칸은 Y $C0과 $50 아래에서 쓴다.
+D E18D 8 fcb 8
+L E195 seat_front
+H E195 ---- 방 0의 가구표(9바이트 항목, 0으로 끝). check_furniture가 쓴다
+H E195 항목: 의자 번호($FF = 앉을 수 없음), X 왼쪽, X 오른쪽, Y 위, 의자 구역의 Y 위, X 왼쪽, X 오른쪽, 의자 구역의 Y 아래, Y 아래.
+H E195 여섯 번째와 일곱 번째 값은 X 범위와 같고 상태 1의 걷기($8045)도 앉은 범위로 읽는다. 의자 번호는 1부터다.
+H E195 seat_front: 맨 앞(Y $90 위)의 가구 하나(교탁)
+D E195 A fcb 9
+L E19F seat_row1
+H E19F ---- seat_row1: 윗줄 책상, 의자 1-3 (Y $69-$90)
+D E19F 1C fcb 9
+L E1BB seat_row2
+H E1BB ---- seat_row2: 가운뎃줄 책상, 의자 4-6 (Y $41-$68)
+D E1BB 1C fcb 9
+L E1D7 seat_row3
+H E1D7 ---- seat_row3: 아랫줄 책상, 의자 7-9 (Y $40 이하)
+D E1D7 1C fcb 9
+L E1F3 missile_obs_tbl
+H E1F3 ---- missile_obs_tbl: 방 0-5에서 던진 물건을 막는 장애물 표. check_missile이 쓴다
+H E1F3 방 6 항목은 없다. 방 6에서 check_missile을 부르면 표 밖을 읽게 된다(실제로 부르는지는 미확인).
+D E1F3 C ptr 6
+L E1FF missile_obs_none
+H E1FF ---- missile_obs_none: 방 0-3은 막는 물건이 없다 (끝 표시만)
+D E1FF 1 fcb 1
+L E200 missile_obs_room4
+H E200 ---- missile_obs_room4: 방 4의 장애물 4개 (Y 위, Y 아래, X 왼쪽, X 오른쪽)
+D E200 10 fcb 4
+L E210 missile_obs_room5
+H E210 ---- missile_obs_room5: 방 4 목록의 끝 표시이자 방 5의 빈 목록
+D E210 1 fcb 1
+L E211 flinch_dist_x
+H E211 ---- flinch_dist_x: chaser_flinch가 걸리는 가로 거리 (이 값 이하, 다음 값 초과). 첫 쌍은 같은 방향, 둘째 쌍은 반대 방향
+H E211 결국 가로 20픽셀 또는 23픽셀일 때만 걸린다.
+D E211 4 fcb 2
+L E215 flinch_dist_y
+H E215 ---- flinch_dist_y: 세로 거리. 21픽셀 또는 20픽셀일 때만 걸린다
+D E215 4 fcb 2
+L E219 clock_tbl
+H E219 ---- clock_tbl: 방별 난이도 상승 루틴. room_clock이 쓴다. 여덟 번째 항목은 방 번호 7용
+D E219 10 fdb 1
+C E219 방 0
+C E21B 방 1
+C E21D 방 2
+C E21F 방 3
+C E221 방 4
+C E223 방 5
+C E225 방 6
+C E227 방 7
+
+# 애니메이션 프레임 이름 (npc_anims의 번호 순서, 그림의 정체는 미확인)
+L DCB1 npc_frames0
+H DCB1 ---- npc_anims와 knocked_anims의 프레임. 이름 끝의 숫자는 표 번호이고 그림이 무엇인지는 확인하지 않았다
+L DCC3 npc_frames2
+L DCD5 npc_frames3
+L DCE7 npc_frames1
+L DCF9 npc_frames4
+L DD15 npc_frames12
+L DD1F knocked_frames0
+L DD25 knocked_frames1
+L DD2B knocked_frames2
+L DD35 npc_frames8
+L DD3F npc_frames7
+L DD49 npc_frames6
+L DD53 npc_frames15
+L DD5D npc_frames14
+L DD67 npc_frames13
+
+N 958B
+L E229 visit_slot_tbl
+H E229 ---- visit_slot_tbl: 방 번호 0-6 -> 방문 횟수 칸 번호. $9D6B가 읽는다

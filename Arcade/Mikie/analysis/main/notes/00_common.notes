@@ -1,0 +1,89 @@
+# 공통 이름. 구획 담당자는 여기 있는 이름을 바꾸지 않는다.
+
+L 6000 main_start
+L 620A irq_handler
+L CD91 reset
+L 61BC task_loop
+L CFBD task_table
+L 665C post_task
+L 666F post_task_list
+L 6679 anim_set
+L 6680 anim_step
+L 6783 clear_sprite_buf
+L 6A62 clear_objects
+L 6CD8 read_player_input
+L D00C main_state_tbl
+L BC78 snd_request
+L BC70 snd_request_always
+L BC99 snd_dispatch
+L 70DD task_set_color
+L 6FE8 task_clear_screen
+L 707F task_print_msg
+L 731F task_print_color_msg
+L 70E3 task_add_score
+
+# 직접 페이지 RAM (DP = $29)
+R 2902 main_state      IRQ 단계 번호: 0 초기화, 1 대기/데모, 2 게임, 3 테스트 모드
+R 2905 attract_state   대기 화면 단계 (main_state = 1)
+R 2906 wait_timer      단계 전환 대기 카운터
+R 2907 blink_timer
+R 2908 game_state      세부 단계 (main_state별 표의 색인)
+R 290B sub_state       game_state 안의 단계
+R 290E sub_state2      sub_state 안의 단계
+R 2912 task_wr         작업 큐 쓰기 포인터
+R 2914 task_rd         작업 큐 읽기 포인터
+R 2916 sndq_wr         사운드 큐 쓰기 포인터
+R 2918 sndq_rd         사운드 큐 읽기 포인터
+R 291E cur_player      0 = 1P, 1 = 2P
+R 291F two_players     0이 아니면 2인용
+R 2920 game_active     크레딧을 넣고 하는 게임이면 1 (데모는 0)
+R 2921 frame_count     16비트, IRQ마다 +1
+R 2922 frame_lo        frame_count 하위 바이트
+R 2923 credits
+R 2924 credits_old
+R 2925 coin1_rec       코인 1 기록 5바이트: 미처리 펄스 수, 투입 수, 카운터 시간, 필요 코인 수, 지급 크레딧
+R 292A coin2_rec       코인 2 기록 5바이트 (coin1_rec과 같은 형식)
+R 292F dsw1            IO_DSW1 반전값
+R 2930 dsw2            IO_DSW2 반전값
+R 2931 in_system       IO_SYSTEM 반전값 (1 = 눌림)
+R 2932 in_p1           IO_P1 반전값
+R 2933 in_p2           IO_P2 반전값
+R 2934 in_system_old
+R 2935 in_p1_old
+R 2936 in_p2_old
+R 2937 in_system_old2
+R 2938 in_system_old3
+R 2939 pad             현재 플레이어 입력 (비트 0-5 = 왼쪽, 오른쪽, 위, 아래, 버튼1, 버튼2)
+R 293A pad_old         직전 프레임의 pad
+R 293B demo_timer      데모 입력 한 항목의 남은 시간
+R 293C demo_ptr        데모 입력 데이터 포인터
+R 293F lives_setting   DIP 스위치 잔기 수
+R 2940 free_play       1 = 무료 플레이
+R 2941 demo_sound      0이 아니면 데모 중에도 소리
+R 2942 cocktail_mode   1 = 테이블형(2P 차례에 화면을 뒤집고 P2 입력을 쓴다), 0 = 업라이트
+R 2943 difficulty      DIP 스위치 난이도 (라운드 난이도 초기값)
+R 2950 tmp_50          임시 변수
+R 2951 tmp_51          임시 변수
+R 2952 tmp_52          임시 변수
+R 2953 tmp_53          임시 변수
+R 2960 text_color      메시지 출력 색 속성
+R 2961 num_color       숫자 출력 색 속성
+R 296A task_busy       화면 지우기 작업이 끝날 때까지 0이 아님
+R 2970 player_state    현재 플레이어 상태 블록($38바이트)의 시작 = 남은 잔기
+R 2971 stage           현재 방(스테이지) 번호, 표 색인
+R 2973 round_level     난이도 단계(최대 $1F)
+R 297C score           현재 플레이어 점수, BCD 4바이트
+R 2983 loops_done      마친 바퀴 수. 화면의 STEP = 이 값 + 1. 방 7(엔딩)이 끝날 때만 늘어난다($6959)
+R 2985 stage_ready
+R 29F0 hiscore         최고 점수, BCD 4바이트
+R 29B4 zone_ptr        스테이지별 영역 표 포인터 ($F158 표에서)
+R 29B6 zone_func       스테이지별 영역 검사 루틴 주소 ($F1F3 표에서)
+R 29E0 snd_seq_left    연속 사운드 명령의 남은 바이트 수
+R 29E1 snd_seq_ptr     연속 사운드 명령 데이터 포인터
+R 2A00 ranking         순위표 5항목 x 9바이트 (이름 3, 0, 마친 바퀴 수, 점수 4)
+R 2A40 task_queue      작업 큐 $40바이트, 2바이트 항목(번호, 인자), $FFFF = 빈 칸
+R 2A80 snd_queue       사운드 명령 큐 $40바이트
+R 2AC0 other_player    다른 플레이어의 상태 블록 $38바이트
+R 36D0 sprite_buf      스프라이트 버퍼, IRQ가 SPRITERAM으로 복사
+R 37FE stack_top       스택 시작 ($37FE부터 아래로)
+R 37FF boot_mode       리셋 때 정한 main_state 초기값 (3 = START1+START2로 테스트 모드)

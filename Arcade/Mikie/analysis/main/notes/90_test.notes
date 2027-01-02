@@ -1,0 +1,1493 @@
+# 구획 9: 문/충돌 처리의 나머지, 테스트 모드, 자가 진단, 기타 데이터
+S C3F2 room_events
+S CACE test_mode
+S CCDD selftest
+S F43C data_misc
+
+# ---- RAM ----
+R 2909 test_dsw2       테스트 모드: 이번에 읽은 DSW2 반전값
+R 290D test_page       테스트 모드 화면 번호: 0 입력, 1 코인 카운터 1, 2 코인 카운터 2, 3 DIP 스위치
+R 295F knock_anim      적이 쓰러질 때 쓸 애니메이션 번호 (4 = 문에 밀려 날아가거나 부딪힘, 5 = 방 4, 6 = 방 5)
+R 29B2 player_caught   1 = 주인공이 적이나 던진 물건에 맞음
+R 2C2E obj0_y2         주인공 두 번째 스프라이트의 Y
+R 2C56 obj1_flung      obj1이 문에 밀려 벽에 부딪힌 뒤 멈춰 있는 동안 1
+R 2FA0 ramtest_area    자가 진단이 스택으로 쓰기 전에 먼저 검사하는 96바이트의 시작
+R 2FA1 ramtest_end     RAM 검사 구간의 끝 주소(16비트)
+R 2FA6 ram1_bad        1 = $2800-$2F9F 불량
+R 2FA7 ram2_bad        1 = $3000-$3FFF 불량
+R 2FBE sub0_y          작은 객체 sub0의 Y
+R 3000 diag_vars       자가 진단 변수 16바이트의 시작 (DP = $30)
+R 3002 rom6_sum        $6000-$7FFF의 바이트 합
+R 3004 rom1_bad        1 = $6000-$7FFF 합 불일치
+R 3005 rom2_bad        1 = $8000-$9FFF 합 불일치
+R 3006 rom3_bad        1 = $A000-$BFFF 합 불일치
+R 3007 rom4_bad        1 = $C000-$DFFF 합 불일치
+R 3008 rom5_bad        1 = $E000-$FFFF 합 불일치
+R 3009 rom_layout      0 = $4000쪽과 $6000쪽의 합이 같음(ROM 5개로 표시), 1 = 다름(ROM 3개로 표시)
+R 300A rom_bad_count   합이 틀린 8KB 구간 수
+R 300C rom_end         검사할 8KB 구간의 끝 주소
+R 3060 diag_color      자가 진단 메시지 색 (DP가 $30이라 text_color 대신 여기를 읽음)
+R 30C1 sub8_attr       작은 객체 sub8의 속성
+R 30D0 sub8_shove      학생이 주인공을 밀쳐 내는 그림이 켜져 있으면 1
+R 30FA door_xmin       주인공이 서 있는 문의 X 범위 (최소, 최대 2바이트)
+R 3120 door_slots      문 22개 x 8바이트: +0 문 번호, +1 열림, +2 열린 시간, +3 색 RAM 주소, +7 비트 7 = 마지막
+R 3D2D vram_bonus2     테스트 화면: 보너스 둘째 줄
+R 3D76 vram_ram_title  RAM 불량 화면의 제목 줄
+R 3D77 vram_coin2      테스트 화면: COIN2 요금 숫자
+R 3D79 vram_coin1      테스트 화면: COIN1 요금 숫자
+R 3D94 vram_ram_line   RAM 불량 화면의 결과 줄
+R 3DDA vram_p1_bits    테스트 화면: 1P 입력 비트
+R 3E30 vram_result3    자가 진단 결과 셋째 줄의 OK/BAD 자리
+R 3E32 vram_result2    자가 진단 결과 둘째 줄의 OK/BAD 자리
+R 3E34 vram_result1    자가 진단 결과 첫 줄의 OK/BAD 자리
+R 3E49 vram_lives      테스트 화면: 잔기 수
+R 3E4D vram_bonus_nth  테스트 화면: 둘째 보너스 점수
+R 3E51 vram_bonus_1st  테스트 화면: 첫 보너스 점수
+R 3E8B vram_sys_bits   테스트 화면: 코인/서비스/시작 입력 비트
+R 3F7A vram_p2_bits    테스트 화면: 2P 입력 비트
+
+# ---- 문 자동 닫힘 ----
+L C3F2 door_timer_step
+H C3F2 ---- door_timer_step: 열린 문을 $30프레임 뒤에 저절로 닫는다
+H C3F2 매 프레임 한 번. 모든 문 칸(door_slots)을 훑는다. 닫히는 문 자리에 주인공이 있으면 door_phase = 4로
+H C3F2 만들어 그 문을 통과해 나간 것으로 처리한다($C15A 루틴이 4를 보고 방을 바꾼다).
+C C3F2 문 칸 표의 처음부터
+L C3F5 door_timer_loop
+C C3F5 열린 문인가
+C C3F7 닫혀 있으면 다음 문
+C C3F9 열려 있던 시간을 센다
+C C3FD $30프레임(약 0.8초)이 되면 닫는다
+C C401 닫힌 상태로 바꾸고 시간도 되돌림
+C C405 문 영역 표에서 이 문의 항목을 찾는다
+C C409 영역 항목은 4바이트
+C C40D 13번 문부터는 표 중간에
+C C411 문 1, 2가 한 번 더 나오므로 두 항목을 건너뜀
+L C413 door_timer_zone
+C C413 문 번호는 1부터
+C C415 Y = 이 문의 영역 항목
+C C41A 주인공이 문턱보다 위쪽(Y가 큼)에 있고
+C C421 X가 문 폭 안에 들어 있으면
+C C429 4 = 문을 통과함
+C C42B 닫히는 문 안에 있으므로 나간 것으로 친다
+L C42E door_timer_close
+C C42E 문 번호로
+C C431 닫힌 문 그림은 $16번부터
+C C435 닫힌 문을 그린다
+C C43A 문 닫는 소리
+L C43D door_timer_next
+C C43D 다음 문 칸
+C C43F 앞 칸의 +7 비트 7이 서 있으면 끝
+
+L C444 draw_door
+H C444 ---- draw_door: 문 하나를 화면에 그린다
+H C444 A = 그림 번호(0-21 열린 문, 22-43 닫힌 문), U = 문 칸. door_gfx_idx에서 (타일 묶음, 색 묶음) 번호를 얻어
+H C444 비디오 RAM과 색 RAM에 각각 20바이트(가로 4칸 x 세로 5칸)를 복사한다.
+C C444 표 항목은 2바이트
+C C445 문 왼쪽 끝의 색 RAM 주소
+C C447 색을 칠할 때 다시 쓰려고 보관
+C C44C A = 타일 묶음, B = 색 묶음 번호
+C C454 색 RAM + $400 = 비디오 RAM
+C C458 포인터 표 색인
+C C45B 타일을 먼저 그린다
+C C45E 이번에는 색 RAM
+C C464 보관한 색 묶음 번호
+C C469 색을 칠하고 돌아감
+L C46C copy_door_block
+H C46C ---- copy_door_block: U의 20바이트를 X에 5바이트씩 4줄로 복사한다
+C C46C 가로 4칸
+L C470 copy_door_col
+C C470 세로 5칸
+L C472 copy_door_cell
+C C479 이미 5칸 갔으므로 $1B를 더해 옆 칸($20)으로
+C C47C 네 줄을 다 그릴 때까지
+
+# ---- 문 찾기 ----
+L C481 find_door
+H C481 ---- find_door: 주인공이 어느 문 앞에 있는지 찾는다
+H C481 돌려주는 값: 캐리 1 = 문 앞, U = 문 영역 항목(door_zones), Y = 행선지 항목(door_dest).
+H C481 문턱에서 2픽셀 이내면 door_phase = 2로 하고 문 높이와 X 범위를 door_y부터 3바이트에 남긴다.
+C C481 X = 주인공
+C C487 마친 바퀴 수의 하위 2비트로 문 배치가 바뀐다
+C C48B 배치 네 가지 중 하나
+C C48E 방 번호로
+C C491 Y = 이 방 문들의 행선지 목록
+C C497 U = 이 방 문들의 영역 목록
+L C499 find_door_loop
+C C499 주인공 Y가
+C C49B 문턱보다 2픽셀 아래까지는 문 앞으로 본다
+C C49F 그보다 아래면 문 높이의 넓은 범위인지 확인
+C C4A3 문턱보다 위에 있으면
+C C4A5 문 앞이 아님(목록이 위쪽 문부터라 더 볼 필요 없음)
+L C4A9 find_door_below
+C C4A9 문턱에서 $1A픽셀보다 더 아래면
+C C4AD 더 낮은 문을 계속 찾음
+C C4AF 층 사이에 있으므로 문 없음
+L C4B1 find_door_x
+C C4B4 문의 왼쪽 끝보다 왼쪽
+C C4B8 문의 오른쪽 끝보다 오른쪽
+C C4BC 2 = 문 앞에 섬
+C C4C1 문의 X 범위와
+C C4C6 문턱 높이를 문 통과 이동 루틴이 쓰도록 남김
+C C4CB CLRB 다음의 COMB는 캐리를 세우기 위한 것
+L C4CD find_door_next
+C C4CD 행선지 항목은 3바이트
+C C4CF 영역 항목은 4바이트
+C C4D1 방금 본 항목의 비트 7이 마지막 표시
+L C4D5 find_door_none
+C C4D5 캐리 0 = 문 앞이 아님
+C C4D6 문 상태도 지움
+
+L C4DA blink_door
+H C4DA ---- blink_door: 복도(방 1, 3)에서 열 수 있는 문의 한 줄을 깜박인다
+H C4DA U = 문 칸. 색 RAM 다섯 칸의 색을 4프레임마다 2번과 0번으로 바꾼다. 다른 방에서는 아무 일도 하지 않는다.
+C C4DC 방 1
+C C4E0 방 3
+C C4E2 복도가 아니면 끝
+C C4E4 4프레임마다 바뀌는 비트
+C C4E8 절반은 원래 색으로
+C C4EA 문의 색 RAM 주소
+C C4ED 절반은 강조색으로
+L C4EF unblink_door
+H C4EF ---- unblink_door: 깜박이던 문(door_rec_ptr)의 색을 0번으로 되돌린다
+C C4F1 방 1
+C C4F5 방 3
+L C4F9 unblink_draw
+C C4F9 마지막으로 다가간 문
+C C4FF 가로 다섯 칸
+L C501 unblink_loop
+C C503 색 번호만 0으로, 나머지 속성은 유지
+C C507 오른쪽 옆 칸
+L C50F blink_draw
+C C50F 가로 다섯 칸
+L C511 blink_door_loop
+C C513 속성은 두고
+C C515 색 2번으로 강조
+C C519 오른쪽 옆 칸
+L C51F blink_done
+
+# ---- 주인공이 맞았는지 ----
+L C520 check_player_hit
+H C520 ---- check_player_hit: 방마다 다른 적/물건과 주인공의 충돌을 검사한다
+H C520 맞으면 player_caught = 1. 이 값은 $9B86 루틴이 보고 game_state 6으로 넘긴다.
+C C523 주인공 상태 2에서는 검사하지 않음
+C C52A 방 번호로 검사 루틴을 고른다
+L C52F hit_room0
+H C52F ---- hit_room0: 방 0 - 적 obj1, 물건 sub0, sub1-sub4
+C C52F 쫓아오는 적
+C C532 날아오는 물건 하나
+C C535 나머지 물건 넷
+L C538 hit_obj1
+H C538 ---- hit_obj1: obj1에 닿았는지 검사
+C C53D 닿지 않음
+C C53F 잡힌 소리($1C)
+C C544 잡힘
+L C546 hit_obj1_done
+L C547 test_enemy_safe
+H C547 ---- test_enemy_safe: 주인공이 동작 중(+$12 비트 0)이면 닿지 않은 것으로 하고, 아니면 test_enemy
+C C54A 비트 0이 서 있는 동안은 잡히지 않음
+L C54E test_enemy
+H C54E ---- test_enemy: 적 U와 주인공의 거리를 재어 닿았으면 캐리 1
+H C54E 기본 범위는 X 7픽셀, Y 5픽셀 이내. 방 1, 3의 obj1만 X 9픽셀이다.
+C C54E 사용 중인 적인가
+C C554 상태 $0A = 쓰러져 있음, 닿아도 괜찮음
+C C558 X 거리
+C C55F 방 1
+C C563 방 3
+L C567 test_enemy_near
+C C567 좌우 7픽셀 이내
+L C56F test_enemy_wide
+C C56F 복도의 obj1인가
+C C575 복도에서는 좌우 9픽셀 이내
+L C57B test_enemy_y
+C C57B Y 거리
+C C580 위아래 5픽셀 이내
+C C586 캐리 1 = 닿음
+L C588 test_enemy_no
+C C588 캐리 0 = 닿지 않음
+
+L C58A hit_sub0
+H C58A ---- hit_sub0: 작은 객체 sub0이 주인공의 두 번째 스프라이트에 맞았는지 검사
+C C58A 이미 맞았으면 그만
+C C58E sub0이 날고 있는가
+C C593 주인공 두 번째 스프라이트와의 X 거리
+C C599 좌우 7픽셀 이내
+C C59F Y 거리
+C C5A5 위아래 6픽셀 이내
+C C5AB 맞음 (여기서는 소리를 내지 않음)
+L C5AF hit_sub0_done
+L C5B0 hit_subs4
+C C5B0 이미 맞았으면 그만
+C C5B4 sub1부터
+C C5B7 네 개
+L C5BB hit_subs_loop
+C C5BB 사용 중인가
+C C5BF +$18이 0이 아니면 해가 없는 상태로 봄
+C C5C3 X 거리
+C C5C8 좌우 7픽셀 이내
+C C5CE Y 거리
+C C5D3 위아래 6픽셀 이내
+C C5D9 맞음
+L C5DE hit_subs_next
+C C5DE 작은 객체는 $20바이트 간격
+L C5E5 hit_subs_done
+
+L C5E6 hit_room1
+H C5E6 ---- hit_room1: 방 1(그리고 2, 3) - 적 obj1, obj13, obj3
+H C5E6 문에 밀려 벽에 부딪혀 멈춘 적(+$1E = 1)은 닿아도 잡히지 않는다.
+C C5E6 obj1이 문에 맞아 멈춰 있으면
+C C5E9 검사하지 않음
+L C5EE hit_room1_b
+C C5EE 이미 잡혔으면 그만
+C C5F2 두 번째 적
+C C5F8 세 번째 적 obj3
+C C5FB +$12가 0이면 검사하지 않음
+C C5FF 상태 0일 때만 검사
+L C605 hit_obj13
+H C605 ---- hit_obj13: obj13에 닿았는지 검사 (문에 맞아 멈춰 있으면 제외)
+C C608 문에 맞아 멈춰 있음
+L C60C hit_enemy_u
+C C60F 닿지 않음
+C C611 잡힌 소리
+C C616 잡힘
+L C618 hit_enemy_done
+L C619 hit_room2
+H C619 ---- hit_room2: 방 2는 방 1과 같은 검사
+L C61B hit_room3
+H C61B ---- hit_room3: 방 3도 방 1과 같은 검사
+L C61D hit_room4
+H C61D ---- hit_room4: 방 4 - 방 1의 적들에 obj9와 날아오는 sub0을 더함
+C C61D obj1, obj13, obj3
+C C61F obj9
+C C621 날아오는 물건
+L C624 hit_obj9
+H C624 ---- hit_obj9: obj9에 닿았는지 검사
+C C624 이미 잡혔으면 그만
+C C62E 닿지 않음
+C C630 잡힌 소리
+C C635 잡힘
+L C637 hit_obj9_done
+L C638 hit_room5
+H C638 ---- hit_room5: 방 5 - 방 4의 검사에 obj10과 작은 객체 sub1, sub2를 더함
+C C638 방 4와 같은 적들
+C C63A obj10
+C C63C 작은 객체 둘
+L C63E hit_obj10
+H C63E ---- hit_obj10: obj10에 닿았는지 검사
+C C63E 이미 잡혔으면 그만
+C C648 닿지 않음
+C C64A 잡힌 소리
+C C64F 잡힘
+L C651 hit_obj10_done
+L C652 hit_subs2
+C C652 이미 맞았으면 그만
+C C659 두 개만 검사
+C C65D 나머지는 방 0과 같은 반복문
+L C660 hit_room6
+H C660 ---- hit_room6: 방 6 - 적 obj1, obj2, obj3
+C C663 적 셋
+L C667 hit_room6_loop
+C C667 이미 잡혔으면 더 보지 않음
+C C66E 닿지 않음
+C C670 잡힌 소리
+C C675 잡힘
+L C678 hit_room6_next
+C C678 객체는 $38바이트 간격
+
+# ---- 방 2의 부딪힘 ----
+L C680 bump_objects
+H C680 ---- bump_objects: 방 2에서 주인공이 객체 obj2-obj11에 부딪히면 튕겨 나가는 상태로 만든다
+H C680 X 11픽셀, Y 9픽셀 이내면 주인공 상태 6. 어느 쪽에서 부딪혔는지는 caught_side에 남긴다.
+C C680 X = 주인공
+C C686 객체 열 개
+L C688 bump_loop
+C C688 쓰고 있는 객체인가
+C C68C X 거리
+C C690 0 = 주인공이 객체의 오른쪽
+C C696 1 = 주인공이 왼쪽
+L C699 bump_range
+C C699 좌우 11픽셀 이내
+C C69F Y 거리
+C C6A3 위아래 9픽셀 이내
+L C6A9 bump_next
+C C6AD 열 개를 모두 확인
+L C6B1 bump_found
+C C6B1 상태 6 = 부딪혀 튕김 (state_knocked가 이어서 처리)
+C C6B5 튕김 처리를 처음부터
+C C6B8 부딪힌 객체를 기억
+C C6BA 점수 표시 위치: 주인공의
+C C6BE $24픽셀 위
+C C6C2 점수 그림 10번(점수 더하기 작업 인자 11)
+C C6C7 부딪히는 소리($13)
+L C6CA bump_done
+L C6CB unused_anim_obj11
+H C6CB ---- unused_anim_obj11: obj11의 애니메이션을 한 단계 진행. 참조하는 곳이 없다(쓰이지 않는 코드로 보임)
+C C6CB 호출자의 X 보존
+
+# ---- 학생 찾기 ----
+L C6D6 find_student
+H C6D6 ---- find_student: 객체 X의 바로 아래에 있는 obj2-obj10을 찾는다
+H C6D6 좌우 19픽셀 이내이고 X가 0-13픽셀 위에 있으면 캐리 1과 함께 U = 그 객체. 없으면 캐리 0.
+C C6D9 아홉 명
+L C6DB find_student_loop
+C C6DB 쓰고 있는 자리인가
+C C6DF X 거리
+C C6E3 좌우 19픽셀 이내
+C C6E9 Y 거리
+C C6ED 0-13픽셀 (음수는 큰 수가 되어 걸러짐)
+L C6F1 find_student_next
+C C6F7 캐리 0 = 없음
+L C6F9 find_student_yes
+C C6F9 캐리 1 = 찾음
+
+# ---- 문에 맞은 적 ----
+L C6FB door_hit_obj3
+H C6FB ---- door_hit_obj3: 문에 맞은 obj3을 돌려세운다
+H C6FB +$19는 $C27A 루틴이 문을 여닫을 때 문 앞의 적에게 1로 세우는 값이다. obj3은 날아가지 않고 방향만 바뀐다.
+C C6FE 문에 맞았는가
+C C702 이미 처리함
+C C706 1 -> 2로 바꿔 한 번만 처리
+C C708 방향 0
+C C70A 문의 열림 값(+$23)에 따라
+C C70F 방향 2
+L C711 door_hit_obj3_dir
+C C711 새 방향
+L C713 door_hit_obj3_end
+L C714 door_hit_obj1
+H C714 ---- door_hit_obj1: 문에 맞은 obj1을 옆으로 날려 보낸다
+C C717 obj1의 애니메이션 묶음(+0)
+L C71B door_hit_obj13
+H C71B ---- door_hit_obj13: 문에 맞은 obj13을 옆으로 날려 보낸다
+H C71B +$19 = 1 동안 프레임마다 6픽셀씩 밀려가다가 벽에 닿으면 부딪힌 그림으로 바뀌고(+$19 = 2)
+H C71B $30프레임 뒤에 원래 애니메이션으로 돌아온다. 화면 가운데에서 막히면 그대로 쓰러진다.
+C C71E obj13의 애니메이션 묶음(+2)
+L C722 door_hit_step
+C C725 주인공 상태 2에서는 멈춤
+C C72B 문에 맞지 않았음
+C C731 이미 벽에 부딪힘
+C C737 밀려갈 수 있는 X 범위 $18-$E8
+C C73C 적의 상태가
+C C73E 5이면 범위가 화면 절반으로 줄어든다
+C C742 $78-$E8 (방 1)
+N C742
+C C749 방 1
+C C74D $18-$88 (다른 방)
+L C752 door_hit_move
+C C752 왼쪽으로 6픽셀
+C C756 문의 열림 값에 따라
+C C75B 오른쪽으로 6픽셀
+L C75D door_hit_left
+C C75D 9번 그림 = 왼쪽 벽에 부딪힘
+C C75F 왼쪽 한계
+C C763 한계에 맞춰 세움
+L C767 door_hit_right
+C C767 8번 그림 = 오른쪽 벽에 부딪힘
+C C769 오른쪽 한계
+C C76D 한계에 맞춰 세움
+L C771 door_hit_fly
+C C771 아직 날아가는 중
+C C773 두 번째 스프라이트도 같은 X
+L C778 door_hit_wall
+C C778 벽 위치에 멈춤
+C C77F 상태 5가 아니면 벽에 부딪힌 것
+C C785 X가 $29-$D7이면 벽이 아니라
+C C789 화면 가운데에서 막힌 것이므로
+C C78F 쓰러지는 애니메이션 4번으로
+C C796 +$22 비트 1을 세우고
+C C79B 쓰러뜨린다
+C C79E 문에 맞은 상태를 모두 해제
+L C7A5 door_hit_splat
+C C7A5 지금 애니메이션을 보관해 두고
+C C7AA 멈춰 있는 동안은 닿아도 잡히지 않음
+C C7AE 1 -> 2: 벽에 붙어 있음
+C C7B0 적의 종류에 맞는 묶음
+C C7B5 부딪힌 그림
+L C7BA door_hit_wait
+C C7BE $30프레임 동안
+C C7C2 부딪힌 그림을 움직임
+L C7C7 door_hit_recover
+C C7C7 보관한 애니메이션으로 되돌림
+C C7CC 문에 맞은 상태를 모두 해제
+C C7D2 이동 시간 1 = 곧 다음 행동을 고름
+L C7D6 door_hit_end
+
+# ---- 방 0의 학생 ----
+L C7D7 students_step
+H C7D7 ---- students_step: 방 0에서 앉아 있는 학생과 밀려난 학생(obj2-obj10)을 진행한다
+H C7D7 +$16 = 0이면 밀려나 움직이는 중이다. +$1B가 가리키는 (dx, dy) 목록을 끝(dy = $FF)까지 따라간 뒤
+H C7D7 +$20/+$21에 적힌 자리에 앉는다. 주인공이 그 자리 근처면 빈자리(obj0_20)와 맞바꾼다.
+C C7D9 X = obj2 + $10
+C C7DC 아홉 명
+L C7E0 students_loop
+C C7E0 앉아 있는가
+C C7E2 밀려나 움직이는 중
+C C7E4 ? 밀치기를 쉬는 중인가(+$23)
+C C7E9 8프레임마다
+C C7F1 시간을 세어
+C C7F5 학생별 한도(+$1D)에 이르면
+C C7F9 다시 주인공을 밀칠 수 있게 됨
+L C7FE students_skip
+L C801 student_slide
+C C801 이동 목록에서
+C C803 A = 가로, B = 세로 이동량
+C C805 $FF면 목록 끝
+C C809 다음 항목을 가리켜 둠
+C C80D 미는 방향이 왼쪽인가
+C C813 왼쪽이면 가로 이동을 뒤집는다
+C C818 두 번째 스프라이트는 16픽셀 왼쪽
+L C81F student_slide_right
+C C821 오른쪽으로 이동
+C C825 두 번째 스프라이트는 16픽셀 오른쪽
+L C82A student_slide_y
+C C82A 세로 이동량만큼 아래로
+C C82F 두 번째 스프라이트도 같은 높이
+L C834 student_reseat
+C C834 돌아갈 자리와 주인공의 X 거리
+C C83A 32픽셀보다 멀면 그대로 앉음
+C C840 Y 거리
+C C846 역시 32픽셀
+C C84C 주인공이 가까이 있으면
+C C84F 비어 있는 자리와 맞바꾸고
+C C853 원래 자리가 새 빈자리가 됨
+C C85A ? 비트 4를 세우지만 바로 아래에서 1로 덮어쓴다
+L C860 student_sit
+C C860 자리에 앉힌다
+C C865 두 번째 스프라이트는 같은 X
+C C86A 그리고 16픽셀 위
+C C86F 앉아 있음
+C C873 밀치는 그림을 지움
+C C879 다음에 밀릴 때의 방향과
+P C87D
+C C87D 이동 목록을 처음으로 되돌림
+C C882 학생 종류(+$15)에 맞는 앉은 모습
+C C888 종류 3
+C C88C 종류 1: 아래/위 타일
+L C891 student_tiles3
+C C891 종류 3의 타일
+L C896 student_tiles0
+C C896 짝수 종류의 타일
+L C899 student_set_tiles
+C C899 아래 타일
+C C89B 위 타일
+L C89E students_next
+C C89E 다음 학생
+
+L C8AA find_student_narrow
+H C8AA ---- find_student_narrow: 객체 X의 바로 위에 겹친 학생을 좁은 범위로 찾는다
+H C8AA 좌우 8픽셀, 학생이 0-14픽셀 위. 찾으면 캐리 1, U = 학생.
+C C8AD 아홉 명
+L C8AF find_narrow_loop
+C C8AF 쓰고 있는 자리인가
+C C8B3 X 거리
+C C8B7 좌우 8픽셀 이내
+C C8BD Y 거리
+C C8C1 0-14픽셀
+L C8C5 find_narrow_next
+C C8CB 캐리 0 = 없음
+L C8CD find_narrow_yes
+C C8CD 캐리 1 = 찾음
+
+L C8CF student_shove
+H C8CF ---- student_shove: 학생 옆에 오래 붙어 있으면 학생이 주인공을 밀쳐 낸다 (방 0)
+H C8CF X = 주인공. 학생마다 붙어 있던 시간(+$17)을 세어 한도(+$1F)에 이르면 밀치는 그림으로 바꾸고
+H C8CF 주인공을 학생에게서 $18픽셀 떨어진 곳으로 옮긴다. 밀친 그림은 16프레임 동안 보인다.
+C C8D1 비트 3 = 밀쳐진 직후
+C C8D3 아니면 학생 검사로
+C C8D9 16프레임이 지나면
+C C8DF 밀치는 그림을 지우고
+C C8E7 밀쳐진 표시를 푼다
+L C8EB shove_scan
+C C8EE 아홉 명
+L C8F0 shove_loop
+C C8F4 X 거리
+C C8F8 좌우 21픽셀 이내
+C C8FE Y 거리
+C C902 주인공이 0-13픽셀 위
+L C906 shove_next
+C C906 떨어지면 붙어 있던 시간을 되돌림
+C C90F 아무에게도 붙어 있지 않음
+L C912 shove_contact
+C C912 아직 쉬는 중인 학생은 밀치지 않음
+C C919 붙어 있던 시간
+C C91F 학생별 한도
+C C924 학생 종류에 맞는 밀치는 그림
+C C92B 종류 3
+C C92F 종류 1: 뻗은 부분의 타일
+C C934 몸 타일 아래/위
+L C939 shove_tiles3
+C C939 종류 3: 뻗은 부분의 타일
+C C93E 몸 타일 아래/위
+L C943 shove_tiles0
+C C943 짝수 종류: 뻗은 부분의 타일
+C C948 몸 타일 아래/위
+L C94B shove_draw
+C C950 주인공이 학생의 왼쪽인가
+C C956 뻗은 부분은 오른쪽 16픽셀
+C C958 주인공은 오른쪽 $18픽셀로
+C C95C 속성의 방향 비트
+L C960 shove_left
+C C960 주인공은 왼쪽 $18픽셀로
+C C964 비트 5까지 세운 반대쪽 속성
+C C966 뻗은 부분은 왼쪽 16픽셀
+L C968 shove_place
+C C96B 학생의 위쪽 스프라이트와 같은 높이
+C C973 색만 남기고
+C C977 방향 비트를 더함
+C C97B 위쪽 스프라이트와
+C C97E 뻗은 부분도 같은 속성
+C C981 뻗은 부분을 켬
+C C984 밀치는 중
+C C989 학생 위치에서
+C C98B 좌우 $18픽셀 떨어진 곳으로 주인공을 옮김
+C C992 주인공에게
+C C994 밀쳐진 표시
+C C998 학생의 애니메이션 시간 16
+L C99C shove_done
+
+L C99D popup_timers
+H C99D ---- popup_timers: 점수 표시 등 sub6부터 네 칸의 남은 시간을 줄이고 0이 되면 지운다
+C C9A0 네 칸
+L C9A2 popup_loop
+C C9A2 시간이 정해지지 않은 칸은 건너뜀
+C C9A7 남은 시간을 줄여
+C C9AC 다 되면 끔
+L C9AE popup_next
+
+L C9B5 open_entry_door
+H C9B5 ---- open_entry_door: 들어온 문(dp_8C)을 연 그림으로 바꾼다
+C C9B5 1 = 열기
+L C9BB close_entry_door
+H C9BB ---- close_entry_door: 들어온 문(dp_8C)을 닫은 그림으로 바꾼다
+C C9BB 0 = 닫기
+L C9BD entry_door_set
+C C9C0 들어온 문의 번호
+C C9C3 문 칸은 8바이트
+C C9C8 열기인가 닫기인가
+C C9CC 열린 시간을 처음부터
+C C9CE 열림
+C C9D3 호출자의 X 보존
+C C9D5 열린 문을 그림
+L C9DB entry_door_close
+C C9DB 닫힘
+C C9E2 닫힌 문 그림은 $16번부터
+C C9E6 닫힌 문을 그림
+L C9EB entry_door_done
+
+# ---- 던진 물건에 맞은 적 ----
+L C9EC check_enemy_hit
+H C9EC ---- check_enemy_hit: 주인공이 던진 물건(obj2-obj4)이 적에게 맞았는지 방별로 검사한다
+C C9EF 방 번호로 고름
+L C9F4 enemy_hit_none
+H C9F4 ---- enemy_hit_none: 방 0-3에는 던질 물건이 없다
+L C9F5 enemy_hit_scan
+H C9F5 ---- enemy_hit_scan: 방 4, 5, 6 - 적 obj1, obj13, obj10, obj9를 차례로 검사
+H C9F5 방 6에서는 obj2, obj3이 적이지만 +$13(비행 표시)이 0이라 아무 일도 하지 않는다. MAME 실행에서도 방 6에서는 비교까지 간 적이 없다.
+C C9F5 첫 번째 적
+C C9FA 두 번째 적
+C C9FF 방에 따라 나오는 적
+C CA04 마지막은 아래로 이어서 검사
+L CA07 enemy_hit_one
+H CA07 ---- enemy_hit_one: 적 U를 물건 세 개와 비교한다. 맞으면 점수를 띄우고 적을 쓰러뜨린다
+C CA07 물건은 obj2부터
+C CA0A 세 개
+C CA0C 없는 적이면 끝
+C CA12 이미 쓰러진 적이면 끝
+L CA16 enemy_hit_loop
+C CA16 쓰고 있는 물건인가
+C CA1C +$13이 0이면 날고 있지 않음
+C CA22 적의 두 번째 스프라이트와 X 거리
+C CA27 좌우 11픽셀 이내
+C CA2F Y 거리
+C CA34 위아래 12픽셀 이내
+C CA3E 점수 표시 위치: 적의
+C CA42 $18픽셀 위
+C CA46 점수 그림 1번(점수 더하기 작업 인자 2)
+C CA4F 물건 종류에 맞는 명중 소리
+C CA54 방 4이면
+C CA5A 쓰러지는 애니메이션 5번
+L CA5E enemy_hit_room5
+C CA5E 방 5이면
+C CA62 쓰러지는 애니메이션 6번 (방 6에서는 앞의 값이 그대로 쓰임)
+L CA66 enemy_hit_clear
+C CA66 맞은 물건을 없앤다
+C CA69 물건의 상태, 비행 표시, 보조 값도 지움
+C CA6F 적의 +$22 비트 1을 내림
+L CA77 knock_down
+H CA77 ---- knock_down: 적 U를 상태 $0A(쓰러짐)로 만들고 쓰러져 있을 시간을 정한다
+H CA77 knock_anim = 애니메이션 번호. 방에 오래 있을수록(room_timer = 프레임마다 +1) 적이 빨리 일어난다.
+C CA77 +$22 비트 0을 내림
+C CA7F 상태 $0A = 쓰러짐
+C CA83 방에 따라
+C CA85 방 6은
+C CA89 $60프레임으로 짧음
+L CA8D knock_down_long
+C CA8D 다른 방은 $FF프레임(약 4초)
+L CA8F knock_down_time
+C CA8F 이 방에서 지난 시간
+C CA93 $2004프레임(약 2분 15초)부터는
+C CA99 $30프레임이면 일어남
+C CA9B 방 0에서
+C CA9F $2500프레임을 넘기면
+C CAA5 $20프레임으로 더 짧아짐
+L CAA7 knock_down_set
+C CAA7 쓰러져 있을 시간
+C CAA9 쓰러진 X를 +$36에 보관
+C CAAE 적 종류별 애니메이션 묶음 표
+C CAB2 +$27의 상위 3비트가 적의 종류
+C CAB9 (다섯 번 밀어 종류를 꺼냄)
+C CABA 포인터 색인
+C CABB anim_set은 X를 객체로 쓴다
+C CABF 정해 둔 쓰러지는 애니메이션
+L CAC5 enemy_hit_next
+C CAC5 다음 물건
+
+# ---- 테스트 모드 ----
+L CACE test_mode
+H CACE ---- test_mode: 서비스(테스트) 모드의 한 프레임
+H CACE 전원을 켤 때 START1과 START2를 함께 누르고 있으면 main_state = 3이 되고, irq_handler가 게임 대신 이 루틴만 부른다.
+H CACE test_page(0 입력, 1-2 코인 카운터, 3 DIP 스위치)를 sub_state2 단계로 진행한다. START1을 누르면 다음 화면으로
+H CACE 넘어가고 마지막 화면 다음은 처음으로 돌아온다. 나가는 방법은 전원을 끄는 것뿐이다.
+C CACE 입력 포트를 읽고 이전 값을 보관
+C CAD1 현재 화면 번호
+C CAD7 그 화면의 처리 루틴
+L CADA test_io
+H CADA ---- test_io: 화면 0 - 버튼, 레버, 코인, 시작 스위치의 상태를 0/1로 보여 준다
+C CADA START1을 누르면 갈 단계: 2 = 다음 화면
+C CADC 눌렸으면 이 줄 아래로 돌아오지 않는다
+C CADF 단계별 처리
+L CAE7 test_io_draw
+H CAE7 ---- test_io_draw: 입력 검사 화면의 글자를 그린다
+C CAE7 화면을 비움
+C CAEA "IO TEST"와 스위치 이름들
+C CAED 색
+C CAF2 다음 프레임부터 상태 표시
+L CAF5 test_io_show
+H CAF5 ---- test_io_show: 세 입력 포트의 비트를 이름 옆에 표시한다
+C CAF5 1P 이름 옆 자리
+C CAF8 1P 입력 (1 = 눌림)
+C CAFA 왼쪽, 오른쪽, 위, 아래, 버튼 둘
+C CAFE 2P 이름 옆 자리
+C CB01 2P 입력
+C CB03 역시 여섯 비트
+C CB07 코인 이름 옆 자리
+C CB0A 코인 1, 코인 2, 서비스, START1, START2
+C CB0C 다섯 비트
+L CB11 test_next_page
+H CB11 ---- test_next_page: 다음 테스트 화면으로 넘어간다
+C CB11 다음 화면
+C CB13 그 화면의 첫 단계부터
+L CB16 show_bits
+H CB16 ---- show_bits: A의 하위 B비트를 X부터 세로로 0/1로 표시한다 (비트 0이 맨 위)
+C CB16 테스트 모드에서는 attract_state를 반복 횟수로 쓴다
+L CB18 show_bits_loop
+C CB18 숫자 1의 타일
+C CB1A 다음 비트를 꺼냄
+C CB1D 숫자 0의 타일
+L CB1F show_bits_put
+C CB1F 결과를 적고
+C CB21 두 줄 아래로
+C CB23 남은 비트 수
+
+L CB28 test_counter1
+H CB28 ---- test_counter1: 화면 1 - 코인 카운터 1을 여덟 번 움직인다
+C CB28 START1을 누르면 3단계(다음 화면)로
+C CB2D 단계별 처리
+L CB35 test_counter2
+H CB35 ---- test_counter2: 화면 2 - 코인 카운터 2를 여덟 번 움직인다
+C CB35 START1을 누르면 3단계(다음 화면)로
+C CB3A 단계별 처리
+L CB42 test_cnt1_draw
+H CB42 ---- test_cnt1_draw: 코인 카운터 1 검사 화면을 그린다
+C CB42 화면을 비움
+C CB45 "IO TEST / COIN COUNTER1"
+L CB48 test_cnt_start
+C CB48 색
+C CB4D 카운터 펄스 8번, 시간은 0부터
+C CB50 attract_state = 남은 횟수, wait_timer = 프레임
+C CB52 다음 단계로
+L CB55 test_cnt2_draw
+H CB55 ---- test_cnt2_draw: 코인 카운터 2 검사 화면을 그린다
+C CB55 화면을 비움
+C CB58 "IO TEST / COIN COUNTER2"
+L CB5D test_cnt1_pulse
+H CB5D ---- test_cnt1_pulse: 코인 카운터 1 출력에 펄스를 보낸다
+C CB5D 코인 카운터 1 래치
+L CB62 test_cnt_wait
+H CB62 ---- test_cnt_wait: 펄스가 끝난 뒤 64프레임 기다린다
+C CB62 작업 큐를 쓰지 않으므로 task_wr의 상위 바이트를 대기 카운터로 쓴다
+C CB66 다 기다리면 다음 화면 단계로
+C CB68 카운터 정리
+L CB6A test_cnt_wait_end
+L CB6B test_cnt_next
+H CB6B ---- test_cnt_next: 다음 테스트 화면으로 넘어간다 (대기 카운터도 지움)
+C CB6B 다음 화면
+C CB6D 첫 단계부터
+C CB6F START1로 건너뛴 때를 위해 대기 카운터도 지움
+L CB72 test_cnt2_pulse
+H CB72 ---- test_cnt2_pulse: 코인 카운터 2 출력에 펄스를 보낸다
+C CB72 코인 카운터 2 래치
+L CB77 test_pulse
+H CB77 ---- test_pulse: 래치 U를 32프레임 켜고 32프레임 끄기를 되풀이한다
+C CB77 1 = 카운터 켜기
+C CB79 주기 안의 프레임 번호
+C CB7B 0이면 켠다
+C CB7D $20이면 끈다
+C CB81 0 = 카운터 끄기
+L CB82 test_pulse_out
+C CB82 코인 카운터 출력
+L CB84 test_pulse_time
+C CB84 한 프레임 지남
+C CB88 64프레임이 한 주기
+C CB8C 주기를 처음부터
+C CB8E 남은 펄스 수
+C CB92 여덟 번 끝나면 64프레임 대기
+C CB96 대기 단계로
+L CB98 test_pulse_end
+
+L CB99 test_dips
+H CB99 ---- test_dips: 화면 3 - DIP 스위치 설정을 말로 풀어 보여 준다
+C CB99 START1을 누르면 2단계(처음 화면으로)
+C CB9E 단계별 처리
+L CBA6 test_dips_draw
+H CBA6 ---- test_dips_draw: DIP 스위치 화면의 고정 글자를 그린다
+C CBA6 화면을 비움
+C CBA9 색
+C CBAB "DIPSW SELECT"와 항목 이름들
+C CBB1 다음 프레임부터 설정 표시
+L CBB4 test_dips_show
+H CBB4 ---- test_dips_show: 두 DIP 스위치를 매 프레임 다시 읽어 표시한다
+C CBB4 코인 요금 (DSW1)
+C CBB6 나머지 설정 (DSW2)
+L CBB9 test_first_page
+H CBB9 ---- test_first_page: 첫 테스트 화면(입력 검사)으로 돌아간다
+C CBB9 화면 0
+C CBBB 첫 단계부터
+
+L CBC0 show_dsw1
+H CBC0 ---- show_dsw1: 코인 1과 코인 2의 요금(코인 수, 플레이 수)을 표시한다
+C CBC3 스위치는 0 = ON이라 뒤집는다
+C CBC4 하위 4비트 = 코인 1 요금
+C CBC7 요금 표 (코인 수, 플레이 수)
+C CBCC 플레이 수가 음수($FF)면
+C CBCD 무료 플레이
+C CBCF COIN1 줄
+C CBD4 다시 읽어서
+C CBD8 상위 4비트 = 코인 2 요금
+C CBDA 오른쪽으로 네 번 밀고 두 배 = 세 번
+C CBDD 코인 2의 요금 표
+C CBE2 첫 바이트가 $FF면 코인 2를 쓰지 않음
+C CBE4 COIN2 줄 (아래로 이어서 표시)
+L CBE7 show_rate
+H CBE7 ---- show_rate: A = 코인 수, B = 플레이 수를 X 줄에 적고 두 줄의 낱말을 모두 다시 그린다
+C CBE7 코인 수
+C CBE9 숫자 색
+C CBEB 색 RAM = 비디오 RAM - $400
+C CBEF 아홉 글자 오른쪽
+C CBF3 플레이 수
+C CBF5 같은 색
+C CBF9 "COIN1  COIN  PLAY"
+C CC01 "COIN2  COIN  PLAY"
+L CC08 show_free_play
+C CC08 "FREE PLAY"와 둘째 줄을 지울 빈칸
+C CC0B 숫자와 같은 색
+L CC10 show_coin2_none
+C CC10 "COIN2 INVALIDITY" = 코인 2 사용 안 함
+C CC13 색
+
+L CC18 show_dsw2
+H CC18 ---- show_dsw2: 난이도, 잔기, 캐비닛, 데모 소리, 보너스 점수를 표시한다
+C CC1B 스위치는 0 = ON이라 뒤집는다
+C CC1E 비트 5-6 = 난이도
+C CC20 비트 0-1 자리로 내림
+C CC25 난이도 이름 네 개가
+C CC28 15바이트 간격으로 놓여 있다
+C CC2D 색
+C CC32 비트 0-1 = 잔기 수
+C CC36 잔기 수 표 (3, 4, 5, 7)
+C CC3B PLAYER 줄
+C CC3E 숫자를 적고
+C CC40 같은 색으로
+C CC48 "TABLE"
+C CC4B 비트 2 = 캐비닛
+C CC4F "UP RIGHT"
+L CC52 show_cabinet
+C CC57 "OFF"
+C CC5C 비트 7 = 데모 소리
+C CC60 "ON"
+L CC63 show_demo_snd
+C CC6A 비트 3-4 = 보너스 점수
+C CC6C 비트 0-1 자리로 내림
+C CC6F 항목은 7바이트
+C CC72 보너스 표시 표
+C CC77 첫 보너스 숫자 세 자리
+C CC7C "00 POINTS" 앞에 적음
+C CC7E 둘째 보너스가 있는가
+C CC82 있으면 둘째 숫자도 적는다
+C CC87 "EVERY ... 00 POINTS"
+L CC8E show_bonus_only
+C CC8E 없으면 둘째 줄 21글자를
+C CC90 빈칸으로 지운다
+L CC95 show_3digits
+H CC95 ---- show_3digits: Y의 숫자 세 개를 X부터 적는다
+C CC95 세 자리
+L CC97 show_3digits_loop
+C CC97 표의 숫자가 그대로 타일 번호
+C CC9B 색
+C CCA1 다음 글자 자리
+L CCA9 blank_row
+C CCA9 빈칸 타일
+L CCAB blank_row_loop
+C CCAD 다음 글자 자리
+C CCB0 B글자만큼
+
+L CCB4 test_start_key
+H CCB4 ---- test_start_key: START1을 막 눌렀으면 sub_state2 = B로 하고 호출한 루틴까지 끝낸다
+H CCB4 눌리지 않았을 때만 호출한 곳으로 돌아간다.
+C CCB4 직전 프레임에는 떼어져 있고
+C CCB8 이번 프레임에 눌린
+C CCBA 비트 3 = START1
+C CCBC 눌렸음
+L CCBF test_start_pressed
+C CCBF 지정된 단계로 건너뜀
+C CCC1 자신의 복귀 주소를 버리고 한 단계 위로 돌아간다
+L CCC3 print_at
+H CCC3 ---- print_at: U가 가리키는 메시지를 색 B로 출력한다
+H CCC3 형식: 화면 위치 2바이트, 글자들, $2F = 새 위치가 이어짐, $3F = 끝. 글자 코드 - $30 = 타일 번호.
+C CCC3 화면 위치
+L CCC5 print_at_loop
+C CCC5 다음 글자
+C CCC7 "/" = 줄바꿈
+C CCCB "?" = 끝
+C CCCF 타일 번호로 바꿈
+C CCD3 색 RAM에 색을 적음
+C CCD7 다음 글자 자리
+L CCDC print_at_end
+
+# ---- 자가 진단 도우미 ----
+L CCDD diag_clear_screen
+H CCDD ---- diag_clear_screen: 화면 뒤집기를 DIP 스위치대로 정하고 화면을 빈칸으로 채운다
+H CCDD 스택 말고는 작업 RAM을 쓰지 않아 자가 진단과 테스트 모드가 함께 쓴다.
+C CCDD 기본값 1
+C CCDF DSW3 비트 0 = 화면 뒤집기
+C CCE4 스위치 비트가 1이면 1을
+C CCE6 0이면 0을 쓴다
+L CCE8 diag_clear_flip
+C CCE8 화면 뒤집기 래치
+C CCEB 용도가 알려지지 않은 출력
+C CCF0 빈칸 타일 두 개
+L CCF6 diag_clear_tiles
+C CCF6 비디오 RAM 전체
+C CCFD 워치독 갱신
+C CD03 색 0, 스프라이트보다 앞이 아님, 뒤집기 비트 6-7은 1
+L CD06 diag_clear_colors
+C CD06 색 RAM 전체
+C CD0D 워치독 갱신
+L CD11 ram_test
+H CD11 ---- ram_test: X부터 Y 앞까지의 RAM을 검사한다. 불량이면 캐리 1
+H CD11 먼저 $00, $55, $AA, $FF를 차례로 전체에 쓰며 읽어 보고, 다음에 1씩 늘어나는 값을 쓰며 읽어 본다.
+C CD11 첫 무늬 $00
+L CD12 ram_test_pattern
+C CD12 구간의 처음부터
+C CD14 끝 주소 보관
+L CD18 ram_test_fill
+C CD18 워치독 갱신
+C CD1B 써 보고
+C CD1D 바로 읽어 비교
+C CD1F 다르면 불량
+C CD21 구간의 끝까지
+C CD27 다음 무늬
+C CD29 $FF까지 네 가지를 마쳤는가
+C CD2D 1씩 늘어나는 값은 0부터
+L CD30 ram_test_count
+C CD30 써 보고
+C CD32 바로 읽어 비교
+C CD36 주소마다 다른 값
+C CD3D 캐리 0 = 정상
+L CD3F ram_test_bad
+C CD3F 캐리 1 = 불량
+
+L CD41 stack_ram_bad
+H CD41 ---- stack_ram_bad: 스택으로 쓸 $2FA0-$2FFF가 불량일 때 "RAM CHECK / RAM1 BAD"를 보이고 다시 리셋한다
+H CD41 스택을 믿을 수 없어 서브루틴을 부르지 않고 화면 지우기와 출력을 직접 풀어 썼다. RAM이 정상이 될 때까지 되풀이된다.
+C CD43 DSW3 비트 0 = 화면 뒤집기
+C CD48 비트가 1이면 1을
+C CD4A 0이면 0을 쓴다
+L CD4C stack_bad_flip
+C CD4C 화면 뒤집기 래치
+C CD4F 용도가 알려지지 않은 출력
+C CD54 빈칸 타일 두 개
+L CD5A stack_bad_clear
+C CD5A 비디오 RAM 전체를 빈칸으로
+C CD62 워치독 갱신
+C CD65 제목 줄
+C CD68 "RAM CHECK" (타일 번호 그대로, 0으로 끝남)
+C CD6B 색
+L CD6D stack_bad_title
+C CD6D 0이면 끝
+C CD73 색 RAM
+C CD77 다음 글자 자리
+L CD7C stack_bad_line2
+C CD7C 결과 줄
+C CD7F "RAM1 BAD"
+L CD82 stack_bad_result
+C CD82 0이면
+C CD84 리셋부터 다시 시작
+C CD88 색 RAM
+C CD8C 다음 글자 자리
+
+# ---- 리셋 ----
+H CD91 ---- reset: 전원을 켜거나 리셋했을 때의 시작점. RAM과 ROM을 검사하고 main_start로 간다
+H CD91 $5FF0-$5FFF에 $55 $AA가 되풀이되면 추가 ROM이 꽂힌 것으로 보고 $4000으로 넘긴다(irq_handler도 같은 식으로 $5000).
+H CD91 순서: 스택용 RAM 검사, $2800-$2F9F와 $3000-$3FFF 검사, 결과 표시, 8KB씩 ROM 합 검사, 결과 표시.
+H CD91 ROM 합이 틀리면 결과를 보여 준 뒤 여기로 돌아와 되풀이하지만, RAM 불량은 표시만 하고 계속 진행한다.
+C CD92 인터럽트를 끔
+C CD95 추가 ROM 자리의 끝 16바이트
+N CDA4
+L CD98 ext_rom_check
+C CD98 $55
+C CD9C 다르면 추가 ROM이 없음
+C CD9E $AA
+C CDA2 다르면 추가 ROM이 없음
+C CDA4 $5FFF까지 모두 맞으면
+C CDA9 추가 ROM의 프로그램으로 넘어감
+L CDAC selftest
+C CDAC 65536번 반복
+L CDAF selftest_delay
+C CDAF 워치독 갱신
+C CDB2 시간을 보내려는 곱셈 (한 바퀴 35클럭, 모두 약 1.5초)
+N CDB8
+C CDB8 진단 동안 스택은 $2FFF부터 아래로
+C CDBC 진단 변수는 $30xx를 직접 페이지로
+C CDC0 첫 무늬 $00
+L CDC1 stack_ram_test
+C CDC1 스택으로 쓸 96바이트부터 검사
+L CDC4 stack_ram_fill
+C CDC4 워치독 갱신
+C CDC7 써 보고
+C CDC9 바로 읽어 비교
+C CDCB 불량이면 서브루틴 없이 오류를 표시
+C CDCF $2FFF까지
+C CDD4 $00, $55, $AA, $FF
+C CDD6 네 가지를 마쳤는가
+C CDDA 이번에는 주소마다 다른 값
+L CDDE stack_ram_count
+C CDE0 바로 읽어 비교
+C CDE2 불량
+C CDE6 1씩 늘어나는 값
+C CDEC 나머지 RAM 앞쪽: $2800부터
+C CDEF $2F9F까지
+C CDF3 이제 스택을 쓸 수 있다
+C CDF6 1 = 불량
+C CDFA 0 = 정상
+L CDFB selftest_ram1
+C CDFB RAM1 결과
+N CDFE
+C CDFE RAM 뒤쪽: $3000부터
+C CE01 $3FFF까지 (색 RAM과 비디오 RAM 포함)
+C CE05 화면에 검사 무늬가 그대로 보인다
+C CE08 1 = 불량
+C CE0C 0 = 정상
+L CE0D selftest_ram2
+C CE0D RAM2 결과
+C CE10 화면을 비움
+C CE13 스프라이트 RAM을
+C CE16 0으로 채움
+L CE19 selftest_clr_spr
+C CE20 메시지 색
+C CE22 DP가 $30이므로 출력 루틴이 읽는 색은 여기
+C CE24 메시지 8: "RAM CHECK / RAM1 OK / RAM2 OK"
+C CE29 첫 줄의 "OK" 자리
+C CE2C RAM1, RAM2 결과
+L CE2F selftest_ram_show
+C CE2F 불량인가
+C CE31 정상이면 "OK" 그대로
+C CE33 "B", "A"
+C CE36 "OK" 위에 "BAD"를 덮어쓴다
+C CE3B "D"
+L CE40 selftest_ram_next
+C CE40 두 칸 아래 = 다음 결과 줄
+C CE42 두 줄을 다 봤는가
+C CE47 약 1.5초 동안 보여 줌
+C CE4C 스프라이트 RAM을 다시 비움
+L CE4F selftest_clr_spr2
+C CE56 워치독 갱신
+C CE59 화면을 비움
+C CE5F 진단 변수 16바이트를
+L CE65 selftest_clr_vars
+C CE65 0으로
+N CE6A
+C CE6A 끝 주소: $6000-$7FFF
+C CE6E 바이트 합
+C CE71 첫 ROM의 합
+N CE74
+C CE74 끝 주소: $4000-$5FFF
+C CE7B ? 두 합이 같으면 같은 ROM이 두 번 보이는 기판으로 여기는 듯
+C CE81 다르면 1 = ROM 3개로 나누어 표시
+L CE84 selftest_rom
+C CE84 첫 구간의 끝은 $8000
+C CE8A 구간별 결과
+C CE8D 구간별 올바른 합
+L CE90 selftest_rom_loop
+C CE90 이번 구간의 끝 주소
+C CE96 8KB의 바이트 합
+C CE9B 올바른 값과 비교
+C CEA0 틀린 구간 수
+C CEA3 이 구간은 불량
+L CEA5 selftest_rom_next
+C CEA8 다음 8KB
+C CEAE 다음 결과 자리
+C CEB0 다섯 구간 (마지막 끝 주소는 $10000 = 0)
+C CEB5 표시 방식
+C CEB8 ROM 5개짜리 화면으로
+C CEBA 메시지 색
+C CEBE 메시지 12: "ROM CHECK / 11C / 12A / 12D"
+C CEC3 11C = $6000-$7FFF
+C CECB "BAD"
+L CECD selftest_rom_12a
+C CECD 12A = $8000-$BFFF
+C CED0 두 구간 가운데 하나라도 틀리면
+C CED8 "BAD"
+L CEDA selftest_rom_12d
+C CEDA 12D = $C000-$FFFF
+C CEDD 두 구간 가운데 하나라도 틀리면
+C CEE5 "BAD"
+L CEE7 selftest_rom_end3
+C CEE7 약 1.5초 동안 보여 줌
+C CEEA 틀린 구간이 있으면
+C CEED 리셋부터 되풀이
+C CEF1 모두 맞으면 게임으로
+L CEF4 rom_sum
+H CEF4 ---- rom_sum: Y 바로 앞의 8KB를 더한 16비트 합을 D로 돌려준다 (뒤에서 앞으로)
+C CEF4 8KB
+C CEF7 합은 0부터
+L CEF9 rom_sum_loop
+C CEF9 워치독 갱신
+C CEFC 한 바이트 더하고
+C CEFE 올림은 상위 바이트로
+L CF05 put_bad
+H CF05 ---- put_bad: X 위치의 "OK" 위에 "BAD"를 덮어쓴다
+C CF05 "B", "A"
+C CF0D "D"
+L CF13 selftest_rom5
+C CF13 메시지 색
+C CF17 메시지 9: "ROM CHECK / 11C / 11D / 12A / 12C / 12D"
+C CF1C 첫 줄의 "OK" 자리
+C CF1F 다섯 구간의 결과
+L CF22 selftest_rom5_loop
+C CF22 불량인가
+C CF26 "BAD"
+L CF29 selftest_rom5_next
+C CF29 다음 결과 줄
+C CF2B 다섯 줄
+C CF30 약 1.5초 동안 보여 줌
+C CF32 틀린 구간이 있으면
+C CF35 리셋부터 되풀이
+L CF39 selftest_done
+C CF3C 1 = 눌림으로 뒤집음
+C CF3D START1과 START2
+C CF3F 0 = 보통 시작
+C CF40 둘 다 누르고 있으면
+C CF44 3 = 테스트 모드
+L CF46 selftest_boot
+C CF46 main_start가 main_state에 옮긴다
+C CF49 게임 초기화로
+L CF4C diag_delay
+H CF4C ---- diag_delay: 진단 결과를 보여 주는 동안 약 1.5초 기다린다 (X, D가 바뀜)
+C CF4C 65536번 반복
+L CF4F diag_delay_loop
+C CF4F 워치독 갱신
+C CF52 시간을 보내려는 곱셈
+
+# ---- 데이터: 문 ----
+L F43C door_tile_ptr
+H F43C ---- door_tile_ptr: 문 그림의 타일 묶음 18개. draw_door가 door_gfx_idx(문 번호별 표)의 첫 바이트로 고른다
+D F43C 24 ptr 6
+L F460 door_color_ptr
+H F460 ---- door_color_ptr: 문 그림의 색 묶음 7개. 표의 둘째 바이트로 고른다
+D F460 0E ptr 7
+L F46E door_tiles
+H F46E ---- door_tiles: 문 타일 묶음, 한 묶음은 20바이트(세로 5칸 x 4줄). 한 줄이 비디오 RAM의 연속한 5바이트다
+D F46E 168 fcb 5
+C F46E 묶음 0
+C F482 묶음 1
+C F496 묶음 2
+C F4AA 묶음 3
+C F4BE 묶음 4
+C F4D2 묶음 5
+C F4E6 묶음 6
+C F4FA 묶음 7
+C F50E 묶음 8
+C F522 묶음 9
+C F536 묶음 10
+C F54A 묶음 11
+C F55E 묶음 12
+C F572 묶음 13
+C F586 묶음 14
+C F59A 묶음 15
+C F5AE 묶음 16
+C F5C2 묶음 17
+L F5D6 door_colors
+H F5D6 ---- door_colors: 문 색 묶음(색 RAM 값), 배열은 door_tiles와 같다
+D F5D6 8C fcb 5
+C F5D6 묶음 0
+C F5EA 묶음 1
+C F5FE 묶음 2
+C F612 묶음 3
+C F626 묶음 4
+C F63A 묶음 5
+C F64E 묶음 6
+L F662 door_dest
+H F662 ---- door_dest: 문을 나가면 가는 곳. 마친 바퀴 수의 하위 2비트로 네 배치 가운데 하나를 고른다
+D F662 8 ptr 4
+L F66A door_dest_maps
+H F66A ---- door_dest_maps: 배치마다 방 0-6의 행선지 목록 포인터 7개
+D F66A 38 ptr 7
+C F66A 배치 0
+C F678 배치 1
+C F686 배치 2
+C F694 배치 3
+L F6A2 door_zone_ptr
+H F6A2 ---- door_zone_ptr: 방 0-6의 문 영역 목록 포인터
+D F6A2 0E ptr 7
+L F6B0 door_zones
+H F6B0 ---- door_zones: 문 영역, 항목 4바이트 = 문 번호(비트 7 = 목록의 마지막), 문턱 Y, X 최소, X 최대
+H F6B0 find_door가 위쪽 문부터 차례로 찾고, door_timer_step은 문 번호로 바로 읽는다.
+D F6B0 74 fcb 4
+C F6B0 방 0
+C F6B8 방 1 (문 3-12)
+C F6E0 방 2
+C F6E8 방 3 (문 13-22)
+C F710 방 4
+C F718 방 5
+C F720 방 6: 문 없음
+L F724 door_dest_lists
+H F724 ---- door_dest_lists: 행선지 목록, 항목 3바이트 = 도착할 문 번호, 방 번호, 시작 위치 번호
+H F724 문 영역 목록과 같은 순서다. 도착할 문 번호가 0이면 열리기만 하고 나갈 수 없는 문이다.
+H F724 방 1과 3은 복도이고, 방 0, 4, 5가 붙는 문은 배치마다 바뀐다. 방 2는 늘 문 11과 19, 방 6은 늘 문 22 뒤에 있다.
+D F724 15C fcb 3
+C F724 배치 0, 방 0
+C F72A 배치 0, 방 1
+C F748 배치 0, 방 2
+C F74E 배치 0, 방 3
+C F76C 배치 0, 방 4
+C F772 배치 0, 방 5
+C F778 배치 0, 방 6
+C F77B 배치 1, 방 0
+C F781 배치 1, 방 1
+C F79F 배치 1, 방 2
+C F7A5 배치 1, 방 3
+C F7C3 배치 1, 방 4
+C F7C9 배치 1, 방 5
+C F7CF 배치 1, 방 6
+C F7D2 배치 2, 방 0
+C F7D8 배치 2, 방 1
+C F7F6 배치 2, 방 2
+C F7FC 배치 2, 방 3
+C F81A 배치 2, 방 4
+C F820 배치 2, 방 5
+C F826 배치 2, 방 6
+C F829 배치 3, 방 0
+C F82F 배치 3, 방 1
+C F84D 배치 3, 방 2
+C F853 배치 3, 방 3
+C F871 배치 3, 방 4
+C F877 배치 3, 방 5
+C F87D 배치 3, 방 6
+L F880 player_hit_tbl
+H F880 ---- player_hit_tbl: 방 0-6의 주인공 충돌 검사 루틴 (check_player_hit)
+D F880 0E ptr 1
+L F88E enemy_hit_tbl
+H F88E ---- enemy_hit_tbl: 방 0-6의 적 명중 검사 루틴 (check_enemy_hit)
+D F88E 0E ptr 1
+
+# ---- 데이터: 테스트 모드 ----
+L F89C test_page_tbl
+H F89C ---- test_page_tbl: 테스트 화면 0-3 (test_mode)
+D F89C 8 ptr 1
+L F8A4 test_io_tbl
+H F8A4 ---- test_io_tbl: 입력 검사 화면의 단계 0-2
+D F8A4 6 ptr 1
+L F8AA test_cnt1_tbl
+H F8AA ---- test_cnt1_tbl: 코인 카운터 1 화면의 단계 0-3
+D F8AA 8 ptr 1
+L F8B2 test_cnt2_tbl
+H F8B2 ---- test_cnt2_tbl: 코인 카운터 2 화면의 단계 0-3
+D F8B2 8 ptr 1
+L F8BA test_dips_tbl
+H F8BA ---- test_dips_tbl: DIP 스위치 화면의 단계 0-2
+D F8BA 6 ptr 1
+L F8C0 test_bonus_tbl
+H F8C0 ---- test_bonus_tbl: 보너스 설정 0-3의 표시값, 항목 7바이트
+H F8C0 +0 = 둘째 보너스가 있으면 1, +1..+3 = 첫 보너스 점수 숫자, +4..+6 = 그 뒤 되풀이되는 점수 숫자. 화면에서는 뒤에 "00"이 붙는다.
+D F8C0 1C fcb 7
+C F8C0 20000점, 그 뒤 50000점마다
+C F8C7 30000점, 그 뒤 60000점마다
+C F8CE 30000점 한 번만
+C F8D5 40000점 한 번만
+H F8DC ---- 테스트 화면 메시지: 화면 위치 2바이트 + 글자, "/" = 새 위치, "?" = 끝 (print_at). 문구 사이의 $00은 읽히지 않는다
+L F8DC msg_test_cnt1
+G F8DC 0
+L F907 msg_test_cnt2
+G F907 0
+L F932 msg_test_io
+G F932 0
+L F9F3 msg_test_dips
+G F9F3 0
+L FA57 msg_table
+G FA57 0
+L FA62 msg_upright
+G FA62 0
+L FA6D msg_free_play
+H FA6D ---- msg_free_play: 둘째 줄은 코인 2 요금을 지우는 빈칸이다
+G FA6D 0
+L FAA1 msg_coin2_none
+G FAA1 0
+L FABB msg_coin1_rate
+G FABB 0
+L FAD9 msg_coin2_rate
+G FAD9 0
+L FAF7 msg_on
+G FAF7 0
+L FAFD msg_off
+G FAFD 0
+L FB03 msg_bonus_every
+G FB03 0
+L FB17 msg_only_unused
+H FB17 ---- msg_only_unused: "ONLY". 참조하는 곳이 없다 (보너스가 한 번뿐일 때 쓰려던 문구로 보임)
+G FB17 0
+L FB1E msg_level
+H FB1E ---- msg_level: 난이도 이름 네 개, 15바이트 간격 (show_dsw2가 번호 x 15로 찾는다)
+G FB1E 0
+G FB2D 0
+G FB3C 0
+G FB4B 0
+
+# ---- 데이터: 자가 진단 ----
+L FB5A tiles_ram_check
+H FB5A ---- tiles_ram_check: "RAM CHECK"의 타일 번호, 0으로 끝남 (stack_ram_bad)
+D FB5A 0A fcb 10
+L FB64 tiles_ram1_bad
+H FB64 ---- tiles_ram1_bad: "RAM1 BAD"의 타일 번호, 0으로 끝남 (stack_ram_bad)
+D FB64 9 fcb 9
+L FB6D rom_sums
+H FB6D ---- rom_sums: 8KB 구간별 바이트 합 16비트, $6000부터 다섯 구간 (selftest_rom)
+H FB6D 덤프에서 따로 계산한 합과 다섯 값이 모두 같다(독립 검증).
+D FB6D 0A fdb 5
+L FB77 rom_sum_pad
+H FB77 ---- rom_sum_pad: 참조하는 곳이 없는 2바이트. ? 마지막 구간의 합이 표 자신을 포함해도 맞도록 넣은 보정값일 수 있다
+D FB77 2 fcb 2
+H FFF0 ---- 6809 벡터: 예약, SWI3, SWI2, FIRQ, IRQ, SWI, NMI, RESET. IRQ만 irq_handler이고 나머지는 모두 reset이다
+L FFF0 vectors
+D FFF0 10 ptr 1
+C FFF0 예약
+C FFF2 SWI3
+C FFF4 SWI2
+C FFF6 FIRQ
+C FFF8 IRQ (수직 귀선)
+C FFFA SWI
+C FFFC NMI
+C FFFE RESET
+
+# ---- 앞부분 보충 주석 ----
+C C3FB 다시 읽어
+C C40B 문 번호
+C C417 주인공 Y
+C C41E 주인공 X
+C C427 왼쪽으로 벗어남
+C C433 U는 다음 문을 찾을 때 필요
+C C443 모든 문을 처리함
+C C449 문 번호별 그림 표
+C C44E 둘 다 보관
+C C450 타일 묶음 포인터 표
+C C459 U = 타일 묶음
+C C460 색 묶음 포인터 표
+C C467 U = 색 묶음
+C C472 묶음에서 한 바이트
+C C480 문 하나를 다 그림
+C C484 문 배치 표
+C C494 방별 문 영역 표
+C C4B2 주인공 X
+C C4D9 문을 찾지 못함
+C C505 색 0
+C C50D 끝
+C C52D 루틴이 check_player_hit을 부른 곳으로 바로 돌아감
+C C53B 닿았는지 검사
+C C55B 적의 X
+C C5E1 다음 물건
+C C60A 멈춰 있으면 해가 없음
+C C603 obj13과 같은 처리로
+C C66B 적 한 명 검사
+C C67B 셋을 모두 볼 때까지
+C C6BC 주인공 Y
+C C6F4 다음 자리
+C C6F8 돌려주는 U는 쓸모없음
+C C6FB X = 문에 맞을 수 있는 셋째 적
+C C71B 두 번째 적
+C C747 방 1만 다른 한계
+C C76B 아직 한계 안쪽
+C C783 멈춘 X가
+C C78D 쓰러뜨리는 루틴은 U를 적으로 쓴다
+C C7A2 다시 잡힐 수 있는 상태로
+C C7B2 적 애니메이션 표
+C C7B8 이 프레임은 끝
+C C7BA 벽에 붙어 있던 시간
+C C80B 이동량을 잠시 보관
+C C814 현재 X에
+C C81D 세로로
+C C832 다음 학생
+C C868 자리의 Y
+C C8AA obj2부터
+C C8D5 밀쳐진 뒤의 시간
+C C8E2 밀치는 중 표시도 지움
+C C8EB obj2부터
+C C8F2 빈자리
+C C90D 아홉 명을 모두 확인
+C C99D sub6부터
+C C9D0 문 번호
+C C9DD 시간도 되돌림
+C C9DF 문 번호
+C C9F2 고른 루틴이 바로 돌아감
+C CA48 점수 표시와 점수 더하기
+C CA67 +0 사용 안 함
+C CA7C 저장
+C CA97 오래되지 않았으면 원래 시간
+C CAC1 쓰러지는 그림을 시작
+C CAC8 물건 세 개를 모두 볼 때까지
+C CACD 맞은 물건 없음
+
+# ---- 포인터 표가 가리키는 묶음의 이름 ----
+L F482 door_tiles_1
+L F496 door_tiles_2
+L F4AA door_tiles_3
+L F4BE door_tiles_4
+L F4D2 door_tiles_5
+L F4E6 door_tiles_6
+L F4FA door_tiles_7
+L F50E door_tiles_8
+L F522 door_tiles_9
+L F536 door_tiles_10
+L F54A door_tiles_11
+L F55E door_tiles_12
+L F572 door_tiles_13
+L F586 door_tiles_14
+L F59A door_tiles_15
+L F5AE door_tiles_16
+L F5C2 door_tiles_17
+L F5EA door_colors_1
+L F5FE door_colors_2
+L F612 door_colors_3
+L F626 door_colors_4
+L F63A door_colors_5
+L F64E door_colors_6
+L F6B8 door_zones_1
+L F6E0 door_zones_2
+L F6E8 door_zones_3
+L F710 door_zones_4
+L F718 door_zones_5
+L F720 door_zones_6
+L F72A door_dest_0_1
+L F748 door_dest_0_2
+L F74E door_dest_0_3
+L F76C door_dest_0_4
+L F772 door_dest_0_5
+L F778 door_dest_0_6
+L F678 door_dest_map1
+L F77B door_dest_1_0
+L F781 door_dest_1_1
+L F79F door_dest_1_2
+L F7A5 door_dest_1_3
+L F7C3 door_dest_1_4
+L F7C9 door_dest_1_5
+L F7CF door_dest_1_6
+L F686 door_dest_map2
+L F7D2 door_dest_2_0
+L F7D8 door_dest_2_1
+L F7F6 door_dest_2_2
+L F7FC door_dest_2_3
+L F81A door_dest_2_4
+L F820 door_dest_2_5
+L F826 door_dest_2_6
+L F694 door_dest_map3
+L F829 door_dest_3_0
+L F82F door_dest_3_1
+L F84D door_dest_3_2
+L F853 door_dest_3_3
+L F871 door_dest_3_4
+L F877 door_dest_3_5
+L F87D door_dest_3_6
+
+# ---- 나머지 보충 주석 ----
+C C41C 문턱 아래면 통과가 아님
+C C423 오른쪽으로 벗어남
+C C46E 줄 수를 센다
+C C489 배치 번호 0-3
+C C4D3 마지막 항목까지 본다
+C C4FC 그 문의 색 RAM 주소
+C C525 상태 2면 아무 검사도 하지 않음
+C C538 가장 기본이 되는 적
+C C556 쓰러진 적은 지나쳐도 된다
+C C56B 좌우로 떨어져 있음
+C C579 좌우로 떨어져 있음
+C C584 위아래로 떨어져 있음
+C C59D X가 떨어져 있음
+C C5A9 Y가 떨어져 있음
+C C5CC X가 떨어져 있음
+C C5D7 Y가 떨어져 있음
+C C5EB obj1과의 충돌
+C C5F4 obj13에게 잡혔으면 그만
+C C5FD obj3이 아직 나오지 않음
+C C60C 거리 검사
+C C62B 거리 검사
+C C645 거리 검사
+C C656 sub1과 sub2
+C C68A 빈 객체
+C C694 부호로 좌우를 가림
+C C69D X가 떨어져 있음
+C C6AF 부딪힌 것이 없음
+C C6C4 점수 표시와 점수 더하기
+C C6DD 빈자리
+C C6E7 X가 떨어져 있음
+C C720 묶음 번호에 2를 더하게 됨
+C C73A 위 바이트 = 최소, 아래 바이트 = 최대
+C C745 새 범위로 바꿈
+C C750 새 범위로 바꿈
+C C765 벽에 닿음
+C C776 다음 프레임에 이어서 밀림
+C C78B 바깥벽에 부딪힌 것으로 처리
+C C7C0 $30프레임이 지남
+C C7E7 쉬고 있지 않으면 할 일이 없음
+C C80F 0이면 오른쪽으로 밀림
+C C816 새 X
+C C823 새 X
+C C82D 새 Y
+C C83E 멀다
+C C84A 멀다
+C C856 이 학생은 빈자리였던 곳에 앉게 됨
+C C871 앉은 상태로
+C C886 비트 0이 0이면 짝수 종류
+C C8A1 아홉 명을 모두 처리
+C C8BB X가 떨어져 있음
+C C8FC X가 떨어져 있음
+C C929 종류의 비트 0이 0
+C C94B 아래 스프라이트의 타일
+C C94D 위 스프라이트의 타일
+C C95A 옮길 거리를 보관
+C C962 옮길 거리(-$18)를 보관
+C C96E 뻗은 부분의 Y
+C C986 밀치는 그림이 켜져 있다는 표시
+C C9C6 U = 들어온 문의 칸
+C C9EC 방별 루틴 표
+C CA14 쓰러져 있으면 물건이 지나감
+C CA2B X가 떨어져 있음
+C CA38 Y가 떨어져 있음
+C CAAB +$36
+C CABD U = 이 적의 애니메이션 묶음
+C CAE5 단계 0 그리기, 1 표시, 2 다음 화면
+C CAEF 고정 글자를 그림
+C CB33 단계 0 그리기, 1 펄스, 2 대기, 3 다음 화면
+C CB40 단계 0 그리기, 1 펄스, 2 대기, 3 다음 화면
+C CBA4 단계 0 그리기, 1 표시, 2 처음 화면
+C CBAE 고정 글자를 그림
+C CBC0 코인 요금 스위치
+C CC18 게임 설정 스위치
+
+N CE6A

@@ -1,0 +1,67 @@
+# 디스패치 테이블 (참조 위치 -> 테이블)
+table d00c 13 2     # 6246 IRQ main_state
+table cfbd 7 2      # 61ba 작업 디스패치
+ptrs  cfcb 1 2      # 작업 7번 자리는 데이터 $D42D 를 가리킴(코드 아님)
+table cfcd 9 2
+table d012 5 2     # 634c
+table d01c 5 2     # 63cc
+table d035 8 2     # 64d4
+table d0c1 3 2     # 6548
+table d170 11 2    # 6647
+table d186 8 2     # 6655
+table f89c 4 2     # cad7 테스트 모드
+table d196 3 2     # 66b5
+table d19c 3 2     # 6741
+table d1a2 5 2     # 6781
+table d1cd 8 2     # 6899
+table d1e1 4 2     # 69a1
+table d1e9 6 2     # 6a79
+table d383 4 2     # 71f2
+table d9a9 9 2     # 7d1a
+ptrs  d9bb 6 2     # 위 표에 이어지는 데이터 포인터
+table d9c7 4 2     # 7def
+table da3b 7 2    # 8308
+table dab1 3 2     # 8756
+table dae7 3 2     # 8811
+table e219 8 2     # 9ca8
+table e332 3 2     # a692
+table f0f8 19 2    # a725
+ptrs  f11e 2 2
+table f880 7 2     # c52d
+table f88e 7 2     # c9f2
+table f8a4 3 2     # cae5
+table f8aa 4 2     # cb33
+table f8b2 4 2     # cb40
+table f8ba 3 2     # cba4
+table d1b1 7 2     # 67d8
+table d1d5 4 2     # 68f2
+table d5a1 7 2     # 77be (바로 뒤는 데이터)
+table d9ef 8 2     # 7f23
+table 8695 4 2     # 867b (코드 사이에 놓인 표)
+table dc22 7 2     # 9441
+table dc65 7 2     # 97c6
+table f106 5 2     # a736
+table f110 3 2     # a75f
+table f116 4 2     # a780
+table f14c 2 2     # a9c4
+table aadd 4 2     # aadb
+table f201 5 2     # ade1
+table f20b 5 2     # ae01
+table f215 5 2     # af0a
+table f21f 5 2     # af2d
+table f22d 3 2     # b090
+table f243 5 2     # b258
+table f24d 3 2     # b2ca
+table f253 4 2     # b2e4
+table f27d 7 2     # b6e1
+table f2ad 7 2     # b81b
+table f2bb 4 2     # b871
+table f2c3 2 2     # b9c8
+table f3bd 8 2     # bf8c
+table f25b 3 2     # b3ff
+table f261 7 2     # b45b
+table f26f 7 2     # b5c4
+table f295 5 2     # b72c
+table da2d 7 2     # 80ad -> 8303 의 같은 디스패처 사용
+table dc0c 4 2     # 91ca LDY A,U -> 91f8 JSR ,Y (방향별 충돌 판정)
+table f1f3 7 2     # 6820 -> $29B6 -> ad4c JMP [$29B6] (스테이지별)
